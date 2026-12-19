@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="radial-gradient-1" cx="-17.542" cy="0" r="1334.26" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#35b7ff"/>
+      <stop offset="0.25" stop-color="#4bc0ff" stop-opacity="0.66"/>
+      <stop offset="0.54" stop-color="#55beff" stop-opacity="0.225"/>
+      <stop offset="1" stop-color="#5ac5ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="radial-gradient-2" cx="581.745" cy="599.286" r="486.213" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c7e9ff" stop-opacity="0.2"/>
+      <stop offset="0.62" stop-color="#8bd6ff" stop-opacity="0.075"/>
+      <stop offset="1" stop-color="#7fdeff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="radial-gradient-3" cx="516" cy="522" r="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#112d6f" stop-opacity="0.26"/>
+      <stop offset="0.77" stop-color="#112d6f" stop-opacity="0.26"/>
+      <stop offset="0.83" stop-color="#112d6f" stop-opacity="0.13"/>
+      <stop offset="0.91" stop-color="#112d6f" stop-opacity="0.035"/>
+      <stop offset="1" stop-color="#112d6f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="linear-gradient-1" x1="33.341" y1="1099.068" x2="615.666" y2="135.687" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0a225f"/>
+      <stop offset="0.46" stop-color="#193c82"/>
+      <stop offset="0.8" stop-color="#135597"/>
+      <stop offset="1" stop-color="#206dae"/>
+    </linearGradient>
+    <radialGradient id="radial-gradient-4" cx="819.311" cy="440.758" r="474.906" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#96c9f0" stop-opacity="0.3"/>
+      <stop offset="0.52" stop-color="#85b5ea" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#4486c5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="linear-gradient-2" x1="321.677" y1="429.677" x2="773.968" y2="1221.187" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#173f83"/>
+      <stop offset="0.3" stop-color="#2259ac"/>
+      <stop offset="0.6" stop-color="#3267bf"/>
+      <stop offset="0.86" stop-color="#324e96"/>
+      <stop offset="1" stop-color="#213d83"/>
+    </linearGradient>
+    <radialGradient id="radial-gradient-5" cx="561.391" cy="578.933" r="639.993" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#94cbff" stop-opacity="0"/>
+      <stop offset="0.4" stop-color="#94cbff" stop-opacity="0.18"/>
+      <stop offset="0.56" stop-color="#5ea0f7" stop-opacity="0.055"/>
+      <stop offset="1" stop-color="#427ac1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="linear-gradient-3" x1="118.146" y1="226.146" x2="819.311" y2="474.68" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6fcbff"/>
+      <stop offset="0.45" stop-color="#d3eefe"/>
+      <stop offset="0.75" stop-color="#fcfaf7"/>
+      <stop offset="1" stop-color="#fcfaf7"/>
+    </linearGradient>
+    <radialGradient id="radial-gradient-6" cx="494.558" cy="487.581" r="141.860" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffdfa"/>
+      <stop offset="0.65" stop-color="#fcfaf7"/>
+      <stop offset="0.87" stop-color="#f9f6f2"/>
+      <stop offset="0.955" stop-color="#edecf0"/>
+      <stop offset="1" stop-color="#d9dfed"/>
+    </radialGradient>
+    <linearGradient id="linear-gradient-4" x1="720" y1="690" x2="560" y2="940" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2468ae"/>
+      <stop offset="0.5" stop-color="#1b4a95"/>
+      <stop offset="1" stop-color="#17397d"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-5" x1="680" y1="750" x2="820" y2="960" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2b62b6"/>
+      <stop offset="1" stop-color="#4b8fdb"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-6" x1="470" y1="840" x2="800" y2="740" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00a5fa"/>
+      <stop offset="0.5" stop-color="#5ec6ff"/>
+      <stop offset="1" stop-color="#99d9fe"/>
+    </linearGradient>
+  </defs>
+  <title>Nami - icona 0.3</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <rect id="Base" x="-17.542" y="0" width="1157.867" height="1157.866" fill="#51b8e8"/>
+    <rect id="Cielo" x="-17.542" y="0" width="1157.867" height="1157.866" fill="url(#radial-gradient-1)"/>
+    <rect id="luce-luna" x="-17.542" y="0" width="1157.867" height="1157.866" fill="url(#radial-gradient-2)"/>
+    <rect id="ombra-luna" x="0" y="0" width="1024" height="1024" fill="url(#radial-gradient-3)" display="none"/>
+    <g id="Ondina">
+      <path id="Ondina-corpo" d="M400 874 C500 856 547 789 593 744 C631 705 680 683 726 696 C764 707 786 738 792 783.5 A12 12 0 0 1 779 778 C768 752 752 741 733 742 C695 746 674 780 676 815 L676 1100 L400 1100 Z" fill="url(#linear-gradient-4)"/>
+      <path id="Ondina-faccia" d="M733 742 C700 745 684 775 690 812 C702 872 790 915 1060 918 L1060 1100 L560 1100 C620 1010 630 930 632 870 C634 800 668 748 733 742 Z" fill="url(#linear-gradient-5)"/>
+      <path id="Ondina-sopra" d="M400 870 C500 850 545 780 590 735 C628 697 680 674 730 688 C770 700 797 732 801 771 A12 12 0 0 1 791 784.2 C783 748 758 721 722 714 C680 706 640 730 602 765 C560 806 500 856 400 870 Z" fill="url(#linear-gradient-6)"/>
+    </g>
+    <path id="Onda" d="M795 382 C778 336 762 302 738 274 C708 240 676 214 638 195 C585 167 530 152 472 145 C412 137 351 138 292 148 C232 158 174 176 120 203 C66 229 16 262 -29 303 C-49 321 -68 340 -85.498 360 L-108 1243.802 L1226.26 1243.802 L1200.558 911.261 C1156.688 925.579 1111.903 937.033 1066.429 945.509 C1006.294 956.620 945.357 962.346 884.191 962.576 C823.025 962.920 761.974 957.766 701.839 947.227 C641.589 936.575 582.257 920.768 526.016 896.829 C470.233 873.004 417.887 841.046 375.048 798.092 C344.580 767.509 319.610 731.887 302.886 692.255 C288.225 657.433 280.207 620.322 279.634 582.523 C279.176 546.213 285.590 510.018 298.877 476.112 C313.895 443.840 334.454 414.186 358.878 388.179 C383.415 362.172 412.701 341.141 445.153 326.215 C477.604 311.290 512.657 302.809 548.388 301.113 C575 299.8 601 302 626 308 C690 316 745 345 795 382 Z" fill="url(#linear-gradient-1)"/>
+    <path id="luce-in-punta" d="M795 382 C778 336 762 302 738 274 C708 240 676 214 638 195 C585 167 530 152 472 145 C412 137 351 138 292 148 C232 158 174 176 120 203 C66 229 16 262 -29 303 C-49 321 -68 340 -85.498 360 L-108 1243.802 L1226.26 1243.802 L1200.558 911.261 C1156.688 925.579 1111.903 937.033 1066.429 945.509 C1006.294 956.620 945.357 962.346 884.191 962.576 C823.025 962.920 761.974 957.766 701.839 947.227 C641.589 936.575 582.257 920.768 526.016 896.829 C470.233 873.004 417.887 841.046 375.048 798.092 C344.580 767.509 319.610 731.887 302.886 692.255 C288.225 657.433 280.207 620.322 279.634 582.523 C279.176 546.213 285.590 510.018 298.877 476.112 C313.895 443.840 334.454 414.186 358.878 388.179 C383.415 362.172 412.701 341.141 445.153 326.215 C477.604 311.290 512.657 302.809 548.388 301.113 C575 299.8 601 302 626 308 C690 316 745 345 795 382 Z" fill="url(#radial-gradient-4)"/>
+    <path id="Sotto" d="M517.406 304.279 C482.127 309.933 448.319 322.258 417.676 340.802 C387.146 359.233 360.348 383.43 338.864 411.924 C317.493 440.532 301.776 472.984 292.504 507.471 C283.232 542.411 280.971 578.82 285.494 614.551 C290.243 652.431 302.681 688.953 321.338 722.31 C343.726 762.224 374.482 796.598 410.213 825.206 C457.477 862.972 512.092 889.884 569.194 909.671 C626.182 929.459 685.432 942.236 745.248 949.925 C805.064 957.614 865.558 959.989 925.825 956.936 C986.093 953.883 1045.909 945.628 1104.707 931.947 C1134.332 925.162 1163.505 916.908 1192.338 907.523 L1226.26 1243.802 L1192.903 1084.482 C1144.395 1097.938 1094.982 1108.34 1045.117 1115.577 C985.302 1124.284 924.808 1128.354 864.427 1127.789 C803.82 1127.224 743.439 1122.135 683.736 1112.298 C624.147 1102.461 565.349 1088.213 508.36 1068.086 C451.372 1047.959 396.757 1020.935 349.493 983.282 C307.882 950.265 272.716 910.011 246.597 863.764 C222.625 821.361 206.795 774.888 200.576 726.606 C194.583 680.36 197.523 633.434 209.283 588.318 C221.494 541.845 242.865 498.425 271.699 459.867 C303.924 416.787 344.518 380.603 390.651 352.787 C429.775 329.155 472.403 311.516 517.406 304.279 Z" fill="url(#linear-gradient-2)"/>
+    <path id="bordo-interno" d="M517.406 304.279 C482.127 309.933 448.319 322.258 417.676 340.802 C387.146 359.233 360.348 383.43 338.864 411.924 C317.493 440.532 301.776 472.984 292.504 507.471 C283.232 542.411 280.971 578.82 285.494 614.551 C290.243 652.431 302.681 688.953 321.338 722.31 C343.726 762.224 374.482 796.598 410.213 825.206 C457.477 862.972 512.092 889.884 569.194 909.671 C626.182 929.459 685.432 942.236 745.248 949.925 C805.064 957.614 865.558 959.989 925.825 956.936 C986.093 953.883 1045.909 945.628 1104.707 931.947 C1134.332 925.162 1163.505 916.908 1192.338 907.523 L1226.26 1243.802 L1192.903 1084.482 C1144.395 1097.938 1094.982 1108.34 1045.117 1115.577 C985.302 1124.284 924.808 1128.354 864.427 1127.789 C803.82 1127.224 743.439 1122.135 683.736 1112.298 C624.147 1102.461 565.349 1088.213 508.36 1068.086 C451.372 1047.959 396.757 1020.935 349.493 983.282 C307.882 950.265 272.716 910.011 246.597 863.764 C222.625 821.361 206.795 774.888 200.576 726.606 C194.583 680.36 197.523 633.434 209.283 588.318 C221.494 541.845 242.865 498.425 271.699 459.867 C303.924 416.787 344.518 380.603 390.651 352.787 C429.775 329.155 472.403 311.516 517.406 304.279 Z" fill="url(#radial-gradient-5)"/>
+    <path id="Sopra" d="M-85.498 347.699 C-67.972 326.781 -48.976 306.993 -28.849 288.562 C15.702 247.743 65.906 213.595 120.181 187.136 C174.456 160.677 232.349 142.133 291.939 132.182 C351.528 122.232 412.248 120.875 472.177 128.338 C532.106 135.687 591.017 151.518 644.952 178.768 C685.659 199.347 722.86 226.485 752.824 260.746 C776.682 287.997 795.452 319.431 807.325 353.805 C812.5 369 816.5 384 818.5 400 C824.5 447.0 805.4 482.7 788.0 495.0C782.3 499.0 776.9 490.7 779.0 484.0C790.0 449.5 778.0 419.8 770.0 388.0 C773.0 421.0 753.3 446.1 730.0 455.0C723.5 457.5 719.0 450.7 721.0 444.0C732.0 407.8 730.0 377.0 722.0 344.0 C725.0 376.0 704.5 400.3 680.0 409.0C673.4 411.3 668.4 404.5 671.0 398.0C682.0 370.2 681.0 345.0 673.0 318.0 C676.0 344.0 656.7 363.8 634.0 371.0C627.3 373.1 621.1 365.8 625.0 360.0C636.0 343.8 632.0 326.2 624.0 307.5 C570 240 462 183 350.624 185.1 C290.356 186.231 230.314 195.051 172.195 211.446 C114.075 227.842 58.217 251.587 6.204 282.117 C-26.022 301 -56.665 322.371 -85.498 346.116 Z" fill="url(#linear-gradient-3)"/>
+    <circle id="Luna" cx="512" cy="512" r="100" fill="url(#radial-gradient-6)"/>
+  </g>
+</svg>
