@@ -1,2 +1,5 @@
+# macOS Finder metadata, never committed
+.DS_Store
+
 xcuserdata/
 LocalDev.xcconfig
