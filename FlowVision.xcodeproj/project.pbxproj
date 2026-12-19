@@ -186,7 +186,7 @@
 		F78D1A922D4CF41300741908 /* mul */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = mul; path = mul.lproj/CustomSettingsViewController.xcstrings; sourceTree = "<group>"; };
 		F78FAB0C2C0EE94D00FE66CC /* CustomImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomImageView.swift; sourceTree = "<group>"; };
 		F795AC6D2C196B80004B487F /* CustomSplitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomSplitView.swift; sourceTree = "<group>"; };
-		F7A075502BA1D716009C47A6 /* FlowVisionDbg.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FlowVisionDbg.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F7A075502BA1D716009C47A6 /* NamiDbg.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NamiDbg.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F7A075532BA1D716009C47A6 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		F7A075552BA1D716009C47A6 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
 		F7A075572BA1D717009C47A6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -344,7 +344,7 @@
 		F7A075512BA1D716009C47A6 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				F7A075502BA1D716009C47A6 /* FlowVisionDbg.app */,
+				F7A075502BA1D716009C47A6 /* NamiDbg.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -403,7 +403,7 @@
 				F7E0B31B2DBF0F55007CBD17 /* SDWebImageWebPCoder */,
 			);
 			productName = FlowVision;
-			productReference = F7A075502BA1D716009C47A6 /* FlowVisionDbg.app */;
+			productReference = F7A075502BA1D716009C47A6 /* NamiDbg.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -749,10 +749,10 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FlowVision/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = FlowVision;
+				INFOPLIST_KEY_CFBundleDisplayName = Nami;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2024 netdcy";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2024 netdcy (FlowVision)\n© 2026 Rocco Casadei, a.k.a. Roccobot (Nami)";
 				INFOPLIST_KEY_NSMainStoryboardFile = Main;
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -762,8 +762,9 @@
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = 1.7.6;
 				MERGED_BINARY_TYPE = automatic;
-				PRODUCT_BUNDLE_IDENTIFIER = netdcy.FlowVisionDbg;
-				PRODUCT_NAME = "$(TARGET_NAME)Dbg";
+				PRODUCT_BUNDLE_IDENTIFIER = com.roccobot.nami.debug;
+				PRODUCT_MODULE_NAME = FlowVision;
+				PRODUCT_NAME = NamiDbg;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
@@ -783,10 +784,10 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FlowVision/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = FlowVision;
+				INFOPLIST_KEY_CFBundleDisplayName = Nami;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2024 netdcy";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2024 netdcy (FlowVision)\n© 2026 Rocco Casadei, a.k.a. Roccobot (Nami)";
 				INFOPLIST_KEY_NSMainStoryboardFile = Main;
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -796,8 +797,9 @@
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = 1.7.6;
 				MERGED_BINARY_TYPE = automatic;
-				PRODUCT_BUNDLE_IDENTIFIER = netdcy.FlowVision;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.roccobot.nami;
+				PRODUCT_MODULE_NAME = FlowVision;
+				PRODUCT_NAME = Nami;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};

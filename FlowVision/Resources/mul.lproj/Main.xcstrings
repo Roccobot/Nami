@@ -326,109 +326,109 @@
       }
     },
     "1Xt-HY-uBw.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"FlowVision\"; ObjectID = \"1Xt-HY-uBw\";",
+      "comment" : "Class = \"NSMenuItem\"; title = \"Nami\"; ObjectID = \"1Xt-HY-uBw\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         }
       }
@@ -1298,217 +1298,217 @@
       }
     },
     "4sb-4s-VLi.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Quit FlowVision\"; ObjectID = \"4sb-4s-VLi\";",
+      "comment" : "Class = \"NSMenuItem\"; title = \"Quit Nami\"; ObjectID = \"4sb-4s-VLi\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إنهاء FlowVision"
+            "value" : "إنهاء Nami"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision beenden"
+            "value" : "Nami beenden"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Quit FlowVision"
+            "value" : "Quit Nami"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salir de FlowVision"
+            "value" : "Salir de Nami"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quitter FlowVision"
+            "value" : "Quitter Nami"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esci da FlowVision"
+            "value" : "Esci da Nami"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVisionを終了"
+            "value" : "Namiを終了"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision 종료"
+            "value" : "Nami 종료"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stop FlowVision"
+            "value" : "Stop Nami"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zakończ FlowVision"
+            "value" : "Zakończ Nami"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sair do FlowVision"
+            "value" : "Sair do Nami"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sair do FlowVision"
+            "value" : "Sair do Nami"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выйти из FlowVision"
+            "value" : "Выйти из Nami"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avsluta FlowVision"
+            "value" : "Avsluta Nami"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision’dan Çık"
+            "value" : "Nami’den Çık"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "退出 FlowVision"
+            "value" : "退出 Nami"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "結束 FlowVision"
+            "value" : "結束 Nami"
           }
         }
       }
     },
     "5kV-Vb-QxS.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"About FlowVision\"; ObjectID = \"5kV-Vb-QxS\";",
+      "comment" : "Class = \"NSMenuItem\"; title = \"About Nami\"; ObjectID = \"5kV-Vb-QxS\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حول FlowVision"
+            "value" : "حول Nami"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Über FlowVision"
+            "value" : "Über Nami"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "About FlowVision"
+            "value" : "About Nami"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acerca de FlowVision"
+            "value" : "Acerca de Nami"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À propos de FlowVision"
+            "value" : "À propos de Nami"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Informazioni su FlowVision"
+            "value" : "Informazioni su Nami"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision について"
+            "value" : "Nami について"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision 정보"
+            "value" : "Nami 정보"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Over FlowVision"
+            "value" : "Over Nami"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O FlowVision"
+            "value" : "O Nami"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sobre o FlowVision"
+            "value" : "Sobre o Nami"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sobre o FlowVision"
+            "value" : "Sobre o Nami"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "О FlowVision"
+            "value" : "О Nami"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Om FlowVision"
+            "value" : "Om Nami"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision Hakkında"
+            "value" : "Nami Hakkında"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关于 FlowVision"
+            "value" : "关于 Nami"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關於 FlowVision"
+            "value" : "關於 Nami"
           }
         }
       }
@@ -6482,109 +6482,109 @@
       }
     },
     "FKE-Sm-Kum.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"FlowVision Help\"; ObjectID = \"FKE-Sm-Kum\";",
+      "comment" : "Class = \"NSMenuItem\"; title = \"Nami Help\"; ObjectID = \"FKE-Sm-Kum\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مساعدة FlowVision"
+            "value" : "مساعدة Nami"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision-Hilfe"
+            "value" : "Nami-Hilfe"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "FlowVision Help"
+            "value" : "Nami Help"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ayuda de FlowVision"
+            "value" : "Ayuda de Nami"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aide FlowVision"
+            "value" : "Aide Nami"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aiuto di FlowVision"
+            "value" : "Aiuto di Nami"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision ヘルプ"
+            "value" : "Nami ヘルプ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision 도움말"
+            "value" : "Nami 도움말"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision-help"
+            "value" : "Nami-help"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pomoc FlowVision"
+            "value" : "Pomoc Nami"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajuda do FlowVision"
+            "value" : "Ajuda do Nami"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajuda do FlowVision"
+            "value" : "Ajuda do Nami"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Справка FlowVision"
+            "value" : "Справка Nami"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision Hjälp"
+            "value" : "Nami Hjälp"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision Yardımı"
+            "value" : "Nami Yardımı"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision 帮助"
+            "value" : "Nami 帮助"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision 說明"
+            "value" : "Nami 說明"
           }
         }
       }
@@ -13392,109 +13392,109 @@
       }
     },
     "Olw-nP-bQN.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Hide FlowVision\"; ObjectID = \"Olw-nP-bQN\";",
+      "comment" : "Class = \"NSMenuItem\"; title = \"Hide Nami\"; ObjectID = \"Olw-nP-bQN\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إخفاء FlowVision"
+            "value" : "إخفاء Nami"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision ausblenden"
+            "value" : "Nami ausblenden"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Hide FlowVision"
+            "value" : "Hide Nami"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocultar FlowVision"
+            "value" : "Ocultar Nami"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masquer FlowVision"
+            "value" : "Masquer Nami"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nascondi FlowVision"
+            "value" : "Nascondi Nami"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVisionを隠す"
+            "value" : "Namiを隠す"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision 숨기기"
+            "value" : "Nami 숨기기"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verberg FlowVision"
+            "value" : "Verberg Nami"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ukryj FlowVision"
+            "value" : "Ukryj Nami"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocultar FlowVision"
+            "value" : "Ocultar Nami"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocultar FlowVision"
+            "value" : "Ocultar Nami"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скрыть FlowVision"
+            "value" : "Скрыть Nami"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dölj FlowVision"
+            "value" : "Dölj Nami"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision'u Gizle"
+            "value" : "Nami'yi Gizle"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "隐藏 FlowVision"
+            "value" : "隐藏 Nami"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "隱藏 FlowVision"
+            "value" : "隱藏 Nami"
           }
         }
       }
@@ -16956,109 +16956,109 @@
       }
     },
     "uQy-DD-JDr.title" : {
-      "comment" : "Class = \"NSMenu\"; title = \"FlowVision\"; ObjectID = \"uQy-DD-JDr\";",
+      "comment" : "Class = \"NSMenu\"; title = \"Nami\"; ObjectID = \"uQy-DD-JDr\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlowVision"
+            "value" : "Nami"
           }
         }
       }

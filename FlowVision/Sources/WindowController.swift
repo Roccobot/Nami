@@ -544,7 +544,7 @@ extension WindowController: NSToolbarDelegate {
         switch itemIdentifier {
             
         case .windowTitle:
-            let title = mainViewController?.publicVar.toolbarTitle ?? "FlowVision"
+            let title = mainViewController?.publicVar.toolbarTitle ?? "Nami"
             let isInLargeView = viewController.publicVar.isInLargeView
             let showExtra = isInLargeView || viewController.publicVar.profile.getValue(forKey: "isWindowTitleShowStatistics") == "true"
             let statisticInfo = viewController.publicVar.titleStatisticInfo

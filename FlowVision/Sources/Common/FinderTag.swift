@@ -314,9 +314,9 @@ class EnhancedIndex {
 
     private static var dataFileURL: URL {
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        let flowVisionDir = appSupport.appendingPathComponent("FlowVision")
-        try? FileManager.default.createDirectory(at: flowVisionDir, withIntermediateDirectories: true)
-        return flowVisionDir.appendingPathComponent("EnhancedIndex.json")
+        let appDirectory = appSupport.appendingPathComponent("Nami")
+        try? FileManager.default.createDirectory(at: appDirectory, withIntermediateDirectories: true)
+        return appDirectory.appendingPathComponent("EnhancedIndex.json")
     }
 
     // MARK: - 初始化

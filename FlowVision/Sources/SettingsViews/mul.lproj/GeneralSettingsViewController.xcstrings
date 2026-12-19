@@ -2486,7 +2486,7 @@
       }
     },
     "Z13-dJ-JBv.title" : {
-      "comment" : "Class = \"NSTextFieldCell\"; title = \"\\\"Files and Folders\\\" permission is required to open directories and files.\\n\\\"Automation\\\" lets FlowVision save the original locations of items moved to the Trash. Without this permission, \\\"Put Back\\\" won’t appear for those items.\"; ObjectID = \"Z13-dJ-JBv\";",
+      "comment" : "Class = \"NSTextFieldCell\"; title = \"\\\"Files and Folders\\\" permission is required to open directories and files.\\n\\\"Automation\\\" lets Nami save the original locations of items moved to the Trash. Without this permission, \\\"Put Back\\\" won’t appear for those items.\"; ObjectID = \"Z13-dJ-JBv\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
@@ -2504,7 +2504,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "\"Files and Folders\" permission is required to open directories and files.\n\"Automation\" lets FlowVision save the original locations of items moved to the Trash. Without this permission, \"Put Back\" won’t appear for those items."
+            "value" : "\"Files and Folders\" permission is required to open directories and files.\n\"Automation\" lets Nami save the original locations of items moved to the Trash. Without this permission, \"Put Back\" won’t appear for those items."
           }
         },
         "es" : {
@@ -2540,7 +2540,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toestemming voor \"Bestanden en Mappen\" is vereist om mappen en bestanden te openen.\nMet \"Automatisering\" bewaart FlowVision de oorspronkelijke locatie van onderdelen die naar de prullenmand gaan. Zonder deze toestemming ontbreekt \"Zet terug\" voor die onderdelen."
+            "value" : "Toestemming voor \"Bestanden en Mappen\" is vereist om mappen en bestanden te openen.\nMet \"Automatisering\" bewaart Nami de oorspronkelijke locatie van onderdelen die naar de prullenmand gaan. Zonder deze toestemming ontbreekt \"Zet terug\" voor die onderdelen."
           }
         },
         "pl" : {
@@ -2570,7 +2570,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Behörigheten ”Filer och mappar” krävs för att öppna mappar och filer.\nMed ”Automatisering” kan FlowVision spara den ursprungliga platsen för objekt som flyttas till papperskorgen. Utan behörigheten visas inte ”Lägg tillbaka” för de objekten."
+            "value" : "Behörigheten ”Filer och mappar” krävs för att öppna mappar och filer.\nMed ”Automatisering” kan Nami spara den ursprungliga platsen för objekt som flyttas till papperskorgen. Utan behörigheten visas inte ”Lägg tillbaka” för de objekten."
           }
         },
         "tr" : {

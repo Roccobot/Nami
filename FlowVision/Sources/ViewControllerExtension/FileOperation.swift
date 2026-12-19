@@ -18,7 +18,7 @@ extension ViewController {
         }
         
         let fileManager = FileManager.default
-        let tempRoot = fileManager.temporaryDirectory.appendingPathComponent("FlowVisionPromisedFiles-\(UUID().uuidString)", isDirectory: true)
+        let tempRoot = fileManager.temporaryDirectory.appendingPathComponent("NamiPromisedFiles-\(UUID().uuidString)", isDirectory: true)
         do {
             try fileManager.createDirectory(at: tempRoot, withIntermediateDirectories: true)
         } catch {
