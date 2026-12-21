@@ -787,6 +787,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
                 return true
             }
         }
+        // Nami: the theme switch works with any window in front, settings included, or none
+        if menuItem.action == #selector(toggleOppositeTheme(_:)) {
+            return true
+        }
         guard let mainViewController=getMainViewController() else{
             // 如果没有窗口，则只有新建标签页为有效，其它皆为无效
             // If no window, only new tab is valid, all others are invalid

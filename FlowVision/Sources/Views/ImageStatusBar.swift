@@ -119,18 +119,32 @@ final class ImageStatusBar: NSVisualEffectView {
         coordinatesLabel.alignment = .right
         zoomLabel.alignment = .right
 
-        let zoomHelp = NSLocalizedString("Zoom level", comment: "Status bar under the large image: tooltip of the zoom slider")
         zoomSlider.controlSize = .small
         zoomSlider.isContinuous = true
         // Arrow keys keep browsing images instead of moving the knob
         zoomSlider.refusesFirstResponder = true
         zoomSlider.target = self
         zoomSlider.action = #selector(zoomSliderChanged(_:))
-        zoomSlider.toolTip = zoomHelp
-        zoomSlider.setAccessibilityLabel(zoomHelp)
+        setZoomHelp()
         addSubview(zoomSlider)
+        // Tooltips follow the language switch (Control-Command-L) without a restart
+        NotificationCenter.default.addObserver(self, selector: #selector(languageDidChange(_:)),
+                                               name: .namiLanguageDidChange, object: nil)
 
         layoutFields()
+    }
+
+    private func setZoomHelp() {
+        let zoomHelp = NSLocalizedString("Zoom level", comment: "Status bar under the large image: tooltip of the zoom slider")
+        zoomSlider.toolTip = zoomHelp
+        zoomSlider.setAccessibilityLabel(zoomHelp)
+    }
+
+    @objc private func languageDidChange(_ note: Notification) {
+        setZoomHelp()
+        if let last = lastUpdate {
+            update(file: last.file, indexInfo: last.indexInfo)
+        }
     }
 
     private static func makeLabel(primary: Bool = false) -> NSTextField {
@@ -198,9 +212,12 @@ final class ImageStatusBar: NSVisualEffectView {
         }
     }
 
+    private var lastUpdate: (file: FileModel, indexInfo: String)?
+
     /// Shows the facts of `file`; `indexInfo` is the position shown in the window title,
     /// such as `(3/11)`.
     func update(file: FileModel, indexInfo: String) {
+        lastUpdate = (file, indexInfo)
         let key = "\(file.path)#\(file.ver)"
         if key != fileKey {
             fileKey = key
