@@ -272,7 +272,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
 
         log("Start applicationDidFinishLaunching")
         // Start applicationDidFinishLaunching
-        
+
+        installThemeMenuItem()
+
         if windowControllers.count == 0 {
             _ = createNewWindow()
         }
@@ -1315,6 +1317,41 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         NSApp.appearance=NSAppearance(named: .darkAqua)
     }
     
+    /// View > Change Theme (⌃⌘T): the theme opposite to the one macOS shows, and back to
+    /// following macOS. ⇧⌘T reopens the last closed tab, so the theme takes ⌃⌘T.
+    private func installThemeMenuItem() {
+        guard let after = viewMenu.items.firstIndex(of: darkModeMenuItem) else { return }
+        let item = NSMenuItem(title: NSLocalizedString("Change Theme", comment: "View menu: switches between the macOS theme and the opposite one"),
+                              action: #selector(toggleOppositeTheme(_:)), keyEquivalent: "t")
+        item.keyEquivalentModifierMask = [.control, .command]
+        item.target = self
+        viewMenu.insertItem(item, at: after + 1)
+    }
+
+    @IBAction func toggleOppositeTheme(_ sender: Any?) {
+        let defaults = UserDefaults.standard
+        let text: String
+        let symbol: String
+        if NSApp.appearance == nil {
+            let systemIsDark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            if systemIsDark {
+                defaults.set("aqua", forKey: "appearance")
+                NSApp.appearance = NSAppearance(named: .aqua)
+                (text, symbol) = (NSLocalizedString("Light theme", comment: "Notice: the light theme is on"), "sun.max")
+            } else {
+                defaults.set("darkAqua", forKey: "appearance")
+                NSApp.appearance = NSAppearance(named: .darkAqua)
+                (text, symbol) = (NSLocalizedString("Dark theme", comment: "Notice: the dark theme is on"), "moon")
+            }
+        } else {
+            defaults.set("", forKey: "appearance")
+            NSApp.appearance = nil
+            (text, symbol) = (NSLocalizedString("macOS theme", comment: "Notice: the theme follows macOS again"), "circle.lefthalf.filled")
+        }
+        // After the windows have redrawn in the new theme.
+        DispatchQueue.main.async { Toast.shared.show(text, symbol: symbol) }
+    }
+
     @IBAction func maximizeWindow(_ sender: NSMenuItem){
         getMainViewController()?.adjustWindowMaximize()
     }

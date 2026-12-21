@@ -885,6 +885,23 @@
         }
       }
     },
+    "Change Theme" : {
+      "comment" : "View menu: switches between the macOS theme and the opposite one",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Theme"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia tema"
+          }
+        }
+      }
+    },
     "Choose a file or folder" : {
       "comment" : "选择一个文件或文件夹",
       "localizations" : {
@@ -1255,6 +1272,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passaggio zoom personalizzato..."
+          }
+        }
+      }
+    },
+    "Dark theme" : {
+      "comment" : "Notice: the dark theme is on",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark theme"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema scuro"
           }
         }
       }
@@ -3112,6 +3146,23 @@
         }
       }
     },
+    "Light theme" : {
+      "comment" : "Notice: the light theme is on",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light theme"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema chiaro"
+          }
+        }
+      }
+    },
     "Line Space Adjustment" : {
       "comment" : "行间距调整",
       "localizations" : {
@@ -3210,6 +3261,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blocca Zoom"
+          }
+        }
+      }
+    },
+    "macOS theme" : {
+      "comment" : "Notice: the theme follows macOS again",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS theme"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema di macOS"
           }
         }
       }
