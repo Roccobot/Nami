@@ -479,6 +479,9 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
         publicVar.viewController=self
         treeViewData.viewController=self
         
+        // Nami: status bar under the large image (ImageStatusBar.swift)
+        setupImageStatusBar()
+
         // 初始化大图
         // Initialize large image
         publicVar.isLaunchFromFile = globalVar.isLaunchFromFile
