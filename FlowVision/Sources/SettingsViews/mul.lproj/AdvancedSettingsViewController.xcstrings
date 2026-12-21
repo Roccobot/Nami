@@ -14,7 +14,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non utilizzare FFmpeg"
+            "value" : "Non usare FFmpeg"
           }
         }
       }
@@ -32,7 +32,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Limite utilizzo memoria:"
+            "value" : "Limite di memoria:"
           }
         }
       }
@@ -50,7 +50,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per i dischi rigidi meccanici e le unità di rete, si consiglia di impostarlo su 1. Per gli SSD esterni, questo valore può essere aumentato adeguatamente."
+            "value" : "Per i dischi rigidi meccanici e le unità di rete conviene 1. Per gli SSD esterni si può aumentare."
           }
         }
       }
@@ -104,7 +104,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thread delle miniature:\n(Volumi esterni)"
+            "value" : "Thread delle miniature:\n(volumi esterni)"
           }
         }
       }
@@ -122,7 +122,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questa impostazione si applica all'SSD interno. Si consiglia di impostarla tra 4 e 8."
+            "value" : "Vale per l'SSD interno. Valori consigliati: da 4 a 8."
           }
         }
       }
@@ -158,7 +158,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profondità di ricerca cartella:\n(Volumi esterni)"
+            "value" : "Profondità di ricerca nelle cartelle:\n(volumi esterni)"
           }
         }
       }
@@ -176,7 +176,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando l'uso della memoria dell'applicazione supera il limite, la cache di rendering delle miniature in ciascuna directory sarà cancellata in sequenza in base all'ultima volta di accesso"
+            "value" : "Quando Nami supera il limite di memoria, svuota la cache delle miniature una cartella alla volta, cominciando da quella aperta meno di recente."
           }
         }
       }
@@ -194,7 +194,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'applicazione ha una libreria FFmpeg incorporata. Se si verifica un'eccezione durante la generazione delle anteprime video, prova a disabilitare questa opzione o deseleziona \"Mostra file video\"."
+            "value" : "Nami contiene la libreria FFmpeg. Se la creazione delle miniature dei video dà errori, prova a disattivare questa opzione o a deselezionare 'Mostra file video'."
           }
         }
       }
@@ -230,7 +230,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il numero di livelli di sottocartelle da cercare durante la generazione delle miniature delle cartelle. Se impostato su 0, le miniature delle cartelle non verranno generate e l'albero delle directory non indicherà l'esistenza di sottocartelle tramite la freccia sul lato sinistro."
+            "value" : "Quanti livelli di sottocartelle esplorare per creare le miniature delle cartelle. Con 0 le miniature delle cartelle non sono create, e nell'albero delle cartelle la freccia a sinistra non indica più se ci sono sottocartelle."
           }
         }
       }
@@ -266,7 +266,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profondità di ricerca cartella:"
+            "value" : "Profondità di ricerca nelle cartelle:"
           }
         }
       }
@@ -302,7 +302,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per le unità di rete, si consiglia di impostarlo su 0 (non generare miniature delle cartelle e l'albero delle directory non indicherà se esistono sottocartelle mediante freccia a sinistra)"
+            "value" : "Per le unità di rete conviene 0: niente miniature delle cartelle, e nell'albero delle cartelle la freccia a sinistra non indica se ci sono sottocartelle."
           }
         }
       }
@@ -356,7 +356,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Queste impostazioni si applicano ai volumi esterni, inclusi dischi esterni, unità di rete e altre directory montate"
+            "value" : "Queste impostazioni valgono per i volumi esterni: unità esterne, unità di rete e altre cartelle montate."
           }
         }
       }

@@ -32,7 +32,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nero a schermo intero"
+            "value" : "Nero a tutto schermo"
           }
         }
       }
@@ -68,7 +68,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escludi Directory:"
+            "value" : "Cartelle escluse:"
           }
         }
       }
@@ -86,7 +86,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opzioni per la ricerca con Cmd + F, efficaci solo in modalità di corrispondenza normale."
+            "value" : "Opzioni della ricerca con Cmd + F, valide solo quando 'Regex' non è selezionata."
           }
         }
       }
@@ -122,7 +122,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per il cinese utilizza le iniziali in Pinyin per la ricerca"
+            "value" : "Cinese: cerca con le iniziali del pinyin"
           }
         }
       }
@@ -158,7 +158,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Navigazione in loop"
+            "value" : "Navigazione ciclica"
           }
         }
       }
@@ -212,7 +212,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poiché macOS supporta nativamente solo formati video come \"mp4\", \"mov\", \"m2ts\", \"ts\", \"mpeg\", \"mpg\", \"m4v\" e \"vob\", gli altri formati devono ancora essere riprodotti utilizzando un lettore esterno."
+            "value" : "macOS riproduce da sé solo alcuni formati video (es. mp4, mov, m2ts, ts, mpeg, mpg, m4v, vob): per gli altri serve un lettore esterno."
           }
         }
       }
@@ -230,7 +230,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fare clic sui bordi per cambiare immagine"
+            "value" : "Cambia immagine con un clic sui bordi"
           }
         }
       }
@@ -248,7 +248,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantieni stato ricorsivo e filtro durante il cambio di directory"
+            "value" : "Mantieni la modalità ricorsiva e il filtro quando cambi cartella"
           }
         }
       }
@@ -266,7 +266,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nero a schermo intero"
+            "value" : "Nero a tutto schermo"
           }
         }
       }
@@ -284,7 +284,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visualizzazione video:"
+            "value" : "Vista del video:"
           }
         }
       }
@@ -320,7 +320,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vista immagine:"
+            "value" : "Vista dell'immagine:"
           }
         }
       }
@@ -410,7 +410,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per il cinese usa il pinyin completo per la ricerca"
+            "value" : "Cinese: cerca con il pinyin completo"
           }
         }
       }
@@ -428,7 +428,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per le directory nell'elenco di esclusione, le immagini al loro interno non saranno utilizzate quando si generano le miniature per le directory stesse o per le cartelle superiori."
+            "value" : "Le immagini delle cartelle escluse non sono usate per le miniature di quelle cartelle né delle cartelle che le contengono."
           }
         }
       }

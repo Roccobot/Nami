@@ -104,7 +104,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fare doppio clic per aprire/chiudere l'immagine.\nTieni premuto il pulsante destro/sinistro del mouse e scorri la rotellina per zoomare.\nTieni premuto il pulsante centrale del mouse e trascina per muovere la finestra.\nPremi a lungo il pulsante sinistro del mouse per passare allo zoom al 100%.\nPremi a lungo il pulsante destro del mouse per adattare l'immagine alla vista."
+            "value" : "Fai doppio clic per aprire o chiudere l'immagine.\nTieni premuto il tasto destro o sinistro del mouse e scorri la rotella per ingrandire o ridurre.\nTieni premuto il tasto centrale del mouse e trascina per spostare la finestra.\nPremi a lungo il tasto sinistro del mouse per lo zoom al 100%.\nPremi a lungo il tasto destro del mouse per adattare l'immagine alla finestra."
           }
         }
       }
@@ -122,7 +122,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Premi Opt + 1~9 per passare al profilo corrispondente.\nPremi Opt + Cmd + 1~9 per salvare il layout e lo stile attuali nel profilo corrispondente.\nIl profilo comprende la visibilità della barra laterale, il tipo di vista, il criterio di ordinamento, le dimensioni delle miniature e gli stili personalizzati (come la visualizzazione dei nomi dei file e lo spessore del bordo delle miniature)."
+            "value" : "Premi Opt + 1~9 per passare al profilo corrispondente.\nPremi Opt + Cmd + 1~9 per salvare il layout e lo stile attuali nel profilo corrispondente.\nIl profilo comprende la visibilità della barra laterale, il tipo di vista, il criterio di ordinamento, la dimensione delle miniature e gli stili personalizzati (es. la visualizzazione dei nomi dei file e lo spessore del bordo delle miniature)."
           }
         }
       }
@@ -194,7 +194,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nella visualizzazione miniature: W/S/A/D/E corrispondono ai gesti del clic destro su/giù/sinistra/destra/su-destra.\nNella visualizzazione immagine: W/S zoom avanti/indietro, Z zoom al 100%, X zoom per adattare, A/D immagine precedente/successiva."
+            "value" : "Nella vista delle miniature: W/S/A/D/E equivalgono ai gesti con il tasto destro su/giù/sinistra/destra/su-destra.\nNella vista dell'immagine: W e S ingrandiscono e riducono, Z porta lo zoom al 100%, X adatta alla finestra, A/D passano all'immagine precedente/successiva."
           }
         }
       }
@@ -248,7 +248,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Destra/Sinistra: Passa alla cartella successiva/precedente con immagini/video (logicamente equivalente alla cartella successiva quando si ordinano tutte le cartelle sul disco).\nSu: Passa alla directory superiore.\nGiù: Ritorna alla directory precedente.\nSu-Destra: Passa alla cartella successiva con immagini allo stesso livello della cartella attuale.\nGiù-Destra: Chiudi la scheda/finestra."
+            "value" : "Destra/sinistra: passa alla cartella successiva/precedente con immagini o video (la successiva nell'ordine di tutte le cartelle del disco).\nSu: passa alla cartella superiore.\nGiù: torna alla cartella precedente.\nSu-destra: passa alla cartella successiva con immagini, allo stesso livello di quella attuale.\nGiù-destra: chiude la scheda o la finestra."
           }
         }
       }
@@ -266,7 +266,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Premi Q nella vista miniature per attivare “Ricerca veloce”. Digita subito le parole chiave per individuare un file. In questa modalità, i tasti numerici, le lettere e il tasto Backspace servono per inserire e correggere il testo. Per una ricerca più completa, usa Cmd + F."
+            "value" : "Premi Q nella vista delle miniature per attivare la 'Ricerca veloce', e digita subito le parole chiave per trovare un file. In questa modalità i tasti numerici, le lettere e il tasto Backspace servono a scrivere e correggere. Per una ricerca più completa usa Cmd + F."
           }
         }
       }

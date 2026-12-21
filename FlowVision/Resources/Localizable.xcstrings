@@ -47,7 +47,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loop A-B"
+            "value" : "Ripetizione A-B"
           }
         }
       }
@@ -64,7 +64,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loop A-B attivo"
+            "value" : "Ripetizione A-B attiva"
           }
         }
       }
@@ -81,7 +81,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loop A-B annullato"
+            "value" : "Ripetizione A-B annullata"
           }
         }
       }
@@ -98,7 +98,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loop A-B: A"
+            "value" : "Ripetizione A-B: A"
           }
         }
       }
@@ -115,7 +115,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loop A-B: A maggiore di B"
+            "value" : "Ripetizione A-B: il punto A è dopo il punto B"
           }
         }
       }
@@ -132,7 +132,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loop A-B: B"
+            "value" : "Ripetizione A-B: B"
           }
         }
       }
@@ -183,7 +183,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiungi cartella corrente"
+            "value" : "Aggiungi ai preferiti"
           }
         }
       }
@@ -217,7 +217,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data aggiunta"
+            "value" : "Data di aggiunta"
           }
         }
       }
@@ -234,7 +234,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adatta la finestra alla dimensione reale dell'immagine"
+            "value" : "Adatta la finestra alle dimensioni reali dell'immagine"
           }
         }
       }
@@ -251,7 +251,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adatta finestra alla dimensione attuale dell'immagine"
+            "value" : "Adatta la finestra alle dimensioni attuali dell'immagine"
           }
         }
       }
@@ -370,7 +370,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sei sicuro di voler spostare \"%1$@\" in \"%2$@\"?"
+            "value" : "Vuoi spostare '%1$@' in '%2$@'?"
           }
         }
       }
@@ -404,7 +404,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sei sicuro di voler spostare questi file nel cestino?"
+            "value" : "Vuoi spostare questi file nel Cestino?"
           }
         }
       }
@@ -421,7 +421,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questa directory non supporta lo spostamento nel cestino. Questi elementi verranno eliminati immediatamente e questa azione non può essere annullata."
+            "value" : "In questa cartella il Cestino non è disponibile. Gli elementi saranno eliminati subito, e l'eliminazione non si può annullare."
           }
         }
       }
@@ -438,7 +438,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vuoi spostare gli elementi selezionati nel Cestino?\n\nNami non ha ancora ricevuto l’autorizzazione a controllare il Finder tramite “Automazione”. Senza questa autorizzazione, Nami deve usare un’API di macOS che non conserva la posizione originale degli elementi.\n\nDi conseguenza, quando fai clic con il tasto destro su questi elementi nel Cestino, nel menu non compare l’opzione “Ripristina”."
+            "value" : "Vuoi spostare gli elementi selezionati nel Cestino?\n\nNami non ha ancora l'autorizzazione 'Automazione' per controllare il Finder. Senza questa autorizzazione, Nami deve usare un'API di macOS che non conserva la posizione originale degli elementi.\n\nDi conseguenza, nel Cestino il menu del tasto destro su questi elementi non conterrà 'Ripristina'."
           }
         }
       }
@@ -455,7 +455,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sei sicuro di voler eliminare definitivamente questi file? Questa azione non può essere annullata."
+            "value" : "Vuoi davvero eliminare definitivamente questi file? L'eliminazione non si può annullare."
           }
         }
       }
@@ -506,7 +506,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disposizione canali"
+            "value" : "Disposizione dei canali"
           }
         }
       }
@@ -557,7 +557,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nome codec"
+            "value" : "Nome del codec"
           }
         }
       }
@@ -727,7 +727,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spessore bordo"
+            "value" : "Spessore del bordo"
           }
         }
       }
@@ -778,7 +778,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annulla filtro"
+            "value" : "Rimuovi filtro"
           }
         }
       }
@@ -795,7 +795,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non è possibile copiare un file/cartella su se stesso o nella sua sottodirectory"
+            "value" : "Non puoi copiare un elemento in sé stesso o in una sua sottocartella."
           }
         }
       }
@@ -812,7 +812,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossibile spostare un file/cartella in se stesso o nella sua sottodirectory."
+            "value" : "Non puoi spostare un elemento in sé stesso o in una sua sottocartella."
           }
         }
       }
@@ -829,7 +829,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non è possibile sostituire l’elemento di origine o una cartella che lo contiene."
+            "value" : "Non puoi sostituire l'elemento di origine né una cartella che lo contiene."
           }
         }
       }
@@ -863,7 +863,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spaziatura tra celle"
+            "value" : "Spazio tra le celle"
           }
         }
       }
@@ -948,7 +948,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cancella tutti i filtri"
+            "value" : "Rimuovi tutti i filtri"
           }
         }
       }
@@ -982,7 +982,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiudi (Doppio clic)"
+            "value" : "Chiudi (doppio clic)"
           }
         }
       }
@@ -1152,7 +1152,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copia nella cartella \"Download\""
+            "value" : "Copia nella cartella 'Download'"
           }
         }
       }
@@ -1169,7 +1169,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raggio angolare"
+            "value" : "Raggio degli angoli"
           }
         }
       }
@@ -1203,7 +1203,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filtro corrente"
+            "value" : "Filtro attuale"
           }
         }
       }
@@ -1220,7 +1220,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stile di Layout Personalizzato"
+            "value" : "Stile di layout personalizzato"
           }
         }
       }
@@ -1237,7 +1237,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stile di layout personalizzato..."
+            "value" : "Stile di layout personalizzato…"
           }
         }
       }
@@ -1254,7 +1254,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rapporto zoom personalizzato..."
+            "value" : "Livello di zoom personalizzato…"
           }
         }
       }
@@ -1271,7 +1271,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passaggio zoom personalizzato..."
+            "value" : "Passo di zoom personalizzato…"
           }
         }
       }
@@ -1305,7 +1305,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data aggiunta"
+            "value" : "Data di aggiunta"
           }
         }
       }
@@ -1356,7 +1356,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dimensione predefinita della miniatura"
+            "value" : "Dimensione predefinita delle miniature"
           }
         }
       }
@@ -1407,7 +1407,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La directory non esiste"
+            "value" : "La cartella non esiste"
           }
         }
       }
@@ -1424,7 +1424,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disabilita riproduzione automatica"
+            "value" : "Disattiva la riproduzione automatica"
           }
         }
       }
@@ -1441,7 +1441,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disabilita scorrimento automatico"
+            "value" : "Disattiva lo scorrimento automatico"
           }
         }
       }
@@ -1560,7 +1560,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "(Vuoto)"
+            "value" : "(Nessun elemento)"
           }
         }
       }
@@ -1577,7 +1577,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abilita riproduzione automatica"
+            "value" : "Attiva la riproduzione automatica"
           }
         }
       }
@@ -1594,7 +1594,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abilita Scorrimento Automatico"
+            "value" : "Attiva lo scorrimento automatico"
           }
         }
       }
@@ -1611,7 +1611,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abilita HDR"
+            "value" : "Attiva HDR"
           }
         }
       }
@@ -1628,7 +1628,24 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abilita modalità ricorsiva"
+            "value" : "Attiva la modalità ricorsiva"
+          }
+        }
+      }
+    },
+    "English or macOS Language" : {
+      "comment" : "View menu: switches between English and the language of macOS",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English or macOS Language"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inglese o lingua di macOS"
           }
         }
       }
@@ -1662,7 +1679,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entra a schermo intero"
+            "value" : "Attiva modalità a tutto schermo"
           }
         }
       }
@@ -1713,7 +1730,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pareggia i riquadri"
+            "value" : "Uniforma i riquadri"
           }
         }
       }
@@ -1832,7 +1849,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modello Fotocamera"
+            "value" : "Modello della fotocamera"
           }
         }
       }
@@ -1934,7 +1951,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ora di aggiunta del file"
+            "value" : "Data di aggiunta del file"
           }
         }
       }
@@ -1951,7 +1968,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Orario di creazione del file"
+            "value" : "Data di creazione del file"
           }
         }
       }
@@ -1968,7 +1985,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ora di Modifica del File"
+            "value" : "Data di modifica del file"
           }
         }
       }
@@ -2019,7 +2036,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spento"
+            "value" : "Non scattato"
           }
         }
       }
@@ -2036,7 +2053,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acceso"
+            "value" : "Scattato"
           }
         }
       }
@@ -2087,7 +2104,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lunghezza focale (35mm)"
+            "value" : "Lunghezza focale (35 mm)"
           }
         }
       }
@@ -2172,7 +2189,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modello obiettivo"
+            "value" : "Modello dell'obiettivo"
           }
         }
       }
@@ -2257,7 +2274,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ora e data TIFF"
+            "value" : "Data e ora TIFF"
           }
         }
       }
@@ -2291,7 +2308,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esci dalla modalità a schermo intero"
+            "value" : "Disattiva modalità a tutto schermo"
           }
         }
       }
@@ -2325,7 +2342,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossibile impostare questa app come predefinita per alcuni tipi di file:\n"
+            "value" : "Non è stato possibile rendere Nami l'app predefinita per alcuni tipi di file:\n"
           }
         }
       }
@@ -2376,7 +2393,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Informazioni file"
+            "value" : "Informazioni sul file"
           }
         }
       }
@@ -2410,7 +2427,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I file rinominati in batch per numero di sequenza confliggono con file esistenti, ad esempio, i nuovi nomi dei file sono a_1.jpg, a_2.jpg, a_3.jpg... ma c'è già un file chiamato a_2.jpg. Il numero di sequenza dovrebbe essere incrementato automaticamente per continuare?"
+            "value" : "Un nome di questa serie è già in uso. Per esempio, se i nuovi nomi sono a_1.jpg, a_2.jpg e a_3.jpg ma a_2.jpg esiste già, Nami può saltare quel numero. Vuoi continuare con il primo numero libero?"
           }
         }
       }
@@ -2495,7 +2512,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dimensione carattere nome file"
+            "value" : "Dimensione del nome dei file"
           }
         }
       }
@@ -2580,7 +2597,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alias Finder"
+            "value" : "Alias del Finder"
           }
         }
       }
@@ -2614,7 +2631,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fai doppio clic sul pulsante sinistro per chiudere.\nImmagine: tieni premuto il pulsante destro o sinistro e scorri la rotellina per ingrandire o ridurre.\nVideo: tieni premuto il pulsante destro del mouse e trascina per regolare il progresso della riproduzione."
+            "value" : "Fai doppio clic con il tasto sinistro per chiudere.\nImmagine: tieni premuto il tasto destro o sinistro e scorri la rotella per ingrandire o ridurre.\nVideo: tieni premuto il tasto destro del mouse e trascina per spostarti nella riproduzione."
           }
         }
       }
@@ -2699,7 +2716,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Segui la cartella corrente"
+            "value" : "Segui la cartella attuale"
           }
         }
       }
@@ -2716,7 +2733,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- Con “Preferire l'uso delle miniature incorporate”, il programma dà la precedenza alle miniature incorporate nei dati EXIF delle immagini. Di solito hanno una risoluzione inferiore, ma consentono di leggere solo l’intestazione del file. Questo può velocizzare notevolmente il caricamento delle immagini da un’unità di rete. Nella maggior parte delle immagini online, i dati EXIF sono stati rimossi per ridurre le dimensioni del file. In questo caso il programma passa a “Generare miniature standard”.\n\n- \"Generare miniature standard\" si riferisce alla creazione di miniature di qualità media con una dimensione di 512×512. In questo caso, è necessario scaricare l'intero contenuto del file. (Poiché le miniature incorporate nelle immagini RAW di solito hanno una risoluzione più alta, le loro miniature incorporate sono ancora preferite in questa modalità.)\n\n- \"Generare miniature ad alta definizione\" comporta il rendering preciso dell'immagine nell'area della miniatura, ed è consigliabile abilitare questa opzione quando la dimensione della miniatura è maggiore del valore predefinito. A questo punto, l'immagine ri-renderizzata può consumare più memoria.\n\nInoltre, le miniature non vengono generate per le cartelle su unità esterne per impostazione predefinita. Si prega di andare su \"Impostazioni\" -> \"Avanzate\" per modificare le opzioni pertinenti."
+            "value" : "- 'Preferisci le miniature incorporate': Nami usa per prime le miniature incorporate nei dati EXIF delle immagini. Hanno di solito una risoluzione più bassa, ma basta leggere l'inizio del file, e su un'unità di rete il caricamento è molto più veloce. Molte immagini scaricate da Internet non hanno i dati EXIF, tolti per alleggerire il file: per queste Nami genera miniature standard.\n\n- 'Genera sempre miniature standard': Nami crea miniature di qualità media, di 512×512 pixel, e per farlo scarica il file per intero. I file RAW incorporano di solito miniature a risoluzione più alta, e anche in questa modalità Nami usa quelle.\n\n- 'Genera sempre miniature HD': Nami disegna l'immagine alla misura esatta della miniatura. Conviene attivarla quando le miniature sono più grandi della dimensione predefinita, ma usa più memoria.\n\nDi serie, Nami non genera le miniature per le cartelle su unità esterne: puoi cambiarlo in Impostazioni, scheda Avanzate."
           }
         }
       }
@@ -2818,7 +2835,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vista griglia"
+            "value" : "Vista a griglia"
           }
         }
       }
@@ -2835,7 +2852,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esiste già un file con il nome \"%@\" nella cartella di destinazione"
+            "value" : "Nella cartella di destinazione esiste già un file chiamato '%@'."
           }
         }
       }
@@ -2869,7 +2886,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alcuni file o cartelle selezionati hanno lo stesso nome. Vuoi rinominarli automaticamente?\n\nAd esempio, tre file chiamati abc.jpg provenienti da cartelle diverse potrebbero chiamarsi abc.jpg, abc_2.jpg e abc_3.jpg nella cartella di destinazione. Se un nome è già in uso, verrà usato il numero successivo disponibile.\n\nPrima di continuare, verifica che il formato dei nomi sia quello desiderato."
+            "value" : "Alcuni elementi selezionati hanno lo stesso nome. Vuoi rinominarli automaticamente?\n\nPer esempio, tre file abc.jpg di cartelle diverse possono diventare abc.jpg, abc_2.jpg e abc_3.jpg nella cartella di destinazione. Se un nome è già in uso, Nami passa al primo numero libero.\n\nPrima di continuare, controlla lo schema dei nomi."
           }
         }
       }
@@ -2903,7 +2920,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sei già all’ultimo elemento"
+            "value" : "Sei già all'ultimo elemento"
           }
         }
       }
@@ -3056,7 +3073,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si prega di inserire il nome del file:"
+            "value" : "Inserisci il nome del file:"
           }
         }
       }
@@ -3073,7 +3090,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Percorso corrente non valido"
+            "value" : "Percorso attuale non valido"
           }
         }
       }
@@ -3090,7 +3107,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Input non valido, inserisci un numero positivo"
+            "value" : "Valore non valido: inserisci un numero positivo"
           }
         }
       }
@@ -3124,7 +3141,24 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visualizzazione giustificata"
+            "value" : "Vista giustificata"
+          }
+        }
+      }
+    },
+    "Language: English" : {
+      "comment" : "Notice: Nami is in English now",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language: English"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lingua: inglese"
           }
         }
       }
@@ -3141,7 +3175,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scopri di più..."
+            "value" : "Scopri di più…"
           }
         }
       }
@@ -3175,7 +3209,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Regolazione dello spazio tra le righe"
+            "value" : "Spazio tra le righe"
           }
         }
       }
@@ -3226,7 +3260,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blocca il ribaltamento orizzontale"
+            "value" : "Blocca riflessione"
           }
         }
       }
@@ -3260,7 +3294,24 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blocca Zoom"
+            "value" : "Blocca zoom"
+          }
+        }
+      }
+    },
+    "macOS language (%@)" : {
+      "comment" : "Notice: Nami follows the language of macOS again; %@ is the name of that language, written in that language",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS language (%@)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lingua di macOS (%@)"
           }
         }
       }
@@ -3413,7 +3464,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Capovolgi orizzontalmente"
+            "value" : "Rifletti in orizzontale"
           }
         }
       }
@@ -3566,7 +3617,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sposta nella cartella \"Download\""
+            "value" : "Sposta nella cartella 'Download'"
           }
         }
       }
@@ -3634,7 +3685,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nuova Cartella"
+            "value" : "Nuova cartella"
           }
         }
       }
@@ -3702,7 +3753,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crea nuovo file di testo"
+            "value" : "Nuovo file di testo"
           }
         }
       }
@@ -3821,7 +3872,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visualizzazione non a griglia"
+            "value" : "Vista non a griglia"
           }
         }
       }
@@ -3940,7 +3991,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo le immagini possono essere modificate"
+            "value" : "Puoi modificare solo le immagini"
           }
         }
       }
@@ -3974,7 +4025,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri in Finder"
+            "value" : "Apri nel Finder"
           }
         }
       }
@@ -4025,7 +4076,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri nel terminale"
+            "value" : "Apri nel Terminale"
           }
         }
       }
@@ -4093,7 +4144,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registri delle operazioni"
+            "value" : "Registro delle operazioni"
           }
         }
       }
@@ -4110,7 +4161,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registro delle operazioni di eliminazione, modifica del nome, spostamento e incollaggio dei file. Al momento non ci sono operazioni da mostrare."
+            "value" : "Il registro elenca le operazioni sui file: eliminazioni, cambi di nome, spostamenti e incolla. Per ora è vuoto."
           }
         }
       }
@@ -4195,7 +4246,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sposta l’immagine con lo scorrimento dopo lo zoom"
+            "value" : "Sposta l'immagine con lo scorrimento dopo lo zoom"
           }
         }
       }
@@ -4212,7 +4263,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il comportamento predefinito della rotella del mouse o dello scorrimento del touchpad è di cambiare immagini. Quando questa funzione è abilitata, dopo l'ingrandimento dell'immagine, il comportamento di scorrimento cambia in spostamento. Questo è generalmente utilizzato per visualizzare lunghe schermate o fumetti."
+            "value" : "Di serie, la rotella del mouse e lo scorrimento sul trackpad cambiano immagine. Con questa opzione attiva, quando l'immagine è ingrandita lo scorrimento la sposta: serve per guardare schermate lunghe o fumetti."
           }
         }
       }
@@ -4297,7 +4348,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fissa finestra"
+            "value" : "Mantieni in primo piano"
           }
         }
       }
@@ -4314,7 +4365,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantieni la finestra in primo piano"
+            "value" : "Finestra sempre in primo piano"
           }
         }
       }
@@ -4365,7 +4416,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modalità di Navigazione Portatile"
+            "value" : "Modalità portatile"
           }
         }
       }
@@ -4382,7 +4433,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modalità Portatile: Disattivata"
+            "value" : "Modalità portatile disattivata"
           }
         }
       }
@@ -4399,7 +4450,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modalità Portatile: Attivata"
+            "value" : "Modalità portatile attivata"
           }
         }
       }
@@ -4416,7 +4467,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In Modalità Portatile:\n - Quando apri un’immagine, la finestra si ridimensiona automaticamente in base alle dimensioni dell’immagine e alle impostazioni di zoom correnti.\n - Quando chiudi l’immagine, la larghezza e l’altezza della finestra vengono calcolate separatamente in base a percentuali predefinite della larghezza e dell’altezza disponibili sullo schermo."
+            "value" : "In modalità portatile:\n - quando apri un'immagine, la finestra prende la misura dell'immagine con lo zoom attuale;\n - quando chiudi l'immagine, la finestra occupa una percentuale prefissata della larghezza utile dello schermo e un'altra dell'altezza."
           }
         }
       }
@@ -4433,7 +4484,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preferire l'uso delle miniature incorporate"
+            "value" : "Preferisci le miniature incorporate"
           }
         }
       }
@@ -4450,7 +4501,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cartella Precedente"
+            "value" : "Cartella precedente"
           }
         }
       }
@@ -4489,6 +4540,23 @@
         }
       }
     },
+    "Print size at %d DPI" : {
+      "comment" : "Status bar under the large image: tooltip of the print size in centimeters; %d is the resolution read from the file, 72 when it has none",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print size at %d DPI"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misura di stampa a %d DPI"
+          }
+        }
+      }
+    },
     "qrcode-recog-fail" : {
       "comment" : "未能识别到二维码",
       "localizations" : {
@@ -4518,7 +4586,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Risultato Riconoscimento Codice QR"
+            "value" : "Contenuto del codice QR"
           }
         }
       }
@@ -4569,7 +4637,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Informazioni sulla valutazione XMP**\nUna valutazione XMP è un metodo universale di punteggio delle immagini che utilizza da 1 a 5 stelle per indicare la priorità dell'immagine, scritto nel campo xmp:Rating dei metadati.\nÈ un metadato standard del settore, non un formato proprietario di Nami, e può essere riconosciuto da molte applicazioni software che supportano XMP.\n\n**Cos'è XMP**\nXMP (Extensible Metadata Platform) può essere inteso come una \"scheda informativa scritta nell'immagine\", comunemente usata per memorizzare informazioni estensibili come valutazioni, parole chiave e copyright.\nA differenza di EXIF, che registra principalmente i parametri di scatto della fotocamera (come velocità dell'otturatore, apertura e ISO), XMP si orienta più verso informazioni descrittive modificabili; in termini di struttura del file, entrambi si trovano nell'area dei metadati dell'immagine ma appartengono a diversi sistemi di denominazione dei dati/blocchi di dati (possono coesistere).\n\n**Informazioni sul formato RAW e sui file Sidecar XMP**\nPer formati comuni come JPEG e PNG, i dati XMP possono essere incorporati in modo sicuro direttamente nel file originale. Tuttavia, per le foto in formato RAW generate da fotocamere digitali, al fine di proteggere i dati dell'immagine originale da modifiche, la pratica standard del settore è di solito non alterare il file RAW originale. Invece, le informazioni XMP contenenti la valutazione vengono salvate nella stessa cartella in un file indipendente con lo stesso nome dell'immagine ma con estensione .xmp. Questo è noto come file Sidecar.\nNei flussi di lavoro di fotografia professionale, oltre a valutazioni e tag, i file Sidecar sono più comunemente usati per registrare la gradazione del colore non distruttiva e i parametri di modifica applicati alle foto RAW (come esposizione, bilanciamento del bianco e registri di ritaglio in software come Lightroom), nonché informazioni estese come copyright e parole chiave.\nLa versione attuale di Nami non supporta ancora la lettura o la scrittura di file Sidecar .xmp indipendenti.\n\n**Significato di Nessuna valutazione**\nQuando selezioni \"Nessuna valutazione\", Nami cancellerà il campo xmp:Rating (anziché scrivere 0).\nCiò indica che l'immagine attualmente non ha una valutazione impostata.\n\n**Note (Importante)**\nImpostare o cancellare una valutazione equivale a un'operazione di scrittura del file.\nDopo la scrittura, la data di modifica del file verrà solitamente aggiornata e la dimensione del file potrebbe anche cambiare leggermente a causa della riscrittura dei metadati.\nSe ti affidi ai tempi di modifica per sincronizzazione, backup o ordinamento, si consiglia di essere consapevoli di questo impatto prima di eseguire valutazioni in blocco."
+            "value" : "**La valutazione XMP**\nLa valutazione XMP è un sistema universale per dare a un'immagine da 1 a 5 stelle e segnarne la priorità, ed è scritta nel campo xmp:Rating dei metadati.\nÈ un metadato standard, non un formato di Nami, e la riconoscono molte app che supportano XMP.\n\n**Che cos'è XMP**\nXMP (Extensible Metadata Platform) è una specie di scheda scritta dentro l'immagine, che conserva informazioni come valutazioni, parole chiave e copyright.\nEXIF registra soprattutto i parametri di scatto della fotocamera (es. tempo di esposizione, apertura, ISO); XMP contiene piuttosto descrizioni modificabili. Tutti e due si trovano nell'area dei metadati dell'immagine, ma in blocchi diversi, e possono convivere.\n\n**File RAW e file sidecar XMP**\nNei formati comuni come JPEG e PNG, i dati XMP si scrivono senza rischi dentro il file originale. Per le foto RAW delle fotocamere digitali, invece, la prassi è non toccare il file originale e salvare le informazioni XMP, valutazione compresa, in un file a parte nella stessa cartella, con lo stesso nome dell'immagine ed estensione .xmp: il file sidecar.\nNella fotografia professionale i file sidecar conservano, oltre a valutazioni e tag, soprattutto le correzioni non distruttive applicate ai RAW (es. esposizione, bilanciamento del bianco e ritaglio in app come Lightroom), e anche copyright e parole chiave.\nPer ora Nami non legge e non scrive i file sidecar .xmp.\n\n**Nessuna valutazione**\nCon 'Nessuna valutazione' Nami cancella il campo xmp:Rating, invece di scriverci 0: l'immagine resta senza valutazione.\n\n**⚠️ Importante**\nImpostare o cancellare una valutazione riscrive il file.\nDi solito la data di modifica del file si aggiorna, e anche la dimensione può cambiare di poco, perché i metadati sono riscritti.\nSe usi la data di modifica per sincronizzare, fare backup o ordinare, tienine conto prima di valutare molti file insieme."
           }
         }
       }
@@ -4586,7 +4654,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa la miniatura Exif incorporata nei file RAW"
+            "value" : "Usa la miniatura EXIF incorporata nei file RAW"
           }
         }
       }
@@ -4603,7 +4671,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando questa opzione è abilitata, utilizzare la miniatura Exif incorporata invece di renderizzare il RAW originale.\n\nI file RAW vengono solitamente forniti con miniature Exif di alta qualità per l'interfaccia di anteprima della fotocamera, che sono immagini non originali corrette e elaborate dal programma incorporato della fotocamera. Utilizzando queste miniature, il programma può accelerare significativamente i tempi di caricamento."
+            "value" : "Con questa opzione attiva, Nami mostra la miniatura EXIF incorporata al posto del RAW originale.\n\nI file RAW contengono di solito una miniatura EXIF di alta qualità, quella che la fotocamera usa per l'anteprima: non è l'immagine originale, ma una versione già corretta ed elaborata dalla fotocamera. Usandola, il caricamento è molto più veloce."
           }
         }
       }
@@ -4620,7 +4688,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Istruzioni..."
+            "value" : "Istruzioni…"
           }
         }
       }
@@ -4637,7 +4705,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riconosci Testo"
+            "value" : "Riconosci testo"
           }
         }
       }
@@ -4688,7 +4756,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modalità Ricorsiva"
+            "value" : "Modalità ricorsiva"
           }
         }
       }
@@ -4705,7 +4773,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando è attiva la “Modalità Ricorsiva”, l’area delle miniature mostra tutti i file della cartella e delle relative sottocartelle. Se selezioni “Includi cartelle”, vengono visualizzate anche le sottocartelle stesse.\n\nLa scansione di alcune directory di sistema o unità di rete potrebbe causare rallentamenti nel programma.\n\nInoltre, in questa modalità, l'applicazione non controllerà le modifiche al file system, quindi in caso di modifiche esterne (come modifiche o eliminazioni), aggiorna manualmente. Per le modifiche all'interno dell'applicazione, al fine di garantire la continuità operativa, l'aggiornamento automatico non avverrà se ci sono troppe immagini nella vista; aggiorna manualmente."
+            "value" : "Con la 'Modalità ricorsiva' attiva, l'area delle miniature mostra tutti i file della cartella e delle sue sottocartelle. Attivando 'Includi cartelle', compaiono anche le sottocartelle stesse.\n\nLa scansione di alcune cartelle di sistema o di unità di rete può rallentare Nami.\n\nIn questa modalità Nami non segue le modifiche fatte da altre app (es. file modificati o eliminati). Con troppe immagini nella vista, per non interrompere il lavoro, non aggiorna la vista nemmeno dopo le modifiche fatte al suo interno. In questi casi aggiorna a mano."
           }
         }
       }
@@ -4722,7 +4790,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In modalità ricorsiva, l'azione per trovare la cartella successiva/precedente non può essere eseguita"
+            "value" : "In modalità ricorsiva non puoi passare alla cartella successiva o precedente."
           }
         }
       }
@@ -4841,7 +4909,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ricorda posizione: disabilitato"
+            "value" : "Ricorda posizione: disattivato"
           }
         }
       }
@@ -4858,7 +4926,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ricorda posizione: abilitato"
+            "value" : "Ricorda posizione: attivato"
           }
         }
       }
@@ -4943,7 +5011,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un file con questo nome esiste già. Si prega di scegliere un nome diverso."
+            "value" : "Esiste già un file con questo nome. Scegli un altro nome."
           }
         }
       }
@@ -4960,7 +5028,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esegui rendering RAW originale"
+            "value" : "Mostra il RAW originale"
           }
         }
       }
@@ -5062,7 +5130,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruota di %d°"
+            "value" : "Rotazione di %d°"
           }
         }
       }
@@ -5147,7 +5215,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scansiona e aggiorna l’indice avanzato"
+            "value" : "Scansiona e aggiorna l'indice avanzato"
           }
         }
       }
@@ -5164,7 +5232,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scansione completa"
+            "value" : "Scansione completata"
           }
         }
       }
@@ -5266,7 +5334,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Filtra contenuto**\nIl pulsante “Applica filtro” filtra i contenuti della directory corrente, visualizzando solo gli elementi che corrispondono ai criteri di ricerca. Per ripristinare la visualizzazione originale, cancella i criteri di ricerca e fai clic nuovamente su questo pulsante, oppure fai clic sull'icona di ricerca nella barra degli strumenti.\n\n**Cerca nelle sottocartelle**\nPer cercare file nelle sottodirectory, abilita prima la “Modalità Ricorsiva”.\n\n**Cosa sono le espressioni regolari?**\nLe espressioni regolari (regex) sono modelli utilizzati per abbinare combinazioni di caratteri all'interno delle stringhe. Sono uno strumento potente per l'elaborazione del testo ampiamente utilizzato per attività come la ricerca, la sostituzione e l'analisi del testo.\nAd esempio:\n^2024 può abbinare file che iniziano con '2024';\n.*modified\\.[^.]+$ può abbinare file che terminano con 'modified' (indipendentemente dall'estensione);\n.*\\.jpg$ può abbinare file con l'estensione '.jpg'.\n\n**Ricerca avanzata**\nIn “Modalità Ricorsiva”, puoi inoltre utilizzare l'opzione “Usa il percorso completo” e combinarla con espressioni regolari per eseguire ricerche avanzate.\nAd esempio, dato un percorso file completo come:\n/Users/Alice/Pictures/20220101/mypick/001.jpg\npuoi utilizzare l'espressione regolare:\n^.*\\/[^\\/]*pick[^\\/]*\\/[^\\/]+$\nper abbinare tutti i file i cui nomi delle directory padre contengono “pick”. Per modelli regex più complessi, puoi utilizzare modelli di linguaggio di grandi dimensioni per assisterti nella loro scrittura."
+            "value" : "**Filtra il contenuto**\nIl pulsante 'Applica filtro' mostra solo gli elementi della cartella attuale che corrispondono ai criteri di ricerca. Per tornare alla vista completa, cancella i criteri e fai di nuovo clic sul pulsante, oppure fai clic sull'icona della ricerca nella barra degli strumenti.\n\n**Cerca nelle sottocartelle**\nPer cercare anche nelle sottocartelle, attiva prima la 'Modalità ricorsiva'.\n\n**Che cosa sono le espressioni regolari?**\nLe espressioni regolari (regex) sono schemi che trovano combinazioni di caratteri in un testo, e servono per cercare, sostituire e analizzare il testo.\nPer esempio:\n^2024 trova i file che cominciano con '2024';\n.*modified\\.[^.]+$ trova i file che finiscono con 'modified', qualunque sia l'estensione;\n.*\\.jpg$ trova i file con estensione '.jpg'.\n\n**Ricerca avanzata**\nIn 'Modalità ricorsiva' puoi anche usare l'opzione 'Usa il percorso completo' insieme alle espressioni regolari.\nPer esempio, con un percorso come:\n/Users/Alice/Pictures/20220101/mypick/001.jpg\nl'espressione regolare:\n^.*\\/[^\\/]*pick[^\\/]*\\/[^\\/]+$\ntrova tutti i file la cui cartella superiore contiene 'pick' nel nome. Per espressioni più complesse puoi farti aiutare da un assistente di intelligenza artificiale."
           }
         }
       }
@@ -5300,7 +5368,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riproduzione Sequenziale"
+            "value" : "Riproduzione sequenziale"
           }
         }
       }
@@ -5317,7 +5385,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riproduzione sequenziale: disabilitata"
+            "value" : "Riproduzione sequenziale: disattivata"
           }
         }
       }
@@ -5334,7 +5402,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riproduzione sequenziale: abilitata"
+            "value" : "Riproduzione sequenziale: attivata"
           }
         }
       }
@@ -5385,7 +5453,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impostazioni..."
+            "value" : "Impostazioni…"
           }
         }
       }
@@ -5402,7 +5470,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Condividi..."
+            "value" : "Condividi…"
           }
         }
       }
@@ -5487,7 +5555,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra Exif"
+            "value" : "Mostra i dati EXIF"
           }
         }
       }
@@ -5776,7 +5844,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ordina per informazioni EXIF"
+            "value" : "Ordina per dati EXIF"
           }
         }
       }
@@ -5793,7 +5861,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ordina Cartelle Prima"
+            "value" : "Ordina prima le cartelle"
           }
         }
       }
@@ -5827,7 +5895,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ordina usando il percorso completo in modalità raccolta"
+            "value" : "Ordina per percorso completo in modalità raccolta"
           }
         }
       }
@@ -5844,7 +5912,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data aggiunta"
+            "value" : "Data di aggiunta"
           }
         }
       }
@@ -5861,7 +5929,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data aggiunta (Discendente)"
+            "value" : "Data di aggiunta (decrescente)"
           }
         }
       }
@@ -5895,7 +5963,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data di creazione (Discendente)"
+            "value" : "Data di creazione (decrescente)"
           }
         }
       }
@@ -5912,7 +5980,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ordinare in base alle informazioni Exif richiede la lettura degli header di tutti i file, il che potrebbe comportare una velocità di caricamento lenta. Ad esempio, la velocità di lettura di riferimento per le informazioni sui file video è di circa 10 file al secondo.\n\nLa directory corrente contiene %d immagini o video, con un tempo di caricamento massimo stimato di %d secondi. Sei sicuro di voler continuare?"
+            "value" : "Per ordinare per dati EXIF, Nami deve leggere l'inizio di tutti i file, e il caricamento può essere lento: le informazioni dei file video, per esempio, si leggono a circa 10 file al secondo.\n\nLa cartella attuale contiene %d immagini o video: il caricamento può durare fino a %d secondi. Vuoi continuare?"
           }
         }
       }
@@ -5929,7 +5997,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'ordinamento per informazioni Exif richiede la lettura delle intestazioni di tutti i file, il che potrebbe comportare velocità di caricamento lente. Ad esempio, la velocità di riferimento per la lettura su un'unità di rete SMB è circa 10 file al secondo.\n\nLa directory corrente si trova su un'unità esterna e contiene %d immagini o video, con un tempo massimo di caricamento stimato di %d secondi. Sei sicuro di voler continuare?"
+            "value" : "Per ordinare per dati EXIF, Nami deve leggere l'inizio di tutti i file, e il caricamento può essere lento: su un'unità di rete SMB, per esempio, si leggono circa 10 file al secondo.\n\nLa cartella attuale è su un'unità esterna e contiene %d immagini o video: il caricamento può durare fino a %d secondi. Vuoi continuare?"
           }
         }
       }
@@ -5946,7 +6014,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data Exif"
+            "value" : "Data EXIF"
           }
         }
       }
@@ -5963,7 +6031,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data Exif (Discendente)"
+            "value" : "Data EXIF (decrescente)"
           }
         }
       }
@@ -5980,7 +6048,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Numero di pixel Exif"
+            "value" : "Numero di pixel EXIF"
           }
         }
       }
@@ -5997,7 +6065,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Numero di pixel Exif (Discendente)"
+            "value" : "Numero di pixel EXIF (decrescente)"
           }
         }
       }
@@ -6031,7 +6099,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tipo di file (Discendente)"
+            "value" : "Tipo di file (decrescente)"
           }
         }
       }
@@ -6065,7 +6133,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data Exif"
+            "value" : "Data EXIF"
           }
         }
       }
@@ -6082,7 +6150,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixel Exif"
+            "value" : "Numero di pixel"
           }
         }
       }
@@ -6218,7 +6286,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data di modifica (Discendente)"
+            "value" : "Data di modifica (decrescente)"
           }
         }
       }
@@ -6252,7 +6320,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nome file (Discendente)"
+            "value" : "Nome file (decrescente)"
           }
         }
       }
@@ -6303,7 +6371,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valutazione XMP (Discendente)"
+            "value" : "Valutazione XMP (decrescente)"
           }
         }
       }
@@ -6320,7 +6388,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\"Ordinamento per percorso completo in modalità raccolta\" significa che, in modalità ricorsiva o quando si lavora con raccolte di tag, se due file hanno i seguenti percorsi relativi alla directory corrente:\n./AAA/2.jpg\n./BBB/1.jpg\nallora 2.jpg verrà prima quando ordinato per percorso completo, mentre 1.jpg verrà prima quando ordinato per nome file.\n\nQuando si ordina per informazioni Exif, l'intestazione di ciascun file deve essere letta, il che può comportare velocità di caricamento più lente. Ad esempio, su un'unità di rete SMB o con file video, la velocità di lettura tipica è di circa 10 file al secondo."
+            "value" : "'Ordina per percorso completo in modalità raccolta' vuol dire che, in modalità ricorsiva o nelle raccolte di tag, se due file hanno questi percorsi rispetto alla cartella attuale:\n./AAA/2.jpg\n./BBB/1.jpg\nordinando per percorso completo viene prima 2.jpg, ordinando per nome file viene prima 1.jpg.\n\nPer ordinare per dati EXIF, Nami deve leggere l'inizio di ogni file, e il caricamento può rallentare: su un'unità di rete SMB o con i file video si leggono circa 10 file al secondo."
           }
         }
       }
@@ -6354,7 +6422,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dimensione file (Discendente)"
+            "value" : "Dimensione file (decrescente)"
           }
         }
       }
@@ -6388,7 +6456,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tag del Finder (Discendente)"
+            "value" : "Tag del Finder (decrescente)"
           }
         }
       }
@@ -6490,7 +6558,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ferma"
+            "value" : "Interrompi"
           }
         }
       }
@@ -6507,7 +6575,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Successo"
+            "value" : "Fatto"
           }
         }
       }
@@ -6558,7 +6626,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra le immagini a dimensioni reali di default"
+            "value" : "Apri le immagini alle dimensioni reali"
           }
         }
       }
@@ -6575,7 +6643,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modalità scura"
+            "value" : "Tema scuro"
           }
         }
       }
@@ -6592,7 +6660,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adatta le immagini alla finestra di default"
+            "value" : "Apri le immagini adattate alla finestra"
           }
         }
       }
@@ -6609,7 +6677,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modalità chiara"
+            "value" : "Tema chiaro"
           }
         }
       }
@@ -6626,7 +6694,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa l’aspetto di sistema"
+            "value" : "Tema di macOS"
           }
         }
       }
@@ -6711,7 +6779,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questa app è ora l'app predefinita per tutti i tipi di file specificati"
+            "value" : "Ora Nami è l'app predefinita per tutti i tipi di file indicati."
           }
         }
       }
@@ -6762,7 +6830,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dimensione della miniatura"
+            "value" : "Dimensione delle miniature"
           }
         }
       }
@@ -6813,7 +6881,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non tenere più la finestra in primo piano"
+            "value" : "Finestra non più in primo piano"
           }
         }
       }
@@ -6898,7 +6966,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utilizza il percorso completo nel titolo della finestra"
+            "value" : "Usa il percorso completo nel titolo della finestra"
           }
         }
       }
@@ -7017,7 +7085,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nell'interfaccia del lettore, premere il pulsante sinistro del mouse mette in pausa la riproduzione, mentre trascinando con il tasto destro si regola il progresso della riproduzione video. I tasti freccia sinistra e destra della tastiera permettono di avanzare veloce e riavvolgere, e tenendo premuto il tasto Cmd è possibile navigare fotogramma per fotogramma.\n\nmacOS supporta nativamente formati video come \"mp4\", \"mov\", \"m2ts\", \"ts\", \"mpeg\", \"mpg\", \"m4v\" e \"vob\". Altri formati richiedono ancora un lettore esterno per la riproduzione.\n\nPer i video codificati in HEVC, il decoder integrato di macOS riconosce solo i tag codec hvc1 e non riconosce i tag hev1. È possibile utilizzare FFmpeg per eseguire una conversione senza perdita di qualità: ffmpeg -i input.mp4 -c copy -movflags +faststart -tag:v hvc1 output.mp4\n\nPremi Cmd+Shift+V per attivare “Riproduci automaticamente i video visibili”. Nella vista miniature, i video visibili vengono riprodotti in ciclo continuo. Per uscire da questa modalità, premi di nuovo la stessa combinazione di tasti o cambia cartella."
+            "value" : "Nel lettore, un clic con il tasto sinistro mette in pausa, e trascinando con il tasto destro ti sposti nella riproduzione. Le frecce sinistra e destra della tastiera mandano indietro e avanti; tenendo premuto Cmd si va un fotogramma alla volta.\n\nmacOS riproduce da sé alcuni formati video (es. mp4, mov, m2ts, ts, mpeg, mpg, m4v, vob): per gli altri serve un lettore esterno.\n\nPer i video HEVC, il decodificatore di macOS riconosce solo il tag hvc1, non hev1. Con FFmpeg puoi convertirli senza perdita di qualità: ffmpeg -i input.mp4 -c copy -movflags +faststart -tag:v hvc1 output.mp4\n\nPremi Cmd+Shift+V per 'Riproduci automaticamente i video visibili': nella vista delle miniature, i video visibili si ripetono di continuo. Per uscire, premi di nuovo la scorciatoia o cambia cartella."
           }
         }
       }
@@ -7085,7 +7153,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nome codec"
+            "value" : "Nome del codec"
           }
         }
       }
@@ -7119,7 +7187,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ora di creazione"
+            "value" : "Data di creazione"
           }
         }
       }
@@ -7170,7 +7238,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nome formato"
+            "value" : "Nome del formato"
           }
         }
       }
@@ -7238,7 +7306,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formato pixel"
+            "value" : "Formato dei pixel"
           }
         }
       }
@@ -7323,7 +7391,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visualizza"
+            "value" : "Vista"
           }
         }
       }
@@ -7358,6 +7426,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vista a cascata"
+          }
+        }
+      }
+    },
+    "Width × height (aspect ratio)" : {
+      "comment" : "Status bar under the large image: tooltip of the dimensions of a video or of an image without color depth",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Width × height (aspect ratio)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larghezza × altezza (proporzioni)"
+          }
+        }
+      }
+    },
+    "Width × height × bits per pixel (aspect ratio)" : {
+      "comment" : "Status bar under the large image: tooltip of the image dimensions, such as 6000×4000×24 (1.50)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Width × height × bits per pixel (aspect ratio)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larghezza × altezza × bit per pixel (proporzioni)"
           }
         }
       }
@@ -7425,7 +7527,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stai per aprire %d finestre contemporaneamente. Sei sicuro di voler continuare?"
+            "value" : "Vuoi aprire %d finestre insieme?"
           }
         }
       }
@@ -7464,6 +7566,23 @@
         }
       }
     },
+    "Zoom level" : {
+      "comment" : "Status bar under the large image: tooltip of the zoom slider",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom level"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingrandimento"
+          }
+        }
+      }
+    },
     "Zoom Out" : {
       "comment" : "缩小",
       "localizations" : {
@@ -7476,7 +7595,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rimpicciolisci"
+            "value" : "Riduci"
           }
         }
       }

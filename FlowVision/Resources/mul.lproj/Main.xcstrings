@@ -86,7 +86,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aumenta"
+            "value" : "Alza"
           }
         }
       }
@@ -212,7 +212,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entra a schermo intero"
+            "value" : "Attiva modalità a tutto schermo"
           }
         }
       }
@@ -338,7 +338,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adatta la finestra alla dimensione reale dell'immagine"
+            "value" : "Adatta la finestra alle dimensioni reali dell'immagine"
           }
         }
       }
@@ -410,7 +410,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copia/Incolla intelligente"
+            "value" : "Copia/incolla intelligente"
           }
         }
       }
@@ -428,7 +428,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adatta finestra alla dimensione attuale dell'immagine"
+            "value" : "Adatta la finestra alle dimensioni attuali dell'immagine"
           }
         }
       }
@@ -482,7 +482,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantieni la finestra attuale in primo piano"
+            "value" : "Mantieni la finestra in primo piano"
           }
         }
       }
@@ -572,7 +572,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carattere"
+            "value" : "Font"
           }
         }
       }
@@ -680,7 +680,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modalità scura"
+            "value" : "Tema scuro"
           }
         }
       }
@@ -698,7 +698,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preferenze…"
+            "value" : "Impostazioni…"
           }
         }
       }
@@ -716,7 +716,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa Selezione per Trova"
+            "value" : "Usa selezione per trovare"
           }
         }
       }
@@ -842,7 +842,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adatta le immagini alla finestra di default"
+            "value" : "Apri le immagini adattate alla finestra"
           }
         }
       }
@@ -932,7 +932,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ortografia e Grammatica"
+            "value" : "Ortografia e grammatica"
           }
         }
       }
@@ -986,7 +986,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stile di layout personalizzato..."
+            "value" : "Stile di layout personalizzato…"
           }
         }
       }
@@ -1004,7 +1004,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nuova Cartella"
+            "value" : "Nuova cartella"
           }
         }
       }
@@ -1256,7 +1256,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pareggia i riquadri"
+            "value" : "Uniforma i riquadri"
           }
         }
       }
@@ -1326,7 +1326,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa la miniatura Exif incorporata nei file RAW"
+            "value" : "Usa la miniatura EXIF incorporata nei file RAW"
           }
         }
       }
@@ -1380,7 +1380,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carattere"
+            "value" : "Font"
           }
         }
       }
@@ -1452,7 +1452,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visualizza"
+            "value" : "Vista"
           }
         }
       }
@@ -1542,7 +1542,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visualizza"
+            "value" : "Vista"
           }
         }
       }
@@ -1560,7 +1560,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Controlla Documento Ora"
+            "value" : "Controlla il documento adesso"
           }
         }
       }
@@ -1632,7 +1632,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa l’aspetto di sistema"
+            "value" : "Tema di macOS"
           }
         }
       }
@@ -1686,7 +1686,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modalità chiara"
+            "value" : "Tema chiaro"
           }
         }
       }
@@ -1830,7 +1830,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blocca il ribaltamento orizzontale"
+            "value" : "Blocca riflessione"
           }
         }
       }
@@ -1848,7 +1848,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ripristina salvato"
+            "value" : "Ripristina la versione salvata"
           }
         }
       }
@@ -1866,7 +1866,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra tutto"
+            "value" : "Mostra tutte"
           }
         }
       }
@@ -1920,7 +1920,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sposta l’immagine con lo scorrimento dopo lo zoom"
+            "value" : "Sposta l'immagine con lo scorrimento dopo lo zoom"
           }
         }
       }
@@ -1974,7 +1974,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Porta Tutto in Primo Piano"
+            "value" : "Porta tutto in primo piano"
           }
         }
       }
@@ -2064,7 +2064,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registri delle operazioni"
+            "value" : "Registro delle operazioni"
           }
         }
       }
@@ -2082,7 +2082,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avvisa"
+            "value" : "Avviso"
           }
         }
       }
@@ -2154,7 +2154,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Istruzioni..."
+            "value" : "Istruzioni…"
           }
         }
       }
@@ -2280,7 +2280,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riduci a icona"
+            "value" : "Contrai"
           }
         }
       }
@@ -2298,7 +2298,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interrompi Voce"
+            "value" : "Interrompi riproduzione"
           }
         }
       }
@@ -2388,7 +2388,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra le immagini a dimensioni reali di default"
+            "value" : "Apri le immagini alle dimensioni reali"
           }
         }
       }
@@ -2406,7 +2406,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra Font"
+            "value" : "Mostra font"
           }
         }
       }
@@ -2424,7 +2424,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trova Successivo"
+            "value" : "Trova successivo"
           }
         }
       }
@@ -2442,7 +2442,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zoom"
+            "value" : "Ridimensiona"
           }
         }
       }
@@ -2514,7 +2514,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visualizzazione giustificata"
+            "value" : "Vista giustificata"
           }
         }
       }
@@ -2568,7 +2568,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blocca Zoom"
+            "value" : "Blocca zoom"
           }
         }
       }
@@ -2658,7 +2658,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vista griglia"
+            "value" : "Vista a griglia"
           }
         }
       }
@@ -2910,7 +2910,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nascondi altri"
+            "value" : "Nascondi altre"
           }
         }
       }
@@ -2928,7 +2928,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Centrato"
+            "value" : "Centra"
           }
         }
       }
@@ -3000,7 +3000,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maiuscolo"
+            "value" : "Trasforma in maiuscolo"
           }
         }
       }
@@ -3108,7 +3108,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Incolla con stile corrispondente"
+            "value" : "Incolla e adegua lo stile"
           }
         }
       }
@@ -3198,7 +3198,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa tutto"
+            "value" : "Usa tutte"
           }
         }
       }
@@ -3306,7 +3306,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inizia a parlare"
+            "value" : "Avvia riproduzione"
           }
         }
       }
@@ -3360,7 +3360,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Istruzioni..."
+            "value" : "Istruzioni…"
           }
         }
       }
@@ -3378,7 +3378,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vai alla cartella..."
+            "value" : "Vai alla cartella…"
           }
         }
       }
@@ -3396,7 +3396,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riapri l’ultima scheda chiusa"
+            "value" : "Riapri l'ultima scheda chiusa"
           }
         }
       }

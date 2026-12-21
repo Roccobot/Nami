@@ -14,7 +14,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suggerimento:"
+            "value" : "Suggerimenti:"
           }
         }
       }
@@ -32,7 +32,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pagina principale"
+            "value" : "Cartella iniziale"
           }
         }
       }
@@ -68,7 +68,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seleziona cartella..."
+            "value" : "Scegli la cartella…"
           }
         }
       }
@@ -86,7 +86,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esci dall'applicazione quando chiudi l'ultima finestra"
+            "value" : "Esci da Nami quando chiudi l'ultima finestra"
           }
         }
       }
@@ -140,7 +140,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ultima cartella"
+            "value" : "Ultima cartella aperta"
           }
         }
       }
@@ -158,7 +158,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pagina principale"
+            "value" : "Cartella iniziale"
           }
         }
       }
@@ -176,7 +176,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fare clic sul pulsante per impostare questa applicazione come programma predefinito per i formati di immagine comuni. Per altri formati di immagine come PSD e RAW, associarli manualmente."
+            "value" : "Il pulsante rende Nami l'app predefinita per i formati di immagine più comuni. Gli altri formati (es. PSD, RAW) vanno associati a mano."
           }
         }
       }
@@ -212,7 +212,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imposta come applicazione predefinita"
+            "value" : "Imposta come app predefinita"
           }
         }
       }
@@ -248,7 +248,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riavvia l'applicazione affinché le modifiche abbiano effetto"
+            "value" : "Riavvia Nami per applicare le modifiche."
           }
         }
       }
@@ -284,7 +284,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando questa opzione è abilitata, la barra multi-tab non può essere utilizzata.\nRiavvia l'applicazione affinché le modifiche abbiano effetto."
+            "value" : "Con questa opzione attiva, la barra delle schede non è disponibile.\nRiavvia Nami per applicare le modifiche."
           }
         }
       }
@@ -302,7 +302,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra descrizione al passaggio del mouse"
+            "value" : "Mostra i suggerimenti al passaggio del mouse"
           }
         }
       }
@@ -356,7 +356,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comportamento di apertura:"
+            "value" : "Comportamento all'apertura:"
           }
         }
       }
@@ -392,7 +392,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri Impostazioni Permessi"
+            "value" : "Apri Privacy e sicurezza"
           }
         }
       }
@@ -410,7 +410,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nascondi automaticamente il cursore a schermo intero"
+            "value" : "Nascondi automaticamente il cursore a tutto schermo"
           }
         }
       }
@@ -428,7 +428,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "È necessario il permesso \"File e cartelle\" per aprire directory e file.\nSenza l’autorizzazione \"Automazione\", la posizione originale non viene salvata e nel Cestino non compare l’opzione \"Ripristina\"."
+            "value" : "L'autorizzazione 'File e cartelle' serve ad aprire cartelle e file.\nL'autorizzazione 'Automazione' permette a Nami di ricordare da dove vengono gli elementi spostati nel Cestino: senza, per quegli elementi non compare 'Ripristina'."
           }
         }
       }

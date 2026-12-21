@@ -32,7 +32,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poiché macOS Spotlight non può indicizzare dischi esterni, unità di rete o il contenuto delle directory escluse nelle impostazioni di \"Privacy di ricerca\", questa app introduce una funzione di indicizzazione avanzata: quando esplori una cartella all'interno dell'app, registra i tag associati ai file all'interno di quella cartella.\n\nSuccessivamente, quando selezioni il tag corrispondente nell'albero delle directory, l'app integrerà i risultati di ricerca del sistema visualizzando i file pertinenti."
+            "value" : "Spotlight di macOS non indicizza le unità esterne, le unità di rete e le cartelle escluse in 'Privacy di ricerca'. Per questo Nami ha un indice avanzato: quando apri una cartella in Nami, registra i tag dei file che contiene.\n\nPoi, quando scegli quel tag nell'albero delle cartelle, Nami aggiunge quei file ai risultati di ricerca del sistema."
           }
         }
       }
@@ -50,7 +50,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abilita indice avanzato"
+            "value" : "Attiva l'indice avanzato"
           }
         }
       }
@@ -104,7 +104,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’app usa i tag standard di macOS. Assicurati che i nomi e i colori dei tag nell’app corrispondano esattamente a quelli del Finder. In caso contrario, i colori potrebbero non coincidere quando visualizzi o scrivi i tag."
+            "value" : "Nami usa i tag standard di macOS. Assicurati che i nomi e i colori dei tag in Nami corrispondano esattamente a quelli del Finder: altrimenti i colori potrebbero non coincidere quando mostri o scrivi i tag."
           }
         }
       }
