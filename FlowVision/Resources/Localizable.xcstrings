@@ -3588,6 +3588,23 @@
         }
       }
     },
+    "Name Mangler isn't responding" : {
+      "comment" : "Notice: Name Mangler did not take the selected items for renaming",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name Mangler isn't responding"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name Mangler non risponde"
+          }
+        }
+      }
+    },
     "New" : {
       "comment" : "新建",
       "localizations" : {
@@ -4961,6 +4978,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sostituisci"
+          }
+        }
+      }
+    },
+    "Requires Name Mangler, which isn't installed." : {
+      "comment" : "Actions settings: note under the Name Mangler checkbox when Name Mangler is missing",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requires Name Mangler, which isn't installed."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serve Name Mangler, che non è installato."
           }
         }
       }
@@ -6886,6 +6920,23 @@
         }
       }
     },
+    "Use Name Mangler to rename" : {
+      "comment" : "Actions settings: checkbox; with more than one item selected, Rename hands the items to Name Mangler",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Name Mangler to rename"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa Name Mangler per rinominare"
+          }
+        }
+      }
+    },
     "Video" : {
       "comment" : "视频",
       "localizations" : {
@@ -7324,6 +7375,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Titolo della finestra"
+          }
+        }
+      }
+    },
+    "With more than one item selected, 'Rename' opens them in Name Mangler." : {
+      "comment" : "Actions settings: note under the Name Mangler checkbox",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With more than one item selected, 'Rename' opens them in Name Mangler."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con più elementi selezionati, 'Rinomina' li apre in Name Mangler."
           }
         }
       }
