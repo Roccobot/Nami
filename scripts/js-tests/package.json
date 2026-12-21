@@ -1,0 +1,6 @@
+{
+  "name": "nami-feedback-page-tests",
+  "private": true,
+  "description": "WebKit check of the feedback document's lines (feedback-lines.js)",
+  "devDependencies": { "playwright-core": "1.64.0" }
+}

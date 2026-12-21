@@ -3,7 +3,7 @@
 # The checks live in the hub, roccobot.github.io/.memo/scripts/githook.py: this file only
 # finds the hub (this repo, or a clone next to it) and hands over, under its own name.
 # Enabled once per clone with: git config core.hooksPath .githooks
-# The same file is both .githooks/pre-commit and .githooks/commit-msg.
+# pre-commit is the same file, with a check of the DF before the rules.
 top=$(git rev-parse --show-toplevel) || exit 0
 for d in "$top" "$top"/../*; do
   name=$(basename "$d" | tr '[:upper:]' '[:lower:]')

@@ -6,3 +6,8 @@ LocalDev.xcconfig
 
 # Release builds (scripts/release.sh)
 build/
+
+# The feedback document's tools (cloud/feedback, scripts/js-tests): installed dependencies and caches.
+node_modules/
+__pycache__/
+.wrangler/

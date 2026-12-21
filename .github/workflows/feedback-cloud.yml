@@ -1,0 +1,128 @@
+name: Feedback cloud
+# Deployed by hand only (Torchio, 2026-12-15): the DF is published from the Mac with
+# scripts/feedback-publish.sh, which runs the checks of the `check` job and deploys with the Mac's
+# Wrangler, as Aomidori and AIV do. This run stays for what needs the GitHub and Supabase keys: the
+# preflights, the temporary candidate of release-check.mjs, a secret to add or change.
+on:
+  workflow_dispatch:
+  # The repository is public, so its Actions minutes are free: the check runs on pull requests.
+  # The deploy runs only by hand on main.
+  pull_request:
+    paths: ['cloud/feedback/**', 'publish/**', 'docs/Feedback.md', 'docs/Labels-approved.json', 'scripts/hub.py', 'scripts/feedback-cloud-check.py', 'scripts/feedback-release-check.py', 'scripts/feedback-check.py', 'scripts/feedback-interactive-check.py', 'scripts/feedback-build.py', 'scripts/feedback-page.html.in', 'scripts/feedback_profiles.py', 'scripts/feedback-read*.mjs', '.github/workflows/feedback-cloud.yml']
+permissions:
+  contents: read
+# A deploy is never cancelled: a newer run waits for the one in progress.
+concurrency:
+  group: feedback-cloud-deploy
+  cancel-in-progress: false
+jobs:
+  check:
+    # A broken DF stops here, and the page online stays at the previous version.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # browser.py lives in the hub since Attrezzi (2026-11-07): the checks of the DFs find it in
+      # .roccobot-hub (scripts/hub.py). A change to it in the hub does not start this run.
+      - name: Prendi gli script comuni dell'hub
+        uses: actions/checkout@v7
+        with:
+          repository: Roccobot/roccobot.github.io
+          path: .roccobot-hub
+          sparse-checkout: .memo/scripts
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: cloud/feedback/package-lock.json
+      - name: Prepara gli strumenti bloccati dal lockfile
+        run: npm ci --prefix cloud/feedback
+      - name: Verifica accesso e archivio privato
+        run: |
+          node cloud/feedback/worker-test.mjs
+          node cloud/feedback/supabase-sql-test.mjs
+          node cloud/feedback/supabase-test.mjs
+          node cloud/feedback/feedback-transfer-test.mjs
+          node scripts/feedback-read-test.mjs
+      - name: Prepara il browser di prova
+        run: |
+          python3 -m venv /tmp/nami-cloud-tests
+          /tmp/nami-cloud-tests/bin/pip install playwright==1.65.2
+          /tmp/nami-cloud-tests/bin/python -m playwright install --with-deps chromium
+      - name: Verifica due dispositivi sul Worker locale con Supabase e PostgreSQL
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          node cloud/feedback/supabase-test-server.mjs 8790 > /tmp/nami-feedback-postgres.log 2>&1 &
+          postgres_pid=$!
+          cloud/feedback/node_modules/.bin/wrangler dev --config cloud/feedback/wrangler.toml --local --port 8787 --var OWNER_ID:0 --var SUPABASE_URL:http://127.0.0.1:8790 --var SUPABASE_SECRET_KEY:development-supabase-test-key --var GITHUB_CLIENT_ID:local-test-id --var GITHUB_CLIENT_SECRET:local-test-secret --var SESSION_SECRET:development-test-secret > /tmp/nami-feedback-local.log 2>&1 &
+          feedback_pid=$!
+          trap 'kill "$feedback_pid" "$postgres_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8790/storage/v1/bucket/nami-feedback -H 'apikey: development-supabase-test-key' > /dev/null && curl --fail --silent http://127.0.0.1:8787/feedback-cloud-config.js > /dev/null; then break; fi
+            sleep 1
+          done
+          /tmp/nami-cloud-tests/bin/python scripts/feedback-cloud-check.py
+          FEEDBACK_RELEASE_SESSION=development-test-secret /tmp/nami-cloud-tests/bin/python scripts/feedback-release-check.py http://127.0.0.1:8787/feedback
+      # Since 6.29 (H33 of the 6.25 review) the check of the page is part of the gate of its
+      # deploy: before, it ran only when whoever published remembered step 4 of the guide.
+      # The generator checks the page against its sources too: a page not rebuilt, or an Italian
+      # text without its label, stops the deploy (since 6.30, with the labels of 6.26-6.30).
+      - name: Verifica che la pagina sia quella delle fonti
+        run: python3 scripts/feedback-build.py --check
+      - name: Verifica la pagina del DF
+        run: /tmp/nami-cloud-tests/bin/python scripts/feedback-check.py publish/feedback.html
+  # ⚠️ Since 6.29 only the default branch goes to production: 'Run workflow' lets anyone pick a
+  # branch, and the job hands that branch the real secrets.
+  deploy:
+    needs: check
+    # A failed check does not deploy.
+    if: ${{ !cancelled() && needs.check.result == 'success' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'workflow_dispatch' || (vars.CLOUDFLARE_ACCOUNT_ID != '' && vars.FEEDBACK_GITHUB_CLIENT_ID != '')) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: cloud/feedback/package-lock.json
+      - name: Prendi gli script comuni dell'hub
+        uses: actions/checkout@v7
+        with:
+          repository: Roccobot/roccobot.github.io
+          path: .roccobot-hub
+          sparse-checkout: .memo/scripts
+          persist-credentials: false
+      - run: npm ci --prefix cloud/feedback
+      # The full Chromium, as in the check job: browser.py looks for that one, not the headless shell.
+      - name: Prepara Chromium per la verifica del candidato
+        run: |
+          python3 -m venv /tmp/nami-release-tests
+          /tmp/nami-release-tests/bin/pip install playwright==1.65.2
+          /tmp/nami-release-tests/bin/python -m playwright install --with-deps chromium
+      - name: Verifica il candidato e pubblica il servizio privato
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          FEEDBACK_GITHUB_CLIENT_ID: ${{ vars.FEEDBACK_GITHUB_CLIENT_ID }}
+          FEEDBACK_GITHUB_CLIENT_SECRET: ${{ secrets.FEEDBACK_GITHUB_CLIENT_SECRET }}
+          FEEDBACK_SUPABASE_SECRET_KEY: ${{ secrets.FEEDBACK_SUPABASE_SECRET_KEY }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          for field in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID FEEDBACK_GITHUB_CLIENT_ID FEEDBACK_GITHUB_CLIENT_SECRET FEEDBACK_SUPABASE_SECRET_KEY; do
+            if [ -z "${!field}" ]; then echo "::error title=Configurazione incompleta::Configura il campo riservato o la variabile $field nelle impostazioni del repository."; exit 1; fi
+          done
+          node cloud/feedback/github-preflight.mjs
+          node cloud/feedback/supabase-preflight.mjs
+          node cloud/feedback/supabase-usage.mjs
+          node cloud/feedback/release-check.mjs /tmp/nami-release-tests/bin/python
+          cloud/feedback/node_modules/.bin/wrangler deploy --config cloud/feedback/wrangler.toml
+          cloud/feedback/node_modules/.bin/wrangler secret list --config cloud/feedback/wrangler.toml --format json > /tmp/nami-feedback-secret-names.json
+          node cloud/feedback/deploy-secrets.mjs /tmp/nami-feedback-secret-names.json | cloud/feedback/node_modules/.bin/wrangler secret bulk --config cloud/feedback/wrangler.toml
+          feedback_url=$(node cloud/feedback/deploy-check.mjs)
+          echo "Documento cloud pubblicato: $feedback_url" >> "$GITHUB_STEP_SUMMARY"
