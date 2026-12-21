@@ -15,8 +15,8 @@ enum WindowOpeningSettings {
     static let multipleFilesKey = "openMultipleFilesAs"
     static let newWindowSizeKey = "newWindowSize"
 
-    /// From this many windows on, Multiple windows asks before opening them.
-    static let windowCountToConfirm = 10
+    /// From this many tabs on, Multiple tabs asks before opening them.
+    static let countToConfirm = 10
 
     /// What happens when several files are opened together.
     enum MultipleFiles: String, CaseIterable {
@@ -24,8 +24,8 @@ enum WindowOpeningSettings {
         case folder
         /// The first file opens, and the arrows browse only the files opened together
         case selection
-        /// Each file opens in a window of its own
-        case windows
+        /// Each file opens in a tab of its own, in the window used last
+        case tabs
     }
 
     /// The frame of a window opened with New Window.

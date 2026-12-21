@@ -6,7 +6,8 @@
 //  Open Recent): the file goes to a new tab of the window used last, or replaces the file on
 //  show, by the setting 'Create tabs on the fly'. Several files opened together follow 'When
 //  opening multiple files'. A new window opens only with File > New Window (Command-N) or the
-//  same item of the Dock menu, at the size of the 'New window' setting.
+//  same item of the Dock menu, at the size of the 'New window' setting, and where windows have
+//  no tabs (toolbar hidden automatically).
 //
 
 import Cocoa
@@ -123,8 +124,8 @@ extension AppDelegate {
             return true
         }
         let mode = WindowOpeningSettings.multipleFiles
-        if mode == .windows {
-            openInNewWindows(items)
+        if mode == .tabs {
+            openInNewTabs(items)
             return true
         }
         let files = items.filter { !$0.isDirectory }
@@ -234,19 +235,53 @@ extension AppDelegate {
             .map(\.0)
     }
 
-    /// 'Multiple windows': each item in a window of its own, cascading; from 10 windows on, a
-    /// question first, and canceling opens nothing.
-    func openInNewWindows(_ items: [OpenedItem]) {
-        if items.count >= WindowOpeningSettings.windowCountToConfirm {
+    /// 'Multiple tabs': each item in a tab of its own, in order, in the tab group of the window
+    /// used last; from 10 tabs on, a question first, and canceling opens nothing. Without
+    /// windows, the first item opens one. Where windows have no tabs (toolbar hidden
+    /// automatically), each item opens in a window of its own, cascading.
+    func openInNewTabs(_ items: [OpenedItem]) {
+        var anchor = LastUsedWindow.shared.windowController?.window
+        let hasTabs = anchor?.tabbingMode != .disallowed
+        if items.count >= WindowOpeningSettings.countToConfirm {
             NSApp.activate(ignoringOtherApps: true)
-            let confirmed = showConfirmation(
-                title: String(format: NSLocalizedString("Open %d windows?", comment: "Question before opening several files, each in a window of its own; %d is the number of windows (10 or more)"), items.count),
-                message: "",
-                confirmButtonText: NSLocalizedString("Open", comment: "打开"))
+            let title = hasTabs
+                ? String(format: NSLocalizedString("Open %d tabs?", comment: "Question before opening several files, each in a tab of its own; %d is the number of tabs (10 or more)"), items.count)
+                : String(format: NSLocalizedString("You are about to open %d windows at once. Are you sure you want to continue?", comment: "您即将一次性打开 %d 个窗口，确定要继续吗？"), items.count)
+            let confirmed = showConfirmation(title: title, message: "",
+                                             confirmButtonText: NSLocalizedString("Open", comment: "打开"))
             guard confirmed else { return }
         }
+        if let window = anchor, window.isMiniaturized {
+            window.deminiaturize(nil)
+        }
+        guard hasTabs else {
+            openInCascadingWindows(items, from: anchor?.frame)
+            return
+        }
+        var lastTab: NSWindow?
+        for item in items {
+            guard let controller = createNewWindow(item.path, useCreateWindowShowDelay: true, isLaunchFromFile: !item.isDirectory),
+                  let window = controller.window else { continue }
+            if let group = anchor {
+                // The size of the tab group from the start, so the large image fits the window
+                window.setFrame(group.frame, display: false)
+                (lastTab ?? group).addTabbedWindow(window, ordered: .above)
+            } else {
+                controller.showWindow(self)
+                anchor = window
+            }
+            lastTab = window
+            if !item.isDirectory {
+                openImageInTargetWindow(item.path, windowController: controller)
+            }
+        }
+        lastTab?.makeKeyAndOrderFront(nil)
+    }
+
+    /// Each item in a window of its own, cascading from `frame`.
+    private func openInCascadingWindows(_ items: [OpenedItem], from frame: NSRect?) {
         var cascadePoint = NSPoint.zero
-        if let frame = LastUsedWindow.shared.windowController?.window?.frame {
+        if let frame {
             cascadePoint = NSPoint(x: frame.minX + 22, y: frame.maxY - 22)
         }
         for item in items {
@@ -272,8 +307,8 @@ extension ViewController {
         guard urls.count > 1, let appDelegate = NSApplication.shared.delegate as? AppDelegate else { return false }
         let items = urls.map { OpenedItem(url: $0, isDirectory: $0.hasDirectoryPath) }
         switch WindowOpeningSettings.multipleFiles {
-        case .windows:
-            appDelegate.openInNewWindows(items)
+        case .tabs:
+            appDelegate.openInNewTabs(items)
         case .folder, .selection:
             let files = items.filter { !$0.isDirectory && $0.isMedia }
             guard !files.isEmpty else { return false }

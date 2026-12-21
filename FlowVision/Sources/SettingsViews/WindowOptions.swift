@@ -44,7 +44,7 @@ extension GeneralSettingsViewController {
         let multipleFiles = popUp(
             items: [(NSLocalizedString("Folder", comment: "文件夹"), WindowOpeningSettings.MultipleFiles.folder.rawValue),
                     (NSLocalizedString("Selection", comment: "General settings, When opening multiple files: the first file opens, and the arrows browse only the files opened together"), WindowOpeningSettings.MultipleFiles.selection.rawValue),
-                    (NSLocalizedString("Multiple windows", comment: "General settings, When opening multiple files: each file opens in a window of its own"), WindowOpeningSettings.MultipleFiles.windows.rawValue)],
+                    (NSLocalizedString("Multiple tabs", comment: "General settings, When opening multiple files: each file opens in a tab of its own, in the window used last"), WindowOpeningSettings.MultipleFiles.tabs.rawValue)],
             selected: WindowOpeningSettings.multipleFiles.rawValue,
             action: #selector(multipleFilesChanged(_:)))
         grid.insertRow(at: index + 3, with: [NSGridCell.emptyContentView,

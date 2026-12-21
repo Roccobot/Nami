@@ -69,6 +69,23 @@
         }
       }
     },
+    "%d%% of the screen, centered" : {
+      "comment" : "General settings, New window: the window takes this share (70) of the width and height of the screen, in the middle",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d%% of the screen, centered"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d%% dello schermo, centrata"
+          }
+        }
+      }
+    },
     "(Multiselect)" : {
       "comment" : "(多选)",
       "localizations" : {
@@ -1327,6 +1344,23 @@
         }
       }
     },
+    "Create tabs on the fly" : {
+      "comment" : "General settings: checkbox; a file opened from the Finder, the Dock or Open... goes to a new tab of the window used last",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create tabs on the fly"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea schede al volo"
+          }
+        }
+      }
+    },
     "Creation Date" : {
       "comment" : "创建日期",
       "localizations" : {
@@ -1663,6 +1697,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vuoi sostituirlo con il file che stai incollando?"
+          }
+        }
+      }
+    },
+    "Each file you open from the Finder, the Dock or with 'Open…' goes to a new tab. When this is off, the file replaces the one in the active tab." : {
+      "comment" : "General settings: note under the checkbox Create tabs on the fly",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each file you open from the Finder, the Dock or with 'Open…' goes to a new tab. When this is off, the file replaces the one in the active tab."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni file aperto dal Finder, dal Dock o con 'Apri…' va in una scheda nuova. Se la disattivi, sostituisce quello della scheda attiva."
           }
         }
       }
@@ -3724,6 +3775,23 @@
         }
       }
     },
+    "Maximized" : {
+      "comment" : "General settings, New window: the window fills the screen without going full screen",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximized"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Massimizzata"
+          }
+        }
+      }
+    },
     "Maximum Number of Panes Reached" : {
       "comment" : "已达到窗格数量上限",
       "localizations" : {
@@ -3962,6 +4030,23 @@
         }
       }
     },
+    "Multiple tabs" : {
+      "comment" : "General settings, When opening multiple files: each file opens in a tab of its own, in the window used last",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multiple tabs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più schede"
+          }
+        }
+      }
+    },
     "Name" : {
       "comment" : "名称",
       "localizations" : {
@@ -4094,6 +4179,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nuovo file di testo"
+          }
+        }
+      }
+    },
+    "New Window" : {
+      "comment" : "File menu and Dock menu: opens a new window",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Window"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova finestra"
+          }
+        }
+      }
+    },
+    "New window:" : {
+      "comment" : "General settings: pop-up menu; the size of a window opened with New Window",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New window:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova finestra:"
           }
         }
       }
@@ -4349,6 +4468,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apri"
+          }
+        }
+      }
+    },
+    "Open %d tabs?" : {
+      "comment" : "Question before opening several files, each in a tab of its own; %d is the number of tabs (10 or more)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %d tabs?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuoi aprire %d schede insieme?"
           }
         }
       }
@@ -5726,6 +5862,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cerca..."
+          }
+        }
+      }
+    },
+    "Selection" : {
+      "comment" : "General settings, When opening multiple files: the first file opens, and the arrows browse only the files opened together",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selection"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selezione"
           }
         }
       }
@@ -7855,6 +8008,23 @@
         }
       }
     },
+    "When opening multiple files:" : {
+      "comment" : "General settings: pop-up menu; what happens when several files are opened together",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When opening multiple files:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando apri più file insieme:"
+          }
+        }
+      }
+    },
     "Width × height (aspect ratio)" : {
       "comment" : "Status bar under the large image: tooltip of the dimensions of a video or of an image without color depth",
       "localizations" : {
@@ -7902,6 +8072,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Titolo della finestra"
+          }
+        }
+      }
+    },
+    "Windows:" : {
+      "comment" : "General settings: label of the window settings",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windows:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finestre:"
           }
         }
       }
