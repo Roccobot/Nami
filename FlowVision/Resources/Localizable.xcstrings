@@ -1,6 +1,74 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%d bit/channel" : {
+      "comment" : "Color mode: bits per channel, such as 8 bit/channel",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d bit/channel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d bit/canale"
+          }
+        }
+      }
+    },
+    "%d bits" : {
+      "comment" : "Encoding: bits per sample, more than one",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d bits"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d bit"
+          }
+        }
+      }
+    },
+    "%d colors" : {
+      "comment" : "Indexed color mode: colors in the palette, more than one",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d colors"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d colori"
+          }
+        }
+      }
+    },
+    "%d m a.s.l." : {
+      "comment" : "Information panel: altitude in meters above sea level",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d m a.s.l."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d m s.l.m."
+          }
+        }
+      }
+    },
     "(Multiselect)" : {
       "comment" : "(多选)",
       "localizations" : {
@@ -31,6 +99,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%d elementi selezionati"
+          }
+        }
+      }
+    },
+    "1 color" : {
+      "comment" : "Indexed color mode: a palette with a single color",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 color"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 colore"
           }
         }
       }
@@ -290,6 +375,23 @@
         }
       }
     },
+    "Altitude" : {
+      "comment" : "Information panel row: GPS altitude",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altitude"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altitudine"
+          }
+        }
+      }
+    },
     "Always Generate HD Thumbnails" : {
       "comment" : "总是生成高清缩略图",
       "localizations" : {
@@ -456,6 +558,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vuoi davvero eliminare definitivamente questi file? L'eliminazione non si può annullare."
+          }
+        }
+      }
+    },
+    "Audio codec" : {
+      "comment" : "Information panel row: codec of the audio track (AAC, Opus...)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio codec"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codifica audio"
           }
         }
       }
@@ -1038,6 +1157,23 @@
         }
       }
     },
+    "Color mode" : {
+      "comment" : "Information panel row: how the image stores its colors (RGB, CMYK...)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color mode"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metodo colore"
+          }
+        }
+      }
+    },
     "Container" : {
       "comment" : "容器",
       "localizations" : {
@@ -1068,6 +1204,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continua"
+          }
+        }
+      }
+    },
+    "Coordinates" : {
+      "comment" : "Information panel row: GPS latitude and longitude",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coordinates"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coordinate"
           }
         }
       }
@@ -1340,6 +1493,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data di modifica"
+          }
+        }
+      }
+    },
+    "Date taken" : {
+      "comment" : "Information panel row: when the photo was taken",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date taken"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data di scatto"
           }
         }
       }
@@ -1629,6 +1799,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attiva la modalità ricorsiva"
+          }
+        }
+      }
+    },
+    "Encoding" : {
+      "comment" : "Information panel row: how a JPEG or PNG is encoded",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encoding"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codifica"
           }
         }
       }
@@ -2398,6 +2585,23 @@
         }
       }
     },
+    "File name copied" : {
+      "comment" : "Notice after clicking the file name in the information panel",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File name copied"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome del file copiato"
+          }
+        }
+      }
+    },
     "File Path" : {
       "comment" : "文件路径",
       "localizations" : {
@@ -2721,6 +2925,57 @@
         }
       }
     },
+    "Format" : {
+      "comment" : "Information panel row: file format, such as JPEG or MP4",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formato"
+          }
+        }
+      }
+    },
+    "Frame" : {
+      "comment" : "Information panel row: width x height of a video frame",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frame"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotogramma"
+          }
+        }
+      }
+    },
+    "Frames" : {
+      "comment" : "Information panel row: number of frames of an animated image",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frames"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotogrammi"
+          }
+        }
+      }
+    },
     "gen-thumb-info" : {
       "comment" : "对于高清缩略图的说明...",
       "localizations" : {
@@ -2819,6 +3074,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GPS"
+          }
+        }
+      }
+    },
+    "Grayscale" : {
+      "comment" : "Color mode name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grayscale"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scala di grigio"
           }
         }
       }
@@ -3027,6 +3299,23 @@
         }
       }
     },
+    "Indexed color" : {
+      "comment" : "Color mode name: an image with a palette",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indexed color"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colore indicizzato"
+          }
+        }
+      }
+    },
     "Info" : {
       "comment" : "说明",
       "localizations" : {
@@ -3040,6 +3329,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Info"
+          }
+        }
+      }
+    },
+    "Information" : {
+      "comment" : "Title of the panel with the information of an image or video",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Information"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informazioni"
           }
         }
       }
@@ -3074,6 +3380,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inserisci il nome del file:"
+          }
+        }
+      }
+    },
+    "interlaced" : {
+      "comment" : "Encoding of an interlaced PNG",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "interlaced"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "interlacciato"
           }
         }
       }
@@ -3159,6 +3482,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lingua: inglese"
+          }
+        }
+      }
+    },
+    "Last modified" : {
+      "comment" : "Information panel row: when the file was last modified",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last modified"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultima modifica"
           }
         }
       }
@@ -4370,6 +4710,23 @@
         }
       }
     },
+    "Pixels" : {
+      "comment" : "Information panel row: width x height of an image, and megapixels",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixels"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixel"
+          }
+        }
+      }
+    },
     "Playback Speed" : {
       "comment" : "播放速度",
       "localizations" : {
@@ -4553,6 +4910,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Misura di stampa a %d DPI"
+          }
+        }
+      }
+    },
+    "progressive" : {
+      "comment" : "Encoding of a progressive JPEG",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "progressive"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "progressivo"
           }
         }
       }
@@ -5471,6 +5845,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Condividi…"
+          }
+        }
+      }
+    },
+    "Shot" : {
+      "comment" : "Information panel row: focal length, exposure time and ISO of a photo",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shot"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scatto"
           }
         }
       }
@@ -7005,6 +7396,23 @@
         }
       }
     },
+    "Value copied" : {
+      "comment" : "Notice after clicking a value in the information panel",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Value copied"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valore copiato"
+          }
+        }
+      }
+    },
     "Video" : {
       "comment" : "视频",
       "localizations" : {
@@ -7018,6 +7426,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Video"
+          }
+        }
+      }
+    },
+    "Video codec" : {
+      "comment" : "Information panel row: codec of the video track (H.264, H.265...)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video codec"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codifica video"
           }
         }
       }
@@ -7494,6 +7919,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Con più elementi selezionati, 'Rinomina' li apre in Name Mangler."
+          }
+        }
+      }
+    },
+    "with transparency" : {
+      "comment" : "Color mode: the image has transparent pixels",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "with transparency"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "con trasparenza"
           }
         }
       }
