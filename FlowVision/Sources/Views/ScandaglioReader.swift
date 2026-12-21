@@ -232,13 +232,9 @@ enum ScandaglioReader {
         return mpx >= 0.1 ? "\(w) x \(h)\n\(neat(mpx)) Mpx" : "\(w) x \(h)"
     }
 
-    /// Multiples of 1024 with a dot in every language, as AIV writes every file size.
+    /// As everywhere in Nami, the Finder's way (readableFileSize, ImageProcess.swift).
     static func formatBytes(_ value: Int) -> String {
-        let v = Double(value)
-        if value < 1024 { return "\(value) B" }
-        if value < 1024 * 1024 { return String(format: "%.1f kB", v / 1024) }
-        if value < 1024 * 1024 * 1024 { return String(format: "%.2f MB", v / 1_048_576) }
-        return String(format: "%.2f GB", v / 1_073_741_824)
+        readableFileSize(value)
     }
 
     /// Frames per second, at most two decimals and no trailing zeros (23,976 gives 23,98).

@@ -2059,27 +2059,10 @@ func formatDateToCurrentTimeZone(_ date: Date) -> String {
     return dateFormatter.string(from: date)
 }
 
+// Nami: one way to write a file size in the whole app, the Finder's (multiples of 1000, the
+// decimal separator of the region), so the numbers match the Finder's Get Info window.
 func readableFileSize(_ bytes: Int) -> String {
-    let kilobyte = 1024.0
-    let megabyte = kilobyte * 1024
-    let gigabyte = megabyte * 1024
-    let terabyte = gigabyte * 1024
-
-    if bytes < Int(kilobyte) {
-        return "\(bytes) B"
-    } else if bytes < Int(megabyte) {
-        let kbSize = Double(bytes) / kilobyte
-        return String(format: "%.1f KB", kbSize)
-    } else if bytes < Int(gigabyte) {
-        let mbSize = Double(bytes) / megabyte
-        return String(format: "%.1f MB", mbSize)
-    } else if bytes < Int(terabyte) {
-        let gbSize = Double(bytes) / gigabyte
-        return String(format: "%.1f GB", gbSize)
-    } else {
-        let tbSize = Double(bytes) / terabyte
-        return String(format: "%.1f TB", tbSize)
-    }
+    ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
 }
 
 func convertExifData(file: FileModel) -> [String: Any]? {

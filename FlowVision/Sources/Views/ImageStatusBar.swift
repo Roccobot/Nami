@@ -368,17 +368,9 @@ final class ImageStatusBar: NSVisualEffectView {
         decimalFormatter.string(from: NSNumber(value: Double(value))) ?? String(format: "%.2f", Double(value))
     }
 
-    /// Binary units with two decimals: KiB, MiB, GiB, TiB.
+    /// As everywhere in Nami, the Finder's way (readableFileSize, ImageProcess.swift).
     private func formatBytes(_ bytes: Int) -> String {
-        guard bytes >= 1024 else { return "\(bytes) B" }
-        let units = ["KiB", "MiB", "GiB", "TiB"]
-        var value = Double(bytes) / 1024
-        var unit = 0
-        while value >= 1024 && unit < units.count - 1 {
-            value /= 1024
-            unit += 1
-        }
-        return decimal(CGFloat(value)) + " " + units[unit]
+        readableFileSize(bytes)
     }
 
     // MARK: - Zoom
