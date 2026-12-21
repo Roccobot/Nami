@@ -1,7 +1,7 @@
 
 <p align="center">
 <h1 align="center">Nami</h1>
-<h3 align="center">Waterfall-style Image Viewer for macOS<br><br><a href="https://roccobot.github.io/Nami/">Website</a> · <a href="./README_zh.md">[中文说明]</a></h3>
+<h3 align="center">Waterfall-style Image Viewer for macOS<br><br><a href="https://roccobot.github.io/Nami/">Website</a> · <a href="#italiano">Italiano</a></h3>
 </p>
 
 [![](https://img.shields.io/github/release/Roccobot/Nami.svg?color=blue)](https://github.com/Roccobot/Nami/releases/latest "GitHub release") [![](https://img.shields.io/github/downloads/Roccobot/Nami/total?color=blue)](https://github.com/Roccobot/Nami/releases/latest "GitHub downloads") ![GitHub License](https://img.shields.io/github/license/Roccobot/Nami?color=blue)
@@ -118,3 +118,113 @@ Nami is built on the work of netdcy, the developer of FlowVision. If you find it
 
 This project is licensed under the GPL License, like FlowVision. See the [LICENSE](https://github.com/Roccobot/Nami/blob/main/LICENSE) file for the full license text.
 
+---
+
+## Italiano
+
+Nami è un visualizzatore di immagini a cascata per macOS, fork di [FlowVision](https://github.com/netdcy/FlowVision) di netdcy.
+
+### Funzioni
+
+ - Disposizione adattiva, tema chiaro e tema scuro
+ - Gestione dei file comoda, simile al Finder
+ - Gesti col tasto destro per trovare subito la cartella precedente o successiva con immagini o video
+ - Prestazioni ottimizzate per le cartelle con moltissime immagini
+ - Ridimensionamento di alta qualità (meno effetto moiré e altri difetti)
+ - Riproduzione dei video
+ - Supporto agli schermi HDR
+ - Modalità ricorsiva
+
+### Installazione e uso
+
+#### Requisiti di sistema
+
+ - macOS 12 o successivo
+
+#### Privacy e sicurezza
+
+ - Open source
+ - Nessuna connessione a Internet
+
+#### Download
+
+Scarica l'ultima versione dalla [pagina di download](https://roccobot.github.io/Nami/) o da [Releases](https://github.com/Roccobot/Nami/releases/latest). L'app è firmata con un Developer ID e notarizzata da Apple: decomprimi lo zip e sposta `Nami.app` nella cartella Applicazioni.
+
+### Istruzioni
+
+#### Nel visualizzatore
+
+ - Doppio clic per aprire o chiudere l'immagine
+ - Tieni premuto il tasto destro o sinistro del mouse e gira la rotella per lo zoom
+ - Tieni premuto il tasto centrale e trascina per spostare la finestra
+ - Pressione lunga del tasto sinistro: zoom al 100%
+ - Pressione lunga del tasto destro: immagine adattata alla vista
+
+#### Gesti col tasto destro
+
+ - Destra o sinistra: cartella successiva o precedente con immagini o video (come la cartella successiva se si ordinassero tutte le cartelle del disco)
+ - Su: cartella superiore
+ - Giù: ritorno alla cartella precedente
+ - Su e poi destra: cartella successiva con immagini, allo stesso livello di quella attuale
+ - Giù e poi destra: chiude la scheda o la finestra
+
+#### Scorciatoie da tastiera
+
+ - W: come il gesto Su
+ - A e D: come i gesti Sinistra e Destra
+ - S: come il gesto Giù
+
+### Build
+
+#### Ambiente
+
+Xcode 15.2 o successivo
+
+#### Librerie
+
+ - https://github.com/arthenica/ffmpeg-kit
+ - https://github.com/attaswift/BTree
+ - https://github.com/sindresorhus/Settings
+
+#### Passi
+
+1. Clona il codice del progetto e delle librerie.
+2. ffmpeg-kit va prima compilato in binario. Per fare prima puoi scaricare il binario già compilato, con un nome come `ffmpeg-kit-full-gpl-6.0-macos-xcframework.zip` (non la versione LTS). Decomprimilo e togli l'attributo di quarantena col Terminale:
+
+    ```
+    sudo xattr -rd com.apple.quarantine ./ffmpeg-kit-full-gpl-6.0-macos-xcframework
+    ```
+
+    (Il progetto è chiuso e, per motivi di copyright, i binari precompilati sono stati tolti. Qui c'è una [copia di riserva](https://github.com/netdcy/ffmpeg-kit/releases/download/v6.0/ffmpeg-kit-full-gpl-6.0-macos-xcframework.zip) del file originale.)
+
+3. Disponi le cartelle così:
+
+    ```
+    ├── Nami
+    │   ├── FlowVision.xcodeproj
+    │   └── FlowVision
+    │       └── Sources
+    ├── ffmpeg-kit-build
+    │   └── bundle-apple-xcframework-macos
+    │       ├── ffmpegkit.xcframework
+    │       └── ...
+    ├── BTree
+    │   ├── Package.swift
+    │   └── Sources
+    └── Settings
+        ├── Package.swift
+        └── Sources
+    ```
+
+4. Apri `FlowVision.xcodeproj` con Xcode e scegli 'Product' -> 'Build For' -> 'Profiling' nella barra dei menu.
+5. Poi scegli 'Product' -> 'Show Build Folder in Finder': l'app è in `Products/Release/Nami.app`.
+
+`scripts/release.sh` crea lo zip firmato e notarizzato per una release.
+
+### Sostegno
+
+Nami nasce dal lavoro di netdcy, lo sviluppatore di FlowVision. Se l'app ti è utile, puoi sostenere netdcy coi link della sezione [Donate](#donate).
+
+### Licenza
+
+Il progetto è distribuito con licenza GPL, come FlowVision. Il testo completo è nel file [LICENSE](https://github.com/Roccobot/Nami/blob/main/LICENSE).
