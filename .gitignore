@@ -3,3 +3,6 @@
 
 xcuserdata/
 LocalDev.xcconfig
+
+# Release builds (scripts/release.sh)
+build/
