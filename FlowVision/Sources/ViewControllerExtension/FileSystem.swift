@@ -360,6 +360,9 @@ extension ViewController {
             }
         }
         
+        // Nami: only the files opened together as a selection (SelectionBrowsing.swift)
+        contents = SelectionBrowsing.filter(contents, in: folderURL, for: self)
+
         // 过滤出目录列表（含指向目录的替身）
         // Filter out directory list (including aliases pointing to directories)
         var subFolders = contents.filter { url in
@@ -1229,6 +1232,8 @@ extension ViewController {
             publicVar.autoPlayVisibleVideo = false
         }
         
+        // Nami: another folder ends a selection (SelectionBrowsing.swift)
+        SelectionBrowsing.willSwitch(to: startFolder, direction: direction, in: self)
         treeTraversal(folderURL: URL(string: startFolder)!, round: searchFolderRound, initURL: URL(string: startFolder)!, direction: direction,
                           sameLevel: secondDirection == .down, skip: skip, dryRun: dryRun)
 

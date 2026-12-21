@@ -2484,6 +2484,8 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
     
     func handleDraggedFiles(_ urls: [URL]) {
         let urls = urls.map { $0.resolvingActualFilePath() }
+        // Nami: several files follow 'When opening multiple files' (ExternalOpen.swift)
+        if openDroppedFiles(urls) { return }
         var folderPath="file:///"
         var path="file:///"
         

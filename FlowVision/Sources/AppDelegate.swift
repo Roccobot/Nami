@@ -274,6 +274,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         // Start applicationDidFinishLaunching
 
         installThemeMenuItem()
+        // Nami: File > New Window and the window used last (ExternalOpen.swift), before the
+        // language pass of installLanguageMenuItem
+        installNewWindowMenuItem()
         installLanguageMenuItem()
 
         if windowControllers.count == 0 {
@@ -290,6 +293,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     }
 
     func applicationWillTerminate(_ aNotification: Notification) {
+        // Nami: the next launch opens where the window used last is (ExternalOpen.swift)
+        saveLastUsedWindowFrame()
         EnhancedIndex.flushPendingSave()
         log("App EXIT")
         log("-----------------------------------------------------------")
@@ -459,6 +464,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         for filePath in files {
             log(filePath)
         }
+        // Nami: the window used last instead of new windows (ExternalOpen.swift)
+        if openFromOutside(paths: files) { return }
         
         for path in files {
             var path = path
@@ -538,6 +545,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
                 NSDocumentController.shared.noteNewRecentDocumentURL(result)
                 
                 log("Selected file: \(result.path)")
+                // Nami: the window used last instead of a new window (ExternalOpen.swift)
+                if openFromOutside([result]) { return }
                 
                 // 本窗口打开
                 // Open in current window
@@ -789,6 +798,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         }
         // Nami: the theme switch works with any window in front, settings included, or none
         if menuItem.action == #selector(toggleOppositeTheme(_:)) {
+            return true
+        }
+        // Nami: New Window works with no window too
+        if menuItem.action == #selector(openNewWindow(_:)) {
             return true
         }
         guard let mainViewController=getMainViewController() else{

@@ -553,7 +553,8 @@ class LargeImageView: NSView {
         
         // 窗口变化时大图随缩放居中
         // Center large image when window size changes
-        imageView.frame = CGRect(x: newX, y: newY, width: imageViewSize.width, height: imageViewSize.height)
+        // Nami: a fitted image is fitted again instead (LargeImageFit.swift)
+        imageView.frame = fittedFrameAfterResize(from: oldSize) ?? CGRect(x: newX, y: newY, width: imageViewSize.width, height: imageViewSize.height)
         
         // 同步编辑画布位置
         // Sync editing canvas position

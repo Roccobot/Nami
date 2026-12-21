@@ -47,6 +47,9 @@ final class GeneralSettingsViewController: NSViewController, SettingsPane {
         labelHomeFolder.textColor = globalVar.openLastFolder ? .disabledControlTextColor : .controlTextColor
         buttonSelectHomeFolder.isEnabled = !globalVar.openLastFolder
 
+        // Nami: window settings (WindowOptions.swift)
+        addWindowOptions()
+
         // MARK: RTL support
         if let container = radioHomeFolder.superview {
             convertToLeadingLayoutForRTL(container)

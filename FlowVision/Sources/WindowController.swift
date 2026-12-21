@@ -65,7 +65,8 @@ class WindowController: NSWindowController, NSWindowDelegate {
             }
         }else{
             if let frameString = UserDefaults.standard.string(forKey: "windowFrame") {
-                let frame = NSRectFromString(frameString)
+                // Nami: on the main screen when the saved place is off every screen (WindowPlacement.swift)
+                let frame = WindowPlacement.onConnectedScreen(NSRectFromString(frameString))
                 window?.setFrame(frame, display: true)
                 log("Set window frame to:",frame)
                 if let viewController = mainViewController {
