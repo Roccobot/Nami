@@ -46,45 +46,15 @@ final class GeneralSettingsViewController: NSViewController, SettingsPane {
         // Initialize NSPopUpButton options
         let autoTitle = NSLocalizedString("Auto", comment: "自动")
         languagePopUpButton.removeAllItems()
-        languagePopUpButton.addItems(withTitles: [autoTitle, "Arabic (العربية)", "Chinese Simplified (简体中文)", "Chinese Traditional (繁體中文)", "Dutch (Nederlands)", "English (English)", "French (Français)", "German (Deutsch)", "Italian (Italiano)", "Japanese (日本語)", "Korean (한국어)", "Polish (Polski)", "Portuguese Brazil (Português)", "Portuguese Portugal (Português)", "Russian (Русский)", "Spanish (Español)", "Swedish (Svenska)", "Turkish (Türkçe)"])
+        languagePopUpButton.addItems(withTitles: [autoTitle, "English (English)", "Italian (Italiano)"])
         // 设置初始选择
         // Set initial selection
         if let languageCodes = UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier!)?["AppleLanguages"] as? [String], let firstLanguage = languageCodes.first {
             switch firstLanguage {
             case let lang where lang.hasPrefix("en"):
                 languagePopUpButton.selectItem(withTitle: "English (English)")
-            case let lang where lang.hasPrefix("zh-Hans"):
-                languagePopUpButton.selectItem(withTitle: "Chinese Simplified (简体中文)")
-            case let lang where lang.hasPrefix("zh-Hant"):
-                languagePopUpButton.selectItem(withTitle: "Chinese Traditional (繁體中文)")
-            case let lang where lang.hasPrefix("es"):
-                languagePopUpButton.selectItem(withTitle: "Spanish (Español)")
-            case let lang where lang.hasPrefix("fr"):
-                languagePopUpButton.selectItem(withTitle: "French (Français)")
-            case let lang where lang.hasPrefix("de"):
-                languagePopUpButton.selectItem(withTitle: "German (Deutsch)")
-            case let lang where lang.hasPrefix("ja"):
-                languagePopUpButton.selectItem(withTitle: "Japanese (日本語)")
-            case let lang where lang.hasPrefix("pl"):
-                languagePopUpButton.selectItem(withTitle: "Polish (Polski)")
-            case let lang where lang.hasPrefix("pt-BR"):
-                languagePopUpButton.selectItem(withTitle: "Portuguese Brazil (Português)")
-            case let lang where lang.hasPrefix("pt-PT"):
-                languagePopUpButton.selectItem(withTitle: "Portuguese Portugal (Português)")
-            case let lang where lang.hasPrefix("ru"):
-                languagePopUpButton.selectItem(withTitle: "Russian (Русский)")
-            case let lang where lang.hasPrefix("ko"):
-                languagePopUpButton.selectItem(withTitle: "Korean (한국어)")
             case let lang where lang.hasPrefix("it"):
                 languagePopUpButton.selectItem(withTitle: "Italian (Italiano)")
-            case let lang where lang.hasPrefix("ar"):
-                languagePopUpButton.selectItem(withTitle: "Arabic (العربية)")
-            case let lang where lang.hasPrefix("nl"):
-                languagePopUpButton.selectItem(withTitle: "Dutch (Nederlands)")
-            case let lang where lang.hasPrefix("sv"):
-                languagePopUpButton.selectItem(withTitle: "Swedish (Svenska)")
-            case let lang where lang.hasPrefix("tr"):
-                languagePopUpButton.selectItem(withTitle: "Turkish (Türkçe)")
             default:
                 languagePopUpButton.selectItem(withTitle: autoTitle)
             }

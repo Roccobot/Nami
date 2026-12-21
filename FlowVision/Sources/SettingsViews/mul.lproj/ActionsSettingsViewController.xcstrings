@@ -5,106 +5,16 @@
       "comment" : "Class = \"NSButtonCell\"; title = \"Rename\"; ObjectID = \"5Ss-iK-SRx\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إعادة تسمية"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Umbenennen"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Rename"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Renombrar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Renommer"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rinomina"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "名前を変更"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이름 변경"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hernoemen"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zmień nazwę"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Renomear"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Renomear"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Переименовать"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Byt namn"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeniden Adlandır"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重命名"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重新命名"
           }
         }
       }
@@ -113,106 +23,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"Quick Search:\"; ObjectID = \"bjd-tP-l6n\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "البحث السريع:"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schnellsuche:"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Quick Search:"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Búsqueda rápida:"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recherche rapide :"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ricerca veloce:"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "クイック検索:"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "빠른 검색:"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snel zoeken:"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Szybkie wyszukiwanie:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Busca Rápida:"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pesquisa Rápida:"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Быстрый поиск:"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snabbsökning:"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hızlı Arama:"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "快速搜索："
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "快速搜尋："
           }
         }
       }
@@ -221,106 +41,16 @@
       "comment" : "Class = \"NSButtonCell\"; title = \"Close Window\"; ObjectID = \"DF0-fG-jSu\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إغلاق النافذة"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fenster schließen"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Close Window"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cerrar ventana"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermer la fenêtre"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chiudi finestra"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ウィンドウを閉じる"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "창 닫기"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Venster sluiten"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zamknij okno"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fechar Janela"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fechar Janela"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Закрыть окно"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stäng fönster"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pencereyi Kapat"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "关闭窗口"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "關閉視窗"
           }
         }
       }
@@ -329,106 +59,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"Keyboard Shortcuts:\"; ObjectID = \"diV-0n-cUs\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اختصارات لوحة المفاتيح:"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tastenkombinationen:"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Keyboard Shortcuts:"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atajos de teclado:"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Raccourcis clavier :"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scorciatoie da tastiera:"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "キーボードショートカット:"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "키보드 단축키:"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sneltoetsen:"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skróty klawiaturowe:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atalhos de Teclado:"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atalhos de Teclado:"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Горячие клавиши:"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tangentbordsgenvägar:"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klavye Kısayolları:"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "键盘按键："
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "鍵盤快捷鍵："
           }
         }
       }
@@ -437,106 +77,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"Enter Key:\"; ObjectID = \"dKs-LJ-cIZ\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مفتاح Enter:"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eingabetaste:"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Enter Key:"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tecla Enter:"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touche Entrée :"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tasto Invio:"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enterキー:"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter 키:"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter-toets:"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klawisz Enter:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tecla Enter:"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tecla Enter:"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Клавиша Enter:"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter-tangenten:"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter Tuşu:"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter键："
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter鍵："
           }
         }
       }
@@ -545,106 +95,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"Double-click to open/close the image. \\nHold down the right/left mouse button and scroll the wheel to zoom.\\nHold down the middle mouse button and drag to move the window.\\nLong press the left mouse button to switch to 100% zoom.\\nLong press the right mouse button to fit the image to the view.\"; ObjectID = \"jjU-gf-0lm\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "انقر نقرًا مزدوجًا لفتح/إغلاق الصورة. \nاضغط مع الاستمرار على زر الفأرة الأيمن/الأيسر وقم بتمرير العجلة للتكبير أو التصغير.\nاضغط مع الاستمرار على زر الفأرة الأوسط واسحب لتحريك النافذة.\nاضغط مطولاً على زر الفأرة الأيسر للتبديل إلى التكبير بنسبة 100%.\nاضغط مطولاً على زر الفأرة الأيمن لتناسب الصورة مع العرض."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Doppelklicken, um das Bild zu öffnen/schließen.\nHalten Sie die rechte/linke Maustaste gedrückt und scrollen Sie das Rad, um zu zoomen.\nHalten Sie die mittlere Maustaste gedrückt und ziehen Sie, um das Fenster zu verschieben.\nHalten Sie die linke Maustaste lange gedrückt, um auf 100 % Zoom zu wechseln.\nHalten Sie die rechte Maustaste lange gedrückt, um das Bild an die Ansicht anzupassen."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Double-click to open/close the image. \nHold down the right/left mouse button and scroll the wheel to zoom.\nHold down the middle mouse button and drag to move the window.\nLong press the left mouse button to switch to 100% zoom.\nLong press the right mouse button to fit the image to the view."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haz doble clic para abrir/cerrar la imagen.\nMantén presionado el botón derecho/izquierdo del ratón y desplaza la rueda para hacer zoom.\nMantén presionado el botón central del ratón y arrastra para mover la ventana.\nMantén presionado el botón izquierdo del ratón para cambiar al zoom del 100%.\nMantén presionado el botón derecho del ratón para ajustar la imagen a la vista."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Double-cliquez pour ouvrir/fermer l'image.\nMaintenez enfoncé le bouton droit/gauche de la souris et faites défiler la molette pour zoomer.\nMaintenez enfoncé le bouton central de la souris et faites glisser pour déplacer la fenêtre.\nMaintenez enfoncé le bouton gauche de la souris pour passer à un zoom de 100%.\nMaintenez enfoncé le bouton droit de la souris pour adapter l'image à l'affichage."
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fare doppio clic per aprire/chiudere l'immagine.\nTieni premuto il pulsante destro/sinistro del mouse e scorri la rotellina per zoomare.\nTieni premuto il pulsante centrale del mouse e trascina per muovere la finestra.\nPremi a lungo il pulsante sinistro del mouse per passare allo zoom al 100%.\nPremi a lungo il pulsante destro del mouse per adattare l'immagine alla vista."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "画像を開閉するにはダブルクリック。\nズームするには右/左のマウスボタンを押しながらホイールをスクロール。\nウィンドウを移動するには中ボタンを押しながらドラッグ。\n左ボタンを長押しして100%ズームに切り替え。\n右ボタンを長押しして画像を表示に合わせる。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이미지를 열거나 닫으려면 더블 클릭하세요.\n확대하거나 축소하려면 오른쪽/왼쪽 마우스 버튼을 누른 상태에서 휠을 스크롤하세요.\n창을 이동하려면 가운데 마우스 버튼을 누른 상태에서 드래그하세요.\n100% 확대를 위해 왼쪽 마우스 버튼을 길게 누르세요.\n이미지 크기를 보기 맞춤으로 조정하려면 오른쪽 마우스 버튼을 길게 누르세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dubbelklik om de afbeelding te openen/sluiten.\nHoud de rechter/linker muisknop ingedrukt en scroll met het wiel om in of uit te zoomen.\nHoud de middelste muisknop ingedrukt en sleep om het venster te verplaatsen.\nHoud de linker muisknop lang ingedrukt om naar 100% zoom te schakelen.\nHoud de rechter muisknop lang ingedrukt om de afbeelding aan te passen aan de weergave."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kliknij dwukrotnie, aby otworzyć/zamknąć obraz. \nPrzytrzymaj prawy/lewy przycisk myszy i przewiń kółkiem, aby powiększyć lub pomniejszyć obraz.\nPrzytrzymaj środkowy przycisk myszy i przeciągnij, aby przesunąć okno.\nDługie naciśnięcie lewego przycisku myszy przełącza na 100% powiększenie.\nDługie naciśnięcie prawego przycisku myszy dopasowuje obraz do widoku."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clique duas vezes para abrir/fechar a imagem. \nMantenha o botão direito/esquerdo do mouse pressionado e role a roda para dar zoom.\nMantenha o botão do meio do mouse pressionado e arraste para mover a janela.\nPressione longamente o botão esquerdo do mouse para alternar para zoom de 100%.\nPressione longamente o botão direito do mouse para ajustar a imagem à visualização."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faça duplo clique para abrir/fechar a imagem.\nMantenha pressionado o botão direito/esquerdo do rato e role a roda para fazer zoom.\nMantenha pressionado o botão do meio do rato e arraste para mover a janela.\nPressione e mantenha pressionado o botão esquerdo do rato para mudar para zoom de 100%.\nPressione e mantenha pressionado o botão direito do rato para ajustar a imagem à vista."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дважды щелкните, чтобы открыть/закрыть изображение. \nУдерживайте правую/левую кнопку мыши и прокручивайте колесо для изменения масштаба.\nУдерживайте среднюю кнопку мыши и перетащите, чтобы переместить окно.\nДолгое нажатие на левую кнопку мыши переключает на 100% увеличение.\nДолгое нажатие на правую кнопку мыши подгоняет изображение по размеру окна."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dubbelklicka för att öppna/stänga bilden. \nHåll ned höger/vänster musknapp och rulla hjulet för att zooma.\nHåll ned mittenknappen och dra för att flytta fönstret.\nHåll vänster musknapp nedtryckt för att växla till 100% zoom.\nHåll höger musknapp nedtryckt för att anpassa bilden till vyn."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Görüntüyü açmak/kapatmak için çift tıklayın. \nYakınlaştırmak veya uzaklaştırmak için sağ/sol fare düğmesini basılı tutun ve tekerleği kaydırın.\nPencereyi taşımak için orta fare düğmesini basılı tutun ve sürükleyin.\n%100 yakınlaştırmaya geçmek için sol fare düğmesine uzun basın.\nGörüntüyü görünüme sığdırmak için sağ fare düğmesine uzun basın."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "双击打开/关闭图片。\n按住右键/左键滚动滚轮可以缩放。\n按住中键拖动可以移动窗口。\n长按左键切换 100%缩放。\n长按右键切换缩放到视图。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "雙擊開啟/關閉圖片。\n按住右鍵/左鍵並轉動滾輪即可縮放。\n按住中鍵拖曳即可移動視窗。\n長按左鍵切換至 100%縮放。\n長按右鍵將圖片縮放至符合檢視範圍。"
           }
         }
       }
@@ -653,106 +113,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"Press Opt + 1~9 to switch to the corresponding profile.\\nPress Opt + Cmd + 1~9 to save the current layout and style to the corresponding profile.\\nThe configurations involved in switching include: whether to display the sidebar, view type, sorting method, thumbnail size, and custom styles (such as whether to display file names and the width of the thumbnail border).\"; ObjectID = \"kUa-1f-s4l\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اضغط على Opt + 1~9 للتبديل إلى ملف الإعدادات المقابل.\nاضغط على Opt + Cmd + 1~9 لحفظ التخطيط والنمط الحاليين في ملف الإعدادات المقابل.\nيشمل التبديل إظهار الشريط الجانبي أو إخفاءه ونوع العرض وطريقة الفرز وحجم الصور المصغرة والأنماط المخصصة، مثل إظهار أسماء الملفات وعرض حدود الصور المصغرة."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drücken Sie Opt + 1~9, um zum entsprechenden Profil zu wechseln.\nDrücken Sie Opt + Cmd + 1~9, um das aktuelle Layout und den Stil im entsprechenden Profil zu speichern.\nDie bei einem Wechsel betroffenen Konfigurationen umfassen: ob die Seitenleiste angezeigt wird, Anzeigetyp, Sortiermethode, Miniaturgröße und benutzerdefinierte Stile (wie zum Beispiel, ob Dateinamen angezeigt werden und die Breite des Miniaturrahmens)."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Press Opt + 1~9 to switch to the corresponding profile.\nPress Opt + Cmd + 1~9 to save the current layout and style to the corresponding profile.\nThe configurations involved in switching include: whether to display the sidebar, view type, sorting method, thumbnail size, and custom styles (such as whether to display file names and the width of the thumbnail border)."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Presiona Opt + 1~9 para cambiar al perfil correspondiente.\nPresiona Opt + Cmd + 1~9 para guardar el diseño y estilo actuales en el perfil correspondiente.\nAl cambiar de perfil se aplican la visibilidad de la barra lateral, el tipo de vista, el criterio de ordenación, el tamaño de las miniaturas y los estilos personalizados (como la visibilidad de los nombres de archivo y el grosor del borde de las miniaturas)."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appuyez sur Opt + 1~9 pour passer au profil correspondant.\nAppuyez sur Opt + Cmd + 1~9 pour enregistrer la disposition et le style actuels dans le profil correspondant.\nLes configurations impliquées dans le changement incluent : afficher ou non la barre latérale, le type de vue, la méthode de tri, la taille des vignettes, et les styles personnalisés (comme afficher ou non les noms de fichiers et la largeur de la bordure des vignettes)."
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Premi Opt + 1~9 per passare al profilo corrispondente.\nPremi Opt + Cmd + 1~9 per salvare il layout e lo stile attuali nel profilo corrispondente.\nIl profilo comprende la visibilità della barra laterale, il tipo di vista, il criterio di ordinamento, le dimensioni delle miniature e gli stili personalizzati (come la visualizzazione dei nomi dei file e lo spessore del bordo delle miniature)."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opt + 1〜9 で対応するプロファイルに切り替えます。\nOpt + Cmd + 1〜9 で現在のレイアウトとスタイルを対応するプロファイルに保存します。\n切り替えの対象は、サイドバーの表示、表示形式、並べ替え方法、サムネイルのサイズ、カスタムスタイル（ファイル名の表示やサムネイルの枠線の幅など）です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opt + 1~9를 눌러 해당 프로필로 전환하세요.\nOpt + Cmd + 1~9를 눌러 현재 레이아웃과 스타일을 해당 프로필에 저장하세요.\n전환 시 포함되는 구성 요소는 사이드바 표시 여부, 보기 유형, 정렬 방법, 썸네일 크기 및 사용자 정의 스타일(파일 이름 표시 여부 및 썸네일 테두리 너비 등)입니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Druk op Opt + 1~9 om over te schakelen naar het overeenkomstige profiel.\nDruk op Opt + Cmd + 1~9 om de huidige indeling en stijl op te slaan in het overeenkomstige profiel.\nDe configuraties die bij het schakelen betrokken zijn, zijn onder andere: of de zijbalk wordt weergegeven, weergavetype, sorteermethode, miniatuurgrootte en aangepaste stijlen (zoals of bestandsnamen worden weergegeven en de breedte van de miniatuurrand)."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Naciśnij Opt + 1~9, aby przełączyć się na odpowiedni profil\nNaciśnij Opt + Cmd + 1~9, aby zapisać bieżący układ i styl do odpowiedniego profilu\nProfil obejmuje widoczność paska bocznego, typ widoku, sposób sortowania, rozmiar miniatur i ustawienia stylu (takie jak widoczność nazw plików i szerokość obramowania miniatur)."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pressione Opt + 1~9 para alternar para o perfil correspondente.\nPressione Opt + Cmd + 1~9 para salvar o layout e o estilo atuais no perfil correspondente.\nAs configurações envolvidas na alternância incluem: exibir ou não a barra lateral, tipo de visualização, método de ordenação, tamanho das miniaturas e estilos personalizados (como exibir ou não nomes de arquivos e a largura da borda da miniatura)."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carregue Opt + 1~9 para mudar para o perfil correspondente.\nCarregue Opt + Cmd + 1~9 para guardar a disposição e estilo atuais no perfil correspondente.\nAs configurações envolvidas na mudança incluem: se deve mostrar a barra lateral, tipo de visualização, método de ordenação, tamanho da miniatura e estilos personalizados (como se deve mostrar os nomes dos ficheiros e a largura da borda da miniatura)."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нажмите Opt + 1~9, чтобы переключиться на соответствующий профиль.\nНажмите Opt + Cmd + 1~9, чтобы сохранить текущую раскладку и стиль в соответствующий профиль.\nПри смене профиля применяются следующие настройки: видимость боковой панели, тип представления, порядок сортировки, размер миниатюр и параметры оформления (например, отображение имён файлов и толщина рамки миниатюры)."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tryck på Opt + 1~9 för att byta till motsvarande profil.\nTryck på Opt + Cmd + 1~9 för att spara aktuell layout och stil till motsvarande profil.\nKonfigurationerna som är involverade i bytet inkluderar: om sidopanelen ska visas, vytyp, sorteringsmetod, miniatyrbildsstorlek och anpassade stilar (till exempel om filnamn ska visas och bredden på miniatyrbildens kant)."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opt + 1~9 tuşlarına basarak ilgili profile geçiş yapın\nOpt + Cmd + 1~9 tuşlarına basarak mevcut düzeni ve stili ilgili profile kaydedin\nGeçişte yer alan yapılandırmalar şunları içerir: kenar çubuğunun görüntülenip görüntülenmeyeceği, görünüm türü, sıralama yöntemi, küçük resim boyutu ve özel stiller (örneğin dosya adlarının görüntülenip görüntülenmeyeceği ve küçük resim kenarlığının genişliği)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按 Opt + 1~9 切换到相应配置文件。\n按 Opt + Cmd + 1~9 保存当前布局与样式到相应配置文件。\n切换涉及的配置包括：是否显示侧边栏、视图类型、排序方式、缩略图大小、自定义样式（例如是否显示文件名、缩略图边框宽度）。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按 Opt + 1~9 切換至對應的設定檔。\n按 Opt + Cmd + 1~9 將目前的佈局與樣式儲存至對應的設定檔。\n切換的設定包括：是否顯示側邊欄、檢視類型、排序方式、縮圖大小、自訂樣式（例如是否顯示檔名、縮圖邊框寬度）。"
           }
         }
       }
@@ -761,106 +131,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"Esc Key:\"; ObjectID = \"KZH-2I-sLU\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مفتاح Esc:"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esc-Taste:"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Esc Key:"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tecla Esc:"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touche Échap :"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tasto Esc:"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escキー:"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esc 키:"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esc-toets:"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klawisz Esc:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tecla Esc:"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tecla Esc:"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Клавиша Esc:"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esc-tangent:"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esc Tuşu:"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esc键："
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esc鍵："
           }
         }
       }
@@ -869,106 +149,16 @@
       "comment" : "Class = \"NSButtonCell\"; title = \"Go Back\"; ObjectID = \"orw-nr-KXK\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "رجوع"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zurück"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Go Back"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atrás"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retour"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Torna indietro"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "戻る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "뒤로 가기"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terug"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wróć"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voltar"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voltar"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Назад"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gå tillbaka"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geri Dön"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "返回"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "返回"
           }
         }
       }
@@ -977,106 +167,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"Image Viewing:\"; ObjectID = \"p6V-rJ-gwR\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عرض الصور:"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bildanzeige:"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Image Viewing:"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Visualización de imágenes:"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Affichage d'image :"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visualizzazione delle immagini:"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "画像閲覧:"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이미지 보기:"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afbeelding bekijken:"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przeglądanie obrazów:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Visualização de Imagem:"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Visualização de Imagem:"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Просмотр изображений:"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bildvisning:"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resimlere Göz Atma:"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "图像浏览："
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "圖像瀏覽："
           }
         }
       }
@@ -1085,106 +185,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"In thumbnail view: W/S/A/D/E correspond to right-click gestures up/down/left/right/up-right.\\nIn image view: W/S zoom in/zoom out, Z zoom to 100%, X zoom to fit, A/D previous/next image.\"; ObjectID = \"Ple-dV-Ujq\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "في عرض الصور المصغرة: W/S/A/D/E يقابلها إيماءات الزر الأيمن للأعلى/للأسفل/لليسار/لليمين/للأعلى يمين\nفي عرض الصورة: W/S تكبير/تصغير، Z تكبير إلى 100٪، X ملاءمة التكبير، A/D الصورة السابقة/التالية"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In der Miniaturansicht: W/S/A/D/E entsprechen Rechtsklick-Gesten hoch/runter/links/rechts/rechts-oben.\nIn der Bildansicht: W/S vergrößern/verkleinern, Z auf 100% zoomen, X anpassen, A/D vorheriges/nächstes Bild."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "In thumbnail view: W/S/A/D/E correspond to right-click gestures up/down/left/right/up-right.\nIn image view: W/S zoom in/zoom out, Z zoom to 100%, X zoom to fit, A/D previous/next image."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En vista de miniaturas: W/S/A/D/E corresponden a gestos de clic derecho arriba/abajo/izquierda/derecha/arriba-derecha.\nEn vista de imagen: W/S acercar/alejar, Z zoom al 100%, X ajustar zoom, A/D imagen anterior/siguiente."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En mode vignette : W/S/A/D/E correspondent aux gestes de clic droit haut/bas/gauche/droite/haut-droite.\nEn mode image : W/S zoom avant/zoom arrière, Z zoom 100 %, X ajuster au cadre, A/D image précédente/suivante."
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nella visualizzazione miniature: W/S/A/D/E corrispondono ai gesti del clic destro su/giù/sinistra/destra/su-destra.\nNella visualizzazione immagine: W/S zoom avanti/indietro, Z zoom al 100%, X zoom per adattare, A/D immagine precedente/successiva."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サムネイル表示：W/S/A/D/E は右クリックジェスチャーの上／下／左／右／右上にそれぞれ対応します。\n画像表示：W/S で拡大／縮小、Z で100%表示、X で画面に合わせて表示、A/D で前／次の画像に移動します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "썸네일 보기에서: W/S/A/D/E는 오른쪽 클릭 제스처와 위/아래/왼쪽/오른쪽/오른쪽 위에 대응합니다.\n이미지 보기에서: W/S 확대/축소, Z 100%까지 확대, X 맞춤 확대, A/D 이전/다음 이미지."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In de miniatuurweergave komen W/S/A/D/E overeen met de volgende gebaren met de rechtermuisknop: omhoog, omlaag, naar links, naar rechts en schuin rechts omhoog.\nIn de afbeeldingsweergave: W/S om in of uit te zoomen, Z voor 100%, X om de afbeelding passend te maken en A/D voor de vorige of volgende afbeelding."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "W widoku miniatur: W/S/A/D/E odpowiadają gestom prawego przycisku myszy góra/dół/lewo/prawo/góra-prawo\nW widoku obrazu: W/S powiększ/pomniejsz, Z powiększ do 100%, X dopasuj do ekranu, A/D poprzedni/następny obraz"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na visualização de miniaturas: W/S/A/D/E correspondem aos gestos de clique com o botão direito para cima/baixo/esquerda/direita/acima-direita.\nNa visualização de imagem: W/S para ampliar/reduzir, Z para zoom a 100%, X para ajustar, A/D imagem anterior/próxima."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na visualização em miniaturas: W/S/A/D/E correspondem aos gestos de clique direito para cima/baixo/esquerda/direita/cima-direita.\nNa visualização da imagem: W/S ampliar/reduzir, Z ampliar para 100%, X ajustar ao ecrã, A/D imagem anterior/próxima."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В режиме миниатюр: W/S/A/D/E соответствуют жестам правой кнопки мыши вверх/вниз/влево/вправо/вверх-вправо\nВ режиме просмотра изображений: W/S приближение/отдаление, Z увеличение до 100%, X вписать в размер, A/D предыдущая/следующая картинка"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I miniatyrvy: W/S/A/D/E motsvarar högerklicksgester upp/ner/vänster/höger/upp-höger.\nI bildvy: W/S zooma in/zooma ut, Z zooma till 100%, X zooma för att passa, A/D föregående/nästa bild."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Küçük resim görünümünde: W/S/A/D/E tuşları sırasıyla sağ fare tuşuyla yapılan hareketlere (yukarı/aşağı/sol/sağ/yukarı-sağ) karşılık gelir.\nGörüntü görünümünde: W/S yakınlaştır/uzaklaştır, Z %100'e yakınlaştır, X sığdırmak için yakınlaştır, A/D önceki/sonraki görüntü."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "缩略图视图时：W/S/A/D/E 等同于右键手势上/下/左/右/上右。\n图像视图时：W/S 放大/缩小，Z 缩放到100%， X 缩放到适合，A/D 上一张/下一张。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "縮圖檢視時：W/S/A/D/E 分別對應右鍵手勢上/下/左/右/右上。\n圖像檢視時：W/S 放大/縮小，Z 縮放至100%， X 縮放至符合檢視範圍，A/D 上一張/下一張。"
           }
         }
       }
@@ -1193,106 +203,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"Right-Click Gestures:\"; ObjectID = \"qK4-Oc-vMt\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إيماءات النقر بالزر الأيمن:"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rechtsklick-Gesten:"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Right-Click Gestures:"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gestos de clic derecho:"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gestes du clic droit :"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gesti con il tasto destro:"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "右クリックジェスチャー："
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오른쪽 클릭 제스처:"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gebaren met de rechtermuisknop:"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gesty prawym przyciskiem myszy:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gestos do Botão Direito:"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gestos de Clique com o Botão Direito:"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Жесты правой кнопкой мыши:"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Högerklicksgester:"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sağ Tıklama Hareketleri:"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "右键手势："
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "右鍵手勢："
           }
         }
       }
@@ -1301,106 +221,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"Profile Switching:\"; ObjectID = \"VtW-9m-Sj8\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تبديل ملفات الإعدادات:"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profilwechsel:"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Profile Switching:"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cambio de Perfil:"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Changement de profil :"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambio profilo:"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プロファイル切り替え:"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "프로필 전환:"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profielwissel:"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przełączanie profilu:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alternância de Perfil:"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alternar Perfil:"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Переключение профиля:"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profilväxling:"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profil Değiştirme:"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "配置切换："
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "設定檔切換："
           }
         }
       }
@@ -1409,106 +239,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"Right/Left: Switch to the next/previous folder with images/videos (logically equivalent to the next folder when sorting all folders on the disk).\\nUp: Switch to the parent directory.\\nDown: Return to the previous directory.\\nUp-Right: Switch to the next folder with images at the same level as the current folder.\\nDown-Right: Close the tab/window.\"; ObjectID = \"xau-nf-fbD\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يمينًا أو يسارًا: انتقل إلى المجلد التالي أو السابق الذي يحتوي على صور أو مقاطع فيديو، وفق ترتيب جميع المجلدات على القرص.\nلأعلى: انتقل إلى المجلد الأب.\nلأسفل: عُد إلى المجلد السابق.\nإلى أعلى اليمين: انتقل إلى المجلد التالي الذي يحتوي على صور في مستوى المجلد الحالي نفسه.\nإلى أسفل اليمين: أغلق علامة التبويب أو النافذة."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rechts/Links: Zum nächsten/vorherigen Ordner mit Bildern/Videos wechseln (logisch äquivalent zum nächsten Ordner bei der Sortierung aller Ordner auf der Festplatte).\nOben: Zum übergeordneten Verzeichnis wechseln.\nUnten: Zum vorherigen Verzeichnis zurückkehren.\nOben-Rechts: Zum nächsten Ordner mit Bildern auf derselben Ebene wie der aktuelle Ordner wechseln.\nUnten-Rechts: Tab/Fenster schließen."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Right/Left: Switch to the next/previous folder with images/videos (logically equivalent to the next folder when sorting all folders on the disk).\nUp: Switch to the parent directory.\nDown: Return to the previous directory.\nUp-Right: Switch to the next folder with images at the same level as the current folder.\nDown-Right: Close the tab/window."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Derecha/Izquierda: Cambiar a la carpeta siguiente/anterior con imágenes/videos (lógicamente equivalente a la siguiente carpeta al ordenar todas las carpetas en el disco).\nArriba: Cambiar al directorio superior.\nAbajo: Volver al directorio anterior.\nArriba-Derecha: Cambiar a la siguiente carpeta con imágenes en el mismo nivel que la carpeta actual.\nAbajo-Derecha: Cerrar la pestaña/ventana."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Droite/Gauche : Passer au dossier suivant/précédent avec des images/vidéos (équivalent logique du dossier suivant lors du tri de tous les dossiers sur le disque).\nHaut : Passer au répertoire parent.\nBas : Retourner au répertoire précédent.\nHaut-Droite : Passer au dossier suivant avec des images au même niveau que le dossier actuel.\nBas-Droite : Fermer l'onglet/fenêtre."
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Destra/Sinistra: Passa alla cartella successiva/precedente con immagini/video (logicamente equivalente alla cartella successiva quando si ordinano tutte le cartelle sul disco).\nSu: Passa alla directory superiore.\nGiù: Ritorna alla directory precedente.\nSu-Destra: Passa alla cartella successiva con immagini allo stesso livello della cartella attuale.\nGiù-Destra: Chiudi la scheda/finestra."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "右／左：ディスク上のすべてのフォルダを並べた順に、画像やビデオがある次／前のフォルダに移動します。\n上：親フォルダに移動します。\n下：直前のフォルダに戻ります。\n右上：同じ階層で画像がある次のフォルダに移動します。\n右下：タブまたはウィンドウを閉じます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오른쪽/왼쪽: 이미지/비디오가 있는 다음/이전 폴더로 전환 (디스크의 모든 폴더를 정렬할 때 논리적으로 다음 폴더와 동일).\n위쪽: 상위 디렉토리로 전환.\n아래쪽: 이전 디렉토리로 돌아가기.\n위쪽-오른쪽: 현재 폴더와 같은 수준의 다음 이미지가 있는 폴더로 전환.\n아래쪽-오른쪽: 탭/창 닫기."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rechts/Links: Schakel naar de volgende/vorige map met afbeeldingen/video's (logisch equivalent aan de volgende map bij het sorteren van alle mappen op de schijf)\nOmhoog: Ga naar de bovenliggende map\nOmlaag: Ga terug naar de vorige map\nOmhoog-Rechts: Schakel naar de volgende map met afbeeldingen op hetzelfde niveau als de huidige map\nOmlaag-Rechts: Sluit het tabblad/venster"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prawo/Lewo: Przełącz na następny/poprzedni folder z obrazami/filmami (logicznie równoważny z następnym folderem przy sortowaniu wszystkich folderów na dysku).\nGóra: Przełącz na katalog nadrzędny.\nDół: Wróć do poprzedniego katalogu.\nGóra-Prawo: Przełącz na następny folder z obrazami na tym samym poziomie co bieżący folder.\nDół-Prawo: Zamknij kartę/okno."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Direita/Esquerda: Alternar para a próxima/anterior pasta com imagens/vídeos (logicamente equivalente à próxima pasta ao ordenar todas as pastas no disco).\nCima: Alternar para o diretório pai.\nBaixo: Retornar ao diretório anterior.\nCima-Direita: Alternar para a próxima pasta com imagens no mesmo nível da pasta atual.\nBaixo-Direita: Fechar a aba/janela."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Direita/Esquerda: Alternar para a pasta seguinte/anterior com imagens/vídeos (equivalente, em termos lógicos, à pasta seguinte ao ordenar todas as pastas no disco)\nCima: Alternar para o diretório pai\nAbaixo: Voltar para o diretório anterior\nCima-Direita: Alternar para a próxima pasta com imagens no mesmo nível da pasta atual\nBaixo-Direita: Fechar o separador/janela"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Право/Лево: Переключиться на следующий/предыдущий каталог с изображениями/видео (логически эквивалентно следующему каталогу при сортировке всех папок на диске).\nВверх: Переключиться на родительский каталог.\nВниз: Вернуться в предыдущий каталог.\nВверх-Вправо: Переключиться на следующий каталог с изображениями на том же уровне, что и текущий каталог.\nВниз-Вправо: Закрыть вкладку/окно."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Höger/Vänster: Byt till nästa/föregående mapp med bilder/videor (logiskt motsvarande nästa mapp när alla mappar på disken sorteras).\nUpp: Byt till överordnad katalog.\nNer: Återgå till föregående katalog.\nUpp-Höger: Byt till nästa mapp med bilder på samma nivå som den aktuella mappen.\nNer-Höger: Stäng fliken/fönstret."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sağ/Sol: Görüntülerin/videoların bulunduğu bir sonraki/önceki klasöre geç (diskteki tüm klasörleri sıralarken mantıksal olarak bir sonraki klasöre eşdeğer).\nYukarı: Üst dizine geç.\nAşağı: Önceki dizine dön.\nYukarı-Sağ: Mevcut klasörle aynı seviyede görüntülerin bulunduğu bir sonraki klasöre geç.\nAşağı-Sağ: Sekmeyi/pencereyi kapat."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "向右/左：切换到下一个/上一个有图片/视频的文件夹(逻辑上等同于将整个磁盘中的文件夹排序后的下一个)。\n向上：切换到上级目录。\n向下：返回到上一次的目录。\n向上右：切换到与当前文件夹平级的下一个有图片的文件夹。\n向下右：关闭当前标签页/窗口。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "向右/左：切換至下一個/上一個有圖片/影片的資料夾(相當於依整個磁碟中所有資料夾的排序前往下一個或上一個資料夾)。\n向上：切換至上層目錄。\n向下：返回上次瀏覽的目錄。\n右上：切換至與目前資料夾同一層且含有圖片的下一個資料夾。\n右下：關閉目前的分頁/視窗。"
           }
         }
       }
@@ -1517,106 +257,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"Press Q in thumbnail view to activate Quick Search, allowing you to enter search keywords within a short time to locate files. In this mode, number keys, letter keys, and the backspace key are used for input. For a more comprehensive search function, please use Cmd + F.\"; ObjectID = \"xwz-xM-bF8\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اضغط على Q في عرض الصور المصغرة لتفعيل البحث السريع، مما يسمح لك بإدخال الكلمات المفتاحية للبحث في وقت قصير لتحديد الملفات. في هذا الوضع، تُستخدم مفاتيح الأرقام والحروف ومفتاح الحذف للخلف للإدخال. لأداء وظيفة بحث شاملة، يرجى استخدام Cmd + F."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drücken Sie Q in der Miniaturansicht, um die Schnellsuche zu aktivieren. Dadurch können Sie innerhalb kurzer Zeit Suchbegriffe eingeben, um Dateien zu finden. In diesem Modus werden Zifferntasten, Buchstabentasten und die Rücktaste für die Eingabe verwendet. Für eine umfassendere Suchfunktion verwenden Sie bitte Cmd + F."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Press Q in thumbnail view to activate Quick Search, allowing you to enter search keywords within a short time to locate files. In this mode, number keys, letter keys, and the backspace key are used for input. For a more comprehensive search function, please use Cmd + F."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Presiona Q en vista de miniaturas para activar la Búsqueda Rápida, permitiéndote ingresar palabras clave de búsqueda en poco tiempo para localizar archivos. En este modo, las teclas numéricas, las letras y la tecla de retroceso se usan para la entrada. Para una función de búsqueda más completa, por favor usa Cmd + F."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appuyez sur Q en mode vignette pour activer la Recherche rapide, ce qui vous permet de saisir des mots-clés de recherche en peu de temps pour localiser des fichiers. Dans ce mode, les touches numériques, les lettres et la touche de retour arrière sont utilisées pour la saisie. Pour une fonction de recherche plus complète, veuillez utiliser Cmd + F."
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Premi Q nella vista miniature per attivare “Ricerca veloce”. Digita subito le parole chiave per individuare un file. In questa modalità, i tasti numerici, le lettere e il tasto Backspace servono per inserire e correggere il testo. Per una ricerca più completa, usa Cmd + F."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サムネイルビューでQを押してクイック検索を有効にすると、短時間で検索キーワードを入力してファイルを見つけることができます。このモードでは、数字キー、文字キー、およびバックスペースキーが入力に使用されます。より包括的な検索機能については、Cmd + Fを使用してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "썸네일 보기에서 Q를 눌러 빠른 검색을 활성화하면 짧은 시간 안에 검색 키워드를 입력하여 파일을 찾을 수 있습니다. 이 모드에서는 숫자 키, 문자 키, 백스페이스 키를 사용하여 입력합니다. 보다 포괄적인 검색 기능은 Cmd + F를 사용하십시오."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Druk in de miniatuurweergave op Q om ‘Snel zoeken’ te activeren. U kunt dan korte tijd zoekwoorden typen om een bestand te vinden. In deze modus gebruikt u de cijfer- en lettertoetsen en Backspace om tekst in te voeren en te corrigeren. Gebruik Cmd + F voor uitgebreidere zoekopties."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Naciśnij Q w widoku miniatur, aby aktywować Szybkie Wyszukiwanie, co pozwala na wprowadzenie słów kluczowych wyszukiwania w krótkim czasie w celu zlokalizowania plików. W tym trybie do wprowadzania używane są klawisze numeryczne, literowe oraz klawisz backspace. Aby uzyskać bardziej kompleksową funkcję wyszukiwania, użyj Cmd + F."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pressione Q na visualização de miniaturas para ativar a Busca Rápida, permitindo que você insira palavras-chave de pesquisa em um curto espaço de tempo para localizar arquivos. Neste modo, teclas numéricas, teclas de letras e a tecla de retrocesso são usadas para entrada. Para uma função de busca mais abrangente, use Cmd + F."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pressione Q na vista de miniaturas para ativar a Pesquisa Rápida, permitindo-lhe inserir palavras-chave de pesquisa num curto espaço de tempo para localizar ficheiros. Neste modo, as teclas numéricas, as teclas de letras e a tecla de retrocesso são usadas para a entrada. Para uma função de pesquisa mais abrangente, use Cmd + F."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нажмите Q в режиме отображения миниатюр, чтобы активировать Быстрый Поиск, позволяющий ввести ключевые слова поиска за короткое время для нахождения файлов. В этом режиме для ввода используются цифровые клавиши, буквенные клавиши и клавиша Backspace. Для более обширного поиска используйте Cmd + F."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tryck på Q i miniatyrvyn för att aktivera Snabbsökning, vilket gör att du kan ange sökord inom en kort tid för att hitta filer. I det här läget används sifferknappar, bokstavstangenter och backstegstangenten för inmatning. För en mer omfattande sökfunktion, använd Cmd + F."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Küçük resim görünümünde Hızlı Arama'yı etkinleştirmek için Q'ya basın, dosyaları bulmak için kısa sürede arama anahtar kelimeleri girmenizi sağlar. Bu modda, giriş için sayı tuşları, harf tuşları ve geri silme tuşu kullanılır. Daha kapsamlı bir arama işlevi için lütfen Cmd + F kullanın."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在缩略图界面按Q开启快速搜索，可在短时间内输入查找关键字来定位文件。此状态下数字键、字母键和退格键将作输入用途。更完整的搜索功能请使用Cmd + F。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在縮圖檢視中按Q啟用快速搜尋，可在短時間內輸入搜尋關鍵字來定位檔案。此時數字鍵、字母鍵和退格鍵會用於輸入。若要使用更完整的搜尋功能，請按Cmd + F。"
           }
         }
       }
@@ -1625,106 +275,16 @@
       "comment" : "Class = \"NSButtonCell\"; title = \"Open / Close\"; ObjectID = \"Ztd-qQ-cwH\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "فتح / إغلاق"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öffnen / Schließen"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Open / Close"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir / Cerrar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir / Fermer"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apri / Chiudi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開く / 閉じる"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "열기 / 닫기"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Openen / Sluiten"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otwórz / Zamknij"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir / Fechar"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir / Fechar"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открыть / Закрыть"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öppna / Stäng"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aç / Kapat"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打开/关闭"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開啟/關閉"
           }
         }
       }

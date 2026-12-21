@@ -30,7 +30,7 @@ Nami is a fork of [FlowVision](https://github.com/netdcy/FlowVision) by netdcy.
 
 ### System Requirements
 
- - macOS 12 or later
+ - macOS 12 or later, on a Mac with Apple Silicon
 
 ### Privacy and Security
 
@@ -101,6 +101,8 @@ Xcode 15.2+
         └── Sources
     ```
 
+    Nami is built for Apple Silicon only: run `scripts/thin-ffmpeg-kit.sh` once to keep only the arm64 part of ffmpeg-kit.
+
 4. Open `FlowVision.xcodeproj` by Xcode, click 'Product' -> 'Build For' -> 'Profiling' in menu bar.
 5. Then 'Product' -> 'Show Build Folder in Finder', and you will find the app is at `Products/Release/Nami.app`.
 
@@ -137,7 +139,7 @@ Nami è un visualizzatore di immagini a cascata per macOS, fork di [FlowVision](
 
 #### Requisiti di sistema
 
- - macOS 12 o successivo
+ - macOS 12 o successivo, su un Mac con Apple Silicon
 
 #### Privacy e sicurezza
 
@@ -213,6 +215,8 @@ Xcode 15.2 o successivo
         ├── Package.swift
         └── Sources
     ```
+
+    Nami è solo per Apple Silicon: lancia una volta `scripts/thin-ffmpeg-kit.sh` per tenere solo la parte arm64 di ffmpeg-kit.
 
 4. Apri `FlowVision.xcodeproj` con Xcode e scegli 'Product' -> 'Build For' -> 'Profiling' nella barra dei menu.
 5. Poi scegli 'Product' -> 'Show Build Folder in Finder': l'app è in `Products/Release/Nami.app`.

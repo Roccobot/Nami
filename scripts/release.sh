@@ -16,6 +16,11 @@ xcodebuild -project FlowVision.xcodeproj -scheme FlowVision -configuration Relea
 APP=$DD/Build/Products/Release/Nami.app
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")
 codesign --verify --deep --strict "$APP"
+# Nami ships for Apple Silicon only: no Mach-O file in the bundle may keep an Intel slice.
+INTEL=$(find "$APP" -type f -perm -u+x -exec sh -c 'lipo -archs "$1" 2>/dev/null | grep -q x86_64 && echo "$1"' _ {} \;)
+if [ -n "$INTEL" ]; then
+  echo "Intel code left in the app (run scripts/thin-ffmpeg-kit.sh):" >&2; echo "$INTEL" >&2; exit 1
+fi
 # Notarization refuses the debugging entitlement that a plain build adds.
 if codesign -d --entitlements - "$APP" 2>/dev/null | grep -q get-task-allow; then
   echo "get-task-allow is still in the signature" >&2; exit 1

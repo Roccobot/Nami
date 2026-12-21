@@ -5,106 +5,16 @@
       "comment" : "Class = \"NSButtonCell\"; title = \"Do Not Use FFmpeg\"; ObjectID = \"1V0-bu-KPz\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عدم استخدام FFmpeg"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FFmpeg nicht verwenden"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Do Not Use FFmpeg"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No usar FFmpeg"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne pas utiliser FFmpeg"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non utilizzare FFmpeg"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FFmpegを使用しない"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FFmpeg 사용 안 함"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FFmpeg niet gebruiken"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie używaj FFmpeg"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não Usar FFmpeg"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não Usar FFmpeg"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не использовать FFmpeg"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Använd inte FFmpeg"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FFmpeg Kullanma"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不使用FFmpeg"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不使用FFmpeg"
           }
         }
       }
@@ -113,106 +23,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"Memory Usage Limit:\"; ObjectID = \"a8Q-Mw-3Xn\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "حد استخدام الذاكرة:"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Speichernutzungslimit:"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Memory Usage Limit:"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Límite de uso de memoria:"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limite d'utilisation de la mémoire :"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limite utilizzo memoria:"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "メモリ使用量の制限:"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "메모리 사용 제한:"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limiet gebruik geheugen:"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limit użycia pamięci:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limite de Uso de Memória:"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limite de Uso de Memória:"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Лимит использования памяти:"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Begränsning av minnesanvändning:"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bellek Kullanım Sınırı:"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "内存使用限制："
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "記憶體使用上限："
           }
         }
       }
@@ -221,106 +41,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"For mechanical hard drives and network drives, it is recommended to set it to 1. For external SSDs, this value can be increased appropriately.\"; ObjectID = \"A97-Bz-qH3\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "بالنسبة لمحركات الأقراص الصلبة الميكانيكية ومحركات الشبكة، يُوصى بتعيينها إلى 1. بالنسبة لمحركات الأقراص الصلبة الخارجية SSDs، يمكن زيادة هذه القيمة بشكل مناسب."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für mechanische Festplatten und Netzlaufwerke wird empfohlen, den Wert auf 1 zu setzen. Bei externen SSDs kann dieser Wert angemessen erhöht werden."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "For mechanical hard drives and network drives, it is recommended to set it to 1. For external SSDs, this value can be increased appropriately."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para discos duros mecánicos y unidades de red, se recomienda configurarlo en 1. Para SSDs externos, este valor se puede aumentar apropiadamente."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour les disques durs mécaniques et les lecteurs réseau, il est recommandé de le régler sur 1. Pour les SSD externes, cette valeur peut être augmentée de manière appropriée."
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Per i dischi rigidi meccanici e le unità di rete, si consiglia di impostarlo su 1. Per gli SSD esterni, questo valore può essere aumentato adeguatamente."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "機械式ハードドライブとネットワークドライブの場合、1に設定することをお勧めします。外部SSDの場合、この値を適切に増やすことができます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "기계식 하드 드라이브와 네트워크 드라이브의 경우 1로 설정하는 것이 좋습니다. 외장 SSD의 경우 필요에 따라 이 값을 늘릴 수 있습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voor mechanische harde schijven en netwerkschijven wordt aanbevolen deze op 1 in te stellen. Voor externe SSD's kan deze waarde passend verhoogd worden."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dla dysków twardych mechanicznych i dysków sieciowych zaleca się ustawienie na 1. Dla zewnętrznych dysków SSD wartość tę można odpowiednio zwiększyć."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para discos rígidos mecânicos e unidades de rede, é recomendável defini-lo como 1. Para SSDs externos, esse valor pode ser aumentado adequadamente."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para discos rígidos mecânicos e unidades de rede, é recomendável defini-lo para 1. Para SSDs externos, este valor pode ser aumentado adequadamente."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Для механических жестких дисков и сетевых накопителей рекомендуется установить значение 1. Для внешних SSD это значение можно увеличить при необходимости."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "För mekaniska hårddiskar och nätverksenheter rekommenderas det att ställa in den på 1. För externa SSD-enheter kan detta värde ökas lämpligt."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mekanik sabit diskler ve ağ sürücüleri için 1 olarak ayarlanması önerilir. Harici SSD'ler için bu değer uygun şekilde artırılabilir."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "对于机械硬盘和网络驱动器建议设置为1，对于外置SSD可适当增大。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "機械式硬碟和網路磁碟機建議設為1，外接SSD可酌量調高。"
           }
         }
       }
@@ -329,106 +59,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"Load Dynamic Library:\"; ObjectID = \"bnu-AS-zpg\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تحميل المكتبة الديناميكية:"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dynamische Bibliothek laden:"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Load Dynamic Library:"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cargar biblioteca dinámica:"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Charger la bibliothèque dynamique :"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carica libreria dinamica:"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "動的ライブラリをロード:"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "동적 라이브러리 로드:"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dynamische bibliotheek laden:"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Załaduj bibliotekę dynamiczną:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carregar Biblioteca Dinâmica:"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carregar Biblioteca Dinâmica:"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Загрузить динамическую библиотеку:"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ladda dynamiskt bibliotek:"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dinamik Kütüphaneyi Yükle:"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "加载动态库："
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "載入動態函式庫："
           }
         }
       }
@@ -437,103 +77,13 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"4\"; ObjectID = \"EWL-HL-RdL\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "4"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4"
-          }
-        },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4"
-          }
-        },
-        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "4"
@@ -545,106 +95,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"Thumbnail Threads:\\n(External Volumes)\"; ObjectID = \"fpm-qG-HXc\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مسارات معالجة الصور المصغرة:\n(الأقراص الخارجية)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Threads für Miniaturen:\n(Externe Volumes)"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Thumbnail Threads:\n(External Volumes)"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hilos de Miniaturas:\n(Volúmenes externos)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Threads de génération des vignettes :\n(Volumes externes)"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thread delle miniature:\n(Volumi esterni)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サムネイル生成スレッド数：\n(外部ボリューム)"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "썸네일 스레드:\n(외부 볼륨)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Threads voor miniaturen:\n(Externe volumes)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wątki miniatur:\n(Woluminy zewnętrzne)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Threads de Miniaturas:\n(Volumes Externos)"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Threads de Miniaturas:\n(Volumes Externos)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Потоки для миниатюр:\n(Внешние тома)"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Miniatyrtrådar:\n(Externa volymer)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Küçük Resim İş Parçacıkları:\n(Harici Birimler)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "缩略图线程数：\n（外部卷）"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "縮圖執行緒數：\n（外部卷宗）"
           }
         }
       }
@@ -653,106 +113,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"This setting applies to internal SSD. It is recommended to set it between 4 and 8.\"; ObjectID = \"FwL-1J-M3z\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ينطبق هذا الإعداد على SSD الداخلي. يُوصى بتعيينه بين 4 و 8."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Einstellung gilt für die interne SSD. Es wird empfohlen, sie zwischen 4 und 8 festzulegen."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "This setting applies to internal SSD. It is recommended to set it between 4 and 8."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta configuración se aplica al SSD interno. Se recomienda configurarlo entre 4 y 8."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce paramètre s'applique au SSD interne. Il est recommandé de le régler entre 4 et 8."
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questa impostazione si applica all'SSD interno. Si consiglia di impostarla tra 4 e 8."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この設定は内部SSDに適用されます。4から8の間に設定することをお勧めします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 설정은 내장 SSD에 적용됩니다. 권장 설정값은 4~8입니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deze instelling geldt voor interne SSD. Het wordt aanbevolen om deze tussen 4 en 8 in te stellen."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To ustawienie dotyczy wewnętrznego SSD. Zaleca się ustawić je między 4 a 8."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta configuração se aplica ao SSD interno. Recomenda-se ajustá-la entre 4 e 8."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Essa configuração aplica-se ao SSD interno. Recomenda-se defini-la entre 4 e 8."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Этот параметр применяется к внутреннему SSD. Рекомендуется установить его в пределах от 4 до 8."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Denna inställning gäller den interna SSD:n. Det rekommenderas att ställa in den mellan 4 och 8."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu ayar dahili SSD için geçerlidir. 4 ile 8 arasında ayarlanması önerilir."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此设置应用于内置SSD。建议设置为4~8。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此設定適用於內建SSD。建議設為4~8。"
           }
         }
       }
@@ -761,106 +131,16 @@
       "comment" : "Class = \"NSButtonCell\"; title = \"Use FFmpeg for More Video Format Thumbnails\"; ObjectID = \"G15-Qe-p8C\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "استخدام FFmpeg لإنشاء صور مصغرة لمزيد من صيغ الفيديو"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit FFmpeg Miniaturen für weitere Videoformate erzeugen"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Use FFmpeg for More Video Format Thumbnails"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar FFmpeg para generar miniaturas de más formatos de vídeo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utiliser FFmpeg pour créer des vignettes pour plus de formats vidéo"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usa FFmpeg per creare miniature per più formati video"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FFmpegでより多くのビデオ形式のサムネイルを生成"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FFmpeg으로 더 많은 동영상 형식의 썸네일 생성"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Met FFmpeg miniaturen voor meer videoformaten maken"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Używaj FFmpeg do tworzenia miniatur dla większej liczby formatów wideo"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar FFmpeg para gerar miniaturas de mais formatos de vídeo"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar FFmpeg para gerar miniaturas de mais formatos de vídeo"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Создавать миниатюры для большего числа видеоформатов с помощью FFmpeg"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Använd FFmpeg för att skapa miniatyrer för fler videoformat"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daha fazla video biçiminde küçük resim oluşturmak için FFmpeg kullan"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用FFmpeg支持更多视频格式缩略图"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用FFmpeg為更多影片格式產生縮圖"
           }
         }
       }
@@ -869,106 +149,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"Folder Search Depth:\\n(External Volumes)\"; ObjectID = \"L44-0u-7JE\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عمق البحث في المجلد:\n(الأقراص الخارجية)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suchtiefe für Ordner:\n(Externe Volumes)"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Folder Search Depth:\n(External Volumes)"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profundidad de Búsqueda de Carpetas:\n(Volúmenes externos)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profondeur de recherche de dossier :\n(Volumes externes)"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Profondità di ricerca cartella:\n(Volumi esterni)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "フォルダ検索の深さ:\n(外部ボリューム)"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "폴더 검색 깊이:\n(외부 볼륨)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mapzoekdiepte:\n(Externe volumes)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Głębokość wyszukiwania folderów:\n(Woluminy zewnętrzne)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profundidade da Pesquisa na Pasta:\n(Volumes Externos)"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profundidade de Pesquisa de Pasta:\n(Volumes Externos)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Глубина поиска папок:\n(Внешние тома)"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mappsökningsdjup:\n(Externa volymer)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klasör Arama Derinliği:\n(Harici Birimler)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "文件夹搜索深度：\n（外部卷）"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "資料夾搜尋深度：\n（外部卷宗）"
           }
         }
       }
@@ -977,106 +167,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"When the application's memory usage exceeds the limit, the thumbnail rendering cache in each directory will be cleared sequentially based on the last accessed time.\"; ObjectID = \"lIW-EQ-tyL\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عندما يتجاوز استهلاك التطبيق للذاكرة الحد المحدد، سيتم مسح ذاكرة التخزين المؤقت للصور المصغرة لكل مجلد بالتتابع حسب وقت آخر تصفح له."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wenn die Speichernutzung der Anwendung das Limit überschreitet, wird der Thumbnail-Rendering-Cache in jedem Verzeichnis basierend auf der letzten Zugriffszeit nacheinander geleert."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "When the application's memory usage exceeds the limit, the thumbnail rendering cache in each directory will be cleared sequentially based on the last accessed time."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuando el uso de memoria de la aplicación excede el límite, la caché de renderizado de miniaturas en cada directorio se borrará secuencialmente según el tiempo de último acceso"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lorsque l'utilisation de la mémoire de l'application dépasse la limite, le cache de rendu des vignettes dans chaque répertoire sera effacé séquentiellement en fonction du dernier temps d'accès"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quando l'uso della memoria dell'applicazione supera il limite, la cache di rendering delle miniature in ciascuna directory sarà cancellata in sequenza in base all'ultima volta di accesso"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アプリケーションのメモリ使用量が制限を超えた場合、各ディレクトリのサムネイルレンダリングキャッシュは最後にアクセスされた時間に基づいて順次クリアされます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "애플리케이션의 메모리 사용량이 제한을 초과하면 각 디렉터리의 썸네일 렌더링 캐시는 마지막으로 접근한 시간을 기준으로 순차적으로 삭제됩니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wanneer de app de geheugenlimiet overschrijdt, wordt de miniaturencache per map gewist op basis van het tijdstip waarop elke map voor het laatst is bekeken."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gdy użycie pamięci aplikacji przekroczy limit, pamięć podręczna renderowania miniatur w każdym katalogu będzie czyszczona kolejno na podstawie czasu ostatniego dostępu."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando o uso de memória do aplicativo exceder o limite, o cache de renderização de miniaturas em cada diretório será limpo sequencialmente com base no horário de último acesso."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando a utilização de memória da aplicação exceder o limite, a cache de renderização de miniaturas em cada diretório será limpa sequencialmente com base no tempo de último acesso."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Когда использование памяти приложением превышает ограничение, кэш миниатюр в каждом каталоге будет поочередно очищаться на основе времени последнего доступа."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "När applikationens minnesanvändning överskrider gränsen kommer miniatyrrenderingscachen i varje katalog att rensas sekventiellt baserat på senaste åtkomsttid."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uygulamanın bellek kullanımı sınırı aştığında, her dizindeki küçük resim oluşturma önbelleği son erişim zamanına göre sırayla temizlenecektir."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "当程序内存使用量超过限制后，将按最后浏览时间依次清理各目录的缩略图渲染缓存。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "當程式的記憶體用量超過上限時，會依上次瀏覽時間的先後順序清除各目錄的縮圖算繪快取。"
           }
         }
       }
@@ -1085,106 +185,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"The application has built-in FFmpeg library. If exception occurs while generating video thumbnails, please try to disable this option or uncheck \\\"Show Video Files\\\".\"; ObjectID = \"o1C-Ac-oMz\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يحتوي التطبيق على مكتبة FFmpeg مدمجة. إذا حدث استثناء أثناء إنشاء صور مصغرة للفيديو، يرجى محاولة تعطيل هذا الخيار أو إلغاء تحديد \"إظهار ملفات الفيديو\"."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Anwendung hat eine integrierte FFmpeg-Bibliothek. Wenn beim Erstellen von Videothumbnails eine Ausnahme auftritt, versuchen Sie bitte, diese Option zu deaktivieren oder \"Videodateien anzeigen\" abzuwählen."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "The application has built-in FFmpeg library. If exception occurs while generating video thumbnails, please try to disable this option or uncheck \"Show Video Files\"."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La aplicación tiene una biblioteca de FFmpeg integrada. Si se produce una excepción al generar miniaturas de video, intente desactivar esta opción o desmarcar \"Mostrar archivos de video\"."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'application intègre une bibliothèque FFmpeg. Si une exception se produit lors de la génération de vignettes vidéo, essayez de désactiver cette option ou de décocher \"Afficher les fichiers vidéo\""
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "L'applicazione ha una libreria FFmpeg incorporata. Se si verifica un'eccezione durante la generazione delle anteprime video, prova a disabilitare questa opzione o deseleziona \"Mostra file video\"."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このアプリにはFFmpegライブラリが組み込まれています。ビデオのサムネイル生成中にエラーが発生した場合は、このオプションを無効にするか、「ビデオファイルを表示」をオフにしてみてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "응용 프로그램에는 내장된 FFmpeg 라이브러리가 있습니다. 동영상 썸네일 생성 중 예외가 발생하면 이 옵션을 비활성화하거나 \"동영상 파일 표시\" 옵션을 해제해 보세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De applicatie heeft een ingebouwde FFmpeg-bibliotheek. Als er een uitzondering optreedt tijdens het genereren van videominiaturen, probeer dan deze optie uit te schakelen of \"Videobestanden weergeven\" uit te vinken."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aplikacja ma wbudowaną bibliotekę FFmpeg. Jeśli wystąpi wyjątek podczas generowania miniatur wideo, spróbuj wyłączyć tę opcję lub odznaczyć \"Pokaż pliki wideo\"."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O aplicativo possui a biblioteca FFmpeg embutida. Se ocorrer uma exceção ao gerar miniaturas de vídeo, tente desabilitar esta opção ou desmarcar \"Mostrar Arquivos de Vídeo\"."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A aplicação tem a biblioteca FFmpeg incorporada. Se ocorrer uma exceção ao gerar miniaturas de vídeo, experimente desativar esta opção ou desmarcar \"Mostrar Ficheiros de Vídeo\"."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Программа имеет встроенную библиотеку FFmpeg. Если возникает исключение при создании эскизов видео, попробуйте отключить эту опцию или снять флажок \"Показать видеофайлы\"."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Applikationen har ett inbyggt FFmpeg-bibliotek. Om undantag uppstår när videominiatyrer genereras, prova att inaktivera detta alternativ eller avmarkera \"Visa videofiler\"."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uygulama yerleşik FFmpeg kütüphanesine sahiptir. Video küçük resimleri oluşturulurken bir istisna meydana gelirse, lütfen bu seçeneği devre dışı bırakmayı veya \"Video Dosyalarını Göster\" seçeneğinin işaretini kaldırmayı deneyin."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "应用已内置FFmpeg库。如果在生成视频缩略图时产生异常，请尝试关闭此选项，或者取消勾选“显示视频文件”。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "應用程式已內建FFmpeg函式庫。如果產生影片縮圖時發生異常，請嘗試停用此選項，或取消勾選“顯示影片檔案”。"
           }
         }
       }
@@ -1193,103 +203,13 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"8\"; ObjectID = \"qvY-7X-FWO\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "8"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8"
-          }
-        },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8"
-          }
-        },
-        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "8"
@@ -1301,106 +221,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"The number of subfolder levels to search when generating folder thumbnails. If set to 0, folder thumbnails will not be generated, and the directory tree will not indicate whether subfolders exist by left-side arrow.\"; ObjectID = \"Tb5-5a-q2X\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عدد مستويات المجلدات الفرعية المراد البحث فيها عند إنشاء صور مصغرة للمجلد. إذا تم ضبطه على 0، لن يتم إنشاء صور مصغرة للمجلدات ولن تشير شجرة الدليل إلى وجود مجلدات فرعية بسهم في الجانب الأيسر."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Anzahl der Unterverzeichnisebenen, die beim Erstellen von Ordner-Thumbnails durchsucht werden sollen. Wenn auf 0 gesetzt, werden keine Ordner-Thumbnails erzeugt, und im Verzeichnisbaum wird durch den Pfeil auf der linken Seite nicht angezeigt, ob Unterverzeichnisse existieren."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "The number of subfolder levels to search when generating folder thumbnails. If set to 0, folder thumbnails will not be generated, and the directory tree will not indicate whether subfolders exist by left-side arrow."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El número de niveles de subcarpetas a buscar al generar miniaturas de carpetas. Si se establece en 0, no se generarán miniaturas de carpetas, y el árbol de directorios no indicará si existen subcarpetas mediante una flecha en el lado izquierdo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le nombre de niveaux de sous-dossiers à rechercher lors de la génération des vignettes de dossiers. Si défini à 0, les vignettes de dossiers ne seront pas générées, et l'arborescence du répertoire n'indiquera pas si des sous-dossiers existent par une flèche à gauche."
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il numero di livelli di sottocartelle da cercare durante la generazione delle miniature delle cartelle. Se impostato su 0, le miniature delle cartelle non verranno generate e l'albero delle directory non indicherà l'esistenza di sottocartelle tramite la freccia sul lato sinistro."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "フォルダのサムネイルを生成するときに、何階層下のサブフォルダまで検索するかを指定します。0に設定するとフォルダのサムネイルは生成されず、フォルダツリーの左側の矢印からサブフォルダの有無を判別できなくなります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "폴더 썸네일을 생성할 때 검색할 하위 폴더 레벨 수. 0으로 설정하면 폴더 썸네일이 생성되지 않으며, 디렉토리 트리의 왼쪽 화살표로 하위 폴더의 존재 여부를 표시하지 않습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Het aantal submapniveaus om te zoeken bij het genereren van mapminiaturen. Als dit is ingesteld op 0, zullen er geen mapminiaturen worden gegenereerd en zal de boomstructuur niet aangeven of er submappen bestaan door middel van een pijltje aan de linkerkant."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liczba poziomów podfolderów do przeszukania podczas generowania miniatur folderów. Jeśli ustawiona na 0, miniatury folderów nie będą generowane, a drzewo katalogów nie będzie wskazywać, czy istnieją podfoldery za pomocą strzałki po lewej stronie."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O número de níveis de subpastas a serem pesquisados ao gerar miniaturas de pastas. Se definido como 0, miniaturas de pastas não serão geradas, e a árvore de diretórios não indicará se subpastas existem com uma seta à esquerda."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O número de níveis de subpasta a pesquisar ao gerar miniaturas de pastas. Se definido como 0, as miniaturas de pasta não serão geradas, e a árvore de diretórios não indicará se as subpastas existem pela seta do lado esquerdo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Количество уровней вложенности подпапок для поиска при создании миниатюр папок. Если установить значение 0, миниатюры папок не будут создаваться, а стрелка слева в дереве каталогов не будет указывать на наличие подпапок."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antal nivåer av undermappar som genomsöks när mappminiatyrer skapas. Om värdet är 0 skapas inga mappminiatyrer och det går inte att se på pilen till vänster i mappträdet om en mapp har undermappar."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klasör küçük resimleri oluşturulurken aranacak alt klasör seviyelerinin sayısı. 0 olarak ayarlanırsa, klasör küçük resimleri oluşturulmaz ve dizin ağacı, sol taraftaki ok ile alt klasörlerin var olup olmadığını göstermez."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "生成文件夹缩略图时，搜索子文件夹的层数。设置为0时，不生成文件夹缩略图，且目录树中将不能通过左侧箭头区分是否有子文件夹。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "產生資料夾縮圖時，搜尋子資料夾的層數。設為0時，不會產生資料夾縮圖，也無法透過目錄樹左側的箭頭判斷是否有子資料夾。"
           }
         }
       }
@@ -1409,103 +239,13 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"0\"; ObjectID = \"U1E-PH-Kdi\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "0"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0"
-          }
-        },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0"
-          }
-        },
-        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "0"
@@ -1517,106 +257,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"Folder Search Depth:\"; ObjectID = \"UN1-r8-SEh\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عمق البحث في المجلد:"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suchtiefe für Ordner:"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Folder Search Depth:"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profundidad de Búsqueda de Carpetas:"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profondeur de recherche de dossier :"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Profondità di ricerca cartella:"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "フォルダ検索の深さ:"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "폴더 검색 깊이:"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mapzoekdiepte:"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Głębokość wyszukiwania folderów:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profundidade da Pesquisa na Pasta:"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profundidade de Pesquisa de Pasta:"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Глубина поиска папок:"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mappsökningsdjup:"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klasör Arama Derinliği:"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "文件夹搜索深度："
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "資料夾搜尋深度："
           }
         }
       }
@@ -1625,106 +275,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"Thumbnail Threads:\"; ObjectID = \"UWB-wJ-kV4\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مسارات معالجة الصور المصغرة:"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Threads für Miniaturen:"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Thumbnail Threads:"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hilos de Miniaturas:"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Threads de génération des vignettes :"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thread delle miniature:"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サムネイル生成スレッド数："
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "썸네일 스레드:"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Threads voor miniaturen:"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wątki miniatur:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Threads de Miniaturas:"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Threads de Miniaturas:"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Потоки для миниатюр:"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Miniatyrtrådar:"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Küçük Resim İş Parçacıkları:"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "缩略图线程数："
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "縮圖執行緒數："
           }
         }
       }
@@ -1733,106 +293,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"For network drives, it is recommended to set it to 0 (do not generate folder thumbnails, and the directory tree will not indicate whether subfolders exist by left-side arrow).\"; ObjectID = \"v0X-zl-sTc\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "بالنسبة إلى محركات أقراص الشبكة، يُوصى بضبط القيمة على 0 (لن تُنشأ صور مصغرة للمجلدات، ولن يشير السهم الموجود على اليسار في شجرة المجلدات إلى وجود مجلدات فرعية)."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bei Netzwerklaufwerken wird empfohlen, es auf 0 zu setzen (keine Ordner-Thumbnails generieren, und der Verzeichnisbaum zeigt nicht an, ob Unterordner mit dem Pfeil auf der linken Seite vorhanden sind)."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "For network drives, it is recommended to set it to 0 (do not generate folder thumbnails, and the directory tree will not indicate whether subfolders exist by left-side arrow)."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para las unidades de red, se recomienda establecerlo en 0 (no generar miniaturas de carpetas, y el árbol de directorios no indicará si existen subcarpetas mediante la flecha del lado izquierdo)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour les lecteurs réseau, il est recommandé de le régler à 0 (ne pas générer de vignettes de dossiers, et l'arborescence du répertoire n'indiquera pas si des sous-dossiers existent par une flèche côté gauche)"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Per le unità di rete, si consiglia di impostarlo su 0 (non generare miniature delle cartelle e l'albero delle directory non indicherà se esistono sottocartelle mediante freccia a sinistra)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ネットワークドライブの場合は、0に設定することを推奨します（フォルダのサムネイルは生成されず、フォルダツリーの左側の矢印ではサブフォルダの有無を判別できなくなります）。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "네트워크 드라이브의 경우, 0으로 설정하는 것이 권장됩니다 (폴더 썸네일을 생성하지 않으며, 디렉토리 트리는 왼쪽 화살표에 의해 하위 폴더의 존재 여부를 나타내지 않습니다)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voor netwerkschijven wordt aanbevolen deze op 0 in te stellen (geen mapminiaturen genereren, en in de directorystructuur wordt niet aangegeven of er submappen bestaan met een pijl aan de linkerkant)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "W przypadku dysków sieciowych zaleca się ustawienie wartości 0 (miniatury folderów nie będą generowane, a strzałka po lewej stronie w drzewie katalogów nie będzie wskazywać obecności podfolderów)."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para unidades de rede, recomenda-se definir o valor como 0 (não serão geradas miniaturas de pastas e a seta à esquerda na árvore de diretórios não indicará se há subpastas)."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para unidades de rede, é recomendável defini-lo para 0 (não gerar miniaturas de pastas, e a árvore de diretórios não indicará se existem subpastas pela seta do lado esquerdo)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Для сетевых дисков рекомендуется установить значение 0 (не генерировать миниатюры папок, и дерево директорий не будет указывать на наличие подпапок стрелкой слева)."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "För nätverksenheter rekommenderas det att ställa in det till 0 (generera inte mappminiatyrer, och mappträdet kommer inte att indikera om undermappar finns med vänsterpilen)."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ağ sürücüleri için, 0 olarak ayarlanması önerilir (klasör küçük resimleri oluşturulmaz ve dizin ağacı, sol taraftaki ok ile alt klasörlerin var olup olmadığını göstermez)."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "对于网络驱动器建议设置为0(不生成文件夹缩略图，且目录树中将不能通过左侧箭头区分是否有子文件夹)。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "網路磁碟機建議設為0(不會產生資料夾縮圖，也無法透過目錄樹左側的箭頭判斷是否有子資料夾)。"
           }
         }
       }
@@ -1841,106 +311,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"e.g. 4G\"; ObjectID = \"VVf-Z7-kSI\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مثل 4G"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "z. B. 4G"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "e.g. 4G"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "p. ej. 4G"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "par exemple, 4G"
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "es. 4G"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "例：4G"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "예: 4G"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bijv. 4G"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "np. 4G"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "por exemplo, 4G"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "por exemplo, 4G"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "например, 4G"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "t.ex. 4G"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ör. 4G"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "e.g. 4G"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "例如 4G"
           }
         }
       }
@@ -1949,103 +329,13 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"1\"; ObjectID = \"WIz-pH-xsE\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "1"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1"
-          }
-        },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1"
-          }
-        },
-        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1"
@@ -2057,106 +347,16 @@
       "comment" : "Class = \"NSTextFieldCell\"; title = \"These settings apply to external volumes, including external drives, network drives, and other mounted directories.\"; ObjectID = \"YPT-xM-oyn\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تنطبق هذه الإعدادات على وحدات التخزين الخارجية، بما في ذلك محركات الأقراص الخارجية ومحركات الشبكة والمجلدات المثبتة الأخرى."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Einstellungen gelten für externe Volumes, einschließlich externer Laufwerke, Netzwerklaufwerke und anderer eingebundener Verzeichnisse."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "These settings apply to external volumes, including external drives, network drives, and other mounted directories."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estas configuraciones se aplican a volúmenes externos, incluidas unidades externas, unidades de red y otros directorios montados."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ces paramètres s'appliquent aux volumes externes, y compris les lecteurs externes, les lecteurs réseau et autres répertoires montés."
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Queste impostazioni si applicano ai volumi esterni, inclusi dischi esterni, unità di rete e altre directory montate"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これらの設定は、外部ドライブ、ネットワークドライブ、その他のマウントされたディレクトリを含む外部ボリュームに適用されます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 설정은 외장 드라이브, 네트워크 드라이브 및 기타 마운트된 디렉토리를 포함한 외부 볼륨에 적용됩니다"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deze instellingen zijn van toepassing op externe volumes, waaronder externe schijven, netwerkschijven en andere gekoppelde mappen."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te ustawienia dotyczą woluminów zewnętrznych, w tym dysków zewnętrznych, dysków sieciowych i innych zamontowanych katalogów."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Essas configurações se aplicam a volumes externos, incluindo unidades externas, unidades de rede e outros diretórios montados."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estas definições aplicam-se a volumes externos, incluindo unidades externas, unidades de rede e outros diretórios montados."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Эти настройки применяются к внешним томам, включая внешние накопители, сетевые диски и другие монтированные каталоги."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dessa inställningar gäller externa volymer, inklusive externa enheter, nätverksenheter och andra monterade kataloger."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu ayarlar, harici sürücüler, ağ sürücüleri ve diğer bağlanmış dizinler dahil olmak üzere harici birimlere uygulanır."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此处设置应用于外部卷，包括外置驱动器、网络驱动器和其它挂载目录。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這些設定適用於外部卷宗，包括外接磁碟機、網路磁碟機和其他掛載的目錄。"
           }
         }
       }
