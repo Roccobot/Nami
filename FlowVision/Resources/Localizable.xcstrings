@@ -2568,19 +2568,19 @@
         }
       }
     },
-    "Failed to set this app as the default for some file types:\n" : {
-      "comment" : "未能将此应用设置为某些文件类型的默认应用程序：\n",
+    "Failed to set this app as the default for some file types:" : {
+      "comment" : "Error alert after Set as Default Application; the list of file types follows on the next lines",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to set this app as the default for some file types:\n"
+            "value" : "Failed to set this app as the default for some file types:"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non è stato possibile rendere Nami l'app predefinita per alcuni tipi di file:\n"
+            "value" : "Non è stato possibile rendere Nami l'app predefinita per alcuni tipi di file:"
           }
         }
       }

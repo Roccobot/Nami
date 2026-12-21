@@ -123,7 +123,7 @@ final class GeneralSettingsViewController: NSViewController, SettingsPane {
             alert.alertStyle = .informational
         } else {
             alert.messageText = NSLocalizedString("Error", comment: "错误")
-            alert.informativeText = NSLocalizedString("Failed to set this app as the default for some file types:\n", comment: "未能将此应用设置为某些文件类型的默认应用程序：\n") + errorMessages.joined(separator: "\n")
+            alert.informativeText = NSLocalizedString("Failed to set this app as the default for some file types:", comment: "未能将此应用设置为某些文件类型的默认应用程序：") + "\n" + errorMessages.joined(separator: "\n")
             alert.alertStyle = .critical
         }
         alert.runModal()
