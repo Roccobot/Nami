@@ -231,6 +231,7 @@ private final class ScandaglioRule: NSView {
         self.style = style
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
+        wantsLayer = true
         heightAnchor.constraint(equalToConstant: 1).isActive = true
     }
 
