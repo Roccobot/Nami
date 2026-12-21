@@ -5,11 +5,24 @@
 //  The window settings of the General pane: new tabs for files opened from outside, what
 //  happens with several files opened together, and the size of a window opened with New Window.
 //  Built in code as grid rows under the open behavior, so the pane's xib stays as in FlowVision.
+//  Also sizes the two open behavior buttons to their titles: the xib gives them the fixed widths
+//  of the English titles, which cut longer ones.
 //
 
 import Cocoa
 
 extension GeneralSettingsViewController {
+
+    /// 'Home folder' and 'Last folder' as wide as their titles, side by side as in the xib. The
+    /// settings window is rebuilt after a language switch, so this runs again for the new titles.
+    func fitOpenBehaviorButtons() {
+        guard let first = radioHomeFolder, let second = radioLastFolder, let container = first.superview else { return }
+        first.sizeToFit()
+        second.sizeToFit()
+        second.setFrameOrigin(NSPoint(x: first.frame.maxX + 20, y: second.frame.minY))
+        // Clicks reach a button only inside its container
+        container.widthAnchor.constraint(greaterThanOrEqualToConstant: second.frame.maxX).isActive = true
+    }
 
     func addWindowOptions() {
         guard let grid = view.subviews.first(where: { $0 is NSGridView }) as? NSGridView else { return }

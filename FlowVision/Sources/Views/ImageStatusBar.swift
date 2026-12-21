@@ -499,8 +499,10 @@ final class ImageStatusBar: NSVisualEffectView {
         layoutFields()
     }
 
+    /// The width a label needs to draw its whole text: the cell adds 2 points on each side, which
+    /// intrinsicContentSize leaves out, so that width alone truncates the last characters.
     private func naturalWidth(_ label: NSTextField) -> CGFloat {
-        ceil(label.intrinsicContentSize.width)
+        ceil(label.cell?.cellSize.width ?? label.intrinsicContentSize.width + 4)
     }
 
     private func place(_ view: NSView, x: CGFloat, width: CGFloat, height: CGFloat, centerY: CGFloat) {
