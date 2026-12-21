@@ -1,17 +1,19 @@
 <p align="center">
-<h1 align="center">FlowVision</h1>
-<h3 align="center">为macOS设计的瀑布流式图片浏览器</h3> 
+<h1 align="center">Nami</h1>
+<h3 align="center">为macOS设计的瀑布流式图片浏览器<br><br><a href="https://roccobot.github.io/Nami/">网站</a> · <a href="./README.md">[English]</a></h3>
 </p>
 
-[![](https://img.shields.io/github/release/netdcy/FlowVision.svg?color=blue)](https://github.com/netdcy/FlowVision/releases/latest "GitHub release") [![](https://img.shields.io/github/downloads/netdcy/FlowVision/total?color=blue)](https://github.com/netdcy/FlowVision/releases/latest "GitHub downloads") ![GitHub License](https://img.shields.io/github/license/netdcy/FlowVision?color=blue)
+[![](https://img.shields.io/github/release/Roccobot/Nami.svg?color=blue)](https://github.com/Roccobot/Nami/releases/latest "GitHub release") [![](https://img.shields.io/github/downloads/Roccobot/Nami/total?color=blue)](https://github.com/Roccobot/Nami/releases/latest "GitHub downloads") ![GitHub License](https://img.shields.io/github/license/Roccobot/Nami?color=blue)
+
+Nami 是 netdcy 开发的 [FlowVision](https://github.com/netdcy/FlowVision) 的分支版本。
 
 ## 预览
 
 ### 浅色模式
-![preview](https://netdcy.github.io/FlowVision/docs/preview_2.png)
+![preview](https://roccobot.github.io/Nami/images/hero-light-en.webp)
 
 ### 黑暗模式
-![preview](https://netdcy.github.io/FlowVision/docs/preview_1.png)
+![preview](https://roccobot.github.io/Nami/images/hero-dark-en.webp)
 
 ## 应用特点:
 
@@ -35,24 +37,16 @@
 
 ### 系统需求
 
- - macOS 11.0+
+ - macOS 12+
 
 ### 隐私与安全性
 
  - 开源软件
  - 无网络请求
 
-### Homebrew 方式安装
+### 下载
 
-首次安装
-```
-brew install flowvision
-```
-版本升级
-```
-brew update
-brew upgrade flowvision
-```
+从[网站](https://roccobot.github.io/Nami/)或 [Releases](https://github.com/Roccobot/Nami/releases/latest) 下载最新版本。应用已使用 Developer ID 签名并经过 Apple 公证：解压后将 `Nami.app` 移动到应用程序文件夹即可。
 
 ## 操作说明
 
@@ -99,7 +93,7 @@ Xcode 15.2+
 3. 按如下所示组织目录结构：
 
     ```
-    ├── FlowVision
+    ├── Nami
     │   ├── FlowVision.xcodeproj
     │   └── FlowVision
     │       └── Sources
@@ -116,11 +110,13 @@ Xcode 15.2+
     ```
 
 4. 用Xcode打开 `FlowVision.xcodeproj` ，在菜单栏中点击 'Product' -> 'Build For' -> 'Profiling' 。
-5. 然后 'Product' -> 'Show Build Folder in Finder'，就可以看到构建好的app了 `Products/Release/FlowVision.app` 。
+5. 然后 'Product' -> 'Show Build Folder in Finder'，就可以看到构建好的app了 `Products/Release/Nami.app` 。
+
+`scripts/release.sh` 用于构建发布用的已签名、已公证的 zip 文件。
 
 ## 支持
 
-如果你感觉这个应用有帮助，欢迎支持开发者！
+Nami 基于 FlowVision 开发者 netdcy 的工作。如果你感觉这个应用有帮助，欢迎支持原开发者！
 
 [!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/netdcyn)
 
@@ -128,4 +124,4 @@ Xcode 15.2+
 
 ## 协议
 
-本项目使用GPL许可证。完整的许可证文本请参见 [LICENSE](https://github.com/netdcy/FlowVision/blob/main/LICENSE) 文件。
+本项目与 FlowVision 一样使用GPL许可证。完整的许可证文本请参见 [LICENSE](https://github.com/Roccobot/Nami/blob/main/LICENSE) 文件。

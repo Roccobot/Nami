@@ -1,18 +1,20 @@
 
 <p align="center">
-<h1 align="center">FlowVision</h1>
-<h3 align="center">Waterfall-style Image Viewer for macOS<br><br><a href="./README_zh.md">[中文说明]</a></h3> 
+<h1 align="center">Nami</h1>
+<h3 align="center">Waterfall-style Image Viewer for macOS<br><br><a href="https://roccobot.github.io/Nami/">Website</a> · <a href="./README_zh.md">[中文说明]</a></h3>
 </p>
 
-[![](https://img.shields.io/github/release/netdcy/FlowVision.svg?color=blue)](https://github.com/netdcy/FlowVision/releases/latest "GitHub release") [![](https://img.shields.io/github/downloads/netdcy/FlowVision/total?color=blue)](https://github.com/netdcy/FlowVision/releases/latest "GitHub downloads") ![GitHub License](https://img.shields.io/github/license/netdcy/FlowVision?color=blue)
+[![](https://img.shields.io/github/release/Roccobot/Nami.svg?color=blue)](https://github.com/Roccobot/Nami/releases/latest "GitHub release") [![](https://img.shields.io/github/downloads/Roccobot/Nami/total?color=blue)](https://github.com/Roccobot/Nami/releases/latest "GitHub downloads") ![GitHub License](https://img.shields.io/github/license/Roccobot/Nami?color=blue)
+
+Nami is a fork of [FlowVision](https://github.com/netdcy/FlowVision) by netdcy.
 
 ## Screenshots
 
 ### Light Mode
-![preview](https://netdcy.github.io/FlowVision/docs/preview_2.png)
+![preview](https://roccobot.github.io/Nami/images/hero-light-en.webp)
 
 ### Dark Mode
-![preview](https://netdcy.github.io/FlowVision/docs/preview_1.png)
+![preview](https://roccobot.github.io/Nami/images/hero-dark-en.webp)
 
 ## Features:
  - Adaptive layout mode, light/dark mode
@@ -28,24 +30,16 @@
 
 ### System Requirements
 
- - macOS 11.0 or Later
+ - macOS 12 or later
 
 ### Privacy and Security
 
  - Open source
  - No Internet connection
 
-### Homebrew Install
+### Download
 
-Initial Installation
-```
-brew install flowvision
-```
-Upgrade
-```
-brew update
-brew upgrade flowvision
-```
+Download the latest version from the [website](https://roccobot.github.io/Nami/) or from [Releases](https://github.com/Roccobot/Nami/releases/latest). The app is signed with a Developer ID and notarized by Apple: unzip it and move `Nami.app` to the Applications folder.
 
 ## Instructions:
 ### In Image View:
@@ -91,7 +85,7 @@ Xcode 15.2+
 3. Organize the directory structure as shown below:
 
     ```
-    ├── FlowVision
+    ├── Nami
     │   ├── FlowVision.xcodeproj
     │   └── FlowVision
     │       └── Sources
@@ -108,11 +102,13 @@ Xcode 15.2+
     ```
 
 4. Open `FlowVision.xcodeproj` by Xcode, click 'Product' -> 'Build For' -> 'Profiling' in menu bar.
-5. Then 'Product' -> 'Show Build Folder in Finder', and you will find the app is at `Products/Release/FlowVision.app`.
+5. Then 'Product' -> 'Show Build Folder in Finder', and you will find the app is at `Products/Release/Nami.app`.
+
+`scripts/release.sh` builds the signed and notarized zip for a release.
 
 ## Donate
 
-If you found the project is helpful, feel free to buy me a coffee.
+Nami is built on the work of netdcy, the developer of FlowVision. If you find it helpful, you can support them.
 
 [!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/netdcyn)
 
@@ -120,5 +116,5 @@ If you found the project is helpful, feel free to buy me a coffee.
 
 ## License
 
-This project is licensed under the GPL License. See the [LICENSE](https://github.com/netdcy/FlowVision/blob/main/LICENSE) file for the full license text.
+This project is licensed under the GPL License, like FlowVision. See the [LICENSE](https://github.com/Roccobot/Nami/blob/main/LICENSE) file for the full license text.
 
