@@ -17,7 +17,7 @@ let RESET_VIEW_FILE_NUM_THRESHOLD = 5000
 let INFO_VIEW_DURATION = 0.3
 
 let OFFICIAL_WEBSITE = "https://github.com/Roccobot/Nami"
-let FINDER_TAG_LEARN_MORE_URL = "https://flowvision.app/tag"
+let FINDER_TAG_LEARN_MORE_URL = "https://support.apple.com/guide/mac-help/tag-files-and-folders-mchlp15236/mac"
 
 var ROOT_NAME: String { return getSystemVolumeName() ?? "Macintosh HD" }
 
