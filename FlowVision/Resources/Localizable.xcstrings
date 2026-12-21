@@ -6104,6 +6104,23 @@
         }
       }
     },
+    "Show fewer fields" : {
+      "comment" : "Button under the rows of the information panel: hides the extended information",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show fewer fields"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra meno campi"
+          }
+        }
+      }
+    },
     "Show Filename" : {
       "comment" : "显示文件名",
       "localizations" : {
@@ -6219,6 +6236,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra informazioni"
+          }
+        }
+      }
+    },
+    "Show more fields" : {
+      "comment" : "Button under the rows of the information panel: shows the extended information",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show more fields"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra altri campi"
           }
         }
       }
