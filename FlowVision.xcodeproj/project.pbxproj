@@ -30,6 +30,7 @@
 		F74636402C4FF9A30086E920 /* GeneralSettingsViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = F74636422C4FF9A30086E920 /* GeneralSettingsViewController.xib */; };
 		F74636442C4FFA340086E920 /* AdvancedSettingsViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = F74636462C4FFA340086E920 /* AdvancedSettingsViewController.xib */; };
 		F74636552C5237720086E920 /* ActionsSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74636542C5237720086E920 /* ActionsSettingsViewController.swift */; };
+		B87F0B228700FCF083D2E43B /* NameMangler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 928F7BAC4A51F0E7DC61C437 /* NameMangler.swift */; };
 		F74636562C523EFF0086E920 /* ActionsSettingsViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = F74636582C523EFF0086E920 /* ActionsSettingsViewController.xib */; };
 		F74D554E2F0E459C00C9AB85 /* WindowManagement.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74D554D2F0E459600C9AB85 /* WindowManagement.swift */; };
 		F74D55502F0E467900C9AB85 /* DirTree.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74D554F2F0E467400C9AB85 /* DirTree.swift */; };
@@ -147,6 +148,7 @@
 		F74636452C4FFA340086E920 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/AdvancedSettingsViewController.xib; sourceTree = "<group>"; };
 		F74636472C4FFA340086E920 /* mul */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = mul; path = mul.lproj/AdvancedSettingsViewController.xcstrings; sourceTree = "<group>"; };
 		F74636542C5237720086E920 /* ActionsSettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionsSettingsViewController.swift; sourceTree = "<group>"; };
+		928F7BAC4A51F0E7DC61C437 /* NameMangler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NameMangler.swift; sourceTree = "<group>"; };
 		F74636572C523EFF0086E920 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/ActionsSettingsViewController.xib; sourceTree = "<group>"; };
 		F74636592C523EFF0086E920 /* mul */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = mul; path = mul.lproj/ActionsSettingsViewController.xcstrings; sourceTree = "<group>"; };
 		F74D554D2F0E459600C9AB85 /* WindowManagement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowManagement.swift; sourceTree = "<group>"; };
@@ -372,6 +374,7 @@
 				F78D1A8B2D4CF37900741908 /* CustomSettingsViewController.swift */,
 				F74636582C523EFF0086E920 /* ActionsSettingsViewController.xib */,
 				F74636542C5237720086E920 /* ActionsSettingsViewController.swift */,
+				928F7BAC4A51F0E7DC61C437 /* NameMangler.swift */,
 				F72B1E732F713D570056B19F /* TaggingSettingsViewController.xib */,
 				F72B1E752F713DA80056B19F /* TaggingSettingsViewController.swift */,
 				F74636462C4FFA340086E920 /* AdvancedSettingsViewController.xib */,
@@ -522,6 +525,7 @@
 				F7A075542BA1D716009C47A6 /* AppDelegate.swift in Sources */,
 				F77098952F0E427800E7D164 /* FileOperation.swift in Sources */,
 				F74636552C5237720086E920 /* ActionsSettingsViewController.swift in Sources */,
+				B87F0B228700FCF083D2E43B /* NameMangler.swift in Sources */,
 				F73865E22C37C0A300837FE4 /* Enum.swift in Sources */,
 				F73865E02C37C06C00837FE4 /* DataModel.swift in Sources */,
 				F73865DB2C37BC1500837FE4 /* RefCode.swift in Sources */,

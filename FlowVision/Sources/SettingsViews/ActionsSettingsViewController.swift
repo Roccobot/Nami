@@ -23,6 +23,7 @@ final class ActionsSettingsViewController: NSViewController, SettingsPane {
 
         radioEnterKeyOpen.state = globalVar.isEnterKeyToOpen ? .on : .off
         radioEnterKeyRename.state = globalVar.isEnterKeyToOpen ? .off : .on
+        addNameManglerOption()
 
         radioEscKeyGoBack.state = globalVar.isEscKeyToGoBack ? .on : .off
         radioEscKeyCloseWindow.state = globalVar.isEscKeyToGoBack ? .off : .on

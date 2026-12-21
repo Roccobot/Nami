@@ -1505,6 +1505,8 @@ extension ViewController {
     
     func handleRename(urls: [URL]) -> Bool {
         if urls.isEmpty { return false }
+        // Nami: with the Actions setting on, a multiple selection goes to Name Mangler
+        if NameMangler.renameIfEnabled(urls) { return false }
 
         fileDB.lock()
         let curFolder = fileDB.curFolder
