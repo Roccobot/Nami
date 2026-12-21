@@ -71,6 +71,8 @@ extension AppDelegate {
             controller.window?.setFrame(frame, display: false)
         }
         showUntabbed(controller)
+        // From the Dock menu the app can still be in the background
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     /// Shows a window made with useCreateWindowShowDelay as a window of its own: the tabbing

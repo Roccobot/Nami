@@ -51,7 +51,8 @@ extension GeneralSettingsViewController {
                                              labeled(NSLocalizedString("When opening multiple files:", comment: "General settings: pop-up menu; what happens when several files are opened together"), multipleFiles)])
 
         let newWindowSize = popUp(
-            items: [(NSLocalizedString("70% of the screen, centered", comment: "General settings, New window: the window takes 70% of the width and height of the screen, in the middle"), WindowOpeningSettings.NewWindowSize.screen70.rawValue),
+            // A format, so the catalog reads the percent sign as text
+            items: [(String(format: NSLocalizedString("%d%% of the screen, centered", comment: "General settings, New window: the window takes this share (70) of the width and height of the screen, in the middle"), 70), WindowOpeningSettings.NewWindowSize.screen70.rawValue),
                     (NSLocalizedString("Maximized", comment: "General settings, New window: the window fills the screen without going full screen"), WindowOpeningSettings.NewWindowSize.maximized.rawValue)],
             selected: WindowOpeningSettings.newWindowSize.rawValue,
             action: #selector(newWindowSizeChanged(_:)))
