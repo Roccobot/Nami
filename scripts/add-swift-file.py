@@ -31,16 +31,18 @@ def main():
             print(f'{name}: already in the project')
             continue
         file_ref, build = new_id('ref:' + name), new_id('build:' + name)
-        text = text.replace('/* End PBXBuildFile section */',
-                            f'\t\t{build} /* {name} in Sources */ = {{isa = PBXBuildFile; fileRef = {file_ref} /* {name} */; }};\n/* End PBXBuildFile section */', 1)
-        text = text.replace('/* End PBXFileReference section */',
-                            f'\t\t{file_ref} /* {name} */ = {{isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = {name}; sourceTree = "<group>"; }};\n/* End PBXFileReference section */', 1)
+        # Every new line goes right after the sibling's line, so branches that add files next to
+        # different siblings merge without conflicts.
+        sib_build = re.search(r'\t\t[0-9A-F]{24} /\* ' + re.escape(sibling) + r' in Sources \*/ = \{isa = PBXBuildFile;[^\n]*\n', text)
+        text = text[:sib_build.end()] + f'\t\t{build} /* {name} in Sources */ = {{isa = PBXBuildFile; fileRef = {file_ref} /* {name} */; }};\n' + text[sib_build.end():]
+        sib_ref = re.search(r'\t\t' + sibling_ref + r' /\* ' + re.escape(sibling) + r' \*/ = \{isa = PBXFileReference;[^\n]*\n', text)
+        text = text[:sib_ref.end()] + f'\t\t{file_ref} /* {name} */ = {{isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = {name}; sourceTree = "<group>"; }};\n' + text[sib_ref.end():]
         child = f'\t\t\t\t{sibling_ref} /* {sibling} */,\n'
         if text.count(child) != 1:
             sys.exit(f'{sibling}: group entry not found once')
         text = text.replace(child, child + f'\t\t\t\t{file_ref} /* {name} */,\n', 1)
-        phase = re.search(r'isa = PBXSourcesBuildPhase;\n\t\t\tbuildActionMask = \d+;\n\t\t\tfiles = \(\n', text)
-        text = text[:phase.end()] + f'\t\t\t\t{build} /* {name} in Sources */,\n' + text[phase.end():]
+        sib_source = re.search(r'\t\t\t\t[0-9A-F]{24} /\* ' + re.escape(sibling) + r' in Sources \*/,\n', text)
+        text = text[:sib_source.end()] + f'\t\t\t\t{build} /* {name} in Sources */,\n' + text[sib_source.end():]
         print(f'{name}: added')
     PROJECT.write_text(text)
 
