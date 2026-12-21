@@ -17,8 +17,9 @@ final class ScandaglioWindowController: NSWindowController, NSWindowDelegate {
 
     /// Reads `url` off the main thread, then opens its window over `anchorWindow`.
     static func show(url: URL, anchorWindow: NSWindow?) {
+        let extended = ScandaglioPanel.isExtended
         queue.async { [weak anchorWindow] in
-            let info = ScandaglioReader.read(url: url)
+            let info = ScandaglioReader.read(url: url, extended: extended)
             DispatchQueue.main.async { present(info, anchorWindow: anchorWindow) }
         }
     }
@@ -35,12 +36,12 @@ final class ScandaglioWindowController: NSWindowController, NSWindowDelegate {
         window.hidesOnDeactivate = false
         window.collectionBehavior = [.fullScreenAuxiliary, .moveToActiveSpace]
 
-        panel.layoutSubtreeIfNeeded()
-        let size = NSSize(width: panel.fittingSize.width, height: min(panel.fittingSize.height, maxHeight))
-        let frame = window.frameRect(forContentRect: NSRect(origin: .zero, size: size))
-        window.setFrame(frame, display: false)
-        window.contentMinSize = size
-        window.contentMaxSize = size
+        fit(window, to: panel)
+        let frame = window.frame
+        panel.onLayoutChange = { [weak window, weak panel] in
+            guard let window, let panel else { return }
+            fit(window, to: panel)
+        }
 
         let controller = ScandaglioWindowController(window: window)
         window.delegate = controller
@@ -54,6 +55,18 @@ final class ScandaglioWindowController: NSWindowController, NSWindowDelegate {
         openControllers.append(controller)
         controller.showWindow(nil)
         window.makeKeyAndOrderFront(nil)
+    }
+
+    /// Sizes the window to the panel, up to the maximum height, keeping its top edge in place.
+    private static func fit(_ window: NSWindow, to panel: ScandaglioPanel) {
+        panel.layoutSubtreeIfNeeded()
+        let size = NSSize(width: panel.fittingSize.width, height: min(panel.fittingSize.height, maxHeight))
+        var frame = window.frameRect(forContentRect: NSRect(origin: .zero, size: size))
+        frame.origin = NSPoint(x: window.frame.minX, y: window.frame.maxY - frame.height)
+        if window.isVisible { frame = window.constrainFrameRect(frame, to: window.screen) }
+        window.contentMinSize = size
+        window.contentMaxSize = size
+        window.setFrame(frame, display: window.isVisible)
     }
 
     func windowWillClose(_ notification: Notification) {
@@ -116,23 +129,84 @@ private final class ScandaglioFlippedView: NSView {
     override var isFlipped: Bool { true }
 }
 
+/// The overlay's scroll view. When the whole card fits, the wheel goes on to the large view, as
+/// it did over the EXIF text.
+private final class ScandaglioOverlayScroll: NSScrollView {
+    var canScroll: Bool {
+        guard let document = documentView else { return false }
+        return document.frame.height > contentView.bounds.height + 0.5
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        if canScroll {
+            super.scrollWheel(with: event)
+        } else {
+            nextResponder?.scrollWheel(with: event)
+        }
+    }
+}
+
 // MARK: - Large view overlay
 
 extension LargeImageView {
 
     /// Adds the overlay where the EXIF text was, at the bottom right, hidden until I or the info button.
+    /// The card sits in a scroll view as tall as the card, so the extended information scrolls
+    /// when it does not fit the large view.
     func installScandaglioPanel() {
         let panel = ScandaglioPanel(style: .overlay)
+        let host = ScandaglioOverlayScroll()
+        host.translatesAutoresizingMaskIntoConstraints = false
+        host.drawsBackground = false
+        host.borderType = .noBorder
+        host.hasVerticalScroller = true
+        host.autohidesScrollers = true
+        host.scrollerStyle = .overlay
+        host.appearance = NSAppearance(named: .darkAqua)
+        host.wantsLayer = true
+        host.layer?.cornerRadius = 12
+        host.layer?.masksToBounds = true
+        host.isHidden = true
+
+        let document = ScandaglioFlippedView()
+        document.translatesAutoresizingMaskIntoConstraints = false
+        document.addSubview(panel)
+        host.documentView = document
+        addSubview(host)
+        panel.host = host
         panel.isHidden = true
-        addSubview(panel)
-        let top = panel.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 15)
-        top.priority = .defaultHigh
+
+        // Below the text fields' compression resistance: the card keeps its height and scrolls.
+        let fit = host.heightAnchor.constraint(equalTo: panel.heightAnchor)
+        fit.priority = NSLayoutConstraint.Priority(700)
         NSLayoutConstraint.activate([
-            panel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -15),
-            panel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -15),
-            top,
+            host.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -15),
+            host.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -15),
+            host.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 15),
+            host.widthAnchor.constraint(equalTo: panel.widthAnchor),
+            fit,
+            document.topAnchor.constraint(equalTo: host.contentView.topAnchor),
+            document.leadingAnchor.constraint(equalTo: host.contentView.leadingAnchor),
+            document.trailingAnchor.constraint(equalTo: host.contentView.trailingAnchor),
+            panel.topAnchor.constraint(equalTo: document.topAnchor),
+            panel.bottomAnchor.constraint(equalTo: document.bottomAnchor),
+            panel.leadingAnchor.constraint(equalTo: document.leadingAnchor),
+            panel.trailingAnchor.constraint(equalTo: document.trailingAnchor),
         ])
         scandaglioPanel = panel
+    }
+
+    /// Whether `event` lands on the overlay while it is on screen.
+    func scandaglioCovers(_ event: NSEvent) -> Bool {
+        guard let host = scandaglioPanel?.host, !host.isHiddenOrHasHiddenAncestor, host.window === event.window else { return false }
+        return host.bounds.contains(host.convert(event.locationInWindow, from: nil))
+    }
+
+    /// Whether the wheel should scroll the overlay instead of the image: it is over the overlay
+    /// and the overlay has more than it shows.
+    func scandaglioTakesScroll(_ event: NSEvent) -> Bool {
+        guard scandaglioCovers(event), let host = scandaglioPanel?.host as? ScandaglioOverlayScroll else { return false }
+        return host.canScroll
     }
 
     /// Shows the information of `url`, or of the current file, in the overlay.
