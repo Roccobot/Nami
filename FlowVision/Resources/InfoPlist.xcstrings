@@ -1,0 +1,24 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSAppleEventsUsageDescription" : {
+      "comment" : "Shown by macOS when Nami asks to control the Finder: the Finder moves deleted files to the Trash, so 'Put Back' works",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nami uses the Finder to move files to the Trash, so you can return them with 'Put Back'."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nami usa il Finder per spostare i file nel Cestino, così puoi riportarli dov'erano con 'Ripristina'."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

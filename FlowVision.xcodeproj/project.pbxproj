@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		F70368E82BF609F300155F36 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F70368E72BF609F300155F36 /* Localizable.xcstrings */; };
+		7991B4300D32F9C9BEA08369 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 02E92D1D914828FCBEFEA91E /* InfoPlist.xcstrings */; };
 		F70F9FC12BAFE7B300C50CDD /* Common.swift in Sources */ = {isa = PBXBuildFile; fileRef = F70F9FC02BAFE7B300C50CDD /* Common.swift */; };
 		F70F9FC32BAFE85D00C50CDD /* CustomCollectionViewManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F70F9FC22BAFE85D00C50CDD /* CustomCollectionViewManager.swift */; };
 		F71DCEB92BD425D6006E5B1E /* CustomOutlineViewManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F71DCEB82BD425D6006E5B1E /* CustomOutlineViewManager.swift */; };
@@ -136,6 +137,7 @@
 /* Begin PBXFileReference section */
 		E00E13C3056A4910B242187C /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		F70368E72BF609F300155F36 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		02E92D1D914828FCBEFEA91E /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		F70F9FC02BAFE7B300C50CDD /* Common.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Common.swift; sourceTree = "<group>"; };
 		F70F9FC22BAFE85D00C50CDD /* CustomCollectionViewManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomCollectionViewManager.swift; sourceTree = "<group>"; };
 		F71DCEB82BD425D6006E5B1E /* CustomOutlineViewManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomOutlineViewManager.swift; sourceTree = "<group>"; };
@@ -315,6 +317,7 @@
 				F7A075572BA1D717009C47A6 /* Assets.xcassets */,
 				AA00000100000000000000A1 /* AppIcon.icon */,
 				F70368E72BF609F300155F36 /* Localizable.xcstrings */,
+				02E92D1D914828FCBEFEA91E /* InfoPlist.xcstrings */,
 				F7E65E342C09C7F100ACC4C0 /* icon.png */,
 				F7A075592BA1D717009C47A6 /* Main.storyboard */,
 			);
@@ -506,6 +509,7 @@
 				AA00000100000000000000A2 /* AppIcon.icon in Resources */,
 				F72B1E742F713D570056B19F /* TaggingSettingsViewController.xib in Resources */,
 				F70368E82BF609F300155F36 /* Localizable.xcstrings in Resources */,
+				7991B4300D32F9C9BEA08369 /* InfoPlist.xcstrings in Resources */,
 				F7A0755B2BA1D717009C47A6 /* Main.storyboard in Resources */,
 				F72B1E6E2F7139FA0056B19F /* DemoSettingsViewController.xib in Resources */,
 				F74636442C4FFA340086E920 /* AdvancedSettingsViewController.xib in Resources */,
@@ -837,7 +841,7 @@
 				INFOPLIST_FILE = FlowVision/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Nami;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				INFOPLIST_KEY_NSAppleEventsUsageDescription = "";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Nami uses the Finder to move files to the Trash, so you can return them with 'Put Back'.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2024 netdcy (FlowVision)\n© 2026 Rocco Casadei, a.k.a. Roccobot (Nami)";
 				INFOPLIST_KEY_NSMainStoryboardFile = Main;
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
@@ -872,7 +876,7 @@
 				INFOPLIST_FILE = FlowVision/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Nami;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				INFOPLIST_KEY_NSAppleEventsUsageDescription = "";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Nami uses the Finder to move files to the Trash, so you can return them with 'Put Back'.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2024 netdcy (FlowVision)\n© 2026 Rocco Casadei, a.k.a. Roccobot (Nami)";
 				INFOPLIST_KEY_NSMainStoryboardFile = Main;
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
