@@ -108,11 +108,9 @@ Xcode 15.2+
 
 ## Donate
 
-Nami is built on the work of netdcy, the developer of FlowVision. If you find it helpful, you can support them.
+If you find Nami helpful, feel free to buy me a coffee.
 
-[!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/netdcyn)
-
-<img src="https://flowvision.app/donate.jpg" alt="WeChat Donate" width="350"/>
+[!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/roccobot)
 
 ## License
 
@@ -223,7 +221,7 @@ Xcode 15.2 o successivo
 
 ### Sostegno
 
-Nami nasce dal lavoro di netdcy, lo sviluppatore di FlowVision. Se l'app ti è utile, puoi sostenere netdcy coi link della sezione [Donate](#donate).
+Se Nami ti è utile, puoi offrirmi un caffè su [Buy Me a Coffee](https://buymeacoffee.com/roccobot).
 
 ### Licenza
 
