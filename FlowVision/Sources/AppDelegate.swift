@@ -274,6 +274,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         // Start applicationDidFinishLaunching
 
         installThemeMenuItem()
+        installLanguageMenuItem()
 
         if windowControllers.count == 0 {
             _ = createNewWindow()

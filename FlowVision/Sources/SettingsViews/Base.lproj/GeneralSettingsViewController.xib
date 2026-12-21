@@ -13,7 +13,6 @@
                 <outlet property="buttonSelectHomeFolder" destination="7Xr-Ss-qcW" id="6WJ-iX-XTb"/>
                 <outlet property="collectionViewItemShowTooltipCheckbox" destination="qCq-Mk-v6e" id="Sf4-fq-D5S"/>
                 <outlet property="labelHomeFolder" destination="fPd-GS-Edl" id="0Dp-eM-OTA"/>
-                <outlet property="languagePopUpButton" destination="3Ab-aZ-SDF" id="kvI-eJ-6ZO"/>
                 <outlet property="radioHomeFolder" destination="Eeu-lU-58j" id="Ogg-qa-Rjo"/>
                 <outlet property="radioLastFolder" destination="iSw-Jo-JME" id="Tyo-xe-0kn"/>
                 <outlet property="scrollSensitivitySlider" destination="ZfP-7k-XS3" id="9UE-K5-aWi"/>
@@ -24,16 +23,14 @@
         <customObject id="-1" userLabel="First Responder" customClass="FirstResponder"/>
         <customObject id="-3" userLabel="Application" customClass="NSObject"/>
         <customView translatesAutoresizingMaskIntoConstraints="NO" id="c22-O7-iKe">
-            <rect key="frame" x="0.0" y="0.0" width="510" height="648"/>
+            <rect key="frame" x="0.0" y="0.0" width="510" height="598"/>
             <subviews>
                 <gridView xPlacement="center" yPlacement="center" rowAlignment="none" rowSpacing="8" columnSpacing="10" translatesAutoresizingMaskIntoConstraints="NO" id="lkV-Y2-eOl">
-                    <rect key="frame" x="30" y="68" width="450" height="560"/>
+                    <rect key="frame" x="30" y="68" width="450" height="510"/>
                     <constraints>
                         <constraint firstAttribute="width" constant="450" id="5HG-su-XZq"/>
                     </constraints>
                     <rows>
-                        <gridRow id="fKO-X7-QnW"/>
-                        <gridRow id="6s8-bz-Bj9"/>
                         <gridRow id="uLO-pI-Rng"/>
                         <gridRow id="DqQ-B1-rBX"/>
                         <gridRow id="qRQ-wQ-p0q"/>
@@ -56,44 +53,6 @@
                         <gridColumn xPlacement="leading" id="cs9-fm-l2F"/>
                     </columns>
                     <gridCells>
-                        <gridCell row="fKO-X7-QnW" column="GGj-JC-w4E" id="cJ1-eu-dcJ">
-                            <textField key="contentView" focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="pP4-VT-r7d">
-                                <rect key="frame" x="39" y="542" width="68" height="16"/>
-                                <textFieldCell key="cell" alignment="right" title="Language:" id="s9c-vd-E8g">
-                                    <font key="font" usesAppearanceFont="YES"/>
-                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                </textFieldCell>
-                            </textField>
-                        </gridCell>
-                        <gridCell row="fKO-X7-QnW" column="cs9-fm-l2F" id="8St-Yi-onW">
-                            <popUpButton key="contentView" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="3Ab-aZ-SDF">
-                                <rect key="frame" x="112" y="536" width="68" height="25"/>
-                                <popUpButtonCell key="cell" type="push" title="Auto" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="hGF-9Y-ejC" id="H3d-6S-qhu">
-                                    <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
-                                    <font key="font" metaFont="message"/>
-                                    <menu key="menu" id="o2h-Pc-QGF">
-                                        <items>
-                                            <menuItem title="Auto" state="on" id="hGF-9Y-ejC"/>
-                                        </items>
-                                    </menu>
-                                </popUpButtonCell>
-                                <connections>
-                                    <action selector="languageSelectionChanged:" target="-2" id="IG8-LO-sEM"/>
-                                </connections>
-                            </popUpButton>
-                        </gridCell>
-                        <gridCell row="6s8-bz-Bj9" column="GGj-JC-w4E" id="cms-bj-WuF"/>
-                        <gridCell row="6s8-bz-Bj9" column="cs9-fm-l2F" id="Xl9-c7-tBk">
-                            <textField key="contentView" focusRingType="none" verticalHuggingPriority="750" verticalCompressionResistancePriority="1000" translatesAutoresizingMaskIntoConstraints="NO" id="ROF-P1-6ml">
-                                <rect key="frame" x="113" y="518" width="265" height="14"/>
-                                <textFieldCell key="cell" selectable="YES" title="Restart the application for changes to take effect." id="qe3-7u-Trn">
-                                    <font key="font" metaFont="message" size="11"/>
-                                    <color key="textColor" name="systemGrayColor" catalog="System" colorSpace="catalog"/>
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                </textFieldCell>
-                            </textField>
-                        </gridCell>
                         <gridCell row="uLO-pI-Rng" column="GGj-JC-w4E" id="iQf-kM-Ntg">
                             <textField key="contentView" focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="36e-fs-Acz">
                                 <rect key="frame" x="54" y="494" width="53" height="16"/>

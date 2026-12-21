@@ -20,7 +20,6 @@ final class GeneralSettingsViewController: NSViewController, SettingsPane {
     @IBOutlet weak var autoHideToolbarCheckbox: NSButton!
     @IBOutlet weak var autoHideCursorWhenFullscreenCheckbox: NSButton!
     @IBOutlet weak var collectionViewItemShowTooltipCheckbox: NSButton!
-    @IBOutlet weak var languagePopUpButton: NSPopUpButton!
 
     @IBOutlet weak var radioHomeFolder: NSButton!
     @IBOutlet weak var radioLastFolder: NSButton!
@@ -42,26 +41,6 @@ final class GeneralSettingsViewController: NSViewController, SettingsPane {
         autoHideCursorWhenFullscreenCheckbox.state = globalVar.autoHideCursorWhenFullscreen ? .on : .off
         collectionViewItemShowTooltipCheckbox.state = globalVar.collectionViewItemShowTooltip ? .on : .off
         
-        // 初始化 NSPopUpButton 的选项
-        // Initialize NSPopUpButton options
-        let autoTitle = NSLocalizedString("Auto", comment: "自动")
-        languagePopUpButton.removeAllItems()
-        languagePopUpButton.addItems(withTitles: [autoTitle, "English (English)", "Italian (Italiano)"])
-        // 设置初始选择
-        // Set initial selection
-        if let languageCodes = UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier!)?["AppleLanguages"] as? [String], let firstLanguage = languageCodes.first {
-            switch firstLanguage {
-            case let lang where lang.hasPrefix("en"):
-                languagePopUpButton.selectItem(withTitle: "English (English)")
-            case let lang where lang.hasPrefix("it"):
-                languagePopUpButton.selectItem(withTitle: "Italian (Italiano)")
-            default:
-                languagePopUpButton.selectItem(withTitle: autoTitle)
-            }
-        } else {
-            languagePopUpButton.selectItem(withTitle: autoTitle)
-        }
-
         radioLastFolder.state = globalVar.openLastFolder ? .on : .off
         radioHomeFolder.state = !globalVar.openLastFolder ? .on : .off
         labelHomeFolder.stringValue = globalVar.homeFolder.removingPercentEncoding!.replacingOccurrences(of: "file://", with: "")
@@ -71,52 +50,6 @@ final class GeneralSettingsViewController: NSViewController, SettingsPane {
         // MARK: RTL support
         if let container = radioHomeFolder.superview {
             convertToLeadingLayoutForRTL(container)
-        }
-    }
-    
-    @IBAction func languageSelectionChanged(_ sender: NSPopUpButton) {
-        let selectedTitle = sender.selectedItem?.title
-        let autoTitle = NSLocalizedString("Auto", comment: "自动")
-        
-        switch selectedTitle {
-        case "English (English)":
-            UserDefaults.standard.set(["en"], forKey: "AppleLanguages")
-        case "Chinese Simplified (简体中文)":
-            UserDefaults.standard.set(["zh-Hans"], forKey: "AppleLanguages")
-        case "Chinese Traditional (繁體中文)":
-            UserDefaults.standard.set(["zh-Hant"], forKey: "AppleLanguages")
-        case "Spanish (Español)":
-            UserDefaults.standard.set(["es"], forKey: "AppleLanguages")
-        case "French (Français)":
-            UserDefaults.standard.set(["fr"], forKey: "AppleLanguages")
-        case "German (Deutsch)":
-            UserDefaults.standard.set(["de"], forKey: "AppleLanguages")
-        case "Japanese (日本語)":
-            UserDefaults.standard.set(["ja"], forKey: "AppleLanguages")
-        case "Polish (Polski)":
-            UserDefaults.standard.set(["pl"], forKey: "AppleLanguages")
-        case "Portuguese Brazil (Português)":
-            UserDefaults.standard.set(["pt-BR"], forKey: "AppleLanguages")
-        case "Portuguese Portugal (Português)":
-            UserDefaults.standard.set(["pt-PT"], forKey: "AppleLanguages")
-        case "Russian (Русский)":
-            UserDefaults.standard.set(["ru"], forKey: "AppleLanguages")
-        case "Korean (한국어)":
-            UserDefaults.standard.set(["ko"], forKey: "AppleLanguages")
-        case "Italian (Italiano)":
-            UserDefaults.standard.set(["it"], forKey: "AppleLanguages")
-        case "Arabic (العربية)":
-            UserDefaults.standard.set(["ar"], forKey: "AppleLanguages")
-        case "Dutch (Nederlands)":
-            UserDefaults.standard.set(["nl"], forKey: "AppleLanguages")
-        case "Swedish (Svenska)":
-            UserDefaults.standard.set(["sv"], forKey: "AppleLanguages")
-        case "Turkish (Türkçe)":
-            UserDefaults.standard.set(["tr"], forKey: "AppleLanguages")
-        case autoTitle:
-            UserDefaults.standard.removeObject(forKey: "AppleLanguages")
-        default:
-            break
         }
     }
     
