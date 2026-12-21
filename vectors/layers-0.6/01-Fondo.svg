@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient gradientUnits="userSpaceOnUse" id="f" x1="115" y1="0" x2="809" y2="1024"><stop offset="0" stop-color="#60e0d9"/><stop offset="1" stop-color="#2c90ed"/></linearGradient>
+</defs>
+<path fill="url(#f)" fill-rule="evenodd" d="M0 0H1024V1024H0Z"/>
+</svg>
