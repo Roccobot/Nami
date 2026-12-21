@@ -55,7 +55,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
             CustomSettingsViewController(),
             ActionsSettingsViewController(),
             TaggingSettingsViewController(),
-            AdvancedSettingsViewController()
+            AdvancedSettingsViewController(),
+            // Nami: Settings > Info, last as in Aomidori for macOS (AboutSettingsViewController.swift)
+            AboutSettingsViewController()
         ],
         animated: true,
         hidesToolbarForSingleItem: true
@@ -277,7 +279,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         // Nami: File > New Window and the window used last (ExternalOpen.swift), before the
         // language pass of installLanguageMenuItem
         installNewWindowMenuItem()
+        // Nami: About Nami in the middle of the screen, then Check for Updates (Updater.swift)
+        installAboutAndUpdateMenuItems()
         installLanguageMenuItem()
+        Updater.shared.start()
 
         if windowControllers.count == 0 {
             _ = createNewWindow()

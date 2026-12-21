@@ -57,6 +57,9 @@
 		F7790ECC2BA5CA9200406D35 /* WindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7790ECB2BA5CA9200406D35 /* WindowController.swift */; };
 		2F3DEC18FE0D1CDC50E77345 /* ExternalOpen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AED91719F27F9DCA90CB255 /* ExternalOpen.swift */; };
 		09C5D019AD385217225AC80A /* WindowPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = C011D2E3484002FCB541D175 /* WindowPlacement.swift */; };
+		BCB5986F058D737C783F211C /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B32E3C9D604AC6F4DCB681 /* Updater.swift */; };
+		62E40CA989F3610BE962FAFC /* AboutSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 313ED9923469A0F66FC62C27 /* AboutSettingsViewController.swift */; };
+		8452DC16F7DBAC8902B0A838 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 8E55BAF99AB208F0776BBB44 /* Sparkle */; };
 		F7790ED72BA5FB6A00406D35 /* CustomCollectionViewItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7790ED52BA5FB6A00406D35 /* CustomCollectionViewItem.swift */; };
 		F7790ED82BA5FB6A00406D35 /* CustomCollectionViewItem.xib in Resources */ = {isa = PBXBuildFile; fileRef = F7790ED62BA5FB6A00406D35 /* CustomCollectionViewItem.xib */; };
 		F7790EDB2BA8581600406D35 /* BTree in Frameworks */ = {isa = PBXBuildFile; productRef = F7790EDA2BA8581600406D35 /* BTree */; };
@@ -199,6 +202,8 @@
 		F7790ECB2BA5CA9200406D35 /* WindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowController.swift; sourceTree = "<group>"; };
 		7AED91719F27F9DCA90CB255 /* ExternalOpen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalOpen.swift; sourceTree = "<group>"; };
 		C011D2E3484002FCB541D175 /* WindowPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowPlacement.swift; sourceTree = "<group>"; };
+		A7B32E3C9D604AC6F4DCB681 /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
+		313ED9923469A0F66FC62C27 /* AboutSettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutSettingsViewController.swift; sourceTree = "<group>"; };
 		F7790ED52BA5FB6A00406D35 /* CustomCollectionViewItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomCollectionViewItem.swift; sourceTree = "<group>"; };
 		F7790ED62BA5FB6A00406D35 /* CustomCollectionViewItem.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = CustomCollectionViewItem.xib; sourceTree = "<group>"; };
 		F78960F12BDCC26B00C2571B /* LargeImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargeImageView.swift; sourceTree = "<group>"; };
@@ -249,6 +254,7 @@
 				F7790EDB2BA8581600406D35 /* BTree in Frameworks */,
 				F7C2DEB82C4E6AE9003DF765 /* Settings in Frameworks */,
 				F7E0B31C2DBF0F55007CBD17 /* SDWebImageWebPCoder in Frameworks */,
+				8452DC16F7DBAC8902B0A838 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -331,6 +337,7 @@
 				F7790ECB2BA5CA9200406D35 /* WindowController.swift */,
 				7AED91719F27F9DCA90CB255 /* ExternalOpen.swift */,
 				C011D2E3484002FCB541D175 /* WindowPlacement.swift */,
+				A7B32E3C9D604AC6F4DCB681 /* Updater.swift */,
 				F7A075552BA1D716009C47A6 /* ViewController.swift */,
 				F770988F2F0E3C5400E7D164 /* ViewControllerExtension */,
 				F73865DC2C37BD7F00837FE4 /* Common */,
@@ -420,6 +427,7 @@
 				F74636542C5237720086E920 /* ActionsSettingsViewController.swift */,
 				928F7BAC4A51F0E7DC61C437 /* NameMangler.swift */,
 				A3C6A16FA8C18BC6FCDDE682 /* WindowOptions.swift */,
+				313ED9923469A0F66FC62C27 /* AboutSettingsViewController.swift */,
 				F72B1E732F713D570056B19F /* TaggingSettingsViewController.xib */,
 				F72B1E752F713DA80056B19F /* TaggingSettingsViewController.swift */,
 				F74636462C4FFA340086E920 /* AdvancedSettingsViewController.xib */,
@@ -453,6 +461,7 @@
 				F7790EDA2BA8581600406D35 /* BTree */,
 				F7C2DEB72C4E6AE9003DF765 /* Settings */,
 				F7E0B31B2DBF0F55007CBD17 /* SDWebImageWebPCoder */,
+				8E55BAF99AB208F0776BBB44 /* Sparkle */,
 			);
 			productName = FlowVision;
 			productReference = F7A075502BA1D716009C47A6 /* NamiDbg.app */;
@@ -487,6 +496,7 @@
 				F7790ED92BA8581600406D35 /* XCLocalSwiftPackageReference "../BTree" */,
 				F7C2DEB62C4E6AE9003DF765 /* XCLocalSwiftPackageReference "../Settings" */,
 				F7E0B31A2DBF0F55007CBD17 /* XCRemoteSwiftPackageReference "SDWebImageWebPCoder" */,
+				7F00C8C22B7D0F4C0E7EE7D7 /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			productRefGroup = F7A075512BA1D716009C47A6 /* Products */;
 			projectDirPath = "";
@@ -601,6 +611,7 @@
 				F7790ECC2BA5CA9200406D35 /* WindowController.swift in Sources */,
 				2F3DEC18FE0D1CDC50E77345 /* ExternalOpen.swift in Sources */,
 				09C5D019AD385217225AC80A /* WindowPlacement.swift in Sources */,
+				BCB5986F058D737C783F211C /* Updater.swift in Sources */,
 				F73865DE2C37BEAC00837FE4 /* CoreAreaView.swift in Sources */,
 				F70F9FC12BAFE7B300C50CDD /* Common.swift in Sources */,
 				F72B1E702F713AF60056B19F /* DemoSettingsViewController.swift in Sources */,
@@ -620,6 +631,7 @@
 				F74636552C5237720086E920 /* ActionsSettingsViewController.swift in Sources */,
 				B87F0B228700FCF083D2E43B /* NameMangler.swift in Sources */,
 				37C764DE09EC3AE02CCDB82F /* WindowOptions.swift in Sources */,
+				62E40CA989F3610BE962FAFC /* AboutSettingsViewController.swift in Sources */,
 				F73865E22C37C0A300837FE4 /* Enum.swift in Sources */,
 				F73865E02C37C06C00837FE4 /* DataModel.swift in Sources */,
 				F73865DB2C37BC1500837FE4 /* RefCode.swift in Sources */,
@@ -834,7 +846,7 @@
 				CODE_SIGN_ENTITLEMENTS = FlowVision/FlowVision.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = J6SM3AC6V9;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -850,7 +862,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.2.1;
 				MERGED_BINARY_TYPE = automatic;
 				PRODUCT_BUNDLE_IDENTIFIER = com.roccobot.nami.debug;
 				PRODUCT_MODULE_NAME = FlowVision;
@@ -869,7 +881,7 @@
 				CODE_SIGN_ENTITLEMENTS = FlowVision/FlowVision.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = J6SM3AC6V9;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -885,7 +897,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.2.1;
 				MERGED_BINARY_TYPE = automatic;
 				PRODUCT_BUNDLE_IDENTIFIER = com.roccobot.nami;
 				PRODUCT_MODULE_NAME = FlowVision;
@@ -938,6 +950,14 @@
 				minimumVersion = 0.15.0;
 			};
 		};
+		7F00C8C22B7D0F4C0E7EE7D7 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.10.1;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -953,6 +973,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = F7E0B31A2DBF0F55007CBD17 /* XCRemoteSwiftPackageReference "SDWebImageWebPCoder" */;
 			productName = SDWebImageWebPCoder;
+		};
+		8E55BAF99AB208F0776BBB44 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7F00C8C22B7D0F4C0E7EE7D7 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

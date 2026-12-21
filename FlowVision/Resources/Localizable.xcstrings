@@ -443,6 +443,23 @@
         }
       }
     },
+    "App by Rocco 'Roccobot' Casadei, 2026" : {
+      "comment" : "Settings > Info: who made Nami, above the address of the site",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App by Rocco 'Roccobot' Casadei, 2026"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App creata da Rocco 'Roccobot' Casadei, 2026"
+          }
+        }
+      }
+    },
     "Apply Filter" : {
       "comment" : "应用筛选",
       "localizations" : {
@@ -1034,6 +1051,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambia tema"
+          }
+        }
+      }
+    },
+    "Check for Updates…" : {
+      "comment" : "Nami menu: checks at once whether a newer version of Nami is out",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for Updates…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla aggiornamenti…"
           }
         }
       }
@@ -3567,6 +3601,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scopri di più…"
+          }
+        }
+      }
+    },
+    "Libraries and Resources" : {
+      "comment" : "Settings > Info: title of the list of what Nami is made with",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libraries and Resources"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Librerie e risorse"
           }
         }
       }
@@ -7596,6 +7647,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Valore copiato"
+          }
+        }
+      }
+    },
+    "Version %@" : {
+      "comment" : "Settings > Info: the version under the app's name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versione %@"
           }
         }
       }

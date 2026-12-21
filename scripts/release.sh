@@ -4,6 +4,9 @@
 # carries. The notary credentials live in the login keychain under the profile named by
 # NOTARY_PROFILE (default: difform-notary, the one stored with `xcrun notarytool
 # store-credentials`); the script never sees the password.
+# Last it writes build/Release/appcast-item.xml, the Sparkle entry for Nami/appcast.xml of the site:
+# the zip signed with the update key, which sign_update takes from the Keychain (account nami) or,
+# with SPARKLE_KEY="--ed-key-file -", from standard input (the key from the backup zip, piped in).
 set -eu
 cd "$(dirname "$0")/.."
 PROFILE=${NOTARY_PROFILE:-difform-notary}
@@ -15,6 +18,24 @@ xcodebuild -project FlowVision.xcodeproj -scheme FlowVision -configuration Relea
   CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO clean build -quiet
 APP=$DD/Build/Products/Release/Nami.app
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")
+BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Contents/Info.plist")
+# Sparkle ships universal binaries, and Xcode signs only the outside of its framework: keep the
+# arm64 part, then sign its nested code inside out with the Developer ID, the Downloader with its
+# own entitlements, and seal the app again over the new framework (no --deep, which would sign the
+# Downloader without them).
+SPARKLE=$APP/Contents/Frameworks/Sparkle.framework/Versions/B
+IDENTITY=$(codesign -dvv "$APP" 2>&1 | sed -n 's/^Authority=\(Developer ID Application: .*\)$/\1/p' | head -n 1)
+[ -n "$IDENTITY" ] || { echo "The app is not signed with a Developer ID" >&2; exit 1; }
+find "$SPARKLE" -type f -perm -u+x | while read -r BIN; do
+  if lipo -archs "$BIN" 2>/dev/null | grep -q x86_64; then lipo "$BIN" -thin arm64 -output "$BIN"; fi
+done
+SIGN="codesign --force --timestamp --options runtime --sign"
+$SIGN "$IDENTITY" --preserve-metadata=entitlements "$SPARKLE/XPCServices/Downloader.xpc"
+$SIGN "$IDENTITY" "$SPARKLE/XPCServices/Installer.xpc"
+$SIGN "$IDENTITY" "$SPARKLE/Autoupdate"
+$SIGN "$IDENTITY" "$SPARKLE/Updater.app"
+$SIGN "$IDENTITY" "$APP/Contents/Frameworks/Sparkle.framework"
+$SIGN "$IDENTITY" --preserve-metadata=entitlements "$APP"
 codesign --verify --deep --strict "$APP"
 # Nami ships for Apple Silicon only: no Mach-O file in the bundle may keep an Intel slice.
 INTEL=$(find "$APP" -type f -perm -u+x -exec sh -c 'lipo -archs "$1" 2>/dev/null | grep -q x86_64 && echo "$1"' _ {} \;)
@@ -43,4 +64,11 @@ xcrun stapler staple "$APP"
 rm "$ZIP"
 ditto -c -k --keepParent "$APP" "$ZIP"
 spctl --assess --type execute --verbose=2 "$APP"
+# The appcast entry: the zip signed with the update key, the signature Sparkle checks before it
+# installs an update. Sparkle's tools come with the package Xcode fetched.
+SIGN_UPDATE=$DD/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update
+# shellcheck disable=SC2086
+SIGNATURE=$("$SIGN_UPDATE" ${SPARKLE_KEY:---account nami} "$ZIP")
+python3 scripts/appcast_item.py "$VERSION" "$BUILD" "$SIGNATURE" > build/Release/appcast-item.xml
 echo "$ZIP"
+echo build/Release/appcast-item.xml

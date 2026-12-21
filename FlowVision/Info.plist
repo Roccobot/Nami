@@ -233,6 +233,12 @@
 			</array>
 		</dict>
 	</array>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://roccobot.github.io/Nami/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>SVP067kesTlnrAft2g2/Tpp+vJxp3ANm8zPeJydyVwQ=</string>
 	<key>UTImportedTypeDeclarations</key>
 	<array>
 		<dict>

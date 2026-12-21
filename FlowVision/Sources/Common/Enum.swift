@@ -29,4 +29,5 @@ extension Settings.PaneIdentifier {
     static let tagging = Self("tagging")
     static let advanced = Self("advanced")
     static let demo = Self("demo")
+    static let info = Self("info")
 }

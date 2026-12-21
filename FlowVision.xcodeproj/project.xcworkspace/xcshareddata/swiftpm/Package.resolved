@@ -1,5 +1,5 @@
 {
-  "originHash" : "970bf700fbe997dd4521c097456415494a7987a4d2210c13b6843007c3f34020",
+  "originHash" : "3b31dd96a02f7fc406569b22f6624d5aae84d6315b117843655ca73001ff4b02",
   "pins" : [
     {
       "identity" : "libwebp-xcode",
@@ -26,6 +26,15 @@
       "state" : {
         "revision" : "12d83edbcc795fb7b5c0c3cb74d739108d3357d2",
         "version" : "0.15.0"
+      }
+    },
+    {
+      "identity" : "sparkle",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/sparkle-project/Sparkle",
+      "state" : {
+        "revision" : "ab7d71291238df6e0492143b120c9b696a35f603",
+        "version" : "2.10.1"
       }
     }
   ],
