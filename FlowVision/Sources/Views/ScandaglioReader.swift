@@ -23,6 +23,8 @@ struct ScandaglioInfo {
     let url: URL
     let name: String
     let rows: [ScandaglioRow]
+    /// The extended information, read only when 'Show more fields' is on.
+    var extras: [ScandaglioExtra]?
 }
 
 enum ScandaglioText {
@@ -55,12 +57,15 @@ enum ScandaglioText {
     static var videoCodec: String { NSLocalizedString("Video codec", comment: "Information panel row: codec of the video track (H.264, H.265...)") }
     static var audioCodec: String { NSLocalizedString("Audio codec", comment: "Information panel row: codec of the audio track (AAC, Opus...)") }
     static var frame: String { NSLocalizedString("Frame", comment: "Information panel row: width x height of a video frame") }
+    static var showMoreFields: String { NSLocalizedString("Show more fields", comment: "Button under the rows of the information panel: shows the extended information") }
+    static var showFewerFields: String { NSLocalizedString("Show fewer fields", comment: "Button under the rows of the information panel: hides the extended information") }
 }
 
 enum ScandaglioReader {
 
-    /// Reads `url`. Synchronous, and slow on a big video or a network volume: call it off the main thread.
-    static func read(url: URL) -> ScandaglioInfo {
+    /// Reads `url`, with the extended information when `extended`. Synchronous, and slow on a big
+    /// video or a network volume: call it off the main thread.
+    static func read(url: URL, extended: Bool = false) -> ScandaglioInfo {
         let ext = url.pathExtension.lowercased()
         let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
         let common = Common(
@@ -71,7 +76,7 @@ enum ScandaglioReader {
         let rows = globalVar.HandledVideoExtensions.contains(ext)
             ? videoRows(url: url, ext: ext, common: common)
             : imageRows(url: url, ext: ext, common: common)
-        return ScandaglioInfo(url: url, name: url.lastPathComponent, rows: rows)
+        return ScandaglioInfo(url: url, name: url.lastPathComponent, rows: rows, extras: extended ? extras(url: url) : nil)
     }
 
     struct Common {
@@ -169,7 +174,7 @@ enum ScandaglioReader {
         return iso.map { "\(head)\n\($0)" } ?? head
     }
 
-    private static func coordinates(_ gps: [String: Any]) -> (Double, Double)? {
+    static func coordinates(_ gps: [String: Any]) -> (Double, Double)? {
         guard let lat = gps[kCGImagePropertyGPSLatitude as String] as? Double,
               let lon = gps[kCGImagePropertyGPSLongitude as String] as? Double else { return nil }
         let south = (gps[kCGImagePropertyGPSLatitudeRef as String] as? String) == "S"
@@ -177,7 +182,7 @@ enum ScandaglioReader {
         return (south ? -lat : lat, west ? -lon : lon)
     }
 
-    private static func altitude(_ gps: [String: Any]) -> Double? {
+    static func altitude(_ gps: [String: Any]) -> Double? {
         guard let high = gps[kCGImagePropertyGPSAltitude as String] as? Double else { return nil }
         return (gps[kCGImagePropertyGPSAltitudeRef as String] as? Int) == 1 ? -high : high
     }

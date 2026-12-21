@@ -28,6 +28,31 @@ final class ScandaglioPanel: NSView {
     private let rowsStack = NSStackView()
     private let pill: ScandaglioNamePill
     private var titleField: NSTextField?
+    private let moreButton = NSButton(title: "", target: nil, action: nil)
+    private let extrasStack = NSStackView()
+    private var info: ScandaglioInfo?
+    private var extrasLoading: URL?
+
+    /// Called when the panel changes height on its own (more or fewer fields), so a window can follow.
+    var onLayoutChange: (() -> Void)?
+    /// The view that holds the panel over the large image: it hides and shows with the panel.
+    weak var host: NSView?
+
+    override var isHidden: Bool {
+        didSet { host?.isHidden = isHidden }
+    }
+
+    private static let extendedKey = "ScandaglioExtended"
+    private static let extendedChanged = Notification.Name("ScandaglioExtendedChanged")
+
+    /// More or fewer fields, the same for the window and the large view, kept across launches.
+    static var isExtended: Bool {
+        get { UserDefaults.standard.bool(forKey: extendedKey) }
+        set {
+            UserDefaults.standard.set(newValue, forKey: extendedKey)
+            NotificationCenter.default.post(name: extendedChanged, object: nil)
+        }
+    }
 
     private var loadedKey: String?
     private var ticket = 0
@@ -62,9 +87,22 @@ final class ScandaglioPanel: NSView {
             titleField = title
         }
         stack.addArrangedSubview(rowsStack)
-        stack.setCustomSpacing(12, after: rowsStack)
+        stack.setCustomSpacing(6, after: rowsStack)
+        moreButton.isBordered = false
+        moreButton.imagePosition = .imageTrailing
+        moreButton.focusRingType = .none
+        moreButton.target = self
+        moreButton.action = #selector(toggleExtended)
+        stack.addArrangedSubview(moreButton)
+        stack.setCustomSpacing(10, after: moreButton)
+        extrasStack.orientation = .vertical
+        extrasStack.alignment = .leading
+        extrasStack.spacing = 0
+        stack.addArrangedSubview(extrasStack)
+        stack.setCustomSpacing(12, after: extrasStack)
         stack.addArrangedSubview(pill)
         addSubview(stack)
+        NotificationCenter.default.addObserver(self, selector: #selector(extendedDidChange), name: Self.extendedChanged, object: nil)
 
         let inset = Self.inset
         NSLayoutConstraint.activate([
@@ -74,9 +112,14 @@ final class ScandaglioPanel: NSView {
             stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -inset),
             stack.widthAnchor.constraint(equalToConstant: Self.contentWidth),
             rowsStack.widthAnchor.constraint(equalTo: stack.widthAnchor),
+            moreButton.centerXAnchor.constraint(equalTo: stack.centerXAnchor),
+            extrasStack.widthAnchor.constraint(equalTo: stack.widthAnchor),
             pill.widthAnchor.constraint(equalTo: stack.widthAnchor),
         ])
+        applyExtended()
     }
+
+    deinit { NotificationCenter.default.removeObserver(self) }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) not implemented") }
 
@@ -96,7 +139,97 @@ final class ScandaglioPanel: NSView {
             view.widthAnchor.constraint(equalTo: rowsStack.widthAnchor).isActive = true
         }
         pill.name = info.name
+        self.info = info
+        buildExtras(info.extras ?? [])
+        applyExtended()
         invalidateIntrinsicContentSize()
+    }
+
+    // MARK: More fields
+
+    @objc private func toggleExtended() {
+        Self.isExtended.toggle()
+    }
+
+    @objc private func extendedDidChange() {
+        applyExtended()
+        onLayoutChange?()
+    }
+
+    private func applyExtended() {
+        let on = Self.isExtended
+        let title = on ? ScandaglioText.showFewerFields : ScandaglioText.showMoreFields
+        moreButton.attributedTitle = NSAttributedString(string: title, attributes: [
+            .font: NSFont.systemFont(ofSize: 12, weight: .medium),
+            .foregroundColor: style == .window ? NSColor.controlAccentColor : NSColor.white,
+        ])
+        moreButton.image = NSImage(systemSymbolName: on ? "chevron.up" : "chevron.down", accessibilityDescription: nil)
+        moreButton.contentTintColor = style == .window ? .controlAccentColor : .white
+        moreButton.isHidden = info == nil
+        extrasStack.isHidden = !on
+        if on, let info, info.extras == nil, extrasLoading != info.url {
+            loadExtras(info.url)
+        }
+    }
+
+    /// Reads the extended information of the file on screen, off the main thread.
+    private func loadExtras(_ url: URL) {
+        extrasLoading = url
+        Self.queue.async { [weak self] in
+            let extras = ScandaglioReader.extras(url: url)
+            DispatchQueue.main.async {
+                guard let self, self.extrasLoading == url else { return }
+                self.extrasLoading = nil
+                guard self.info?.url == url else { return }
+                self.info?.extras = extras
+                self.buildExtras(extras)
+                self.onLayoutChange?()
+            }
+        }
+    }
+
+    private func buildExtras(_ extras: [ScandaglioExtra]) {
+        for view in extrasStack.arrangedSubviews {
+            extrasStack.removeArrangedSubview(view)
+            view.removeFromSuperview()
+        }
+        var afterRow = false
+        func add(_ view: NSView, spaceBefore: CGFloat = 0) {
+            if spaceBefore > 0, let last = extrasStack.arrangedSubviews.last {
+                extrasStack.setCustomSpacing(spaceBefore, after: last)
+            }
+            extrasStack.addArrangedSubview(view)
+            view.widthAnchor.constraint(equalTo: extrasStack.widthAnchor).isActive = true
+        }
+        func rule() {
+            if afterRow { add(ScandaglioRule(style: style)) }
+        }
+        for item in extras {
+            switch item {
+            case .row(let row):
+                rule()
+                add(ScandaglioRowView(row: row, style: style, width: Self.contentWidth))
+                afterRow = true
+            case .location(let latitude, let longitude):
+                rule()
+                add(ScandaglioLocationRow(latitude: latitude, longitude: longitude, style: style))
+                afterRow = true
+            case .heading(let title):
+                let label = NSTextField(labelWithString: title.uppercased())
+                label.font = .systemFont(ofSize: 10, weight: .semibold)
+                label.textColor = style == .window ? .secondaryLabelColor : NSColor.white.withAlphaComponent(0.65)
+                label.translatesAutoresizingMaskIntoConstraints = false
+                add(label, spaceBefore: 12)
+                extrasStack.setCustomSpacing(2, after: label)
+                afterRow = false
+            case .block(let title, let text):
+                // The collapsible block of Nami's info window, as it was.
+                let section = FileInfoSectionView(section: FileInfoSection(
+                    title: title, kind: .textBlock(text, monospace: true), collapsible: true, initiallyCollapsed: true))
+                add(section, spaceBefore: 12)
+                afterRow = false
+            }
+        }
     }
 
     /// Reads `url` off the main thread and shows it; the same unchanged file is not read again,
@@ -106,6 +239,7 @@ final class ScandaglioPanel: NSView {
         let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
         let key = "\(url.path)|\(values?.contentModificationDate?.timeIntervalSince1970 ?? 0)|\(values?.fileSize ?? -1)"
         if key == loadedKey { return }
+        let extended = Self.isExtended
         loadedKey = key
         ticketLock.lock()
         ticket += 1
@@ -113,7 +247,7 @@ final class ScandaglioPanel: NSView {
         ticketLock.unlock()
         Self.queue.async { [weak self] in
             guard let self, self.isCurrent(mine) else { return }
-            let info = ScandaglioReader.read(url: url)
+            let info = ScandaglioReader.read(url: url, extended: extended)
             DispatchQueue.main.async {
                 if self.isCurrent(mine) { self.show(info) }
             }
@@ -204,6 +338,45 @@ private final class ScandaglioRowView: NSView {
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) not implemented") }
+}
+
+/// The place of a photo: the button opens the coordinates in Maps, as the old EXIF overlay did.
+private final class ScandaglioLocationRow: NSView {
+    private let latitude: Double
+    private let longitude: Double
+
+    init(latitude: Double, longitude: Double, style: ScandaglioStyle) {
+        self.latitude = latitude
+        self.longitude = longitude
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        let label = NSTextField(labelWithString: NSLocalizedString("Location", comment: "位置"))
+        label.font = .systemFont(ofSize: 11)
+        label.textColor = style == .window ? .secondaryLabelColor : NSColor.white.withAlphaComponent(0.65)
+        label.translatesAutoresizingMaskIntoConstraints = false
+        let button = NSButton(title: NSLocalizedString("Open in Map", comment: "在地图中打开"), target: self, action: #selector(openInMap))
+        button.bezelStyle = .rounded
+        button.controlSize = .small
+        button.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(label)
+        addSubview(button)
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: leadingAnchor),
+            label.centerYAnchor.constraint(equalTo: button.centerYAnchor),
+            button.trailingAnchor.constraint(equalTo: trailingAnchor),
+            button.topAnchor.constraint(equalTo: topAnchor, constant: 4),
+            button.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4),
+        ])
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) not implemented") }
+
+    @objc private func openInMap() {
+        if let url = URL(string: "http://maps.apple.com/?q=\(latitude),\(longitude)") {
+            NSWorkspace.shared.open(url)
+        }
+    }
 }
 
 /// A value that copies itself on click, without a highlight: it is a table to read.

@@ -694,6 +694,8 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
             // 分屏时，点击哪个窗格就激活哪个窗格，且只由该窗格处理
             // When split, a click activates the pane it lands in and only that pane handles it
             if !self.shouldHandleMouseEvent(event, activate: true) { return event }
+            // Nami (Scandaglio): a click on the information overlay stays there.
+            if self.largeImageView.scandaglioCovers(event) { return event }
 
             if publicVar.isInLargeView && largeImageView.file.type == .video,
                let videoView = largeImageView.videoView {
@@ -776,6 +778,8 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
             if !self.shouldHandleMouseEvent(event) {
                 return event
             }
+            // Nami (Scandaglio): over a long information overlay the wheel scrolls the overlay.
+            if self.largeImageView.scandaglioTakesScroll(event) { return event }
             if self.isPointInCoreArea(event.locationInWindow) {
                 self.handleScrollWheel(event)
                 if publicVar.isInLargeView && largeImageView.file.type == .video {
