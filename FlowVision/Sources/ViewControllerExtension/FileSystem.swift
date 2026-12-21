@@ -1412,6 +1412,11 @@ extension ViewController {
         let ext = resolvedUrl.pathExtension.lowercased()
         let isImage = globalVar.HandledImageAndRawExtensions.contains(ext)
         let isVideo = globalVar.HandledVideoExtensions.contains(ext) && isNotFalseTsVideoFile(resolvedUrl)
+        // Nami (Scandaglio): a single image or video shows AIV's fields, in AIV's order
+        if isImage || isVideo {
+            ScandaglioWindowController.show(url: resolvedUrl, anchorWindow: view.window)
+            return
+        }
         if isImage || isVideo {
             file.imageInfo = getImageInfo(url: resolvedUrl, needMetadata: true)
         }

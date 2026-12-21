@@ -973,8 +973,7 @@ extension ViewController {
             // 加载Exif
             // Load Exif
             if publicVar.isShowExif && resetSize {
-                let exifData = convertExifData(file: file)
-                largeImageView.updateTextItems(formatExifData(exifData ?? [:], isVideo: globalVar.HandledVideoExtensions.contains(url.pathExtension.lowercased()), needWarp: true))
+                largeImageView.refreshScandaglio(url: url)
             }
             
             // 用来对比异步任务是否过期

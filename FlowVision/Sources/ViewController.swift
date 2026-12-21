@@ -206,11 +206,11 @@ class PublicVar{
     var isOutlineViewFirstResponder: Bool = false
     var isShowExif: Bool = false {
         didSet {
+            // Nami: the Scandaglio overlay in place of the EXIF text
             if isShowExif, let largeImageView = viewController.largeImageView {
-                let exifData = convertExifData(file: largeImageView.file)
-                largeImageView.updateTextItems(formatExifData(exifData ?? [:], isVideo: globalVar.HandledVideoExtensions.contains(largeImageView.file.ext), needWarp: true))
+                largeImageView.refreshScandaglio()
             }
-            viewController.largeImageView.exifTextView.isHidden = !isShowExif
+            viewController.largeImageView.scandaglioPanel?.isHidden = !isShowExif
             updateToolbar()
         }
     }

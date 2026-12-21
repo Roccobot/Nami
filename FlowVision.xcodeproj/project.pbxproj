@@ -86,6 +86,8 @@
 		FA0000032F00000100000003 /* SplitPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000022F00000100000003 /* SplitPane.swift */; };
 		FA0000012F00000100000001 /* PaneContainerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000002F00000100000001 /* PaneContainerViewController.swift */; };
 		F7FAE1012F6BA00000FAE101 /* FileInfoWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7FAE1002F6BA00000FAE100 /* FileInfoWindow.swift */; };
+		D4DD96B1F425757463D37F09 /* ScandaglioWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 224E699D6B49B7661EC95269 /* ScandaglioWindow.swift */; };
+		5661195B1273B3351DCC6459 /* ScandaglioPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D499253622D12FC49A5AC361 /* ScandaglioPanel.swift */; };
 		0BF362D71658AFB174F91FFF /* ScandaglioVideo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89A632D25BF74B305B3F3B6F /* ScandaglioVideo.swift */; };
 		16695E4387077D54FF750F20 /* ScandaglioReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 763AB5BEC91953185985ADA7 /* ScandaglioReader.swift */; };
 		E4A192B4F85FB0FC5BC7650F /* ScandaglioBytes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 888F2EDF1699E6A2E9473050 /* ScandaglioBytes.swift */; };
@@ -214,6 +216,8 @@
 		FA0000022F00000100000003 /* SplitPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitPane.swift; sourceTree = "<group>"; };
 		FA0000002F00000100000001 /* PaneContainerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaneContainerViewController.swift; sourceTree = "<group>"; };
 		F7FAE1002F6BA00000FAE100 /* FileInfoWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileInfoWindow.swift; sourceTree = "<group>"; };
+		224E699D6B49B7661EC95269 /* ScandaglioWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScandaglioWindow.swift; sourceTree = "<group>"; };
+		D499253622D12FC49A5AC361 /* ScandaglioPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScandaglioPanel.swift; sourceTree = "<group>"; };
 		89A632D25BF74B305B3F3B6F /* ScandaglioVideo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScandaglioVideo.swift; sourceTree = "<group>"; };
 		763AB5BEC91953185985ADA7 /* ScandaglioReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScandaglioReader.swift; sourceTree = "<group>"; };
 		888F2EDF1699E6A2E9473050 /* ScandaglioBytes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScandaglioBytes.swift; sourceTree = "<group>"; };
@@ -278,6 +282,8 @@
 				F7FAE0002F6BA00000FAE000 /* FavoritesPopoverViewController.swift */,
 				FA0000002F00000100000001 /* PaneContainerViewController.swift */,
 				F7FAE1002F6BA00000FAE100 /* FileInfoWindow.swift */,
+				224E699D6B49B7661EC95269 /* ScandaglioWindow.swift */,
+				D499253622D12FC49A5AC361 /* ScandaglioPanel.swift */,
 				89A632D25BF74B305B3F3B6F /* ScandaglioVideo.swift */,
 				763AB5BEC91953185985ADA7 /* ScandaglioReader.swift */,
 				888F2EDF1699E6A2E9473050 /* ScandaglioBytes.swift */,
@@ -577,6 +583,8 @@
 				FA0000032F00000100000003 /* SplitPane.swift in Sources */,
 				FA0000012F00000100000001 /* PaneContainerViewController.swift in Sources */,
 				F7FAE1012F6BA00000FAE101 /* FileInfoWindow.swift in Sources */,
+				D4DD96B1F425757463D37F09 /* ScandaglioWindow.swift in Sources */,
+				5661195B1273B3351DCC6459 /* ScandaglioPanel.swift in Sources */,
 				0BF362D71658AFB174F91FFF /* ScandaglioVideo.swift in Sources */,
 				16695E4387077D54FF750F20 /* ScandaglioReader.swift in Sources */,
 				E4A192B4F85FB0FC5BC7650F /* ScandaglioBytes.swift in Sources */,

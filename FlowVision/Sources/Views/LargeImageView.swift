@@ -46,6 +46,8 @@ class LargeImageView: NSView {
     private var periodicTimeObserver: Any?
     
     var exifTextView: ExifTextView!
+    // Nami: the Scandaglio overlay (I and the info button) in place of the EXIF text
+    var scandaglioPanel: ScandaglioPanel?
     var ratioView: InfoView!
     var infoView: InfoView!
     var unsupportedVideoOverlay: NSView!
@@ -136,6 +138,7 @@ class LargeImageView: NSView {
             exifTextView.trailingAnchor.constraint(equalTo: self.trailingAnchor, constant: -5),
             exifTextView.bottomAnchor.constraint(equalTo: self.bottomAnchor, constant: -5)
         ])
+        installScandaglioPanel()
         
         ratioView = InfoView(frame: .zero)
         ratioView.setupView(fontSize: 14, fontWeight: .regular, cornerRadius: 6.0, edge: (8,8))
@@ -927,11 +930,10 @@ class LargeImageView: NSView {
     }
     
     func updateVideoMetadata(url: URL?){
+        // Nami: the Scandaglio overlay reads the video itself, off the main thread
         if !isVideoMetadataUpdated,
-           let url = url,
-           let specificMetadata = getVideoMetadataFormatedFFmpeg(for: url) {
-            let exifData = convertExifData(file: file)
-            updateTextItems(formatExifData(exifData ?? [:], isVideo: true, needWarp: true) + [("-","-")] + specificMetadata)
+           let url = url {
+            refreshScandaglio(url: url)
             isVideoMetadataUpdated = true
         }
     }
