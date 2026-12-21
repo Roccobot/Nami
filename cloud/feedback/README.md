@@ -53,29 +53,50 @@ script di Nami non tocca niente degli altri. Il workflow verifica l'archivio rem
 anonimo negato prima di confermare la pubblicazione. I valori segreti vanno inseriti nei
 campi riservati, mai in chat o nel repository.
 
-1. Nel progetto Supabase di AIV, in Storage, crea il bucket privato `nami-feedback`.
-2. Apri [supabase-setup.sql](supabase-setup.sql), copia tutto il contenuto e incollalo in
-   SQL Editor, New query. Premi Run e verifica che l'esecuzione sia riuscita.
-   Lo script crea la bozza corrente, la storia delle revisioni e il salvataggio atomico;
-   configura anche il bucket privato. Si può rieseguire senza cancellare le risposte.
-   Solo il ruolo server `service_role` ha accesso: nessuna chiave va nella pagina pubblica.
-3. Registra su GitHub una OAuth App chiamata `Nami Feedback`, senza permessi sui
-   repository, sullo stesso account di `AIV Feedback`: homepage
-   `https://nami-feedback.roccobot-b90.workers.dev/feedback` e indirizzo di ritorno
-   `https://nami-feedback.roccobot-b90.workers.dev/auth/callback`. Un'app OAuth ammette
-   un solo indirizzo di ritorno, per questo serve un'app sua e non quella di un altro documento.
-4. Il token Cloudflare degli altri documenti vale anche qui (Workers Scripts: Edit e Account Settings: Read
-   sullo stesso account); se preferisci, creane uno nuovo con gli stessi permessi.
-5. In [Actions di Nami](https://github.com/Roccobot/Nami/settings/secrets/actions)
-   configura:
+I secret di Actions di GitHub non si rileggono dopo il salvataggio: il token Cloudflare e la chiave
+Supabase di un altro documento non si copiano, e ogni prodotto ha i suoi, revocabili a parte.
+
+1. **Database e bucket.** Apri lo
+   [SQL Editor del progetto Supabase dei DF](https://supabase.com/dashboard/project/ueahkfpelwpznpxvopsx/sql/new),
+   incolla tutto [supabase-setup.sql](supabase-setup.sql) e premi Run: l'esito è
+   `Success. No rows returned`, e la query non va salvata. Lo script crea la bozza corrente, la
+   storia delle revisioni, il salvataggio atomico e il bucket privato `nami-feedback`, e si può
+   rieseguire senza cancellare le risposte. Solo il ruolo server `service_role` ha accesso:
+   nessuna chiave va nella pagina pubblica.
+2. **App OAuth.** In [Register a new OAuth app](https://github.com/settings/applications/new),
+   sullo stesso account delle app degli altri DF: nome `Nami Feedback`, Homepage URL
+   `https://nami-feedback.roccobot-b90.workers.dev/feedback`, un solo Redirect URI
+   `https://nami-feedback.roccobot-b90.workers.dev/auth/callback`. `Allow wildcard matching` e
+   `Enable Device Flow` restano disattivati; `Expire user access tokens` può restare attivo, perché
+   il Worker usa il token di GitHub solo all'accesso, per leggere l'ID dell'utente. Un'app OAuth
+   ammette un solo indirizzo di ritorno, per questo serve un'app sua. Dopo `Register application`
+   il Client ID è in cima alla pagina dell'app (l'elenco è in
+   [OAuth Apps](https://github.com/settings/developers)), e `Generate a new client secret` mostra
+   il secret una volta sola.
+3. **Token Cloudflare.** In [API Tokens](https://dash.cloudflare.com/profile/api-tokens):
+   `Create Token`, nome `Nami Feedback`, in Policies `Start from scratch` e poi
+   `Start with an Account policy`, coi permessi `Workers Scripts` su `Edit` e `Account Settings`
+   su `Read` sull'account dei DF. `Token expiration` resta su `No expiration`, perché un token
+   scaduto ferma le pubblicazioni; `Client IP address filtering` resta vuoto, perché le Actions
+   partono da indirizzi sempre diversi. Poi `Continue to summary` e la creazione: il token si vede
+   una volta sola.
+4. **Chiave Supabase.** In
+   [API Keys](https://supabase.com/dashboard/project/ueahkfpelwpznpxvopsx/settings/api-keys),
+   sezione `Secret keys`: `New secret key` col nome `nami_feedback`. Il pulsante di copia della
+   riga copia la chiave intera, che comincia con `sb_secret_`.
+5. **Secret e variabili.** I secret si aggiungono in
+   [Secrets di Nami](https://github.com/Roccobot/Nami/settings/secrets/actions) con
+   `New repository secret`, le variabili in
+   [Variables di Nami](https://github.com/Roccobot/Nami/settings/variables/actions) con
+   `New repository variable`:
 
    | Tipo | Nome | Contenuto |
    |---|---|---|
-   | Secret | `CLOUDFLARE_API_TOKEN` | Token Cloudflare limitato all'account |
-   | Secret | `FEEDBACK_GITHUB_CLIENT_SECRET` | Client secret dell'app `Nami Feedback` |
-   | Secret | `FEEDBACK_SUPABASE_SECRET_KEY` | Secret key Supabase del progetto di AIV, con prefisso sb_secret_ |
-   | Variable | `CLOUDFLARE_ACCOUNT_ID` | ID pubblico dell'account Cloudflare |
-   | Variable | `FEEDBACK_GITHUB_CLIENT_ID` | Client ID pubblico dell'app `Nami Feedback` |
+   | Secret | `CLOUDFLARE_API_TOKEN` | Il token del passo 3 |
+   | Secret | `FEEDBACK_GITHUB_CLIENT_SECRET` | Il client secret del passo 2 |
+   | Secret | `FEEDBACK_SUPABASE_SECRET_KEY` | La chiave del passo 4 |
+   | Variable | `CLOUDFLARE_ACCOUNT_ID` | Le 32 lettere e cifre dopo `dash.cloudflare.com/` nell'indirizzo della dashboard, uguali per tutti i DF |
+   | Variable | `FEEDBACK_GITHUB_CLIENT_ID` | Il Client ID del passo 2 |
 
    La chiave Supabase rimane sul Worker. Il solo URL pubblico del progetto vive in
    `wrangler.toml`; non occorre una chiave pubblicabile nel browser.
