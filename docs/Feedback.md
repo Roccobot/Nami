@@ -1,11 +1,12 @@
 # Feedback Nami
 
-Versione **1.2.0**: finestra unica e schede, barra e pannello delle informazioni, tema e lingua al volo, Name Mangler, icona nuova e testi italiani rivisti.
+Versione **1.2.1**: aggiornamento automatico, Informazioni su Nami al centro dello schermo e scheda Info nelle impostazioni, sopra le novità della 1.2.0 (finestra unica e schede, barra e pannello delle informazioni, tema e lingua al volo, Name Mangler, icona nuova e testi italiani rivisti).
 [il DF](https://nami-feedback.roccobot-b90.workers.dev/feedback).
-Commit prodotto su `main`: `2c907e5` (1.2.0).
+Commit prodotto su `main`: `6fb3f65` (1.2.1), sopra `2c907e5` (1.2.0).
 
 La [guida di manutenzione](Feedback-maintenance.md) spiega come prendere in carico il giro.
-Giro **1.2.0**: tredici prove nella versione scaricata da GitHub, sostituita a quella che hai già.
+Giro **1.2.1**: le tredici prove della 1.2.0 più tre nuove, tutte nella 1.2.1 scaricata da GitHub e sostituita a quella che hai già.
+Prosegue il giro **1.2.0**.
 
 | Voce | Stato | Commento dell'utente | Azione successiva |
 |---|---|---|---|
@@ -22,6 +23,9 @@ Giro **1.2.0**: tredici prove nella versione scaricata da GitHub, sostituita a q
 | 1.2.0-11 | Non provato | | Attendere il collaudo. |
 | 1.2.0-12 | Non provato | | Attendere il collaudo. |
 | 1.2.0-13 | Non provato | | Attendere il collaudo. |
+| 1.2.1-01 | Non provato | | Attendere il collaudo. |
+| 1.2.1-02 | Non provato | | Attendere il collaudo. |
+| 1.2.1-03 | Non provato | | Attendere il collaudo. |
 
 ## 1. Icona con la fascia turchese
 
@@ -75,6 +79,18 @@ Apri Japan 003.jpg in grande. **1.** Il peso nella barra e nel pannello delle in
 
 Nel Finder duplica Japan 012.jpg (`⌘D`). In Nami fai clic destro sulla copia e scegli Sposta nel Cestino. **1.** Se macOS chiede il permesso di controllare il Finder, il messaggio dice: Nami usa il Finder per spostare i file nel Cestino, così puoi riportarli dov'erano con 'Ripristina'. **2.** Nel Cestino, fai clic destro sulla copia e scegli Ripristina: il file torna nella cartella di prova.
 
+## 14. Informazioni su Nami al centro dello schermo
+
+Le versioni fino alla 1.2.0 non si aggiornano da sole: scarica la 1.2.1 da GitHub e mettila al posto della copia che hai. Scegli Nami › Informazioni su Nami. **1.** Il pannello di macOS si apre al centro dello schermo, con l'icona e Versione 1.2.1 (2). **2.** Se usi un secondo monitor, sposta la finestra di Nami sull'altro schermo e riapri il pannello: si apre al centro di quello schermo.
+
+## 15. Controlla aggiornamenti
+
+Nel menu Nami, subito sotto Informazioni su Nami, c'è Controlla aggiornamenti…. Sceglilo. **1.** Dopo qualche secondo una finestra dice che hai già la versione più recente. **2.** Chiudi e riapri Nami: all'avvio nessuna finestra chiede se cercare gli aggiornamenti, perché il controllo è attivo di serie e avviene una volta al giorno senza disturbare. Alla prossima versione Nami la propone con le sue note e la installa dopo la tua conferma.
+
+## 16. Scheda Info delle impostazioni
+
+Apri Nami › Impostazioni e scegli l'ultima scheda, Info. **1.** In alto l'icona, il nome Nami e Versione 1.2.1. **2.** Al centro Librerie e risorse: FlowVision, FFmpegKit, Sparkle, SDWebImage, SDWebImageWebPCoder, BTree, Settings e libwebp, ognuna con la sua licenza. **3.** In fondo App creata da Rocco 'Roccobot' Casadei, 2026, il link roccobot.me, che apre il sito, e il timbro turchese: il kanji dell'onda con sotto 'nami' in hiragana, in una cornice verticale. **4.** Con il tema opposto (`⌃⌘T`) e in inglese (`⌃⌘L`) la scheda resta leggibile e nessun testo è troncato.
+
 ## Domande
 
 ### d-modello-colore · Modello di colore e Metodo colore
@@ -98,6 +114,18 @@ Nelle righe di AIV le date sono senza secondi; negli altri campi le date dei blo
 Parere: **C2**, perché negli altri campi conta il dato esatto, e i secondi servono a distinguere gli scatti a raffica.
 
 ## Etichette testuali
+
+### e-info-nami · Informazioni su Nami, aggiornamenti e scheda Info
+<!-- chiavi:
+App by Rocco 'Roccobot' Casadei, 2026
+Check for Updates…
+Libraries and Resources
+Version %@
+-->
+App creata da Rocco 'Roccobot' Casadei, 2026   (nuovo · en: App by Rocco 'Roccobot' Casadei, 2026)
+Controlla aggiornamenti…   (nuovo · en: Check for Updates…)
+Librerie e risorse   (nuovo · en: Libraries and Resources)
+Versione %@   (nuovo · en: Version %@)
 
 ### e-accesso-finder · Richiesta di accesso al Finder, per il Cestino
 <!-- chiavi:
@@ -1350,8 +1378,7 @@ Inglese: The application uses macOS's standard tagging mechanism. Please ensure 
 
 ## Prossimi passi
 
-- **Adesso** installa la 1.2.0 da GitHub al posto della copia che hai, e prova soprattutto finestre e schede (prove 2-6): è la parte che cambia di più l'uso di tutti i giorni.
-- **Poi** le etichette: 313 testi, 55 nuovi e 258 rivisti. Correggi solo il testo prima della parentesi, che contiene il testo di prima e l'inglese; nelle schede dei testi lunghi, solo il testo sopra la riga `---`. Un campo che non tocchi vale approvato.
+- **Adesso** installa la 1.2.1 da GitHub al posto della copia che hai: è l'ultima che scarichi a mano, le prossime arrivano da sole. Poi prova finestre e schede (prove 2-6), che cambiano di più l'uso di tutti i giorni, e le tre prove nuove (14-16).
+- **Poi** le etichette: 317 testi, 59 nuovi e 258 rivisti. Correggi solo il testo prima della parentesi, che contiene il testo di prima e l'inglese; nelle schede dei testi lunghi, solo il testo sopra la riga `---`. Un campo che non tocchi vale approvato.
 - **Poi** rispondi alle due domande sugli altri campi delle informazioni.
-- **In coda**: la 1.2.1 con l'aggiornamento tramite Sparkle e Informazioni su Nami nel menu Nami e nelle impostazioni (card Vela). Il suo DF proseguirà questo giro e terrà le tue risposte.
 - **In attesa**: NamiConvert (Alambicco) parte solo col tuo via; la modalità Swift 6 resta rimandata.
