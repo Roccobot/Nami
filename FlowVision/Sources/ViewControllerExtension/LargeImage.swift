@@ -484,6 +484,9 @@ extension ViewController {
         publicVar.titleStatisticInfo = indexInfo
         // publicVar.toolbarTitle = shortTitle
         
+        // Nami: the status bar under the large image shows the same file and position
+        imageStatusBar?.update(file: file, indexInfo: indexInfo)
+
         // 只有活动窗格改写窗口标题与工具栏
         // Only the active pane writes the window title and toolbar
         guard isActivePane else { return }
