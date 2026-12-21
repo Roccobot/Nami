@@ -12,25 +12,37 @@ sorgenti, non provato a schermo.
 **Oggi**: ogni file o cartella aperto dal Finder, trascinato sull'icona nel Dock o scelto con
 `Apri...` crea una finestra nuova (`application(_:openFiles:)` e `openDocument` in
 `AppDelegate.swift` chiamano sempre `createNewWindow`). Il menu dell'icona nel Dock non ha voci
-dell'app (`applicationDockMenu` non c'è).
+dell'app (`applicationDockMenu` non c'è). Nel menu File la voce `New` con `⌘N` è nascosta e chiama
+`newDocument:`, che l'app non implementa: una finestra nuova oggi non si apre da tastiera. `⌘T`
+apre una scheda nuova (`New Tab`, in italiano `Nuova scheda`).
 
 **Come deve essere**:
 
 - Nami ha una sola istanza e, salvo una scelta diversa dell'utente, una sola finestra.
-- Una finestra nuova si apre solo in due modi: la voce di menu con `⌘N`, che c'è già, e la voce
-  `Nuova finestra` (`New Window`) nel menu dell'icona nel Dock, da aggiungere.
+- Una finestra nuova si apre solo in due modi, da aggiungere tutti e due: la voce
+  `Nuova finestra` (`New Window`) con `⌘N` nel menu File, e la stessa voce nel menu dell'icona nel
+  Dock. La sua misura la decide Approdo-06.
 - Un file o una cartella aperti dall'esterno (doppio clic nel Finder, `⌘O` o `⌘↓` nel Finder,
   trascinamento sull'icona nel Dock, `Apri...`) si aprono nella finestra già sullo schermo, senza
   cambiarne misura né posizione: l'immagine si adatta alla finestra.
 - Con più finestre aperte si usa l'**ultima usata**, cioè quella in primo piano o l'ultima attiva
   prima di passare a un'altra app.
-- Se la finestra ha più schede o è divisa in riquadri, il file si apre nel riquadro attivo.
+- **Dentro la finestra, un'impostazione nuova decide dove va il file**: `Crea pannelli al volo`,
+  attiva di serie.
+  - **Attiva**: ogni file aperto dall'esterno si apre in una scheda nuova della finestra, quella che
+    oggi apre `⌘T`. Il titolare la chiama 'pannello'; nell'app è la `scheda`, e il nome
+    dell'impostazione si allinea nel documento di feedback (proposta: `Crea schede al volo`).
+  - **Disattivata**: il file sostituisce quello mostrato nella scheda attiva, o nel riquadro attivo
+    se la scheda è divisa, senza schede nuove.
+  - In tutti e due i casi `⌘T` apre comunque una scheda nuova.
 - Senza finestre aperte (app nel Dock senza finestre) se ne apre una, nella posizione dell'ultima
   chiusa (Approdo-02).
 
 **Collaudo**: con una finestra grande un quarto dello schermo in alto a sinistra, il doppio clic su
-un'immagine nel Finder la mostra in quella finestra, che non si sposta e non cambia misura; con due
-finestre, l'immagine va in quella usata per ultima; il menu dell'icona nel Dock ha `Nuova finestra`.
+un'immagine nel Finder la mostra in quella finestra, che non si sposta e non cambia misura, in una
+scheda nuova; con `Crea pannelli al volo` disattivata, la stessa prova sostituisce l'immagine nella
+scheda attiva; con due finestre, l'immagine va in quella usata per ultima; `⌘N` e il menu dell'icona
+nel Dock aprono una finestra nuova.
 
 ## Approdo-02: all'avvio una finestra, dov'era
 
@@ -100,3 +112,25 @@ insieme` (`When opening multiple files`), le scelte `Cartella`, `Selezione`, `Pi
 **Collaudo**: con ognuna delle tre scelte, trascinare 3 immagini sull'icona nel Dock e poi aprirne
 3 con `⌘O` dal Finder; con `Più finestre` e 12 immagini compare la domanda, e annullando non si apre
 niente.
+
+## Approdo-06: la misura di una finestra nuova
+
+**Stato**: da fare.
+
+**Oggi**: una finestra nuova riprende la cornice dell'ultima chiusa (`windowFrame`, Approdo-02).
+
+**Come deve essere**: una finestra aperta con `Nuova finestra` (`⌘N` o menu dell'icona nel Dock)
+compare in una delle due misure scelte da un'impostazione nuova, con un menu a tendina:
+
+| Scelta | Che cosa succede |
+|---|---|
+| `70% dello schermo, centrata`, di serie | La finestra occupa il 70% della larghezza e dell'altezza dell'area utile dello schermo (senza barra dei menu e Dock), al centro. |
+| `Massimizzata` | La finestra riempie l'area utile dello schermo, senza passare a tutto schermo. |
+
+- Lo schermo è quello della finestra usata per ultima; senza finestre, lo schermo principale.
+- L'impostazione vale solo per `Nuova finestra`. La finestra dell'avvio segue Approdo-02 e torna
+  dov'era; un file aperto dall'esterno segue Approdo-01 e non crea finestre.
+
+**Collaudo**: con ognuna delle due scelte, `⌘N` e poi `Nuova finestra` dal Dock aprono una finestra
+della misura attesa sullo schermo della finestra attiva; riavviando l'app, la finestra dell'avvio
+torna dove l'ultima usata era.
