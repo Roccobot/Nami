@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1024" height="1024" viewBox="0 0 720 720">
+<defs>
+  <linearGradient id="cobalto" gradientUnits="userSpaceOnUse" x1="52" y1="0" x2="648" y2="100">
+    <stop offset="0" stop-color="#253DC8"/>
+    <stop offset="0.0625" stop-color="#253EC8"/>
+    <stop offset="0.125" stop-color="#2440C8"/>
+    <stop offset="0.1875" stop-color="#2243C8"/>
+    <stop offset="0.25" stop-color="#2047C8"/>
+    <stop offset="0.3125" stop-color="#1E4CC8"/>
+    <stop offset="0.375" stop-color="#1C52C8"/>
+    <stop offset="0.4375" stop-color="#1957C8"/>
+    <stop offset="0.5" stop-color="#165EC8"/>
+    <stop offset="0.5625" stop-color="#1364C8"/>
+    <stop offset="0.625" stop-color="#1069C8"/>
+    <stop offset="0.6875" stop-color="#0E6FC8"/>
+    <stop offset="0.75" stop-color="#0C74C8"/>
+    <stop offset="0.8125" stop-color="#0A78C8"/>
+    <stop offset="0.875" stop-color="#087BC8"/>
+    <stop offset="0.9375" stop-color="#077DC8"/>
+    <stop offset="1" stop-color="#077EC8"/>
+  </linearGradient>
+</defs>
+<rect width="720" height="720" fill="url(#cobalto)"/>
+<path fill="#077EC8" d="M0 592C54 563 87.104 545.976 145.16 522.36C290.3 463.32 414 390 527 425L720 462V720H0Z"/>
+<g transform="translate(64.8 64.8) scale(0.82)">
+<path fill="#94FFDE" fill-rule="evenodd" d="M98 558C51 491 54 417 96 337C99 260 121 169 139 137Q148 116 166 130C194 149 229 196 257 239Q360 206 463 239C491 196 526 149 554 130Q572 116 581 137C599 169 621 260 624 337C687 456 663 547 566 564C404 592.4 275 486 98 558Z"/>
+<g fill="#253DC8">
+  <circle cx="234" cy="360" r="46"/>
+  <circle cx="486" cy="360" r="46"/>
+</g>
+</g>
+</svg>
