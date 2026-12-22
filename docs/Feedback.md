@@ -1,16 +1,15 @@
 # Feedback Nami
 
-Versione **1.2.1**: aggiornamento automatico, Informazioni su Nami al centro dello schermo e scheda Info nelle impostazioni, sopra le novità della 1.2.0 (finestra unica e schede, barra e pannello delle informazioni, tema e lingua al volo, Name Mangler, icona nuova e testi italiani rivisti).
+Versione **1.3.0**: SVG con testo e ombre resi da WebKit, icona nuova col sole e il cielo color carta, primo aggiornamento automatico; sopra le novità della 1.2.1 (aggiornamento automatico, Informazioni su Nami, scheda Info) e della 1.2.0 (finestra unica e schede, barra e pannello delle informazioni, tema e lingua al volo, Name Mangler, testi italiani rivisti).
 [il DF](https://nami-feedback.roccobot-b90.workers.dev/feedback).
-Commit prodotto su `main`: `6fb3f65` (1.2.1), sopra `2c907e5` (1.2.0).
+Commit prodotto su `main`: `41a6b9a` (1.3.0), sopra `6fb3f65` (1.2.1) e `2c907e5` (1.2.0).
 
 La [guida di manutenzione](Feedback-maintenance.md) spiega come prendere in carico il giro.
-Giro **1.2.1**: le tredici prove della 1.2.0 più tre nuove, tutte nella 1.2.1 scaricata da GitHub e sostituita a quella che hai già.
+Giro **1.3.0**: le prove ancora aperte della 1.2.0 e della 1.2.1 più tre nuove, tutte nella 1.3.0 che la tua Nami 1.2.1 propone da sola.
 Prosegue il giro **1.2.0**.
 
 | Voce | Stato | Commento dell'utente | Azione successiva |
 |---|---|---|---|
-| 1.2.0-01 | Non provato | | Attendere il collaudo. |
 | 1.2.0-02 | Non provato | | Attendere il collaudo. |
 | 1.2.0-03 | Non provato | | Attendere il collaudo. |
 | 1.2.0-04 | Non provato | | Attendere il collaudo. |
@@ -26,70 +25,81 @@ Prosegue il giro **1.2.0**.
 | 1.2.1-01 | Non provato | | Attendere il collaudo. |
 | 1.2.1-02 | Non provato | | Attendere il collaudo. |
 | 1.2.1-03 | Non provato | | Attendere il collaudo. |
+| 1.3.0-01 | Non provato | | Attendere il collaudo. |
+| 1.3.0-02 | Non provato | | Attendere il collaudo. |
+| 1.3.0-03 | Non provato | | Attendere il collaudo. |
 
-## 1. Icona con la fascia turchese
-
-Apri Nami 1.2.0. Nel Dock l'icona ha la fascia turchese fra l'onda e il mare, sotto la stella. **1.** Nel Finder, nella cartella in cui hai messo l'app, l'icona è la stessa nella vista a icone e in quella a elenco. **2.** In Impostazioni di Sistema › Aspetto scegli lo stile scuro delle icone: cielo, mare, onda e fascia diventano scuri, la stella resta gialla. **3.** Con gli stili trasparente e colorato il cielo sparisce e resta il fondo di vetro di macOS. Alla fine torna allo stile che usi di solito.
-
-## 2. File aperti da fuori nella finestra usata per ultima
+## 1. File aperti da fuori nella finestra usata per ultima
 
 La prima volta, copia il percorso della cartella col pulsante Copia, poi nel Finder premi `⌘⇧G`, `⌘V` e Invio: `~/Developer/_TestFiles/Nami/Prove-1.2.0`. Con Nami aperto, nel Finder fai clic destro su Japan 001.jpg e scegli Apri con › Nami. **1.** Il file si apre in una scheda nuova della finestra che hai usato per ultima, della stessa misura e nello stesso posto: niente finestre nuove. **2.** Spostala e ridimensionala, poi apri allo stesso modo Japan 002.jpg: né la finestra né l'immagine saltano. **3.** In Nami › Impostazioni, scheda Generale, alla riga Finestre disattiva Crea schede al volo e apri Japan 004.jpg: il file prende il posto di quello della scheda attiva. Alla fine riattiva la casella.
 
-## 3. All'avvio una finestra sola, dov'era l'ultima
+## 2. All'avvio una finestra sola, dov'era l'ultima
 
 Apri due finestre con File › Nuova finestra e mettile in due punti diversi dello schermo. Usa per ultima quella a destra, poi chiudi Nami con `⌘Q`. **1.** Alla riapertura c'è una finestra sola, nel punto e con la misura di quella usata per ultima. **2.** Se usi un secondo monitor, ripeti con l'ultima finestra sul monitor esterno e staccalo prima di riaprire Nami: la finestra compare sullo schermo che resta, intera.
 
-## 4. L'immagine segue la finestra
+## 3. L'immagine segue la finestra
 
 Nella cartella `~/Developer/_TestFiles/Nami/Prove-1.2.0` fai doppio clic su Japan 003.jpg per aprirla in grande. Trascina lentamente l'angolo in basso a destra della finestra, prima stringendola e poi allargandola. **1.** L'immagine si adatta mentre trascini, senza scatti. **2.** Quando lasci il mouse l'immagine è nitida. **3.** Ingrandisci al 100% col cursore in basso a destra e ridimensiona di nuovo: l'ingrandimento resta al 100%. Prova anche con la vista divisa, se la usi.
 
-## 5. Più file insieme: cartella, selezione o schede
+## 4. Più file insieme: cartella, selezione o schede
 
 In Nami › Impostazioni, scheda Generale, la tendina Quando apri più file insieme ha tre scelte: Cartella, Selezione e Più schede. Per ogni scelta, nel Finder seleziona Japan 001.jpg, Japan 002.jpg e Japan 004.jpg nella cartella `~/Developer/_TestFiles/Nami/Prove-1.2.0` e trascinali sull'icona di Nami nel Dock. **1.** Con Cartella Nami apre la cartella del primo file, con tutte le foto. **2.** Con Selezione la griglia mostra solo i tre file, e le frecce passano solo da uno all'altro finché non cambi cartella. **3.** Con Più schede ogni file si apre in una scheda sua. **4.** Sempre con Più schede, seleziona tutti i dodici file JPEG della cartella: prima di aprirli Nami chiede Vuoi aprire 12 schede insieme?. Alla fine torna a Cartella.
 
-## 6. Nuova finestra, centrata o massimizzata
+## 5. Nuova finestra, centrata o massimizzata
 
 Scegli File › Nuova finestra (`⌘N`). **1.** Si apre una finestra al 70% dello schermo, centrata, sulla cartella dell'avvio (Cartella iniziale o Ultima cartella aperta, come nella scheda Generale). **2.** Fai clic destro sull'icona di Nami nel Dock: anche lì c'è Nuova finestra. **3.** Nella scheda Generale, alla riga Nuova finestra scegli Massimizzata e premi di nuovo `⌘N`: la finestra occupa tutto lo schermo, senza passare al tutto schermo. Alla fine torna a 70% dello schermo, centrata.
 
-## 7. Barra sotto l'immagine grande
+## 6. Barra sotto l'immagine grande
 
 Apri Japan 003.jpg in grande. Sotto l'immagine c'è una barra sottile. **1.** A sinistra: posizione (3/12), nome, peso, larghezza × altezza con bit per pixel e proporzioni, misura di stampa. **2.** A destra: le coordinate del puntatore, che cambiano mentre lo muovi sull'immagine, e il cursore dell'ingrandimento con la percentuale, dal 50% al 1000%. **3.** Fermando il puntatore sui campi compaiono i suggerimenti, nella lingua di Nami. **4.** Apri Kyoto.mp4: la barra mostra solo posizione, nome, peso e misure. **5.** Nessun campo è troncato, anche in una finestra stretta.
 
-## 8. Informazioni come in AIV, con gli altri campi
+## 7. Informazioni come in AIV, con gli altri campi
 
 Nella griglia seleziona Japan 003.jpg e premi I: si apre la finestra Informazioni, con i campi e l'ordine di AIV per Android. **1.** Fai clic su un valore: compare l'avviso Valore copiato, e il valore è negli appunti. **2.** Sotto i campi, Mostra altri campi aggiunge obiettivo, fotocamera, i blocchi EXIF, XMP / IPTC e video, chiusi di serie; Mostra meno campi li nasconde. **3.** Chiudi e riapri la finestra: Nami ricorda la scelta. **4.** Apri la foto in grande e premi I: lo stesso pannello compare nell'angolo in basso a destra, e scorre se i campi non entrano. **5.** Ripeti con Kyoto.mp4: codifica video, fotogrammi e durata.
 
-## 9. Tema chiaro o scuro con ⌃⌘T
+## 8. Tema chiaro o scuro con ⌃⌘T
 
 Scegli Vista › Cambia tema (`⌃⌘T`). **1.** Nami passa al tema opposto a quello di macOS e lo dice con un avviso in sovrimpressione: Tema scuro o Tema chiaro. **2.** Premi di nuovo `⌃⌘T`: Nami torna al tema di macOS, con l'avviso Tema di macOS. **3.** La scorciatoia funziona anche con le impostazioni aperte davanti e senza finestre aperte.
 
-## 10. Lingua di macOS e inglese con ⌃⌘L
+## 9. Lingua di macOS e inglese con ⌃⌘L
 
 Con macOS in italiano, Nami è in italiano, e nella scheda Generale non c'è più il menu della lingua. Scegli Vista › Inglese o lingua di macOS (`⌃⌘L`). **1.** Menu, finestre e impostazioni passano subito all'inglese, senza riavvio, con l'avviso Language: English. **2.** Premi di nuovo `⌃⌘L`: Nami torna all'italiano con l'avviso Lingua di macOS (italiano). **3.** Chiudi e riapri Nami: resta l'ultima lingua scelta. Alcune voci dei menu di macOS (per esempio Servizi e Nascondi) restano nella lingua dell'avvio fino alla riapertura.
 
-## 11. Rinomina di più file con Name Mangler
+## 10. Rinomina di più file con Name Mangler
 
 In Nami › Impostazioni, scheda Azioni, sotto Tasto Invio attiva Usa Name Mangler per rinominare. Nella griglia seleziona tre foto e premi Invio. **1.** Si apre Name Mangler con i tre file. **2.** Con una foto sola resta la rinomina di Nami. **3.** Con la casella disattivata, Nami rinomina tutti i file selezionati con un nome di base e un numero in coda (nome_1.jpg), ma il riquadro mostra solo il nome del primo file. Prova sulle copie: duplica le foto nel Finder (`⌘D`) prima di rinominarle.
 
-## 12. Peso dei file come nel Finder
+## 11. Peso dei file come nel Finder
 
 Apri Japan 003.jpg in grande. **1.** Il peso nella barra e nel pannello delle informazioni è scritto come nel Finder: KB e MB in multipli di 1000, con la virgola decimale (per esempio 8,4 MB). **2.** Nel Finder seleziona lo stesso file e premi `⌘I`: il peso coincide.
 
-## 13. Cestino con Ripristina
+## 12. Cestino con Ripristina
 
 Nel Finder duplica Japan 012.jpg (`⌘D`). In Nami fai clic destro sulla copia e scegli Sposta nel Cestino. **1.** Se macOS chiede il permesso di controllare il Finder, il messaggio dice: Nami usa il Finder per spostare i file nel Cestino, così puoi riportarli dov'erano con 'Ripristina'. **2.** Nel Cestino, fai clic destro sulla copia e scegli Ripristina: il file torna nella cartella di prova.
 
-## 14. Informazioni su Nami al centro dello schermo
+## 13. Informazioni su Nami al centro dello schermo
 
-Le versioni fino alla 1.2.0 non si aggiornano da sole: scarica la 1.2.1 da GitHub e mettila al posto della copia che hai. Scegli Nami › Informazioni su Nami. **1.** Il pannello di macOS si apre al centro dello schermo, con l'icona e Versione 1.2.1 (2). **2.** Se usi un secondo monitor, sposta la finestra di Nami sull'altro schermo e riapri il pannello: si apre al centro di quello schermo.
+Dopo l'aggiornamento alla 1.3.0 (prova 16), scegli Nami › Informazioni su Nami. **1.** Il pannello di macOS si apre al centro dello schermo, con l'icona nuova e Versione 1.3.0 (3). **2.** Se usi un secondo monitor, sposta la finestra di Nami sull'altro schermo e riapri il pannello: si apre al centro di quello schermo.
 
-## 15. Controlla aggiornamenti
+## 14. Controlla aggiornamenti
 
-Nel menu Nami, subito sotto Informazioni su Nami, c'è Controlla aggiornamenti…. Sceglilo. **1.** Dopo qualche secondo una finestra dice che hai già la versione più recente. **2.** Chiudi e riapri Nami: all'avvio nessuna finestra chiede se cercare gli aggiornamenti, perché il controllo è attivo di serie e avviene una volta al giorno senza disturbare. Alla prossima versione Nami la propone con le sue note e la installa dopo la tua conferma.
+Nel menu Nami, subito sotto Informazioni su Nami, c'è Controlla aggiornamenti…. Dopo l'aggiornamento alla 1.3.0 (prova 16), sceglilo. **1.** Dopo qualche secondo una finestra dice che hai già la versione più recente. **2.** Chiudi e riapri Nami: all'avvio nessuna finestra chiede se cercare gli aggiornamenti, perché il controllo è attivo di serie e avviene una volta al giorno senza disturbare.
 
-## 16. Scheda Info delle impostazioni
+## 15. Scheda Info delle impostazioni
 
-Apri Nami › Impostazioni e scegli l'ultima scheda, Info. **1.** In alto l'icona, il nome Nami e Versione 1.2.1. **2.** Al centro Librerie e risorse: FlowVision, FFmpegKit, Sparkle, SDWebImage, SDWebImageWebPCoder, BTree, Settings e libwebp, ognuna con la sua licenza. **3.** In fondo App creata da Rocco 'Roccobot' Casadei, 2026, il link roccobot.me, che apre il sito, e il timbro turchese: il kanji dell'onda con sotto 'nami' in hiragana, in una cornice verticale. **4.** Con il tema opposto (`⌃⌘T`) e in inglese (`⌃⌘L`) la scheda resta leggibile e nessun testo è troncato.
+Apri Nami › Impostazioni e scegli l'ultima scheda, Info. **1.** In alto l'icona nuova, il nome Nami e Versione 1.3.0. **2.** Al centro Librerie e risorse: FlowVision, FFmpegKit, Sparkle, SDWebImage, SDWebImageWebPCoder, BTree, Settings e libwebp, ognuna con la sua licenza. **3.** In fondo App creata da Rocco 'Roccobot' Casadei, 2026, il link roccobot.me, che apre il sito, e il timbro turchese: il kanji dell'onda con sotto 'nami' in hiragana, in una cornice verticale. **4.** Con il tema opposto (`⌃⌘T`) e in inglese (`⌃⌘L`) la scheda resta leggibile e nessun testo è troncato.
+
+## 16. Aggiornamento automatico dalla 1.2.1
+
+Questa volta non scarichi niente: apri la Nami 1.2.1 che hai e scegli Nami › Controlla aggiornamenti…, oppure aspetta il controllo del giorno. **1.** Si apre la finestra È disponibile una nuova versione di Nami!, con le note della 1.3.0 in italiano. **2.** Scegli Installa: Nami scarica l'aggiornamento e propone Installa e Riavvia. **3.** Sceglilo: Nami si chiude e si riapre da sola nella 1.3.0, nella stessa cartella, senza avvisi di macOS sulle app scaricate da Internet. **4.** Nami › Informazioni su Nami dice Versione 1.3.0 (3).
+
+## 17. Icona col sole e il cielo color carta
+
+Dopo l'aggiornamento, nel Dock l'icona di Nami ha l'onda blu, il sole rosso e il cielo color carta. **1.** Il sole finisce dietro il mare: sotto la linea del mare non se ne vede il bordo, e il bianco in cima al mare è tenue e sfumato. **2.** Nel Finder, nella cartella in cui hai l'app, l'icona è la stessa nella vista a icone e in quella a elenco. **3.** In Impostazioni di Sistema › Aspetto scegli lo stile scuro delle icone: il cielo diventa blu notte, mare e onda più scuri, il sole resta rosso. **4.** Con gli stili trasparente e colorato il cielo sparisce e resta il fondo di vetro di macOS, e il sole non si vede attraverso il mare. Alla fine torna allo stile che usi di solito.
+
+## 18. SVG con testo e ombre
+
+La prima volta, copia il percorso della cartella col pulsante Copia, poi nel Finder premi `⌘⇧G`, `⌘V` e Invio: `~/Developer/_TestFiles/Nami/Prove-1.3.0`. Apri la cartella in Nami. **1.** Nella griglia ci sono otto SVG; le miniature con testo possono comparire un attimo dopo le altre. **2.** In 01 Stili nel testo la parola verde è verde, grassetto è in grassetto, corsivo è in corsivo, centrato è al centro e spaziato è rosso, con le lettere distanziate. **3.** In 02 Font incorporato le due righe sono nel carattere contenuto nel file, diverso dall'Helvetica delle altre prove. **4.** In 03 Testo su curva e sfocato la frase segue l'arco, sfocato è sfocato e contorno ha solo il bordo blu. **5.** In 04 Testo di Illustrator ci sono tre righe una sotto l'altra, la seconda in Georgia grassetto. **6.** In 05 Testo su trasparenza la parola Trasparente è arancione, senza un riquadro bianco intorno. **7.** In 06 Filtri senza testo il cerchio rosso è sfocato, il quadrato blu ha l'ombra e il rettangolo verde ha un foro rotondo. **8.** Apri 02 in grande e ingrandisci fino al 400%: il testo resta nitido. **9.** Chiudi Nami, poi nel Finder fai clic destro su 01 Stili nel testo.svg e scegli Apri con › Nami: il file si apre in grande, e dopo un istante il testo ha i suoi stili.
 
 ## Domande
 
@@ -1373,12 +1383,14 @@ Inglese: The application uses macOS's standard tagging mechanism. Please ensure 
 
 | Funzione | Voce | Richiesta | Riscontro | Esito |
 |---|---|---|---|---|
+| Icona con la fascia turchese | 1.2.0-01 | | Non provata | Sostituita dall'icona col sole, prova 17 |
 | Menu della lingua | 1.1.1-05 | Nami segue la lingua di macOS | Accettabile | Lingua automatica e ⌃⌘L, prova 10; testi italiani rivisti nelle etichette |
 | Icona, link, video, WebP, lingue | 1.1.1-01 | | Cinque prove approvate | Chiuse |
 
 ## Prossimi passi
 
-- **Adesso** installa la 1.2.1 da GitHub al posto della copia che hai: è l'ultima che scarichi a mano, le prossime arrivano da sole. Poi prova finestre e schede (prove 2-6), che cambiano di più l'uso di tutti i giorni, e le tre prove nuove (14-16).
+- **Adesso** apri la Nami 1.2.1 e lasciala aggiornare da sola alla 1.3.0 (prova 16): è la prima prova vera degli aggiornamenti automatici. Poi l'icona e gli SVG (prove 17 e 18).
+- **Poi** finestre e schede (prove 1-5), che cambiano di più l'uso di tutti i giorni, e le altre prove ancora aperte.
 - **Poi** le etichette: 317 testi, 59 nuovi e 258 rivisti. Correggi solo il testo prima della parentesi, che contiene il testo di prima e l'inglese; nelle schede dei testi lunghi, solo il testo sopra la riga `---`. Un campo che non tocchi vale approvato.
 - **Poi** rispondi alle due domande sugli altri campi delle informazioni.
 - **In attesa**: NamiConvert (Alambicco) parte solo col tuo via; la modalità Swift 6 resta rimandata.
