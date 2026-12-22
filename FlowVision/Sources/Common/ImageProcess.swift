@@ -71,12 +71,12 @@ private func svgDataForNativeRendering(_ data: Data) -> Data {
     return changed ? document.xmlData : data
 }
 
-/// `textLength` and `textPixels` limit the bitmap of an SVG with text, rendered by WebKit
-/// (`SVGTextRenderer`); without them every SVG is drawn by AppKit, enough to read its size.
+/// `textLength` and `textPixels` limit the bitmap of an SVG with text or a drop shadow, rendered
+/// by WebKit (`SVGTextRenderer`); without them every SVG is drawn by AppKit, enough to read its size.
 private func loadNativeImage(url: URL, textLength: CGFloat? = nil, textPixels: CGFloat = .infinity) -> NSImage? {
     if url.pathExtension.lowercased() == "svg", let data = try? Data(contentsOf: url) {
         let normalizedData = svgDataForNativeRendering(data)
-        if let textLength = textLength, SVGTextRenderer.containsText(normalizedData),
+        if let textLength = textLength, SVGTextRenderer.needsWebKit(normalizedData),
            let vector = NSImage(data: normalizedData), isDrawableImageSize(vector.size) {
             let pixelSize = SVGTextRenderer.pixelSize(for: vector.size, length: textLength, pixels: textPixels)
             return SVGTextRenderer.render(url: url, data: normalizedData, size: vector.size, pixelSize: pixelSize) ?? vector

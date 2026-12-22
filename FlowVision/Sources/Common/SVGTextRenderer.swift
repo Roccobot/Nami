@@ -9,9 +9,9 @@ import AppKit
 import WebKit
 
 /// AppKit's SVG support draws `<text>` without `<tspan>` styles, embedded fonts (`@font-face`),
-/// `<textPath>`, filters or Illustrator's per-line positions. WebKit draws them as Safari does,
-/// so an SVG that contains text is rendered there into a bitmap; every other SVG stays with
-/// AppKit, which keeps it vector.
+/// `<textPath>`, filters or Illustrator's per-line positions, and leaves out `feDropShadow`
+/// everywhere. WebKit draws them as Safari does, so an SVG with text or a drop shadow is
+/// rendered there into a bitmap; every other SVG stays with AppKit, which keeps it vector.
 ///
 /// The SVG is loaded as an `<img>` from a data URL: in that mode WebKit runs no script and
 /// loads no external resource, so a file can neither execute code nor reach the network.
@@ -38,9 +38,11 @@ enum SVGTextRenderer {
         return cache
     }()
 
-    /// Byte scan, like `svgDataForNativeRendering`: no XML tree for every thumbnail.
-    static func containsText(_ data: Data) -> Bool {
-        data.range(of: Data("<text".utf8)) != nil || data.range(of: Data(":text".utf8)) != nil
+    /// True for an SVG that AppKit draws wrong: one with text, or with a drop shadow
+    /// (`feDropShadow`), which AppKit leaves out. Byte scan, like `svgDataForNativeRendering`:
+    /// no XML tree for every thumbnail.
+    static func needsWebKit(_ data: Data) -> Bool {
+        ["<text", ":text", "feDropShadow"].contains { data.range(of: Data($0.utf8)) != nil }
     }
 
     /// The pixel size for an SVG of `size` points: longest side at most `length`, area at most `pixels`.
