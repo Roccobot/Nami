@@ -7,7 +7,9 @@ The notes are the ones of the GitHub release: English, a line with `---`, Italia
 the appcast entry (scripts/appcast_item.py) points Sparkle's update window to them, one per
 language. A GitHub release page would show in that window with GitHub's footer and an Assets list
 that never finishes loading. Ported from Difform's Tools/release_notes.py.
-Only what the notes use is understood: paragraphs, `- ` items, **bold** and `code`.
+Only what the notes use is understood: paragraphs, `- ` items, **bold** and `code`. The notes go
+in as GitHub shows them: a `#` heading is left out, since the page has its own title, and
+`&nbsp;` becomes a no-break space.
 Author: Rocco Casadei, a.k.a. Roccobot
 """
 import html
@@ -96,7 +98,7 @@ def _sign_before(text: str, space: int) -> bool:
 
 
 def inline(text: str) -> str:
-    text = tie(text)
+    text = tie(text.replace("&nbsp;", NBSP))
     out = html.escape(text, quote=False)
     # A hyphenated word never breaks at its hyphen ('line-' left alone at a line end).
     out = re.sub(r"\w+(?:-\w+)+", r'<span class="nw">\g<0></span>', out)
@@ -108,6 +110,8 @@ def body(markdown: str) -> str:
     parts, items = [], []
     for line in markdown.strip().splitlines():
         line = line.strip()
+        if line.startswith("#"):
+            continue  # the page has its own title
         if line.startswith("- "):
             items.append(f"<li>{inline(line[2:])}</li>")
             continue
