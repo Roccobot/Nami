@@ -35,7 +35,7 @@ Nami is a fork of [FlowVision](https://github.com/netdcy/FlowVision) by netdcy.
 ### Privacy and Security
 
  - Open source
- - Your files stay on your Mac. Nami connects to GitHub only to check for and download updates.
+ - Your files stay on your Mac. Nami connects only to GitHub to check for and download updates.
 
 ### Download
 
@@ -144,7 +144,7 @@ Nami è un visualizzatore di immagini a cascata per macOS, fork di [FlowVision](
 #### Privacy e sicurezza
 
  - Open source
- - I file restano sul Mac. Nami si collega a GitHub solo per controllare e scaricare gli aggiornamenti.
+ - I file restano sul Mac. Nami si collega solo a GitHub per controllare e scaricare gli aggiornamenti.
 
 #### Download
 
