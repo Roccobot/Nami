@@ -25,6 +25,7 @@
 		F73865E02C37C06C00837FE4 /* DataModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F73865DF2C37C06C00837FE4 /* DataModel.swift */; };
 		F73865E22C37C0A300837FE4 /* Enum.swift in Sources */ = {isa = PBXBuildFile; fileRef = F73865E12C37C0A300837FE4 /* Enum.swift */; };
 		F73865E42C37C11B00837FE4 /* ImageProcess.swift in Sources */ = {isa = PBXBuildFile; fileRef = F73865E32C37C11B00837FE4 /* ImageProcess.swift */; };
+		D6EE97FDA79A85A665486A42 /* SVGTextRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4807ED0AA004639216420FE5 /* SVGTextRenderer.swift */; };
 		F73865E62C37C1AA00837FE4 /* DrawingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F73865E52C37C1AA00837FE4 /* DrawingView.swift */; };
 		F73865E82C37C26C00837FE4 /* FFmpegKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = F73865E72C37C26C00837FE4 /* FFmpegKit.swift */; };
 		F74636372C4F43AE0086E920 /* AdvancedSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74636352C4F43AE0086E920 /* AdvancedSettingsViewController.swift */; };
@@ -159,6 +160,7 @@
 		F73865DF2C37C06C00837FE4 /* DataModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataModel.swift; sourceTree = "<group>"; };
 		F73865E12C37C0A300837FE4 /* Enum.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Enum.swift; sourceTree = "<group>"; };
 		F73865E32C37C11B00837FE4 /* ImageProcess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageProcess.swift; sourceTree = "<group>"; };
+		4807ED0AA004639216420FE5 /* SVGTextRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGTextRenderer.swift; sourceTree = "<group>"; };
 		F73865E52C37C1AA00837FE4 /* DrawingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingView.swift; sourceTree = "<group>"; };
 		F73865E72C37C26C00837FE4 /* FFmpegKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FFmpegKit.swift; sourceTree = "<group>"; };
 		F74636352C4F43AE0086E920 /* AdvancedSettingsViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AdvancedSettingsViewController.swift; sourceTree = "<group>"; };
@@ -272,6 +274,7 @@
 				F73865E72C37C26C00837FE4 /* FFmpegKit.swift */,
 				F7F600472E1E094A00ED8536 /* FinderTag.swift */,
 				F73865E32C37C11B00837FE4 /* ImageProcess.swift */,
+				4807ED0AA004639216420FE5 /* SVGTextRenderer.swift */,
 				F76E2EFD2C3B765C0031B0B4 /* Log.swift */,
 				B4D60BFE552D8F29E487C435 /* Toast.swift */,
 				C32D789AA62C5BB4F222B6AD /* InterfaceTranslator.swift */,
@@ -605,6 +608,7 @@
 				F73865D72C37BB2900837FE4 /* CustomOutlineView.swift in Sources */,
 				F72B1E762F713DA80056B19F /* TaggingSettingsViewController.swift in Sources */,
 				F73865E42C37C11B00837FE4 /* ImageProcess.swift in Sources */,
+				D6EE97FDA79A85A665486A42 /* SVGTextRenderer.swift in Sources */,
 				F74D55562F0E487C00C9AB85 /* RightMouseGesture.swift in Sources */,
 				F71DCEB92BD425D6006E5B1E /* CustomOutlineViewManager.swift in Sources */,
 				F7DECD6D2D00939300ECC099 /* CustomEffectView.swift in Sources */,

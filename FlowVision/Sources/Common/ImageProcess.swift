@@ -71,9 +71,16 @@ private func svgDataForNativeRendering(_ data: Data) -> Data {
     return changed ? document.xmlData : data
 }
 
-private func loadNativeImage(url: URL) -> NSImage? {
+/// `textLength` and `textPixels` limit the bitmap of an SVG with text, rendered by WebKit
+/// (`SVGTextRenderer`); without them every SVG is drawn by AppKit, enough to read its size.
+private func loadNativeImage(url: URL, textLength: CGFloat? = nil, textPixels: CGFloat = .infinity) -> NSImage? {
     if url.pathExtension.lowercased() == "svg", let data = try? Data(contentsOf: url) {
         let normalizedData = svgDataForNativeRendering(data)
+        if let textLength = textLength, SVGTextRenderer.containsText(normalizedData),
+           let vector = NSImage(data: normalizedData), isDrawableImageSize(vector.size) {
+            let pixelSize = SVGTextRenderer.pixelSize(for: vector.size, length: textLength, pixels: textPixels)
+            return SVGTextRenderer.render(url: url, data: normalizedData, size: vector.size, pixelSize: pixelSize) ?? vector
+        }
         if normalizedData != data, let image = NSImage(data: normalizedData) {
             return image
         }
@@ -1100,7 +1107,8 @@ func getImageThumb(url: URL, size oriSize: NSSize? = nil, refSize: NSSize? = nil
         // 使用原图的格式
         // Use original image format
         if ["gif", "svg", "ai"].contains(url.pathExtension.lowercased()) {
-            guard let image = loadNativeImage(url: url), isDrawableImageSize(image.size) else {
+            guard let image = loadNativeImage(url: url, textLength: SVGTextRenderer.thumbnailLength),
+                  isDrawableImageSize(image.size) else {
                 return nil
             }
             return image
@@ -1295,7 +1303,8 @@ func getAnimateImage(url: URL, rotate: Int = 0, isThumbnail: Bool = false) -> NS
 }
 
 func getOriginalImage(url: URL, rotate: Int = 0) -> NSImage? {
-    return loadNativeImage(url: url)?.rotated(by: CGFloat(-90*rotate))
+    return loadNativeImage(url: url, textLength: SVGTextRenderer.fullImageLength,
+                           textPixels: SVGTextRenderer.fullImagePixels)?.rotated(by: CGFloat(-90*rotate))
 }
 
 func getResizedImage(url: URL, size oriSize: NSSize, rotate: Int = 0, isRawUseEmbeddedThumb: Bool) -> NSImage? {
