@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="linear-gradient-4" x1="182" y1="362" x2="297" y2="1042" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ebfff7"/>
+      <stop offset="0.5" stop-color="#5fd4bc"/>
+      <stop offset="1" stop-color="#43b59e"/>
+    </linearGradient>
+  </defs>
+  <path id="Onda" d="M0 512.8 C112.32357 371.88817 292.70097 332.27805 437.35701 396.91592 C471.70864 412.26555 510.03357 436.16952 511.92695 468.03879 A41.5 41.5 0 1 1 429.08699 467.81433 C355.29197 502.92024 324.19934 562.16528 353 625.264 C418 767.671 738 818.668 1024 764.14 L1024 1024 L0 1024Z" fill="url(#linear-gradient-4)"/>
+</svg>

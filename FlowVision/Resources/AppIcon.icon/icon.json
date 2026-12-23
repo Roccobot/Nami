@@ -1,32 +1,11 @@
 {
   "fill": {
-    "solid": "srgb:0.96863,0.93333,0.85882,1.00000"
+    "solid": "srgb:0.26275,0.70980,0.61961,1.00000"
   },
   "groups": [
     {
       "name": "Onda",
       "layers": [
-        {
-          "name": "Onda scuro",
-          "image-name": "onda-dark.png",
-          "glass": true,
-          "position": {
-            "scale": 1,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          },
-          "hidden-specializations": [
-            {
-              "value": true
-            },
-            {
-              "appearance": "dark",
-              "value": false
-            }
-          ]
-        },
         {
           "name": "Onda",
           "image-name": "onda.png",
@@ -37,37 +16,7 @@
               0,
               0
             ]
-          },
-          "hidden-specializations": [
-            {
-              "value": false
-            },
-            {
-              "appearance": "dark",
-              "value": true
-            }
-          ]
-        },
-        {
-          "name": "Mare scuro",
-          "image-name": "mare-dark.png",
-          "glass": true,
-          "position": {
-            "scale": 1,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          },
-          "hidden-specializations": [
-            {
-              "value": true
-            },
-            {
-              "appearance": "dark",
-              "value": false
-            }
-          ]
+          }
         },
         {
           "name": "Mare",
@@ -79,13 +28,60 @@
               0,
               0
             ]
+          }
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.3
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.2
+      },
+      "specular": true
+    },
+    {
+      "name": "Luna",
+      "layers": [
+        {
+          "name": "Luna colorata",
+          "image-name": "luna-tinted.png",
+          "glass": true,
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          },
+          "hidden-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
+          ]
+        },
+        {
+          "name": "Luna",
+          "image-name": "luna.png",
+          "glass": true,
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
           },
           "hidden-specializations": [
             {
               "value": false
             },
             {
-              "appearance": "dark",
+              "appearance": "tinted",
               "value": true
             }
           ]
@@ -102,85 +98,8 @@
       "specular": true
     },
     {
-      "name": "Sole",
-      "layers": [
-        {
-          "name": "Sole scuro",
-          "image-name": "sole-dark.png",
-          "glass": true,
-          "position": {
-            "scale": 1,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          },
-          "hidden-specializations": [
-            {
-              "value": true
-            },
-            {
-              "appearance": "dark",
-              "value": false
-            }
-          ]
-        },
-        {
-          "name": "Sole",
-          "image-name": "sole.png",
-          "glass": true,
-          "position": {
-            "scale": 1,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          },
-          "hidden-specializations": [
-            {
-              "value": false
-            },
-            {
-              "appearance": "dark",
-              "value": true
-            }
-          ]
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.3
-      },
-      "translucency": {
-        "enabled": true,
-        "value": 0.2
-      },
-      "specular": true
-    },
-    {
       "name": "Cielo",
       "layers": [
-        {
-          "name": "Cielo scuro",
-          "image-name": "cielo-dark.png",
-          "glass": false,
-          "position": {
-            "scale": 1,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          },
-          "hidden-specializations": [
-            {
-              "value": true
-            },
-            {
-              "appearance": "dark",
-              "value": false
-            }
-          ]
-        },
         {
           "name": "Cielo",
           "image-name": "cielo.png",
@@ -195,10 +114,6 @@
           "hidden-specializations": [
             {
               "value": false
-            },
-            {
-              "appearance": "dark",
-              "value": true
             },
             {
               "appearance": "tinted",

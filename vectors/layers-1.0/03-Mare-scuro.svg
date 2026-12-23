@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="linear-gradient-3" x1="872" y1="495" x2="660" y2="810" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#005f67"/>
+      <stop offset="1" stop-color="#007065"/>
+    </linearGradient>
+    <radialGradient id="radial-gradient-2" cx="0" cy="0" r="313.608" gradientTransform="matrix(0.991 -0.137 0.055 0.399 566 624)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4fd9be" stop-opacity="0.39"/>
+      <stop offset="0.3" stop-color="#4fd9be" stop-opacity="0.3"/>
+      <stop offset="0.6" stop-color="#4fd9be" stop-opacity="0.129"/>
+      <stop offset="0.82" stop-color="#4fd9be" stop-opacity="0.031"/>
+      <stop offset="1" stop-color="#4fd9be" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path id="Mare" d="M0 550 C151 550 200 564 298 616 C488 731 760 497 1024 557 L1024 1024 L0 1024 Z" fill="url(#linear-gradient-3)"/>
+  <path id="Riflesso" d="M0 550 C151 550 200 564 298 616 C488 731 760 497 1024 557 L1024 1024 L0 1024 Z" fill="url(#radial-gradient-2)"/>
+</svg>

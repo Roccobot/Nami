@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="linear-gradient-1" x1="390" y1="0" x2="490" y2="660" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00363b"/>
+      <stop offset="1" stop-color="#00363b"/>
+    </linearGradient>
+    <radialGradient id="radial-gradient-1" cx="0" cy="0" r="554" gradientTransform="matrix(1 0 0 0.81 510 490)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4fd9be" stop-opacity="0.27"/>
+      <stop offset="0.3" stop-color="#4fd9be" stop-opacity="0.208"/>
+      <stop offset="0.6" stop-color="#4fd9be" stop-opacity="0.089"/>
+      <stop offset="0.82" stop-color="#4fd9be" stop-opacity="0.022"/>
+      <stop offset="1" stop-color="#4fd9be" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect id="Cielo" x="0" y="0" width="1024" height="1024" fill="url(#linear-gradient-1)"/>
+  <rect id="Alone" x="0" y="0" width="1024" height="1024" fill="url(#radial-gradient-1)"/>
+</svg>
