@@ -3,13 +3,13 @@
 # The checks live in the hub, roccobot.github.io/.memo/scripts/githook.py: this file only
 # finds the hub (this repo, or a clone next to it) and hands over, under its own name.
 # Enabled once per clone with: git config core.hooksPath .githooks
+# In the repos with a DF this file is the shared one of .memo/df/ of the hub, copied by dfsync.py.
 # commit-msg is the same file without the check of the DF below.
 top=$(git rev-parse --show-toplevel) || exit 0
-# The DF, before the rules (Controllo-01, the owner's choice of 2026-11-13 on DF-05 of the Vaglio
-# review): a commit that touches a DF's source, its register of labels, its page, its generator or
-# its profiles stops when a page is not the one the generator writes, for every profile of
-# feedback_profiles.py (Aomidori's Mac and Android). It costs no Actions minutes; until then the
-# check ran only after the merge (Risparmio-04), and AIV's 1.0.0 reached main with it red.
+# The DF, before the rules: a commit that touches a DF's source, its register of labels, its page,
+# its generator or its profiles stops when a page is not the one the generator writes, for every
+# profile of feedback_profiles.py (Aomidori's Mac and Android). It costs no Actions minutes, and a
+# page left behind would otherwise be found only at the publication.
 for dir in scripts tools; do
   [ -f "$top/$dir/feedback-build.py" ] || continue
   if git diff --cached --name-only | grep -qE "^(docs/Feedback[^/]*\.md|docs/Labels-approved[^/]*\.json|publish/(feedback|assets/)|$dir/feedback(-build\.py|-page\.html\.in|_profiles\.py))"; then
@@ -28,5 +28,5 @@ for d in "$top" "$top"/../*; do
     exec python3 "$d/.memo/scripts/githook.py" "$(basename "$0")" "$@"
   fi
 done
-echo "githook: roccobot.github.io non è clonato accanto a questo repo, quindi i controlli locali non girano. Li rifà su GitHub l'Action rules-check." >&2
+echo "githook: roccobot.github.io non è clonato accanto a questo repo, quindi i controlli locali non girano. Su GitHub li rifà l'Action rules-check: a ogni push nei repo pubblici; in quelli privati sulle pull request, a mano e ogni lunedì, non dopo un push diretto." >&2
 exit 0
