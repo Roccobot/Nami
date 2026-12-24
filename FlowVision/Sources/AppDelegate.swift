@@ -59,9 +59,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
             // Nami: Settings > Info, last as in Aomidori for macOS (AboutSettingsViewController.swift)
             AboutSettingsViewController()
         ],
-        animated: true,
+        // Nami: a pane shows at its own size in one step, with no animation (SettingsWindowFit.swift)
+        animated: false,
         hidesToolbarForSingleItem: true
-    )
+    ).sizedToPanes()
     
     func applicationWillFinishLaunching(_ aNotification: Notification) {
 
