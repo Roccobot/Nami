@@ -97,17 +97,33 @@ extension ViewController {
         return SafeFiles.asListed(SafeFiles.exists(sibling) ? sibling : current)
     }
 
-    /// Where the file shown large is in the list of `folder` just read again, and whether it comes
-    /// before every other image and video; nil when it is no longer there.
-    func positionOfLargeImage(in folder: String) -> (offset: Int, isFirst: Bool)? {
+    /// Where the file shown large is in the list of `folder` just read again, and whether it is
+    /// still as it was shown; nil when it is no longer there.
+    func positionOfLargeImage(in folder: String) -> (offset: Int, isUnchanged: Bool)? {
         guard !largeImageView.isHidden else { return nil }
-        let path = largeImageView.file.path
+        let shown = largeImageView.file
         fileDB.lock()
         defer { fileDB.unlock() }
         guard fileDB.curFolder == folder,
-              let found = fileDB.db[SortKeyDir(folder)]?.files.enumerated().first(where: { $0.element.1.path == path }) else { return nil }
-        let file = found.element.1
-        return (found.offset, (globalVar.useInternalPlayer ? file.idInImageAndVideo : file.idInImage) == 0)
+              let found = fileDB.db[SortKeyDir(folder)]?.files.enumerated().first(where: { $0.element.1.path == shown.path }) else { return nil }
+        // The listing makes a new model for a file saved again, and a refresh that reads the
+        // thumbnails anew takes away the size
+        return (found.offset, found.element.1 === shown && shown.originalSize != nil)
+    }
+
+    /// After a refresh that found the file shown large unchanged: it stays on screen as it is, with
+    /// its zoom, its rotation and its mirroring, and a video goes on playing. Only its place in the
+    /// list, its tags and the files around it may be new.
+    func keepLargeImage() {
+        if !globalVar.portableMode { preloadLargeImage() }
+        largeImageView.refreshFinderTagDots()
+        largeImageView.refreshRatingStars()
+        setWindowTitleOfLargeImage(file: largeImageView.file)
+        collectionView.deselectAll(nil)
+        guard currLargeImagePos < collectionView.numberOfItems(inSection: 0) else { return }
+        let place: Set<IndexPath> = [IndexPath(item: currLargeImagePos, section: 0)]
+        collectionView.selectItems(at: place, scrollPosition: [])
+        collectionView.delegate?.collectionView?(collectionView, didSelectItemsAt: place)
     }
 
     /// The refresh of scheduledRefresh, for a change in the folder made by Nami or by others.

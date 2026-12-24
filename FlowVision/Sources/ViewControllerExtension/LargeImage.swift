@@ -317,7 +317,8 @@ extension ViewController {
         let totalCount = fileDB.db[SortKeyDir(curFolder)]!.files.count
         let fileCount = fileDB.db[SortKeyDir(curFolder)]!.fileCount
         var nextLargeImagePos=currLargeImagePos
-        var ifFoundNextImage=false
+        // Nami: 0 loads the current one again
+        var ifFoundNextImage = direction == 0
         // 向前
         // Forward
         if direction == -1 {
@@ -1022,7 +1023,8 @@ extension ViewController {
                 weak var weakTask: DispatchWorkItem?
                 let task = DispatchWorkItem { [weak self] in
                     guard let self = self, let task = weakTask else { return }
-                    if pos != currLargeImagePos && !isThisFromFinder {return}
+                    // Nami: not by the position, that a refresh of the folder may change under the same file
+                    if task.isCancelled {return}
                     
                     largeImageLoadQueueLock.lock()
                     
@@ -1070,7 +1072,7 @@ extension ViewController {
                         func doReplace() {
                             // Nami: another file may have taken the place of one opened from the Finder
                             if task.isCancelled {return}
-                            if pos != currLargeImagePos && !isThisFromFinder {return}
+                            if pos != currLargeImagePos && file !== largeImageView.file && !isThisFromFinder {return}
                             if rotate != largeImageView.file.rotate {return}
                             if largeImageView.file.largeSize != nil && largeSize != largeImageView.file.largeSize {return}
                             largeImageView.imageView.image=largeImage

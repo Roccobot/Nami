@@ -763,10 +763,16 @@ extension ViewController {
             }
 //            currLargeImagePos = -1
             initLargeImagePos = -1
-            // Nami: a file added or removed before the one shown large moves it in the list, and the view follows it (KeepSelection.swift)
-            let shown = positionOfLargeImage(in: path)
-            if let shown { currLargeImagePos = shown.offset }
-            if shown?.isFirst ?? (publicVar.lastLargeImageIdInImage == 0) {
+            // Nami: a file added or removed before the one shown large moves it in the list, and the
+            // view follows it; the file is loaded again only if it changed (KeepSelection.swift)
+            if let shown = positionOfLargeImage(in: path) {
+                currLargeImagePos = shown.offset
+                if shown.isUnchanged {
+                    keepLargeImage()
+                }else{
+                    locateLargeImage(direction: 0, isShowReachEndPrompt: false, firstShowThumb: false)
+                }
+            }else if publicVar.lastLargeImageIdInImage == 0 {
                 nextLargeImage(isShowReachEndPrompt: false, firstShowThumb: false, noLoopBrowsing: true)
                 previousLargeImage(isShowReachEndPrompt: false, firstShowThumb: false, noLoopBrowsing: true)
             }else{
