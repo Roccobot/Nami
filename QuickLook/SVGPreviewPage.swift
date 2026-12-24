@@ -9,9 +9,9 @@
 import Cocoa
 
 /// The drawing fills the page, whatever size the file declares, and the page has the proportions
-/// of its first artboard: the root tag of an SVG says where that is, also when Illustrator or
-/// Inkscape keep more artboards in the file. As an `<img>` it is drawn by WebKit, as Safari does,
-/// and can neither run scripts nor load anything from the network.
+/// of its artboard, which is what the root tag of the file describes: anything kept beside it, such
+/// as other artboards, stays out. As an `<img>` it is drawn by WebKit, as Safari does, and can
+/// neither run scripts nor load anything from the network.
 enum SVGPreviewPage {
     /// The name the page calls the drawing by.
     static let drawing = "drawing"
@@ -30,6 +30,29 @@ enum SVGPreviewPage {
     private static let longestSideAtLeast = 640.0
     /// The most a preview asks for: beyond this it would not fit a small screen.
     private static let largest = CGSize(width: 1200, height: 800)
+
+    /// A compressed drawing (.svgz has the type of an SVG too) is not unpacked beyond this size.
+    private static let unpackedAtMost = 256 * 1024 * 1024
+
+    /// The bytes of the drawing, out of the gzip wrapper of an .svgz file.
+    static func unpacked(_ file: Data) -> Data {
+        let file = Data(file)
+        guard file.starts(with: [0x1F, 0x8B, 8]), file.count > 18 else { return file }
+        let flags = file[3]
+        var start = 10
+        if flags & 4 != 0 { start += 2 + Int(file[10]) + Int(file[11]) << 8 }
+        // A name and a comment, each closed by a zero
+        for flag: UInt8 in [8, 16] where flags & flag != 0 {
+            guard start < file.count, let end = file[start...].firstIndex(of: 0) else { return file }
+            start = end + 1
+        }
+        if flags & 2 != 0 { start += 2 }
+        let end = file.count - 8
+        let length = file.suffix(4).reversed().reduce(0) { $0 << 8 | Int($1) }
+        guard start < end, length <= unpackedAtMost,
+              let drawing = try? (file.subdata(in: start..<end) as NSData).decompressed(using: .zlib) else { return file }
+        return drawing as Data
+    }
 
     /// The size of the preview in points, with the proportions of the first artboard.
     static func size(for data: Data) -> CGSize {

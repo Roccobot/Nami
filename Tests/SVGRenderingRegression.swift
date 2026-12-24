@@ -344,6 +344,17 @@ for (name, root, size) in [
     check(SVGPreviewPage.size(for: data), is: size, "The size of the preview, \(name)")
 }
 
+let packed = folder.appendingPathComponent("Compresso.svg")
+try Data(contentsOf: plain).write(to: packed)
+let gzip = Process()
+gzip.executableURL = URL(fileURLWithPath: "/usr/bin/gzip")
+gzip.arguments = [packed.path]
+try gzip.run()
+gzip.waitUntilExit()
+let compressed = try Data(contentsOf: packed.appendingPathExtension("gz"))
+check(SVGPreviewPage.unpacked(compressed) == (try! Data(contentsOf: plain)), "Unpack an .svgz")
+check(SVGPreviewPage.unpacked(compressed.prefix(30)) == compressed.prefix(30) && SVGPreviewPage.unpacked(Data(fixture.utf8)) == Data(fixture.utf8), "Leave damaged and ordinary files as they are")
+
 /// Stands in for Quick Look: the page asks it for the drawing.
 final class PreviewHost: NSObject, WKURLSchemeHandler, WKNavigationDelegate {
     var data = Data()
