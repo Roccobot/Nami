@@ -37,6 +37,8 @@ class CustomCollectionViewItem: NSCollectionViewItem {
     // 双击位置阈值，可以根据需要调整
     // Double-click position threshold, can be adjusted as needed
     private let positionThreshold: CGFloat = 4.0
+    // Nami: a plain click went down on one of several selected items (selectAloneIfClicked)
+    private var selectsAloneOnRelease = false
     
     private var middleMouseLastLocation: NSPoint = NSPoint.zero
     
@@ -1049,7 +1051,34 @@ class CustomCollectionViewItem: NSCollectionViewItem {
         }
         lastClickTime = currentTime
         lastClickLocation = currentLocation
+        // Nami: a plain click on one of several selected items leaves that one alone (below)
+        let modifiers = event.modifierFlags.intersection([.command, .shift, .control, .option])
+        selectsAloneOnRelease = isSelected && modifiers.isEmpty && (collectionView?.selectionIndexPaths.count ?? 0) > 1
         super.mouseDown(with: event)
+        // The collection view may have followed the mouse up to its release
+        if NSEvent.pressedMouseButtons & 1 == 0, let window = view.window {
+            selectAloneIfClicked(releasedAt: window.mouseLocationOutsideOfEventStream)
+        }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        super.mouseUp(with: event)
+        selectAloneIfClicked(releasedAt: event.locationInWindow)
+    }
+
+    /// The collection view keeps the whole selection when one of its items is clicked, because the
+    /// click may begin a drag of them all. When the button comes up where it went down, only the
+    /// clicked item stays selected, as in the Finder.
+    private func selectAloneIfClicked(releasedAt location: NSPoint) {
+        guard selectsAloneOnRelease else { return }
+        selectsAloneOnRelease = false
+        guard distanceBetweenPoints(lastClickLocation, location) < positionThreshold,
+              let collectionView, let indexPath = collectionView.indexPath(for: self),
+              collectionView.selectionIndexPaths.count > 1 else { return }
+        collectionView.deselectAll(nil)
+        guard let target = collectionView.delegate?.collectionView?(collectionView, shouldSelectItemsAt: [indexPath]) else { return }
+        collectionView.selectItems(at: target, scrollPosition: [])
+        collectionView.delegate?.collectionView?(collectionView, didSelectItemsAt: target)
     }
     
     override func otherMouseDown(with event: NSEvent) {

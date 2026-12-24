@@ -14,8 +14,19 @@ class CustomCollectionView: NSCollectionView {
         selectionPill?.scheduleUpdate()
     }
 
-    /// Nami: the count of the selected items (SelectionPill.swift).
+    /// Nami: the count of the selected items (SelectionPill.swift). It observes the selection, but
+    /// Select All and Deselect All change it without a notice.
     weak var selectionPill: SelectionPill?
+
+    override func selectAll(_ sender: Any?) {
+        super.selectAll(sender)
+        selectionPill?.scheduleUpdate()
+    }
+
+    override func deselectAll(_ sender: Any?) {
+        super.deselectAll(sender)
+        selectionPill?.scheduleUpdate()
+    }
 
     private var mouseDownLocation: NSPoint? = nil
     
