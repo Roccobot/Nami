@@ -167,6 +167,9 @@ extension LargeImageView {
         host.translatesAutoresizingMaskIntoConstraints = false
         host.drawsBackground = false
         host.borderType = .noBorder
+        // No automatic inset for a title bar over the image: it is there even while the bar is
+        // hidden, and would push the card below the top edge of its glass
+        host.automaticallyAdjustsContentInsets = false
         host.hasVerticalScroller = true
         host.autohidesScrollers = true
         host.scrollerStyle = .overlay
