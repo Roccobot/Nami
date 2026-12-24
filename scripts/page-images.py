@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Draw the icon and the link preview of the download page from a built app.
+"""Draw the icon and the link preview of the download page from a built app or a release zip.
 
-Usage: ~/.venvs/df-playwright/bin/python scripts/page-images.py <Nami.app> <folder of the page> [<output folder>]
+Usage: ~/.venvs/df-playwright/bin/python scripts/page-images.py <Nami.app or Nami-x.y.z.zip> <folder of the page> [<output folder>]
 
 Writes icon.png (256 px, as macOS shows it) and preview.jpg (1200 x 630, under 300 KB) in the output
 folder, `images/` of the page when it is left out. The icon comes from the app's own .icns, the
@@ -12,6 +12,7 @@ import base64
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -33,13 +34,21 @@ def data_url(kind, blob):
     return f'data:image/{kind};base64,{base64.b64encode(blob).decode()}'
 
 
+def icon_file(source, folder):
+    inside = 'Contents/Resources/AppIcon.icns'
+    if source.suffix != '.zip':
+        return source / inside
+    with zipfile.ZipFile(source) as archive:
+        return archive.extract(f'Nami.app/{inside}', folder)
+
+
 def main():
-    app, site = Path(sys.argv[1]), Path(sys.argv[2])
+    source, site = Path(sys.argv[1]), Path(sys.argv[2])
     out = Path(sys.argv[3]) if len(sys.argv) > 3 else site / 'images'
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as temporary:
         iconset = Path(temporary) / 'icon.iconset'
-        subprocess.run(['iconutil', '-c', 'iconset', '-o', iconset, app / 'Contents/Resources/AppIcon.icns'], check=True)
+        subprocess.run(['iconutil', '-c', 'iconset', '-o', iconset, icon_file(source, temporary)], check=True)
         icon = (iconset / 'icon_128x128@2x.png').read_bytes()
     (out / 'icon.png').write_bytes(icon)
     window = (site / 'images/hero-light-en.webp').read_bytes()

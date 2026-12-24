@@ -7,6 +7,9 @@
 # Last it writes build/Release/appcast-item.xml, the Sparkle entry for Nami/appcast.xml of the site:
 # the zip signed with the update key, which sign_update takes from the Keychain (account nami) or,
 # with SPARKLE_KEY="--ed-key-file -", from standard input (the key from the backup zip, piped in).
+# The zip is the product: the built app is deleted at the end. Xcode registers every app it builds
+# with Launch Services, and this one has the identifier of the installed Nami and a higher version,
+# so macOS would open it in place of the installed one.
 set -eu
 cd "$(dirname "$0")/.."
 PROFILE=${NOTARY_PROFILE:-difform-notary}
@@ -17,6 +20,8 @@ xcodebuild -project FlowVision.xcodeproj -scheme FlowVision -configuration Relea
   PROVISIONING_PROFILE_SPECIFIER= OTHER_CODE_SIGN_FLAGS=--timestamp \
   CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO clean build -quiet
 APP=$DD/Build/Products/Release/Nami.app
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+trap '"$LSREGISTER" -u "$APP" || true' EXIT
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")
 BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Contents/Info.plist")
 # Sparkle ships universal binaries, and Xcode signs only the outside of its framework: keep the
@@ -70,5 +75,8 @@ SIGN_UPDATE=$DD/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update
 # shellcheck disable=SC2086
 SIGNATURE=$("$SIGN_UPDATE" ${SPARKLE_KEY:---account nami} "$ZIP")
 python3 scripts/appcast_item.py "$VERSION" "$BUILD" "$SIGNATURE" > build/Release/appcast-item.xml
+"$LSREGISTER" -u "$APP"
+trap - EXIT
+rm -rf "$APP"
 echo "$ZIP"
 echo build/Release/appcast-item.xml
