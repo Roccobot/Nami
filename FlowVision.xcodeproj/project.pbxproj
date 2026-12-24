@@ -105,8 +105,8 @@
 		E4A192B4F85FB0FC5BC7650F /* ScandaglioBytes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 888F2EDF1699E6A2E9473050 /* ScandaglioBytes.swift */; };
 		F7FED5F32F7D0B1100E35164 /* Tagging.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7FED5F22F7D0B0E00E35164 /* Tagging.swift */; };
 		406EF4857FD7F841C108A723 /* Toast.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4D60BFE552D8F29E487C435 /* Toast.swift */; };
-		F5630FF0F5832F4CFBED5AE2 /* InterfaceTranslator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C32D789AA62C5BB4F222B6AD /* InterfaceTranslator.swift */; };
 		3E555872A8D380B75438F785 /* LanguageSwitch.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAFDBF1F2C28010552B2E02B /* LanguageSwitch.swift */; };
+		C86D5B88E72C59885E8B6C61 /* Relaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 588FBE71D677100AA47BC9CE /* Relaunch.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -246,8 +246,8 @@
 		888F2EDF1699E6A2E9473050 /* ScandaglioBytes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScandaglioBytes.swift; sourceTree = "<group>"; };
 		F7FED5F22F7D0B0E00E35164 /* Tagging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tagging.swift; sourceTree = "<group>"; };
 		B4D60BFE552D8F29E487C435 /* Toast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Toast.swift; sourceTree = "<group>"; };
-		C32D789AA62C5BB4F222B6AD /* InterfaceTranslator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterfaceTranslator.swift; sourceTree = "<group>"; };
 		AAFDBF1F2C28010552B2E02B /* LanguageSwitch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSwitch.swift; sourceTree = "<group>"; };
+		588FBE71D677100AA47BC9CE /* Relaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Relaunch.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -279,8 +279,8 @@
 				4807ED0AA004639216420FE5 /* SVGTextRenderer.swift */,
 				F76E2EFD2C3B765C0031B0B4 /* Log.swift */,
 				B4D60BFE552D8F29E487C435 /* Toast.swift */,
-				C32D789AA62C5BB4F222B6AD /* InterfaceTranslator.swift */,
 				AAFDBF1F2C28010552B2E02B /* LanguageSwitch.swift */,
+				588FBE71D677100AA47BC9CE /* Relaunch.swift */,
 				F73865DA2C37BC1500837FE4 /* RefCode.swift */,
 				F7AAA8BC2D9BD1ED007CE330 /* VideoProcess.swift */,
 			);
@@ -454,7 +454,6 @@
 				F7A0754C2BA1D716009C47A6 /* Sources */,
 				F7A0754D2BA1D716009C47A6 /* Frameworks */,
 				F7A0754E2BA1D716009C47A6 /* Resources */,
-				21D22D10FD162176D2F6B860 /* Export Base Strings */,
 				F78960F42BDFFC8800C2571B /* Embed Frameworks */,
 				F79465E52C36AB9A0080A52D /* CopyFiles */,
 			);
@@ -535,47 +534,14 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
-/* Begin PBXShellScriptBuildPhase section */
-		21D22D10FD162176D2F6B860 /* Export Base Strings */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"$(SRCROOT)/FlowVision/Resources/Base.lproj/Main.storyboard",
-				"$(SRCROOT)/FlowVision/Sources/SettingsViews/Base.lproj/GeneralSettingsViewController.xib",
-				"$(SRCROOT)/FlowVision/Sources/SettingsViews/Base.lproj/CustomSettingsViewController.xib",
-				"$(SRCROOT)/FlowVision/Sources/SettingsViews/Base.lproj/ActionsSettingsViewController.xib",
-				"$(SRCROOT)/FlowVision/Sources/SettingsViews/Base.lproj/TaggingSettingsViewController.xib",
-				"$(SRCROOT)/FlowVision/Sources/SettingsViews/Base.lproj/AdvancedSettingsViewController.xib",
-			);
-			name = "Export Base Strings";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BaseStrings/Main.strings",
-				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BaseStrings/GeneralSettingsViewController.strings",
-				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BaseStrings/CustomSettingsViewController.strings",
-				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BaseStrings/ActionsSettingsViewController.strings",
-				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BaseStrings/TaggingSettingsViewController.strings",
-				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BaseStrings/AdvancedSettingsViewController.strings",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "# Nami: the English texts of the storyboard and of the settings xibs live only inside the compiled nibs.\n# Export them as strings tables (BaseStrings, not a localization), so that switching the language\n# without a restart can translate what is already on screen. Each input pairs with the output\n# at the same position.\nset -e\ni=0\nwhile [ \"$i\" -lt \"$SCRIPT_INPUT_FILE_COUNT\" ]; do\n    eval \"src=\\$SCRIPT_INPUT_FILE_$i\"\n    eval \"dst=\\$SCRIPT_OUTPUT_FILE_$i\"\n    mkdir -p \"$(dirname \"$dst\")\"\n    \"$DEVELOPER_BIN_DIR/ibtool\" --export-strings-file \"$dst\" \"$src\"\n    i=$((i + 1))\ndone\n";
-		};
-/* End PBXShellScriptBuildPhase section */
-
 /* Begin PBXSourcesBuildPhase section */
 		F7A0754C2BA1D716009C47A6 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				406EF4857FD7F841C108A723 /* Toast.swift in Sources */,
-				F5630FF0F5832F4CFBED5AE2 /* InterfaceTranslator.swift in Sources */,
 				3E555872A8D380B75438F785 /* LanguageSwitch.swift in Sources */,
+				C86D5B88E72C59885E8B6C61 /* Relaunch.swift in Sources */,
 				F78960F22BDCC26B00C2571B /* LargeImageView.swift in Sources */,
 				749AFB24124E9FF06396AAE8 /* LargeImageFit.swift in Sources */,
 				469FF65E5FBBF436ABA2D346 /* ImageStatusBar.swift in Sources */,

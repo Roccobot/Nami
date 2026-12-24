@@ -276,15 +276,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         // Start applicationDidFinishLaunching
 
         installThemeMenuItem()
-        // Nami: File > New Window and the window used last (ExternalOpen.swift), before the
-        // language pass of installLanguageMenuItem
+        // Nami: File > New Window and the window used last (ExternalOpen.swift)
         installNewWindowMenuItem()
         // Nami: About Nami in the middle of the screen, then Check for Updates (Updater.swift)
         installAboutAndUpdateMenuItems()
         installLanguageMenuItem()
         Updater.shared.start()
 
-        if windowControllers.count == 0 {
+        // Nami: after a restart, the tabs it was showing (Relaunch.swift)
+        if windowControllers.count == 0 && !reopenTabsAfterRelaunch() {
             _ = createNewWindow()
         }
 
