@@ -283,9 +283,21 @@ let canvas = SVGCanvasView(frame: holder.bounds)
 holder.addSubview(canvas)
 /// The layers of the canvas that hold pixels: four pieces and the detail.
 var canvasLayers: [CALayer] { canvas.layer!.sublayers![0].sublayers! }
+// An Illustrator file is a PDF inside, and takes the same way
+let illustrator = folder.appendingPathComponent("Quadranti.ai")
+var page = CGRect(x: 0, y: 0, width: 400, height: 300)
+let pdf = CGContext(illustrator as CFURL, mediaBox: &page, nil)!
+pdf.beginPDFPage(nil)
+for (x, y, red, green, blue) in [(0, 150, 1, 0, 0), (200, 150, 0, 1, 0), (200, 0, 0, 0, 1), (0, 0, 1, 1, 0)] as [(CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)] {
+    pdf.setFillColor(CGColor(srgbRed: red, green: green, blue: blue, alpha: 1))
+    pdf.fill(CGRect(x: x, y: y, width: 200, height: 150))
+}
+pdf.endPDFPage()
+pdf.closePDF()
+check(SVGDocument.load(illustrator)?.engine == .appKit && SVGDocument.size(of: illustrator) == page.size, "Read an Illustrator file")
 let thumbnail = SVGRenderer.thumbnail(of: colored, size: nil)!
 check(thumbnail.size == NSSize(width: 400, height: 300) && thumbnail.representations[0] is NSBitmapImageRep, "A thumbnail is a bitmap with the size of the file")
-for url in [colored, coloredText] {
+for url in [colored, coloredText, illustrator] {
     let name = url.lastPathComponent
     for (turns, isMirrored, expected) in [(0, false, "rgby"), (1, false, "yrgb"), (2, false, "byrg"), (3, false, "gbyr"),
                                           (0, true, "gryb"), (1, true, "rybg")] {
