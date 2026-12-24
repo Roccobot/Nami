@@ -50,6 +50,12 @@ extension WindowController {
         return window.convertFromScreen(frame).minY
     }
 
+    /// How much of a view the title bar on show covers, from the top edge of the view.
+    func titleBarOverlap(on view: NSView) -> CGFloat {
+        guard let bottom = titleBarBottom else { return 0 }
+        return max(0, view.convert(view.bounds, to: nil).maxY - bottom)
+    }
+
     /// Whether a point of the window belongs to the title bar: the strip that brings it back and,
     /// while it shows, the whole of it.
     func isPointInTitleBar(_ point: NSPoint) -> Bool {

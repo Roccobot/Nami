@@ -51,6 +51,7 @@ class LargeImageView: NSView {
     // Nami: the checkerboard behind transparent images (TransparencyBoards.swift)
     let transparencyBoard = CheckerboardView(tileSide: 12, opacity: 0.3)
     var ratioView: InfoView!
+    private var ratioViewTop: NSLayoutConstraint!
     var infoView: InfoView!
     var unsupportedVideoOverlay: NSView!
     var finderTagDotsView: NSView?
@@ -147,9 +148,10 @@ class LargeImageView: NSView {
         ratioView.setupView(fontSize: 14, fontWeight: .regular, cornerRadius: 6.0, edge: (8,8))
         ratioView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(ratioView)
+        ratioViewTop = ratioView.topAnchor.constraint(equalTo: self.topAnchor, constant: 15)
         NSLayoutConstraint.activate([
             ratioView.trailingAnchor.constraint(equalTo: self.trailingAnchor, constant: -15),
-            ratioView.topAnchor.constraint(equalTo: self.topAnchor, constant: 15)
+            ratioViewTop
         ])
         
         infoView = InfoView(frame: .zero)
@@ -1517,6 +1519,8 @@ class LargeImageView: NSView {
         
         if isShowPrompt {
             let text = String(Int((ratio*100).rounded()))
+            // Nami: below the title bar while it shows over the image, as after a click on its zoom buttons
+            ratioViewTop.constant = 15 + ((window?.windowController as? WindowController)?.titleBarOverlap(on: self) ?? 0)
             ratioView.showInfo(text: NSLocalizedString("Zoom", comment: "缩放")+": "+text+"%")
         }
     }
