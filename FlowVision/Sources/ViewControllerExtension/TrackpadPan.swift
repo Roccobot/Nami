@@ -85,7 +85,9 @@ extension ActionsSettingsViewController {
         stack.alignment = .leading
         stack.spacing = 4
         stack.translatesAutoresizingMaskIntoConstraints = false
-        grid.insertRow(at: index, with: [label, stack]).rowAlignment = .firstBaseline
+        let row = grid.insertRow(at: index, with: [label, stack])
+        row.yPlacement = .top
+        row.rowAlignment = .firstBaseline
     }
 
     @objc func twoFingersChangeImageToggled(_ sender: NSButton) {

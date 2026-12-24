@@ -188,13 +188,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In thumbnail view: W/S/A/D/E correspond to right-click gestures up/down/left/right/up-right. Cmd + ↑ goes up one folder, Cmd + ↓ opens the selected item, Cmd + ←/→ go back and forward.\nIn image view: W/S zoom in/zoom out, Z zoom to 100%, X zoom to fit, A/D previous/next image. Cmd + ↑/← go to the first image, Cmd + ↓/→ to the last, Shift + Space goes back to the thumbnails."
+            "value" : "In thumbnail view: W/S/A/D/E correspond to right-click gestures up/down/left/right/up-right. Cmd + ↑ goes up one folder, Cmd + ↓ opens the selected item, Cmd + ←/→ go back and forward.\nIn image view: W/S zoom in/zoom out, Z zoom to 100%, X zoom to fit, A/D previous/next image. Cmd + ↑/← go to the first image, Cmd + ↓/→ to the last, Shift + Space goes back to the thumbnails."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nella vista delle miniature: W/S/A/D/E equivalgono ai gesti con il tasto destro su/giù/sinistra/destra/su-destra. Cmd + ↑ sale di una cartella, Cmd + ↓ apre l'elemento selezionato, Cmd + ←/→ vanno indietro e avanti.\nNella vista dell'immagine: W e S ingrandiscono e riducono, Z porta lo zoom al 100%, X adatta alla finestra, A/D passano all'immagine precedente/successiva. Cmd + ↑/← vanno alla prima immagine, Cmd + ↓/→ all'ultima, Shift + Spazio torna alle miniature."
+            "value" : "Nella vista delle miniature: W/S/A/D/E equivalgono ai gesti con il tasto destro su/giù/sinistra/destra/su-destra. Cmd + ↑ sale di una cartella, Cmd + ↓ apre l'elemento selezionato, Cmd + ←/→ vanno indietro e avanti.\nNella vista dell'immagine: W e S ingrandiscono e riducono, Z porta lo zoom al 100%, X adatta alla finestra, A/D passano all'immagine precedente/successiva. Cmd + ↑/← vanno alla prima immagine, Cmd + ↓/→ all'ultima, Shift + Spazio torna alle miniature."
           }
         }
       }

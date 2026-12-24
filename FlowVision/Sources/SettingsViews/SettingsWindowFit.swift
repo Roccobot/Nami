@@ -24,6 +24,8 @@ extension SettingsWindowController {
 
 final class SettingsWindowFit: NSObject {
     fileprivate static var key: UInt8 = 0
+    /// What the lowest screen leaves to a pane, under a title bar with its toolbar of about 90 points.
+    static var tallestPane = max(400, (NSScreen.screens.map { $0.visibleFrame.height }.min() ?? 800) - 90)
     private weak var window: NSWindow?
     private var titleObservation: NSKeyValueObservation?
 
@@ -46,4 +48,39 @@ final class SettingsWindowFit: NSObject {
         let top = window.frame.maxY
         window.setFrame(NSRect(x: window.frame.minX, y: top - size.height, width: size.width, height: size.height), display: false)
     }
+}
+
+extension NSViewController {
+    /// Puts the pane in a scroll view, which matters only where the screen is lower than the pane:
+    /// elsewhere the pane keeps its full height and nothing scrolls. Called last in viewDidLoad.
+    func scrollsWhenTallerThanScreen() {
+        let pane = view
+        let scroll = NSScrollView()
+        scroll.contentView = TopClipView()
+        scroll.drawsBackground = false
+        scroll.borderType = .noBorder
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        scroll.verticalScrollElasticity = .none
+        scroll.documentView = pane
+        pane.translatesAutoresizingMaskIntoConstraints = false
+        scroll.translatesAutoresizingMaskIntoConstraints = false
+
+        let wanted = scroll.heightAnchor.constraint(equalTo: pane.heightAnchor)
+        // Weaker than the texts, which would shrink otherwise, and stronger than the fitting size
+        wanted.priority = NSLayoutConstraint.Priority(100)
+        NSLayoutConstraint.activate([
+            pane.topAnchor.constraint(equalTo: scroll.contentView.topAnchor),
+            pane.leadingAnchor.constraint(equalTo: scroll.contentView.leadingAnchor),
+            pane.widthAnchor.constraint(equalTo: scroll.widthAnchor),
+            scroll.heightAnchor.constraint(lessThanOrEqualToConstant: SettingsWindowFit.tallestPane),
+            wanted
+        ])
+        view = scroll
+    }
+}
+
+/// Keeps the top of the pane in place, instead of its bottom.
+private final class TopClipView: NSClipView {
+    override var isFlipped: Bool { true }
 }
