@@ -6,8 +6,8 @@
 //  Open Recent): the file goes to a new tab of the window used last, or replaces the file on
 //  show, by the setting 'Create tabs on the fly'. Several files opened together follow 'When
 //  opening multiple files'. A new window opens only with File > New Window (Command-N) or the
-//  same item of the Dock menu, at the size of the 'New window' setting, and where windows have
-//  no tabs (toolbar hidden automatically).
+//  same item of the Dock menu, at the size of the 'New window' setting. Windows always have
+//  tabs, also with the toolbar and the tab bar hidden automatically (TitleBarAutoHide.swift).
 //
 
 import Cocoa
@@ -64,10 +64,12 @@ extension AppDelegate {
     }
 
     /// A window of its own, never a tab, at the size of the setting, on the screen of the window
-    /// used last. It shows the folder a window shows at launch.
+    /// used last. It shows the folder a window shows at launch: the home folder or the last one.
     @IBAction func openNewWindow(_ sender: Any?) {
         let screen = LastUsedWindow.shared.windowController?.window?.screen
-        guard let controller = createNewWindow(nil, useCreateWindowShowDelay: true) else { return }
+        // Without a path, a window that isn't the only one always opens the last folder
+        let folder = globalVar.openLastFolder ? nil : globalVar.homeFolder
+        guard let controller = createNewWindow(folder, useCreateWindowShowDelay: true) else { return }
         if let frame = WindowPlacement.newWindowFrame(on: screen) {
             controller.window?.setFrame(frame, display: false)
         }
@@ -141,7 +143,7 @@ extension AppDelegate {
     /// Opens `items` (one item, or the files of a multiple opening) in the window used last: in
     /// a new tab, or in place of the file on show, by the setting. Without windows, one opens
     /// where the last one closed.
-    private func openInWindowUsedLast(_ items: [OpenedItem], asSelection: Bool) {
+    func openInWindowUsedLast(_ items: [OpenedItem], asSelection: Bool) {
         guard let seed = items.first else { return }
         let isNewTab: Bool
         let controller: WindowController
@@ -149,8 +151,7 @@ extension AppDelegate {
             if lastWindow.isMiniaturized {
                 lastWindow.deminiaturize(nil)
             }
-            // With the toolbar hidden automatically windows have no tabs: the file replaces
-            if WindowOpeningSettings.createsTabsOnTheFly && lastWindow.tabbingMode != .disallowed {
+            if WindowOpeningSettings.createsTabsOnTheFly {
                 guard let tab = createNewWindow(seed.path, useCreateWindowShowDelay: true, isLaunchFromFile: !seed.isDirectory),
                       let window = tab.window else { return }
                 // The size of the tab group from the start, so the large image fits the window
@@ -237,16 +238,13 @@ extension AppDelegate {
 
     /// 'Multiple tabs': each item in a tab of its own, in order, in the tab group of the window
     /// used last; from 10 tabs on, a question first, and canceling opens nothing. Without
-    /// windows, the first item opens one. Where windows have no tabs (toolbar hidden
-    /// automatically), each item opens in a window of its own, cascading.
-    func openInNewTabs(_ items: [OpenedItem]) {
+    /// windows, the first item opens one. The tabs of a restarted Nami come back with no question,
+    /// on the one that was on show.
+    func openInNewTabs(_ items: [OpenedItem], asksFirst: Bool = true, showing shownIndex: Int? = nil) {
         var anchor = LastUsedWindow.shared.windowController?.window
-        let hasTabs = anchor?.tabbingMode != .disallowed
-        if items.count >= WindowOpeningSettings.countToConfirm {
+        if asksFirst && items.count >= WindowOpeningSettings.countToConfirm {
             NSApp.activate(ignoringOtherApps: true)
-            let title = hasTabs
-                ? String(format: NSLocalizedString("Open %d tabs?", comment: "Question before opening several files, each in a tab of its own; %d is the number of tabs (10 or more)"), items.count)
-                : String(format: NSLocalizedString("You are about to open %d windows at once. Are you sure you want to continue?", comment: "您即将一次性打开 %d 个窗口，确定要继续吗？"), items.count)
+            let title = String(format: NSLocalizedString("Open %d tabs?", comment: "Question before opening several files, each in a tab of its own; %d is the number of tabs (10 or more)"), items.count)
             let confirmed = showConfirmation(title: title, message: "",
                                              confirmButtonText: NSLocalizedString("Open", comment: "打开"))
             guard confirmed else { return }
@@ -254,12 +252,9 @@ extension AppDelegate {
         if let window = anchor, window.isMiniaturized {
             window.deminiaturize(nil)
         }
-        guard hasTabs else {
-            openInCascadingWindows(items, from: anchor?.frame)
-            return
-        }
         var lastTab: NSWindow?
-        for item in items {
+        var shownTab: NSWindow?
+        for (index, item) in items.enumerated() {
             guard let controller = createNewWindow(item.path, useCreateWindowShowDelay: true, isLaunchFromFile: !item.isDirectory),
                   let window = controller.window else { continue }
             if let group = anchor {
@@ -271,29 +266,12 @@ extension AppDelegate {
                 anchor = window
             }
             lastTab = window
+            if index == shownIndex { shownTab = window }
             if !item.isDirectory {
                 openImageInTargetWindow(item.path, windowController: controller)
             }
         }
-        lastTab?.makeKeyAndOrderFront(nil)
-    }
-
-    /// Each item in a window of its own, cascading from `frame`.
-    private func openInCascadingWindows(_ items: [OpenedItem], from frame: NSRect?) {
-        var cascadePoint = NSPoint.zero
-        if let frame {
-            cascadePoint = NSPoint(x: frame.minX + 22, y: frame.maxY - 22)
-        }
-        for item in items {
-            guard let controller = createNewWindow(item.path, useCreateWindowShowDelay: true, isLaunchFromFile: !item.isDirectory) else { continue }
-            if let window = controller.window {
-                cascadePoint = window.cascadeTopLeft(from: cascadePoint)
-            }
-            showUntabbed(controller)
-            if !item.isDirectory {
-                openImageInTargetWindow(item.path, windowController: controller)
-            }
-        }
+        (shownTab ?? lastTab)?.makeKeyAndOrderFront(nil)
     }
 }
 

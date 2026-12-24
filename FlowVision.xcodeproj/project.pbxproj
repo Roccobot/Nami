@@ -58,6 +58,7 @@
 		F7790ECC2BA5CA9200406D35 /* WindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7790ECB2BA5CA9200406D35 /* WindowController.swift */; };
 		2F3DEC18FE0D1CDC50E77345 /* ExternalOpen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AED91719F27F9DCA90CB255 /* ExternalOpen.swift */; };
 		09C5D019AD385217225AC80A /* WindowPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = C011D2E3484002FCB541D175 /* WindowPlacement.swift */; };
+		4B27327896FED331E9987009 /* TitleBarAutoHide.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01D3EE1E5966D32841B398F /* TitleBarAutoHide.swift */; };
 		BCB5986F058D737C783F211C /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B32E3C9D604AC6F4DCB681 /* Updater.swift */; };
 		62E40CA989F3610BE962FAFC /* AboutSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 313ED9923469A0F66FC62C27 /* AboutSettingsViewController.swift */; };
 		8452DC16F7DBAC8902B0A838 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 8E55BAF99AB208F0776BBB44 /* Sparkle */; };
@@ -204,6 +205,7 @@
 		F7790ECB2BA5CA9200406D35 /* WindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowController.swift; sourceTree = "<group>"; };
 		7AED91719F27F9DCA90CB255 /* ExternalOpen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalOpen.swift; sourceTree = "<group>"; };
 		C011D2E3484002FCB541D175 /* WindowPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowPlacement.swift; sourceTree = "<group>"; };
+		A01D3EE1E5966D32841B398F /* TitleBarAutoHide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleBarAutoHide.swift; sourceTree = "<group>"; };
 		A7B32E3C9D604AC6F4DCB681 /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
 		313ED9923469A0F66FC62C27 /* AboutSettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutSettingsViewController.swift; sourceTree = "<group>"; };
 		F7790ED52BA5FB6A00406D35 /* CustomCollectionViewItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomCollectionViewItem.swift; sourceTree = "<group>"; };
@@ -340,6 +342,7 @@
 				F7790ECB2BA5CA9200406D35 /* WindowController.swift */,
 				7AED91719F27F9DCA90CB255 /* ExternalOpen.swift */,
 				C011D2E3484002FCB541D175 /* WindowPlacement.swift */,
+				A01D3EE1E5966D32841B398F /* TitleBarAutoHide.swift */,
 				A7B32E3C9D604AC6F4DCB681 /* Updater.swift */,
 				F7A075552BA1D716009C47A6 /* ViewController.swift */,
 				F770988F2F0E3C5400E7D164 /* ViewControllerExtension */,
@@ -615,6 +618,7 @@
 				F7790ECC2BA5CA9200406D35 /* WindowController.swift in Sources */,
 				2F3DEC18FE0D1CDC50E77345 /* ExternalOpen.swift in Sources */,
 				09C5D019AD385217225AC80A /* WindowPlacement.swift in Sources */,
+				4B27327896FED331E9987009 /* TitleBarAutoHide.swift in Sources */,
 				BCB5986F058D737C783F211C /* Updater.swift in Sources */,
 				F73865DE2C37BEAC00837FE4 /* CoreAreaView.swift in Sources */,
 				F70F9FC12BAFE7B300C50CDD /* Common.swift in Sources */,

@@ -2507,7 +2507,8 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
             }else{
                 // 限制文件类型
                 // Limit file types
-                if !globalVar.HandledImageAndRawExtensions.contains(urls[0].pathExtension.lowercased()) {return}
+                // Nami: videos too, as when several files are dropped (ExternalOpen.swift)
+                if !OpenedItem(url: urls[0], isDirectory: false).isMedia {return}
                 folderPath=""+urls[0].deletingLastPathComponent().absoluteString
                 path=""+urls[0].absoluteString
                 viewController.publicVar.openFromFinderPath=path

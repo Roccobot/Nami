@@ -540,18 +540,19 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         dialog.title                   = NSLocalizedString("Choose a file or folder", comment: "选择一个文件或文件夹")
         dialog.showsResizeIndicator    = true
         dialog.showsHiddenFiles        = false
-        dialog.allowsMultipleSelection = false
+        // Nami: videos too, and several files, which follow 'When opening multiple files'
+        dialog.allowsMultipleSelection = true
         dialog.canChooseDirectories    = true
-        dialog.allowedFileTypes        = globalVar.HandledImageAndRawExtensions
+        dialog.allowedFileTypes        = globalVar.HandledImageAndRawExtensions + globalVar.HandledVideoExtensions
         
         if (dialog.runModal() == NSApplication.ModalResponse.OK) {
+            // Nami: the window used last instead of a new window (ExternalOpen.swift)
+            if openFromOutside(dialog.urls.map { $0.resolvingActualFilePath() }) { return }
             if let result = dialog.url?.resolvingActualFilePath() {
                 // Add the selected document to recent documents
                 NSDocumentController.shared.noteNewRecentDocumentURL(result)
                 
                 log("Selected file: \(result.path)")
-                // Nami: the window used last instead of a new window (ExternalOpen.swift)
-                if openFromOutside([result]) { return }
                 
                 // 本窗口打开
                 // Open in current window
