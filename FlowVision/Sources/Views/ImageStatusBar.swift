@@ -230,7 +230,7 @@ final class ImageStatusBar: NSVisualEffectView {
         hasZoom = file.type == .image
         // Dimensions and coordinates follow the image as shown, rotation included
         userRotation = isVideo ? 0 : file.rotate
-        if let size = file.originalSize, !file.isGetImageSizeFail, size.width > 0, size.height > 0 {
+        if let size = file.originalSize, !file.isGetImageSizeFail, ImageFacts.pixels(width: size.width, height: size.height) != nil {
             pixelSize = userRotation % 2 == 1 ? NSSize(width: size.height, height: size.width) : size
         } else {
             pixelSize = nil
@@ -283,6 +283,7 @@ final class ImageStatusBar: NSVisualEffectView {
 
     private func renderFacts() {
         sizeLabel.stringValue = fileBytes.map(formatBytes) ?? ""
+        sizeLabel.toolTip = fileBytes.map { ImageFacts.bytesText($0) }
 
         if let size = pixelSize {
             let width = Int(size.width.rounded())
@@ -291,9 +292,9 @@ final class ImageStatusBar: NSVisualEffectView {
             var help = NSLocalizedString("Width × height (aspect ratio)", comment: "Status bar under the large image: tooltip of the dimensions of a video or of an image without color depth")
             if !isVideo, let bits = properties.flatMap(Self.bitsPerPixel) {
                 text += "×\(bits)"
-                help = NSLocalizedString("Width × height × bits per pixel (aspect ratio)", comment: "Status bar under the large image: tooltip of the image dimensions, such as 6000×4000×24 (1.50)")
+                help = NSLocalizedString("Width × height × bits per pixel (aspect ratio)", comment: "Status bar under the large image: tooltip of the image dimensions, such as 6000×4000×24 (3:2)")
             }
-            text += " (" + decimal(size.width / size.height) + ")"
+            text += " (" + ImageFacts.ratioText(width: size.width, height: size.height) + ")"
             dimensionsLabel.stringValue = text
             dimensionsLabel.toolTip = help
 
@@ -304,7 +305,7 @@ final class ImageStatusBar: NSVisualEffectView {
                 let (dpiX, dpiY) = printResolution()
                 printLabel.stringValue = decimal(size.width / dpiX * 2.54) + "×" + decimal(size.height / dpiY * 2.54) + " cm"
                 printLabel.toolTip = String(format: NSLocalizedString("Print size at %d DPI", comment: "Status bar under the large image: tooltip of the print size in centimeters; %d is the resolution read from the file, 72 when it has none"),
-                                            Int(dpiX.rounded()))
+                                            ImageFacts.whole(dpiX) ?? 72)
             }
             coordinatesReservedWidth = Self.textWidth("X: \(max(width - 1, 0)), Y: \(max(height - 1, 0))")
         } else {
