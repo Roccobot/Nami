@@ -51,7 +51,7 @@ Download the latest version from the [website](https://roccobot.github.io/Nami/)
 ### On a Trackpad:
  - Two fingers move a zoomed image; three fingers go to the previous/next image
  - In Settings, under Actions, two fingers can change image too, when the whole image is in view
- - For the three-finger swipe, macOS must leave it to apps: System Settings, Trackpad, More Gestures, 'Swipe between pages' with three fingers
+ - For the three-finger swipe, macOS must leave it to apps: System Settings, Trackpad, More Gestures, 'Swipe between pages' set to 'Swipe with Three Fingers'
 ### Right-Click Gestures:
  - Right/Left: Switch to the next/previous folder with images/videos (logically equivalent to the next folder when sorting all folders on the disk)
  - Up: Switch to the parent directory
@@ -173,7 +173,7 @@ Scarica l'ultima versione dalla [pagina di download](https://roccobot.github.io/
 
  - Due dita spostano un'immagine ingrandita, tre dita passano alla precedente o alla successiva
  - Nelle impostazioni, scheda Azioni, anche due dita possono cambiare immagine, quando si vede per intero
- - Per le tre dita, macOS deve lasciare il gesto alle app: Impostazioni di Sistema, Trackpad, Altri gesti, 'Scorri tra le pagine' con tre dita
+ - Per le tre dita, macOS deve lasciare il gesto alle app: Impostazioni di Sistema, Trackpad, Altre azioni, 'Scorri tra le pagine' impostato su 'Scorri con tre dita'
 
 #### Gesti col tasto destro
 
