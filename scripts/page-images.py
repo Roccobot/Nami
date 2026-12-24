@@ -26,7 +26,7 @@ h1 { font-size: 100px; line-height: 112px; font-weight: 700; letter-spacing: -.0
 p { margin-top: 2px; font-size: 30px; line-height: 44px; letter-spacing: -.01em; color: #626e7f }
 .window { display: block; width: 960px; margin: 30px auto 0; border-radius: 12px; filter: drop-shadow(0 20px 28px rgb(38 65 105 / 18%)) }
 </style><div class="name"><img src="ICON"><h1>Nami</h1></div>
-<p>Browse the images and videos on your Mac.</p><img class="window" src="WINDOW">"""
+<p>Browse images and videos on your Mac.</p><img class="window" src="WINDOW">"""
 
 
 def data_url(kind, blob):

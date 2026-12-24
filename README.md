@@ -48,6 +48,10 @@ Download the latest version from the [website](https://roccobot.github.io/Nami/)
  - Hold down the middle mouse button and drag to move the window
  - Long press the left mouse button to switch to 100% zoom
  - Long press the right mouse button to fit the image to the view
+### On a Trackpad:
+ - Two fingers move a zoomed image; three fingers go to the previous/next image
+ - In Settings, under Actions, two fingers can change image too, when the whole image is in view
+ - For the three-finger swipe, macOS must leave it to apps: System Settings, Trackpad, More Gestures, 'Swipe between pages' with three fingers
 ### Right-Click Gestures:
  - Right/Left: Switch to the next/previous folder with images/videos (logically equivalent to the next folder when sorting all folders on the disk)
  - Up: Switch to the parent directory
@@ -58,6 +62,11 @@ Download the latest version from the [website](https://roccobot.github.io/Nami/)
  - W: Same as the right-click gesture Up
  - A/D: Same as the right-click gesture Left/Right
  - S: Same as the right-click gesture Down
+ - ⌘↑ / ⌘↓ in the thumbnails: go up one folder / open the selected item
+ - ⌘← / ⌘→ in the thumbnails: back / forward
+ - ⌘↑ or ⌘← / ⌘↓ or ⌘→ in the image view: first / last image
+ - ⌥← / ⌥→ in a video: one frame back / forward
+ - ⇧Space in the image view: back to the thumbnails
 
 ## Build
 
@@ -160,6 +169,12 @@ Scarica l'ultima versione dalla [pagina di download](https://roccobot.github.io/
  - Pressione lunga del tasto sinistro: zoom al 100%
  - Pressione lunga del tasto destro: immagine adattata alla vista
 
+#### Col trackpad
+
+ - Due dita spostano un'immagine ingrandita, tre dita passano alla precedente o alla successiva
+ - Nelle impostazioni, scheda Azioni, anche due dita possono cambiare immagine, quando si vede per intero
+ - Per le tre dita, macOS deve lasciare il gesto alle app: Impostazioni di Sistema, Trackpad, Altri gesti, 'Scorri tra le pagine' con tre dita
+
 #### Gesti col tasto destro
 
  - Destra o sinistra: cartella successiva o precedente con immagini o video (come la cartella successiva se si ordinassero tutte le cartelle del disco)
@@ -173,6 +188,11 @@ Scarica l'ultima versione dalla [pagina di download](https://roccobot.github.io/
  - W: come il gesto Su
  - A e D: come i gesti Sinistra e Destra
  - S: come il gesto Giù
+ - ⌘↑ e ⌘↓ nelle miniature: cartella superiore e apertura dell'elemento selezionato
+ - ⌘← e ⌘→ nelle miniature: indietro e avanti
+ - ⌘↑ o ⌘←, ⌘↓ o ⌘→ nel visualizzatore: prima e ultima immagine
+ - ⌥← e ⌥→ in un video: un fotogramma indietro o avanti
+ - ⇧Spazio nel visualizzatore: ritorno alle miniature
 
 ### Build
 
