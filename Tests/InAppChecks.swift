@@ -1,0 +1,341 @@
+//
+//  InAppChecks.swift
+//  Not part of Nami: Tests/run_in_app_checks.py adds it to a throwaway copy of the app, which
+//  drives its own large view from the inside, with a window that nobody sees. It draws the photos,
+//  the video and the SVG it needs.
+//
+
+import AVFoundation
+import Cocoa
+import UniformTypeIdentifiers
+
+@MainActor
+enum InAppChecks {
+    private static let environment = ProcessInfo.processInfo.environment
+    /// The folder shown, the untouched copies of its files, and the file for the results.
+    static let folder = URL(fileURLWithPath: environment["NAMI_CHECKS_FOLDER"] ?? "/tmp/none")
+    private static let samples = URL(fileURLWithPath: environment["NAMI_CHECKS_SAMPLES"] ?? "/tmp/none")
+    private static let report = URL(fileURLWithPath: environment["NAMI_CHECKS_REPORT"] ?? "/tmp/none.txt")
+    private static let start = Date()
+    private static var checks = 0, failures = 0
+
+    // MARK: Tools
+
+    static func note(_ text: String) {
+        let line = Data((String(format: "%6.2f  ", Date().timeIntervalSince(start)) + text + "\n").utf8)
+        if let handle = try? FileHandle(forWritingTo: report) {
+            handle.seekToEndOfFile()
+            handle.write(line)
+            try? handle.close()
+        } else {
+            try? line.write(to: report)
+        }
+    }
+
+    private static func check(_ passed: Bool, _ name: String, _ detail: String = "") {
+        checks += 1
+        if !passed { failures += 1 }
+        note((passed ? "ok      " : "FAILED  ") + name + (detail.isEmpty ? "" : "  [\(detail)]"))
+    }
+
+    private static func wait(_ seconds: Double) async {
+        try? await Task.sleep(nanoseconds: UInt64(seconds * 1e9))
+    }
+
+    @discardableResult
+    private static func wait(_ limit: Double, until isDone: () -> Bool) async -> Bool {
+        let end = Date().addingTimeInterval(limit)
+        while Date() < end {
+            if isDone() { return true }
+            await wait(0.05)
+        }
+        return isDone()
+    }
+
+    /// The files of the folder shown, in the order of the grid.
+    private static func names(_ pane: ViewController) -> [String] {
+        pane.fileDB.lock()
+        defer { pane.fileDB.unlock() }
+        return pane.fileDB.db[SortKeyDir(pane.fileDB.curFolder)]?.files.map { URL(string: $0.1.path)?.lastPathComponent ?? $0.1.path } ?? []
+    }
+
+    private static func shown(_ pane: ViewController) -> String {
+        pane.largeImageView.isHidden ? "nothing" : URL(string: pane.largeImageView.file.path)?.lastPathComponent ?? "nothing"
+    }
+
+    private static func open(_ name: String, in pane: ViewController) async {
+        if !pane.largeImageView.isHidden {
+            pane.closeLargeImage(0)
+            await wait(3) { pane.largeImageView.isHidden }
+            await wait(0.4)
+        }
+        await wait(5) { names(pane).contains(name) }
+        guard let place = names(pane).firstIndex(of: name) else { return check(false, "open \(name)", "not listed") }
+        let path = IndexPath(item: place, section: 0)
+        pane.collectionView.scrollToItems(at: [path], scrollPosition: .centeredVertically)
+        await wait(5) { pane.collectionView.item(at: path) != nil }
+        pane.openLargeImage(path)
+        await wait(1.2)
+        check(shown(pane) == name, "open \(name)", shown(pane))
+    }
+
+    /// Puts a sample in the folder in one step, as an app that saves a file does.
+    private static func put(_ sample: String, as name: String, in target: URL = folder) {
+        let partial = folder.deletingLastPathComponent().appendingPathComponent("partial-" + name)
+        try? FileManager.default.removeItem(at: partial)
+        try? FileManager.default.copyItem(at: samples.appendingPathComponent(sample), to: partial)
+        _ = rename(partial.path, target.appendingPathComponent(name).path)
+    }
+
+    private static func remove(_ name: String) {
+        try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
+    }
+
+    /// Waits for Nami to notice the change by itself.
+    private static func listing(_ pane: ViewController, has name: String? = nil, lacks missing: String? = nil) async {
+        await wait(6) { (name.map { names(pane).contains($0) } ?? true) && (missing.map { !names(pane).contains($0) } ?? true) }
+        await wait(1.3)
+    }
+
+    // MARK: Samples
+
+    private static func makeSamples() throws {
+        for directory in [folder, samples] { try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true) }
+        for number in 1...6 { try drawPhoto(number, width: 1500, height: number == 5 ? 846 : 1000).write(to: samples.appendingPathComponent("Photo \(number).jpg")) }
+        for number in 1...3 { try drawPhoto(number + 6, width: 7000, height: 4600).write(to: samples.appendingPathComponent("Large \(number).jpg")) }
+        try drawSVG().write(to: samples.appendingPathComponent("Drawing.svg"), atomically: true, encoding: .utf8)
+        try makeVideo(at: samples.appendingPathComponent("Clip.mp4"))
+        for name in try FileManager.default.contentsOfDirectory(atPath: samples.path) {
+            try FileManager.default.copyItem(at: samples.appendingPathComponent(name), to: folder.appendingPathComponent(name))
+        }
+    }
+
+    /// Discs of every size on a color of its own: the seed gives each number the same photo every time.
+    private static func drawPhoto(_ number: Int, width: Int, height: Int) throws -> Data {
+        var seed = UInt64(number) &* 0x9E37_79B9_7F4A_7C15
+        func random(_ limit: Double) -> Double {
+            seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return Double(seed >> 33) / Double(1 << 31) * limit
+        }
+        let data = NSMutableData()
+        guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue),
+              let target = CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil) else { throw CocoaError(.fileWriteUnknown) }
+        context.setFillColor(NSColor(hue: Double(number) / 10, saturation: 0.6, brightness: 0.8, alpha: 1).cgColor)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        for _ in 0..<1500 {
+            let side = 4 + random(Double(width) / 12)
+            context.setFillColor(red: random(1), green: random(1), blue: random(1), alpha: 0.6)
+            context.fillEllipse(in: CGRect(x: random(Double(width)), y: random(Double(height)), width: side, height: side))
+        }
+        CGImageDestinationAddImage(target, context.makeImage()!, [kCGImageDestinationLossyCompressionQuality: 0.9] as CFDictionary)
+        guard CGImageDestinationFinalize(target) else { throw CocoaError(.fileWriteUnknown) }
+        return data as Data
+    }
+
+    private static func drawSVG() -> String {
+        let paths = (0..<1500).map { number in
+            "<path d=\"M\(number % 50 * 24) \(number / 50 * 26 + 20)q12 -24 24 0t24 0\" fill=\"none\" stroke=\"#\(String(format: "%06X", number * 9973 % 0xFFFFFF))\" stroke-width=\"3\"/>"
+        }
+        return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1200 800\">\(paths.joined())</svg>"
+    }
+
+    /// Twelve seconds of a grey that changes at every frame.
+    private static func makeVideo(at url: URL) throws {
+        let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
+        let input = AVAssetWriterInput(mediaType: .video, outputSettings: [AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 640, AVVideoHeightKey: 360])
+        let frames = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA, kCVPixelBufferWidthKey as String: 640, kCVPixelBufferHeightKey as String: 360])
+        writer.add(input)
+        writer.startWriting()
+        writer.startSession(atSourceTime: .zero)
+        for number in 0..<360 {
+            while !input.isReadyForMoreMediaData { usleep(1000) }
+            var frame: CVPixelBuffer?
+            guard let pool = frames.pixelBufferPool, CVPixelBufferPoolCreatePixelBuffer(nil, pool, &frame) == kCVReturnSuccess, let frame else { break }
+            CVPixelBufferLockBaseAddress(frame, [])
+            memset(CVPixelBufferGetBaseAddress(frame), Int32(number % 256), CVPixelBufferGetDataSize(frame))
+            CVPixelBufferUnlockBaseAddress(frame, [])
+            frames.append(frame, withPresentationTime: CMTime(value: CMTimeValue(number), timescale: 30))
+        }
+        input.markAsFinished()
+        let isFinished = DispatchSemaphore(value: 0)
+        writer.finishWriting { isFinished.signal() }
+        isFinished.wait()
+        if writer.status != .completed { throw writer.error ?? CocoaError(.fileWriteUnknown) }
+    }
+
+    // MARK: What is on screen
+
+    private struct Look {
+        var name: String, frame: NSRect, rotation: Int, isMirrored: Bool, size: NSSize
+    }
+
+    private static func look(_ pane: ViewController) -> Look {
+        let view = pane.largeImageView.imageView!
+        return Look(name: shown(pane), frame: view.frame, rotation: pane.largeImageView.file.rotate,
+                    isMirrored: view.isMirroredH, size: view.image?.size ?? .zero)
+    }
+
+    private static func ratio(_ size: NSSize) -> Double { size.width / max(size.height, 1) }
+
+    /// The same file with the same zoom, rotation and mirroring, at the place it has now in the list.
+    private static func checkUnchanged(_ before: Look, _ pane: ViewController, _ event: String) {
+        let now = look(pane), place = names(pane).firstIndex(of: before.name) ?? -1
+        check(now.name == before.name, "\(event): same file", now.name)
+        check(now.frame == before.frame, "\(event): same zoom", "\(before.frame) then \(now.frame)")
+        check(now.rotation == before.rotation && now.isMirrored == before.isMirrored, "\(event): same rotation and mirroring")
+        check(now.size == before.size, "\(event): same picture", "\(before.size) then \(now.size)")
+        check(pane.currLargeImagePos == place, "\(event): right place in the list", "\(pane.currLargeImagePos) of \(place)")
+        check(pane.collectionView.selectionIndexPaths.map(\.item) == [place], "\(event): selected in the grid")
+    }
+
+    // MARK: Checks
+
+    static func run(in openWindow: () -> WindowController?) {
+        do { try makeSamples() } catch { check(false, "the samples are drawn", "\(error)") }
+        let window = openWindow()
+        Task { @MainActor in
+            if let pane = window?.mainViewController {
+                await wait(8) { names(pane).count == 11 }
+                await wait(1.5)
+                check(names(pane) == ["Clip.mp4", "Drawing.svg"] + (1...3).map { "Large \($0).jpg" } + (1...6).map { "Photo \($0).jpg" },
+                      "every sample is listed, sorted by name", names(pane).joined(separator: ", "))
+                await photo(pane)
+                await savedAgain(pane)
+                await stillLoading(pane)
+                await video(pane)
+                await vector(pane)
+                await deleted(pane)
+                await onlyOne(pane)
+            } else {
+                check(false, "the window opens")
+            }
+            note("done: \(checks) checks, \(failures) failed")
+            NSApp.terminate(nil)
+        }
+    }
+
+    private static func photo(_ pane: ViewController) async {
+        await open("Photo 3.jpg", in: pane)
+        pane.largeImageView.actRotateR()
+        await wait(0.8)
+        pane.largeImageView.actMirrorH()
+        for _ in 1...2 { pane.largeImageView.zoom(direction: 1) }
+        await wait(1)
+        var before = look(pane)
+        put("Photo 1.jpg", as: "Aaa 000.jpg")
+        await listing(pane, has: "Aaa 000.jpg")
+        checkUnchanged(before, pane, "a file arrives before the photo")
+        pane.largeImageView.zoom(direction: 1)
+        await wait(0.8)
+        before = look(pane)
+        remove("Aaa 000.jpg")
+        await listing(pane, lacks: "Aaa 000.jpg")
+        checkUnchanged(before, pane, "a file before the photo goes away")
+        pane.nextLargeImage()
+        await wait(1)
+        check(shown(pane) == "Photo 4.jpg" && look(pane).rotation == 0 && !look(pane).isMirrored, "the next photo is straight", shown(pane))
+        pane.previousLargeImage()
+        await wait(1)
+        check(shown(pane) == "Photo 3.jpg" && look(pane).rotation == 0, "back to a straight photo", shown(pane))
+    }
+
+    private static func savedAgain(_ pane: ViewController) async {
+        pane.largeImageView.zoom(direction: 1)
+        await wait(0.8)
+        put("Photo 5.jpg", as: "Photo 3.jpg")
+        await wait(2.2)
+        check(shown(pane) == "Photo 3.jpg" && abs(ratio(look(pane).size) - 1500.0 / 846) < 0.02, "a photo saved again is loaded again", "\(look(pane).size)")
+        check(pane.currLargeImagePos == names(pane).firstIndex(of: "Photo 3.jpg"), "a photo saved again keeps its place")
+        pane.refreshAll([.all], needLoadThumbPriority: true)
+        await wait(2.2)
+        check(shown(pane) == "Photo 3.jpg" && look(pane).size.width > 100, "every thumbnail made again: the photo is there", "\(look(pane).size)")
+    }
+
+    /// The folder is read again while a photo is still loading, and its place in the list changes.
+    private static func stillLoading(_ pane: ViewController) async {
+        await open("Large 1.jpg", in: pane)
+        let lock = pane.largeImageLoadQueueLock
+        for isArriving in [true, false] {
+            pane.nextLargeImage()
+            await wait(1.2)
+            let whole = look(pane).size
+            pane.previousLargeImage()
+            await wait(1.2)
+            LargeImageProcessor.clearCache()
+            Thread.detachNewThread { lock.lock(); Thread.sleep(forTimeInterval: 2.2); lock.unlock() }
+            await wait(0.1)
+            pane.nextLargeImage()
+            let name = shown(pane), event = "a file \(isArriving ? "arrives" : "goes away") while a photo is loading"
+            await wait(0.2)
+            check(pane.largeImageView.imageView.image === pane.largeImageView.file.image, "\(event): first its thumbnail")
+            if isArriving { put("Photo 1.jpg", as: "Aaa 000.jpg") } else { remove("Aaa 000.jpg") }
+            await wait(4.2)
+            check(shown(pane) == name, "\(event): same file", shown(pane))
+            check(look(pane).size == whole && pane.largeImageView.imageView.image !== pane.largeImageView.file.image, "\(event): then the photo itself", "\(look(pane).size)")
+            check(pane.currLargeImagePos == names(pane).firstIndex(of: name), "\(event): right place in the list")
+        }
+    }
+
+    private static func video(_ pane: ViewController) async {
+        await open("Clip.mp4", in: pane)
+        await wait(0.8)
+        let player = pane.largeImageView.queuePlayer, item = player?.currentItem
+        let first = player?.currentTime().seconds ?? -1, asked = Date()
+        put("Photo 1.jpg", as: "Aaa 000.jpg")
+        await wait(2)
+        let passed = Date().timeIntervalSince(asked), last = pane.largeImageView.queuePlayer?.currentTime().seconds ?? -1
+        check(names(pane).contains("Aaa 000.jpg") && shown(pane) == "Clip.mp4", "a file arrives during a video: same file", shown(pane))
+        check(player === pane.largeImageView.queuePlayer && item === pane.largeImageView.queuePlayer?.currentItem && abs(last - first - passed) < 0.5,
+              "a file arrives during a video: it goes on playing", String(format: "from %.2f to %.2f in %.2f s", first, last, passed))
+        check(pane.currLargeImagePos == names(pane).firstIndex(of: "Clip.mp4"), "a file arrives during a video: right place in the list")
+        remove("Aaa 000.jpg")
+        await listing(pane, lacks: "Aaa 000.jpg")
+    }
+
+    private static func vector(_ pane: ViewController) async {
+        let name = "Drawing.svg"
+        await open(name, in: pane)
+        for _ in 1...3 { pane.largeImageView.zoom(direction: 1) }
+        await wait(1)
+        let before = look(pane)
+        put("Photo 1.jpg", as: "Aaa 000.jpg")
+        await listing(pane, has: "Aaa 000.jpg")
+        checkUnchanged(before, pane, "a file arrives before a zoomed SVG")
+        check(pane.largeImageView.imageView.isShowingSVG, "the SVG is still drawn as such")
+        pane.refreshAll([.all], needLoadThumbPriority: true)
+        await wait(2.2)
+        check(shown(pane) == name && pane.largeImageView.imageView.isShowingSVG, "every thumbnail made again: the SVG is there", shown(pane))
+    }
+
+    private static func deleted(_ pane: ViewController) async {
+        await open("Photo 4.jpg", in: pane)
+        remove("Photo 4.jpg")
+        await listing(pane, lacks: "Photo 4.jpg")
+        check(["Photo 3.jpg", "Photo 5.jpg"].contains(shown(pane)), "the photo shown is deleted: the one next to it", shown(pane))
+        check(pane.currLargeImagePos == names(pane).firstIndex(of: shown(pane)), "the photo shown is deleted: right place in the list")
+    }
+
+    private static func onlyOne(_ pane: ViewController) async {
+        pane.closeLargeImage(0)
+        await wait(3) { pane.largeImageView.isHidden }
+        await wait(0.4)
+        let single = folder.appendingPathComponent("Single", isDirectory: true)
+        try? FileManager.default.createDirectory(at: single, withIntermediateDirectories: true)
+        put("Photo 1.jpg", as: "Only.jpg", in: single)
+        pane.switchDirByDirection(direction: .zero, dest: single.absoluteString, stackDeep: 0)
+        await wait(6) { names(pane) == ["Only.jpg"] }
+        await wait(1)
+        await open("Only.jpg", in: pane)
+        pane.largeImageView.zoom(direction: 1)
+        await wait(0.6)
+        let before = look(pane)
+        pane.scheduledRefresh()
+        await wait(1.5)
+        checkUnchanged(before, pane, "a folder with one photo is read again")
+        put("Photo 5.jpg", as: "Only.jpg", in: single)
+        await wait(2.4)
+        check(abs(ratio(look(pane).size) - 1500.0 / 846) < 0.02, "the only photo of a folder, saved again, is loaded again", "\(look(pane).size)")
+    }
+}

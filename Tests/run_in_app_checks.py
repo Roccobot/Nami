@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""macOS: python3 Tests/run_in_app_checks.py
+
+Build a throwaway copy of the app with Tests/InAppChecks.swift inside and let it drive its own large
+view: a photo, a video and an SVG must keep their place, zoom and rotation while the folder they come
+from changes. The copy, in build/in-app (ignored by git), differs from the app in a few lines: its
+window is invisible, it has no Dock icon and it does not look for updates. Nothing appears on screen
+and nothing is clicked; it draws its own samples and quits by itself.
+
+About a minute and a half, plus the first build. The copy signs and stores its preferences as
+NamiDbg, the Debug app of scripts/debug-build.sh, which must be closed.
+"""
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+root = Path(__file__).resolve().parents[1]
+copy = root / 'build/in-app/Nami'
+app = copy / 'build/DerivedData/Build/Products/Debug/NamiDbg.app'
+beside = ('BTree', 'Settings', 'ffmpeg-kit-build')  # the project looks for them next to the clone
+lock = root.parent / 'roccobot.github.io/.memo/scripts/buildlock.sh'  # one heavy build at a time, on Roccobot's Mac
+limit = 150  # seconds
+
+# What the copy changes, as (text of the app, text of the copy): a text not found once stops the run.
+edits = {
+    'FlowVision/Sources/WindowController.swift': [
+        ('        super.windowDidLoad()\n',
+         '        super.windowDidLoad()\n        window?.alphaValue = 0\n        window?.ignoresMouseEvents = true\n')],
+    'FlowVision/Sources/AppDelegate.swift': [
+        ('    func applicationWillFinishLaunching(_ aNotification: Notification) {\n',
+         '    func applicationWillFinishLaunching(_ aNotification: Notification) {\n        NSApp.setActivationPolicy(.accessory)\n'),
+        ('        Updater.shared.start()\n', ''),
+        ('        if !reopenTabsAfterRelaunch() && windowControllers.count == 0 {\n            _ = createNewWindow()\n        }\n',
+         '        InAppChecks.run { self.createNewWindow(InAppChecks.folder.absoluteString) }\n')],
+}
+
+
+def update(target, data):
+    """Writes only what changed, so that the next build starts from the last one."""
+    if not target.is_file() or target.read_bytes() != data:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+
+
+def make_copy():
+    copy.mkdir(parents=True, exist_ok=True)
+    for name in beside:
+        if not (copy.parent / name).is_symlink():
+            (copy.parent / name).symlink_to(root.parent / name)
+    names = subprocess.run(['git', 'ls-files', '-z'], cwd=root, check=True, capture_output=True, text=True).stdout.split('\0')
+    names = {name for name in names if name and (root / name).exists()}
+    listed = copy / 'files.txt'
+    if listed.is_file():
+        for name in set(listed.read_text().split('\0')) - names:
+            (copy / name).unlink(missing_ok=True)
+    for name in sorted(names):
+        source, target = root / name, copy / name
+        if source.is_symlink():
+            if not target.is_symlink():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.symlink_to(source.readlink())
+            continue
+        data = source.read_bytes()
+        for old, new in edits.get(name, []):
+            if data.count(old.encode()) != 1:
+                sys.exit(f'{name}: this text must be there once, update the edits:\n{old}')
+            data = data.replace(old.encode(), new.encode())
+        update(target, data)
+        shutil.copymode(source, target)
+    listed.write_text('\0'.join(sorted(names)))
+    update(copy / 'FlowVision/Sources/ViewControllerExtension/InAppChecks.swift', (root / 'Tests/InAppChecks.swift').read_bytes())
+    subprocess.run([sys.executable, 'scripts/add-swift-file.py', 'KeepSelection.swift', 'InAppChecks.swift'], cwd=copy, check=True, stdout=subprocess.DEVNULL)
+
+
+def running(pattern, *options):
+    return subprocess.run(['pgrep', *options, pattern], capture_output=True, text=True).stdout.split()
+
+
+if running('NamiDbg', '-x'):
+    sys.exit('NamiDbg is open: quit it first, the copy shares its preferences.')
+make_copy()
+build = subprocess.run([*([lock] if lock.is_file() else []), 'scripts/debug-build.sh'], cwd=copy, capture_output=True, text=True)
+if build.returncode:
+    errors = [line for line in (build.stdout + build.stderr).splitlines() if 'error:' in line]
+    sys.exit('\n'.join(errors or [build.stderr[-2000:]]))
+with tempfile.TemporaryDirectory(prefix='nami-in-app-') as directory:
+    directory = Path(directory).resolve()
+    report = directory / 'report.txt'
+    values = {'FOLDER': directory / 'folder', 'SAMPLES': directory / 'samples', 'REPORT': report}
+    subprocess.run(['open', '-g', '-n', '-a', app, *(part for name, value in values.items() for part in ('--env', f'NAMI_CHECKS_{name}={value}'))], check=True)
+    end, text = time.time() + limit, ''
+    while time.time() < end and 'done: ' not in text:
+        time.sleep(0.5)
+        text = report.read_text() if report.is_file() else ''
+        if text and not running(str(app), '-f'):
+            break  # it quit, or stopped halfway
+    time.sleep(1.5)
+    text = report.read_text() if report.is_file() else ''
+    for process in running(str(app), '-f'):
+        subprocess.run(['kill', process])
+print(text, end='')
+if 'done: ' not in text:
+    sys.exit('The checks did not reach the end.')
+sys.exit(0 if ', 0 failed' in text else 1)

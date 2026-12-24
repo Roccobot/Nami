@@ -10,40 +10,52 @@
 
 ## 🧭 Che cos'è
 
-In OAM: [`regole-di-progetto/nami/rules.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules.md).
+In OAM: [`regole-di-progetto/nami/rules-01.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-01.md).
 
 ## ⚖️ La licenza
 
-In OAM: [`regole-di-progetto/nami/rules.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules.md).
+In OAM: [`regole-di-progetto/nami/rules-01.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-01.md).
 
 ## 🌿 Ramo, versione e allineamento a FlowVision
 
-In OAM: [`regole-di-progetto/nami/rules.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules.md).
+In OAM: [`regole-di-progetto/nami/rules-01.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-01.md).
 
 ## 🧰 Dipendenze e build
 
-In OAM: [`regole-di-progetto/nami/rules.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules.md).
+In OAM: [`regole-di-progetto/nami/rules-01.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-01.md).
 
-## 🚀 La release
+## 🧪 Le prove automatiche
 
-In OAM: [`regole-di-progetto/nami/rules.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules.md).
+In OAM: [`regole-di-progetto/nami/rules-01.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-01.md).
 
-## 🔔 Gli aggiornamenti (Sparkle)
+## 🖼️ Gli SVG
 
-In OAM: [`regole-di-progetto/nami/rules.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules.md).
+In OAM: [`regole-di-progetto/nami/rules-01.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-01.md).
+
+## 🖱️ Comportamenti scelti dal titolare o diversi da FlowVision
+
+In OAM: [`regole-di-progetto/nami/rules-01.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-01.md).
 
 ## ℹ️ Informazioni su Nami e la scheda Info
 
-In OAM: [`regole-di-progetto/nami/rules.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules.md).
+In OAM: [`regole-di-progetto/nami/rules-01.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-01.md).
+
+## 🚀 La release
+
+In OAM: [`regole-di-progetto/nami/rules-02.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-02.md).
+
+## 🔔 Gli aggiornamenti (Sparkle)
+
+In OAM: [`regole-di-progetto/nami/rules-02.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-02.md).
 
 ## 🌐 Il sito
 
-In OAM: [`regole-di-progetto/nami/rules.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules.md).
+In OAM: [`regole-di-progetto/nami/rules-02.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-02.md).
 
 ## 🔁 Il documento di feedback
 
-In OAM: [`regole-di-progetto/nami/rules.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules.md).
+In OAM: [`regole-di-progetto/nami/rules-02.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-02.md).
 
 ### 🔁 Il documento di feedback: le differenze di questo prodotto
 
-In OAM: [`regole-di-progetto/nami/rules.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules.md).
+In OAM: [`regole-di-progetto/nami/rules-02.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-02.md).
