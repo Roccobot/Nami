@@ -15,11 +15,19 @@ enum Relaunch {
     private static let shownKey = "relaunchShownTab"
 
     /// Waits until the process with the identifier $1 has quit, for 30 seconds at most, then opens
-    /// the app at $2: two copies at once would read and write the same settings.
+    /// the app at $2: two copies at once would read and write the same settings. macOS notes the
+    /// end of an app about a tenth of a second after its process is gone, and until then `open`
+    /// addresses the copy that has just quit and fails: hence the pause, and the new attempts.
     static let waitAndOpen = """
         n=0
-        while kill -0 "$1" 2>/dev/null && [ "$n" -lt 300 ]; do sleep 0.1; n=$((n + 1)); done
-        exec /usr/bin/open "$2"
+        while kill -0 "$1" 2>/dev/null; do
+            n=$((n + 1)); [ "$n" -gt 300 ] && exit 1
+            sleep 0.1
+        done
+        n=0
+        until sleep 0.4; /usr/bin/open "$2"; do
+            n=$((n + 1)); [ "$n" -gt 20 ] && exit 1
+        done
         """
 
     static func start() {
