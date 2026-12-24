@@ -40,6 +40,16 @@ enum SelectionBrowsing {
         lock.unlock()
     }
 
+    /// The files Nami renames stay in the selection of `pane` under their new names.
+    static func renamed(_ files: [(from: URL, to: URL)], in pane: ViewController) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let scope = scopes.object(forKey: pane) else { return }
+        let own = files.filter { key($0.from.deletingLastPathComponent()) == scope.folderKey && scope.names.contains(nameKey($0.from)) }
+        let names = scope.names.subtracting(own.map { nameKey($0.from) }).union(own.map { nameKey($0.to) })
+        scopes.setObject(Scope(folderKey: scope.folderKey, names: names), forKey: pane)
+    }
+
     /// Called by switchDirByDirection before it lists a folder: another folder, or a neighbor
     /// folder reached by direction, ends the selection. Refreshing the same folder keeps it.
     static func willSwitch(to folder: String, direction: RightMouseGestureDirection, in pane: ViewController) {

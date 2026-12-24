@@ -277,4 +277,24 @@ extension ViewController {
         return closestIndexPath
     }
     
+    /// Nami: with several items selected, a plain left or up arrow leaves only the first of them
+    /// selected, right or down only the last. Returns false when the arrow moves as usual.
+    func collapseSelection(with key: NSEvent.SpecialKey) -> Bool {
+        guard [.leftArrow, .rightArrow, .upArrow, .downArrow].contains(key) else { return false }
+        if isSelectionComingBack { return true }
+        let selected = collectionView.selectionIndexPaths.sorted()
+        guard selected.count > 1 else { return false }
+        // Right to left, the left arrow goes forward
+        let isRTL = collectionView.userInterfaceLayoutDirection == .rightToLeft
+        let goesBack = key == .upArrow || key == (isRTL ? .rightArrow : .leftArrow)
+        let target: Set<IndexPath> = [goesBack ? selected.first! : selected.last!]
+        collectionView.deselectAll(nil)
+        _ = collectionView.delegate?.collectionView?(collectionView, shouldSelectItemsAt: target)
+        collectionView.scrollToItems(at: target, scrollPosition: .nearestHorizontalEdge)
+        collectionView.selectItems(at: target, scrollPosition: [])
+        collectionView.delegate?.collectionView?(collectionView, didSelectItemsAt: target)
+        setLoadThumbPriority(ifNeedVisable: true)
+        return true
+    }
+    
 }

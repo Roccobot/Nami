@@ -883,6 +883,8 @@ extension ViewController {
                     // 如果焦点在CollectionView
                     // If focus is in CollectionView
                     if publicVar.isCollectionViewFirstResponder{
+                        // Nami: an arrow leaves the first or the last of several items (ArrowKeyLocate.swift)
+                        if noModifierKey && collapseSelection(with: specialKey) { return nil }
                         if let collectionView = collectionView,
                            let scrollView = collectionView.enclosingScrollView,
                            // 有选中项

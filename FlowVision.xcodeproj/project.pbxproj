@@ -53,6 +53,7 @@
 		F77098932F0E411500E7D164 /* FileSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = F77098922F0E411200E7D164 /* FileSystem.swift */; };
 		02F268C61BE8ED5112B28CB7 /* SelectionBrowsing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19EC7F8BF6B231C95D19F0B0 /* SelectionBrowsing.swift */; };
 		F77098952F0E427800E7D164 /* FileOperation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F77098942F0E427700E7D164 /* FileOperation.swift */; };
+		7D1EDCADDF8FF364C854CC01 /* KeepSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = D748E8928764F9AFA926B1A8 /* KeepSelection.swift */; };
 		02882610FF2A0B9DC91E600B /* FileFailureNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15FA41148823A70BE699148E /* FileFailureNotice.swift */; };
 		F77098972F0E436800E7D164 /* LargeImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F77098962F0E436600E7D164 /* LargeImage.swift */; };
 		F77098992F0E43E000E7D164 /* LayoutManagement.swift in Sources */ = {isa = PBXBuildFile; fileRef = F77098982F0E43DF00E7D164 /* LayoutManagement.swift */; };
@@ -202,6 +203,7 @@
 		F77098922F0E411200E7D164 /* FileSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSystem.swift; sourceTree = "<group>"; };
 		19EC7F8BF6B231C95D19F0B0 /* SelectionBrowsing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionBrowsing.swift; sourceTree = "<group>"; };
 		F77098942F0E427700E7D164 /* FileOperation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileOperation.swift; sourceTree = "<group>"; };
+		D748E8928764F9AFA926B1A8 /* KeepSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepSelection.swift; sourceTree = "<group>"; };
 		15FA41148823A70BE699148E /* FileFailureNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileFailureNotice.swift; sourceTree = "<group>"; };
 		F77098962F0E436600E7D164 /* LargeImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargeImage.swift; sourceTree = "<group>"; };
 		F77098982F0E43DF00E7D164 /* LayoutManagement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutManagement.swift; sourceTree = "<group>"; };
@@ -381,6 +383,7 @@
 				F74D554F2F0E467400C9AB85 /* DirTree.swift */,
 				F74D555B2F0E500C00C9AB85 /* EventHandler.swift */,
 				F77098942F0E427700E7D164 /* FileOperation.swift */,
+				D748E8928764F9AFA926B1A8 /* KeepSelection.swift */,
 				15FA41148823A70BE699148E /* FileFailureNotice.swift */,
 				F77098922F0E411200E7D164 /* FileSystem.swift */,
 				19EC7F8BF6B231C95D19F0B0 /* SelectionBrowsing.swift */,
@@ -643,6 +646,7 @@
 				E4A192B4F85FB0FC5BC7650F /* ScandaglioBytes.swift in Sources */,
 				F7A075542BA1D716009C47A6 /* AppDelegate.swift in Sources */,
 				F77098952F0E427800E7D164 /* FileOperation.swift in Sources */,
+				7D1EDCADDF8FF364C854CC01 /* KeepSelection.swift in Sources */,
 				02882610FF2A0B9DC91E600B /* FileFailureNotice.swift in Sources */,
 				F74636552C5237720086E920 /* ActionsSettingsViewController.swift in Sources */,
 				B87F0B228700FCF083D2E43B /* NameMangler.swift in Sources */,
