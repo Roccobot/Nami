@@ -21,7 +21,7 @@ with tempfile.TemporaryDirectory(prefix='nami-safe-files-') as directory:
     work, volume, image = directory / 'work', directory / 'volume', directory / 'volume.dmg'
     work.mkdir()
     volume.mkdir()
-    subprocess.run(['hdiutil', 'create', '-quiet', '-size', '32m', '-fs', 'APFS', '-volname', 'NamiTest', str(image)], check=True)
+    subprocess.run(['hdiutil', 'create', '-quiet', '-size', '32m', '-fs', 'Case-sensitive APFS', '-volname', 'NamiTest', str(image)], check=True)
     subprocess.run(['hdiutil', 'attach', '-quiet', '-nobrowse', '-mountpoint', str(volume), str(image)], check=True)
     try:
         result = subprocess.run([str(executable), str(work), str(volume)])

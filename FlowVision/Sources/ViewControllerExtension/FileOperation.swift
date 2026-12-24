@@ -61,7 +61,7 @@ extension ViewController {
         var newURL = url
         var counter = 1
         
-        while FileManager.default.fileExists(atPath: newURL.path) {
+        while SafeFiles.exists(newURL) {
             let baseName = url.deletingPathExtension().lastPathComponent
             let extensionName = url.pathExtension
             var duplicateName = ""
@@ -124,7 +124,7 @@ extension ViewController {
                 
                 // 检查是否存在同名文件
                 // Check if file with same name exists
-                if FileManager.default.fileExists(atPath: newFolderURL.path) {
+                if SafeFiles.exists(newFolderURL) {
                     showAlert(message: NSLocalizedString("renaming-conflict", comment: "该名称的文件已存在，请选择其他名称。"))
                 }else{
                     // 执行新建操作
@@ -201,7 +201,7 @@ extension ViewController {
                 
                 // 检查是否存在同名文件
                 // Check if file with same name exists
-                if FileManager.default.fileExists(atPath: newFileURL.path) {
+                if SafeFiles.exists(newFileURL) {
                     showAlert(message: NSLocalizedString("renaming-conflict", comment: "该名称的文件已存在，请选择其他名称。"))
                 }else{
                     // 执行新建操作
@@ -390,6 +390,8 @@ extension ViewController {
         if isSameFileSystemItem(source, target) || isDestination(source, sameAsOrInside: target) {
             throw SafeFiles.Refusal.containsSource
         }
+        // An item that has just arrived is not replaced by another one of the same operation
+        if state.hasWritten(target) { throw CocoaError(.fileWriteFileExists) }
         try state.replaceItem(at: target, with: source, moving: moving)
     }
 
@@ -436,7 +438,7 @@ extension ViewController {
         var hasDuplicates = false
         for item in items {
             guard let fileURL = resolvePasteboardFileURL(from: item) else { continue }
-            let fileName = fileURL.lastPathComponent
+            let fileName = FileNameRules.sameNameKey(fileURL.lastPathComponent)
             if fileNames.contains(fileName) {
                 hasDuplicates = true
                 break
@@ -479,6 +481,7 @@ extension ViewController {
             // timer waits for the notice to close
             recordOperation("Paste", successfulDestURLs, to: destinationURL)
             showFailures(sharedMergeState.failures, of: .copy)
+            showFailures(sharedMergeState.leftovers, of: .delete)
             if sharedMergeState.hasChanges {
                 triggerFinderSound()
                 publicVar.filesForLocateAfterChange = successfulDestURLs
@@ -513,7 +516,7 @@ extension ViewController {
         
         for item in items {
             guard let fileURL = resolvePasteboardFileURL(from: item) else { continue }
-            guard FileManager.default.fileExists(atPath: fileURL.path) else {
+            guard SafeFiles.exists(fileURL) else {
                 sharedMergeState.fail(fileURL, CocoaError(.fileNoSuchFile))
                 continue
             }
@@ -530,7 +533,7 @@ extension ViewController {
                 destURL = getUniqueDestinationURL(for: destURL, isInPlace: true)
             }
             
-            if FileManager.default.fileExists(atPath: destURL.path) {
+            if SafeFiles.exists(destURL) {
                 // 检测源和目标是否都是文件夹
                 // Check if both source and destination are folders
                 var srcIsDir: ObjCBool = false
@@ -568,7 +571,7 @@ extension ViewController {
                     }
                 } else {
                     let userChoice = showReplaceDialog(for: destURL, sourceURL: fileURL, isSingle: items.count == 1, isMove: false)
-                    guard userChoice == .cancel || userChoice == .skipAll || FileManager.default.fileExists(atPath: fileURL.path) else {
+                    guard userChoice == .cancel || userChoice == .skipAll || SafeFiles.exists(fileURL) else {
                         sharedMergeState.fail(fileURL, CocoaError(.fileNoSuchFile))
                         continue
                     }
@@ -709,7 +712,7 @@ extension ViewController {
         var hasDuplicates = false
         for item in items {
             guard let fileURL = resolvePasteboardFileURL(from: item) else { continue }
-            let fileName = fileURL.lastPathComponent
+            let fileName = FileNameRules.sameNameKey(fileURL.lastPathComponent)
             if fileNames.contains(fileName) {
                 hasDuplicates = true
                 break
@@ -752,6 +755,7 @@ extension ViewController {
             // timer waits for the notice to close
             recordOperation("Move", successfulDestURLs, to: destinationURL)
             showFailures(sharedMergeState.failures, of: .move)
+            showFailures(sharedMergeState.leftovers, of: .delete)
             if sharedMergeState.hasChanges {
                 triggerFinderSound()
                 publicVar.filesForLocateAfterChange = successfulDestURLs
@@ -780,7 +784,7 @@ extension ViewController {
         
         for item in items {
             guard let fileURL = resolvePasteboardFileURL(from: item) else { continue }
-            guard FileManager.default.fileExists(atPath: fileURL.path) else {
+            guard SafeFiles.exists(fileURL) else {
                 sharedMergeState.fail(fileURL, CocoaError(.fileNoSuchFile))
                 continue
             }
@@ -797,7 +801,7 @@ extension ViewController {
                 destURL = getUniqueDestinationURL(for: destURL, isInPlace: false)
             }
 
-            if FileManager.default.fileExists(atPath: destURL.path) {
+            if SafeFiles.exists(destURL) {
                 // 检测源和目标是否都是文件夹
                 // Check if both source and destination are folders
                 var srcIsDir: ObjCBool = false
@@ -835,7 +839,7 @@ extension ViewController {
                     }
                 } else {
                     let userChoice = showReplaceDialog(for: destURL, sourceURL: fileURL, isSingle: items.count == 1, isMove: true)
-                    guard userChoice == .cancel || userChoice == .skipAll || FileManager.default.fileExists(atPath: fileURL.path) else {
+                    guard userChoice == .cancel || userChoice == .skipAll || SafeFiles.exists(fileURL) else {
                         sharedMergeState.fail(fileURL, CocoaError(.fileNoSuchFile))
                         continue
                     }
@@ -968,7 +972,7 @@ extension ViewController {
             var urlsToDelete = [URL]()
             
             for url in urls {
-                if fileManager.fileExists(atPath: url.path) {
+                if SafeFiles.exists(url) {
                     urlsToDelete.append(url)
                 } else {
                     log("File does not exist: \(url.path)")
@@ -1180,6 +1184,9 @@ extension ViewController {
 
         // Nami: the items that did not succeed, told once at the end of the operation
         private(set) var failures: [FileFailure] = []
+        /// Old items replaced but not deleted, with the name they have now
+        private(set) var leftovers: [FileFailure] = []
+        private var written = Set<String>()
 
         private var copies: [(sourcePath: String, destPath: String)] = []
         private var moves: [(oldPath: String, newPath: String)] = []
@@ -1192,8 +1199,13 @@ extension ViewController {
             failures.append(FileFailure(url, error))
         }
 
+        func hasWritten(_ url: URL) -> Bool { written.contains(FileNameRules.sameNameKey(url.path)) }
+
+        private func didWrite(_ url: URL) { written.insert(FileNameRules.sameNameKey(url.path)) }
+
         func copyItem(at source: URL, to dest: URL) throws {
             try SafeFiles.copy(source, to: dest)
+            didWrite(dest)
             copies.append((source.path, dest.path))
             deletedPaths.remove(dest.path)
         }
@@ -1212,9 +1224,14 @@ extension ViewController {
             let result = try SafeFiles.replace(target, with: source, moving: moving)
             // The old item can differ from the new one in the case of its name
             deletedPaths.insert(replacedPath)
+            if let left = result.oldLeft {
+                log("Replaced item not deleted, now \(left.url.path): \(left.error)", level: .error)
+                leftovers.append(FileFailure(left.url, left.error))
+            }
             if moving {
-                try record(result, source, target)
+                try record(result.move, source, target)
             } else {
+                didWrite(target)
                 copies.append((source.path, target.path))
                 deletedPaths.remove(target.path)
             }
@@ -1223,6 +1240,7 @@ extension ViewController {
         /// A move to another disk that leaves the source there is a copy, and a failure to tell.
         private func record(_ result: SafeFiles.MoveResult, _ source: URL, _ dest: URL) throws {
             deletedPaths.remove(dest.path)
+            didWrite(dest)
             switch result {
             case .moved:
                 moves.append((source.path, dest.path))
@@ -1590,7 +1608,7 @@ extension ViewController {
                     // If there's an extension, add index before extension
                     let newName: String
                     if let ext = originalUrl.pathExtension.isEmpty ? nil : originalUrl.pathExtension {
-                        let nameWithoutExt = (newBaseName as NSString).deletingPathExtension
+                        let nameWithoutExt = FileNameRules.batchBase(newBaseName, extensions: urls.map(\.pathExtension))
                         newName = "\(nameWithoutExt)_\(nameIndex).\(ext)"
                     } else {
                         newName = "\(newBaseName)_\(nameIndex)"

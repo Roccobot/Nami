@@ -157,6 +157,8 @@ class WindowController: NSWindowController, NSWindowDelegate {
     }
 
     func windowDidResignKey(_ notification: Notification) {
+        // Nami: a tab dragged to another window leaves the title bar of this one on show
+        updateTitleBar()
         refreshWindowFocusAppearance()
     }
 

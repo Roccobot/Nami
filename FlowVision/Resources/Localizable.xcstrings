@@ -8195,19 +8195,19 @@
         }
       }
     },
-    "Three fingers always change image. On a zoomed image, two fingers move it." : {
+    "Three fingers change image if 'Swipe between pages' in macOS includes three fingers. On a zoomed image, two fingers move it." : {
       "comment" : "Actions settings: note under the checkbox above",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Three fingers always change image. On a zoomed image, two fingers move it."
+            "value" : "Three fingers change image if 'Swipe between pages' in macOS includes three fingers. On a zoomed image, two fingers move it."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con tre dita cambi sempre immagine. Se l'immagine è ingrandita, con due dita la sposti."
+            "value" : "Con tre dita cambi immagine se in macOS 'Scorri tra le pagine' comprende le tre dita. Se l'immagine è ingrandita, con due dita la sposti."
           }
         }
       }

@@ -67,6 +67,18 @@ enum FileNameRules {
         if base.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "" }
         return onDisk(newExt.isEmpty ? base : base + "." + newExt)
     }
+
+    /// The part of a name typed for a batch that comes before the number: what follows the last
+    /// dot goes away only when it is the extension of one of the files, so 'Mare.2027' is kept.
+    static func batchBase(_ typed: String, extensions: [String]) -> String {
+        let (base, ext) = split(typed, isFolder: false)
+        return !ext.isEmpty && extensions.contains { $0.lowercased() == ext.lowercased() } ? base : typed
+    }
+
+    /// Two names with the same key can't live in one folder on the usual disks of macOS.
+    static func sameNameKey(_ name: String) -> String {
+        name.precomposedStringWithCanonicalMapping.folding(options: .caseInsensitive, locale: nil)
+    }
 }
 
 // MARK: - Failures
@@ -143,6 +155,13 @@ enum SafeFiles {
         case sourceLeft(Error)
     }
 
+    struct ReplaceResult {
+        var move = MoveResult.moved
+        /// The new item is in place, but the old one could be neither deleted nor put in the
+        /// Trash: what is left of it, under a visible name, and what stopped it.
+        var oldLeft: (url: URL, error: Error)?
+    }
+
     private static let fm = FileManager.default
 
     // MARK: Questions
@@ -188,13 +207,22 @@ enum SafeFiles {
         return own != parent
     }
 
-    private static func containsLocked(_ url: URL) -> Bool {
-        if isLocked(url) { return true }
+    /// Asks everything that can be known before touching an item that has to be deleted: a folder
+    /// is emptied one file at a time, and stopping halfway would lose the files already gone.
+    private static func checkDeletable(_ url: URL) throws {
+        if isLocked(url) { throw Refusal.lockedTarget }
         var info = stat()
-        guard lstat(url.path, &info) == 0, info.st_mode & S_IFMT == S_IFDIR,
-              let all = fm.enumerator(at: url, includingPropertiesForKeys: nil) else { return false }
-        for case let item as URL in all where isLocked(item) { return true }
-        return false
+        guard lstat(url.path, &info) == 0, info.st_mode & S_IFMT == S_IFDIR else { return }
+        let items: [URL]
+        do {
+            items = try fm.contentsOfDirectory(at: url, includingPropertiesForKeys: nil)
+        } catch {
+            throw CocoaError(.fileWriteNoPermission, userInfo: [NSFilePathErrorKey: url.path])
+        }
+        if !items.isEmpty && access(url.path, W_OK | X_OK) != 0 {
+            throw CocoaError(.fileWriteNoPermission, userInfo: [NSFilePathErrorKey: url.path])
+        }
+        for item in items { try checkDeletable(item) }
     }
 
     /// A hidden name in the folder of `url`, so that a rename is enough to swap the two.
@@ -210,9 +238,18 @@ enum SafeFiles {
         do {
             try fm.copyItem(at: source, to: dest)
         } catch {
-            if (error as? CocoaError)?.code != .fileWriteFileExists { discard(dest) }
+            // Someone else's item took the name in the meantime: it isn't ours to delete. The same
+            // error with another path is about two items inside the copy (names that differ only
+            // in case, coming from a disk that tells them apart)
+            let taken = error as? CocoaError
+            if taken?.code != .fileWriteFileExists || !isAbout(dest, taken) { discard(dest) }
             throw error
         }
+    }
+
+    private static func isAbout(_ dest: URL, _ error: CocoaError?) -> Bool {
+        let paths = [NSFilePathErrorKey, "NSDestinationFilePath"].compactMap { error?.userInfo[$0] as? String }
+        return paths.contains(dest.path)
     }
 
     /// Moves `source` to `dest`, which must be free.
@@ -234,14 +271,17 @@ enum SafeFiles {
 
     /// Puts `source`, copied or moved, in the place of `target`. The new item arrives first under
     /// a temporary name in the same folder; then the old one is set aside, the new one takes the
-    /// name, and only at the end the old one is deleted. Whatever stops it, `target` and `source`
-    /// are back as they were.
+    /// name, and only at the end the old one is deleted. Whatever stops it before the swap,
+    /// `target` and `source` are back as they were. After the swap there is no way back, as the
+    /// old folder may be half empty: the new item stays, and what is left of the old one goes to
+    /// the Trash or, where there is none, keeps a visible name.
     /// FileManager.replaceItemAt is not enough here: it refuses symbolic links, keeps the old
     /// spelling of the name, and with a locked file inside a folder it answers an error after
     /// having swapped the two.
-    static func replace(_ target: URL, with source: URL, moving: Bool) throws -> MoveResult {
+    static func replace(_ target: URL, with source: URL, moving: Bool,
+                        trash: (URL) throws -> Void = { try fm.trashItem(at: $0, resultingItemURL: nil) }) throws -> ReplaceResult {
         if moving && isMountPoint(source) { throw Refusal.volume }
-        if containsLocked(target) { throw Refusal.lockedTarget }
+        try checkDeletable(target)
 
         let incoming = sibling(of: target), aside = sibling(of: target)
         let renames = moving && device(source) == device(target.deletingLastPathComponent().resolvingSymlinksInPath())
@@ -258,12 +298,6 @@ enum SafeFiles {
             try fm.moveItem(at: target, to: aside)
             do {
                 try fm.moveItem(at: incoming, to: target)
-                do {
-                    try fm.removeItem(at: aside)
-                } catch {
-                    try? fm.moveItem(at: target, to: incoming)
-                    throw error
-                }
             } catch {
                 try? fm.moveItem(at: aside, to: target)
                 throw error
@@ -278,14 +312,34 @@ enum SafeFiles {
         }
         if locked { setLocked(true, target) }
 
+        var result = ReplaceResult()
+        do {
+            try fm.removeItem(at: aside)
+        } catch {
+            let left = visibleName(for: target)
+            let now = (try? fm.moveItem(at: aside, to: left)) != nil ? left : aside
+            if (try? trash(now)) == nil { result.oldLeft = (now, error) }
+        }
         if moving && !renames {
             do {
                 try fm.removeItem(at: source)
             } catch {
-                return .sourceLeft(error)
+                result.move = .sourceLeft(error)
             }
         }
-        return .moved
+        return result
+    }
+
+    /// 'Album_old', 'foto_old.jpg', then 'Album_old_2'.
+    private static func visibleName(for url: URL) -> URL {
+        let (base, ext) = FileNameRules.split(url.lastPathComponent, isFolder: url.hasDirectoryPath)
+        var number = 1
+        while true {
+            let name = base + "_old" + (number > 1 ? "_\(number)" : "") + (ext.isEmpty ? "" : "." + ext)
+            let free = url.deletingLastPathComponent().appendingPathComponent(name)
+            if !exists(free) { return free }
+            number += 1
+        }
     }
 
     private static func setLocked(_ locked: Bool, _ url: URL) {

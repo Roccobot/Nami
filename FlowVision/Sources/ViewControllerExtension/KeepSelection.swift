@@ -21,7 +21,9 @@ struct KeptSelection {
     /// The new path of the renamed file while it is shown large.
     var largeImage = ""
     /// The items handed to Name Mangler: a file reference follows its file whatever its name.
-    var references: [String: NSURL] = [:]
+    var references: [String: (url: URL, file: NSURL)] = [:]
+    /// What the listing has selected again so far: any other selection is a choice made meanwhile.
+    var reselected = Set<String>()
 
     /// A big folder or a slow disk can take a while to list; pasted files keep 2 seconds.
     static let seconds = 15.0
@@ -74,6 +76,7 @@ extension ViewController {
         publicVar.filesForLocateAfterChange = publicVar.keptSelection.paths
         publicVar.filesForLocateAfterChangeTime = .now()
         publicVar.keptSelection.scrolls = scrolls
+        publicVar.keptSelection.reselected = []
     }
 
     /// Remembers the items handed to an app that renames them, to find them again afterwards.
@@ -82,13 +85,14 @@ extension ViewController {
         for url in urls {
             // Through the selector: the Swift method answers a plain path URL
             let reference = (url as NSURL).perform(#selector(NSURL.fileReferenceURL))?.takeUnretainedValue() as? NSURL
-            publicVar.keptSelection.references[Self.selectionKey(url.absoluteString)] = reference
+            guard let reference = reference else { continue }
+            publicVar.keptSelection.references[Self.selectionKey(url.absoluteString)] = (url, reference)
         }
     }
 
     private func afterRenamesFromOutside(_ url: URL) -> URL {
         let key = Self.selectionKey(url.absoluteString)
-        guard let reference = publicVar.keptSelection.references[key], let current = reference.filePathURL else { return url }
+        guard let current = publicVar.keptSelection.references[key]?.file.filePathURL else { return url }
         let sibling = url.deletingLastPathComponent().appendingPathComponent(current.lastPathComponent)
         return SafeFiles.asListed(SafeFiles.exists(sibling) ? sibling : current)
     }
@@ -105,16 +109,18 @@ extension ViewController {
             }
             keep(getSelectedURLs(), scrolls: isInView)
         }
-        if isKeepingSelection && !publicVar.keptSelection.references.isEmpty {
-            let before = publicVar.keptSelection.paths.compactMap { URL(string: $0) }
-            let after = before.map(afterRenamesFromOutside)
-            var references: [String: NSURL] = [:]
-            for (old, new) in zip(before, after) {
-                references[Self.selectionKey(new.absoluteString)] = publicVar.keptSelection.references[Self.selectionKey(old.absoluteString)]
+        if !publicVar.keptSelection.references.isEmpty {
+            let known = publicVar.keptSelection.references.values.map { (from: $0.url, to: afterRenamesFromOutside($0.url), file: $0.file) }
+            if isKeepingSelection {
+                publicVar.keptSelection.paths = publicVar.keptSelection.paths.map { path in
+                    URL(string: path).map { afterRenamesFromOutside($0).absoluteString } ?? path
+                }
+                publicVar.filesForLocateAfterChange = publicVar.keptSelection.paths
             }
-            publicVar.keptSelection.references = references
-            publicVar.keptSelection.paths = after.map(\.absoluteString)
-            publicVar.filesForLocateAfterChange = publicVar.keptSelection.paths
+            // A pane limited to the files opened together finds them by name
+            SelectionBrowsing.renamed(known.filter { $0.from != $0.to }.map { ($0.from, $0.to) }, in: self)
+            publicVar.keptSelection.references = [:]
+            for item in known { publicVar.keptSelection.references[Self.selectionKey(item.to.absoluteString)] = (item.to, item.file) }
         }
 
         // The renamed file shown large stays on screen: the listing looks for it by path, as for a

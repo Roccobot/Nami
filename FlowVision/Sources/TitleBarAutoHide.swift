@@ -80,6 +80,8 @@ extension WindowController {
         guard let container = titleBarContainer else { return }
         if !hidden { container.superview?.layoutSubtreeIfNeeded() }
         container.isHidden = hidden
+        // Tabs may have come or gone while it was hidden, and the buttons go below them
+        if !hidden { (window?.contentViewController as? PaneContainerViewController)?.layoutPaneCloseButtons() }
     }
 
     /// Entering or leaving full screen, macOS moves the title bar and can show it again.

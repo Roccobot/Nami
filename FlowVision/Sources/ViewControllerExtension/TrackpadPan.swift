@@ -5,6 +5,9 @@
 //  The trackpad over the large image: two fingers move it, three fingers change it. The rules of
 //  the movement are in LargeImagePan.swift. Also the option that lets two fingers change image,
 //  with its row in the Actions settings.
+//  macOS hands the three-finger swipe to the apps only when 'Swipe between pages' (System Settings,
+//  Trackpad, More Gestures) includes three fingers; as macOS comes, three fingers change Space.
+//  A Magic Mouse sends the same events as a trackpad, and is treated as one.
 //
 
 import Cocoa
@@ -75,7 +78,7 @@ extension ActionsSettingsViewController {
                                 target: self, action: #selector(twoFingersChangeImageToggled(_:)))
         checkbox.state = TrackpadOptions.twoFingersChangeImage ? .on : .off
 
-        let note = NSTextField(wrappingLabelWithString: NSLocalizedString("Three fingers always change image. On a zoomed image, two fingers move it.", comment: "Actions settings: note under the checkbox Swipe with two fingers to change image"))
+        let note = NSTextField(wrappingLabelWithString: NSLocalizedString("Three fingers change image if 'Swipe between pages' in macOS includes three fingers. On a zoomed image, two fingers move it.", comment: "Actions settings: note under the checkbox Swipe with two fingers to change image"))
         note.font = .systemFont(ofSize: 11)
         note.textColor = .systemGray
         note.preferredMaxLayoutWidth = 300

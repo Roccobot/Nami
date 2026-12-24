@@ -287,7 +287,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         Updater.shared.start()
 
         // Nami: after a restart, the tabs it was showing (Relaunch.swift)
-        if windowControllers.count == 0 && !reopenTabsAfterRelaunch() {
+        if !reopenTabsAfterRelaunch() && windowControllers.count == 0 {
             _ = createNewWindow()
         }
 

@@ -80,9 +80,10 @@ enum Relaunch {
 @MainActor
 extension AppDelegate {
     /// At launch after a restart asked by Nami, opens the tabs it was showing. Returns false when
-    /// there are none.
+    /// there are none, or when a file opened in the meantime already has a window: the tabs are
+    /// forgotten all the same, or they would come back at a launch that has nothing to do with them.
     func reopenTabsAfterRelaunch() -> Bool {
-        guard let (items, shown) = Relaunch.takeTabs() else { return false }
+        guard let (items, shown) = Relaunch.takeTabs(), windowControllers.isEmpty else { return false }
         if items.count == 1 {
             openInWindowUsedLast(items, asSelection: false)
         } else {

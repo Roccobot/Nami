@@ -1030,11 +1030,13 @@ extension ViewController {
         // Select changed files after paste or move
         if !publicVar.filesForLocateAfterChange.isEmpty {
             let elapsed = Double(DispatchTime.now().uptimeNanoseconds - publicVar.filesForLocateAfterChangeTime.uptimeNanoseconds) / 1_000_000_000
-            // Nami: a kept selection waits longer, and gives way to a different choice made meanwhile
+            // Nami: a kept selection waits longer, and gives way to a different choice made
+            // meanwhile, even of a part of the same items
             let isKept = isKeepingSelection
+            let selected = isKept ? Set(getSelectedURLs().map { Self.selectionKey($0.absoluteString) }) : []
             let targetPathSet = Set(publicVar.filesForLocateAfterChange.map(Self.selectionKey))
             if elapsed > (isKept ? KeptSelection.seconds : elapsedThreshold)
-                || (isKept && !getSelectedURLs().allSatisfy { targetPathSet.contains(Self.selectionKey($0.absoluteString)) }) {
+                || (!selected.isEmpty && selected != publicVar.keptSelection.reselected) {
                 publicVar.filesForLocateAfterChange.removeAll()
                 return
             }
@@ -1070,6 +1072,7 @@ extension ViewController {
                 collectionView.delegate?.collectionView?(collectionView, shouldSelectItemsAt: Set(matchedIndexPaths))
                 collectionView.selectItems(at: Set(matchedIndexPaths), scrollPosition: [])
                 collectionView.delegate?.collectionView?(collectionView, didSelectItemsAt: Set(matchedIndexPaths))
+                if isKept { publicVar.keptSelection.reselected = Set(getSelectedURLs().map { Self.selectionKey($0.absoluteString) }) }
                 if isFirstMatch && (!isKept || publicVar.keptSelection.scrolls) {
                     collectionView.scrollToItems(at: [matchedIndexPaths[0]], scrollPosition: .nearestHorizontalEdge)
                     setLoadThumbPriority(ifNeedVisable: true)

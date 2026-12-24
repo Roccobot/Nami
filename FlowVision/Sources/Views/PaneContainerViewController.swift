@@ -397,7 +397,7 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
         layoutPaneCloseButtons()
     }
 
-    private func layoutPaneCloseButtons() {
+    func layoutPaneCloseButtons() {
         for button in paneCloseButtons {
             guard globalVar.showPaneCloseButtons, isSplit,
                   let pane = button.pane, pane.view.superview === splitView else {

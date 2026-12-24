@@ -315,8 +315,9 @@ section("Replace that fails leaves both as they were") {
         refused("locked file inside the replaced folder", lockedReason, src, dst, target, source)
         lock(target.appendingPathComponent("2.jpg"), false)
 
-        // The old folder can be set aside but not emptied: the last step fails after the swap
+        // Enough files that a deletion started and stopped would show
         let inner = try tree("inner", ["3.jpg": "old 3"], in: target)
+        for index in 10..<60 { try file("\(index).jpg", "old \(index)", in: target) }
         refused("old folder that can't be deleted", denied, src, dst, target, source,
                 prepare: { chmod(inner.path, 0o555) }, restore: {
                     for case let url as URL in fm.enumerator(at: dst, includingPropertiesForKeys: nil)! where url.lastPathComponent == "inner" { chmod(url.path, 0o755) }
@@ -327,6 +328,66 @@ section("Replace that fails leaves both as they were") {
                     restore: { chmod(source.appendingPathComponent("1.jpg").path, 0o644) })
         }
     }
+}
+
+section("Replace whose old folder can't be deleted") {
+    for hasTrash in [true, false] {
+        let src = try folder("src"), dst = try folder("dst"), bin = try folder("bin")
+        let source = try tree("Album", ["1.jpg": "new 1"], in: src)
+        let target = try tree("Album", [:], in: dst)
+        for index in 10..<60 { try file("\(index).jpg", "old \(index)", in: target) }
+        // A rule that access() doesn't know: only the deletion finds it
+        let inner = try tree("inner", ["3.jpg": "old 3"], in: target)
+        func rule(_ sign: String, _ url: URL) throws {
+            let chmod = try Process.run(URL(fileURLWithPath: "/bin/chmod"), arguments: [sign, "everyone deny delete,delete_child", url.path])
+            chmod.waitUntilExit()
+        }
+        try rule("+a", inner)
+        try rule("+a", inner.appendingPathComponent("3.jpg"))
+        let what = hasTrash ? "with a Trash" : "without a Trash"
+        let result = try SafeFiles.replace(target, with: source, moving: false) {
+            if !hasTrash { throw CocoaError(.featureUnsupported) }
+            try fm.moveItem(at: $0, to: bin.appendingPathComponent($0.lastPathComponent))
+        }
+        equal(names(target), ["1.jpg"], "\(what): the new folder is in place")
+        equal(names(dst), hasTrash ? ["Album"] : ["Album", "Album_old"], "\(what): no hidden leftovers")
+        equal(names(bin), hasTrash ? ["Album_old"] : [], "\(what): what is left of the old folder")
+        equal(result.oldLeft?.url.lastPathComponent, hasTrash ? nil : "Album_old", "\(what): told")
+        let left = (hasTrash ? bin : dst).appendingPathComponent("Album_old/inner")
+        check(SafeFiles.exists(left.appendingPathComponent("3.jpg")), "\(what): the protected file is still there")
+        try rule("-a", left)
+        try rule("-a", left.appendingPathComponent("3.jpg"))
+    }
+}
+
+section("Names that differ only in case, from a disk that tells them apart") {
+    let src = try folder("src", in: otherVolume), dst = try folder("dst")
+    let source = try tree("Album", ["foto.jpg": "one", "FOTO.jpg": "two"], in: src)
+    equal(names(source).count, 2, "the second volume tells upper from lower case")
+    do {
+        try SafeFiles.copy(source, to: dst.appendingPathComponent("Album"))
+        check(false, "copy refused")
+    } catch { check(true, "") }
+    equal(names(dst), [], "copy: nothing is left halfway")
+    let target = try tree("Album", ["old.jpg": "old"], in: dst)
+    let before = snapshot(dst)
+    do {
+        _ = try SafeFiles.replace(target, with: source, moving: false)
+        check(false, "replace refused")
+    } catch { check(true, "") }
+    equal(snapshot(dst), before, "replace: old folder intact, nothing hidden")
+    equal(names(source).count, 2, "source intact")
+}
+
+section("Name typed for a batch") {
+    let extensions = ["jpg", "PNG", ""]
+    for (typed, base) in [("Mare.2027", "Mare.2027"), ("Mare.jpg", "Mare"), ("Mare.JPG", "Mare"), ("Mare.png", "Mare"),
+                          ("Mare", "Mare"), ("Sig. Rossi", "Sig. Rossi"), ("Mare.heic", "Mare.heic")] {
+        equal(FileNameRules.batchBase(typed, extensions: extensions), base, typed)
+    }
+    equal(FileNameRules.sameNameKey("IMG_1.JPG"), FileNameRules.sameNameKey("img_1.jpg"), "same name, different case")
+    equal(FileNameRules.sameNameKey("Perch\u{E9}"), FileNameRules.sameNameKey("perche\u{301}"), "same name, different Unicode form")
+    check(FileNameRules.sameNameKey("a.jpg") != FileNameRules.sameNameKey("b.jpg"), "different names")
 }
 
 section("Another volume") {

@@ -964,9 +964,12 @@ extension ViewController {
             
             // 显示窗口
             // Show window
+            // Nami: a tab behind another is not visible either, and a late redraw (an SVG that is
+            // ready, a new size) must not bring it to the front
             if let windowController = self.view.window?.windowController,
                let window = windowController.window,
-               !window.isVisible {
+               !window.isVisible,
+               window.tabGroup?.selectedWindow.map({ $0 === window }) ?? true {
                 windowController.showWindow(nil)
             }
             
