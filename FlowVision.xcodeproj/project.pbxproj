@@ -17,6 +17,7 @@
 		F72B1E742F713D570056B19F /* TaggingSettingsViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = F72B1E732F713D570056B19F /* TaggingSettingsViewController.xib */; };
 		F72B1E762F713DA80056B19F /* TaggingSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F72B1E752F713DA80056B19F /* TaggingSettingsViewController.swift */; };
 		F73865D32C37B97500837FE4 /* CustomCollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F73865D22C37B97500837FE4 /* CustomCollectionView.swift */; };
+		1B3DC41819F866D19905C8A3 /* SelectionPill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BFEC05D59DD50F90355CB24 /* SelectionPill.swift */; };
 		F73865D52C37B9B800837FE4 /* Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = F73865D42C37B9B800837FE4 /* Layout.swift */; };
 		F73865D72C37BB2900837FE4 /* CustomOutlineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F73865D62C37BB2900837FE4 /* CustomOutlineView.swift */; };
 		F73865D92C37BBCB00837FE4 /* GlobalVariable.swift in Sources */ = {isa = PBXBuildFile; fileRef = F73865D82C37BBCB00837FE4 /* GlobalVariable.swift */; };
@@ -152,6 +153,7 @@
 		F72B1E722F713D570056B19F /* TaggingSettingsViewController.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = TaggingSettingsViewController.xcstrings; path = mul.lproj/TaggingSettingsViewController.xcstrings; sourceTree = "<group>"; };
 		F72B1E752F713DA80056B19F /* TaggingSettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaggingSettingsViewController.swift; sourceTree = "<group>"; };
 		F73865D22C37B97500837FE4 /* CustomCollectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomCollectionView.swift; sourceTree = "<group>"; };
+		2BFEC05D59DD50F90355CB24 /* SelectionPill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionPill.swift; sourceTree = "<group>"; };
 		F73865D42C37B9B800837FE4 /* Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Layout.swift; sourceTree = "<group>"; };
 		F73865D62C37BB2900837FE4 /* CustomOutlineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomOutlineView.swift; sourceTree = "<group>"; };
 		F73865D82C37BBCB00837FE4 /* GlobalVariable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalVariable.swift; sourceTree = "<group>"; };
@@ -291,6 +293,7 @@
 				F7663C152F222AAC0028DF35 /* ImageEditingView.swift */,
 				F73865DD2C37BEAC00837FE4 /* CoreAreaView.swift */,
 				F73865D22C37B97500837FE4 /* CustomCollectionView.swift */,
+				2BFEC05D59DD50F90355CB24 /* SelectionPill.swift */,
 				F7790ED52BA5FB6A00406D35 /* CustomCollectionViewItem.swift */,
 				F7790ED62BA5FB6A00406D35 /* CustomCollectionViewItem.xib */,
 				F70F9FC22BAFE85D00C50CDD /* CustomCollectionViewManager.swift */,
@@ -644,6 +647,7 @@
 				F73865E82C37C26C00837FE4 /* FFmpegKit.swift in Sources */,
 				F74D554E2F0E459C00C9AB85 /* WindowManagement.swift in Sources */,
 				F73865D32C37B97500837FE4 /* CustomCollectionView.swift in Sources */,
+				1B3DC41819F866D19905C8A3 /* SelectionPill.swift in Sources */,
 				F74D555E2F0E52F800C9AB85 /* ArrowKeyLocate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

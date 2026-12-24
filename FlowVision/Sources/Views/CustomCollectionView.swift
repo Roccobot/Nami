@@ -11,7 +11,11 @@ class CustomCollectionView: NSCollectionView {
     override func reloadData() {
         (collectionViewLayout as? CachedCollectionViewLayout)?.resetLayoutCache()
         super.reloadData()
+        selectionPill?.scheduleUpdate()
     }
+
+    /// Nami: the count of the selected items (SelectionPill.swift).
+    weak var selectionPill: SelectionPill?
 
     private var mouseDownLocation: NSPoint? = nil
     

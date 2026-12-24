@@ -481,6 +481,8 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
         
         // Nami: status bar under the large image (ImageStatusBar.swift)
         setupImageStatusBar()
+        // Nami: count of the selected items over the grid (SelectionPill.swift)
+        setupSelectionPill()
 
         // 初始化大图
         // Initialize large image
