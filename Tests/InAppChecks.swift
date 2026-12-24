@@ -2,11 +2,14 @@
 //  InAppChecks.swift
 //  Not part of Nami: Tests/run_in_app_checks.py adds it to a throwaway copy of the app, which
 //  drives its own large view from the inside, with a window that nobody sees. It draws the photos,
-//  the video and the SVG it needs.
+//  the video and the SVG it needs. It also opens the conversion window, as invisible as the other,
+//  and converts two photos with it.
 //
 
 import AVFoundation
 import Cocoa
+import NamiConvertCore
+import NamiConvertUI
 import UniformTypeIdentifiers
 
 @MainActor
@@ -201,6 +204,7 @@ enum InAppChecks {
                 await wait(1.5)
                 check(names(pane) == ["Clip.mp4", "Drawing.svg"] + (1...3).map { "Large \($0).jpg" } + (1...6).map { "Photo \($0).jpg" },
                       "every sample is listed, sorted by name", names(pane).joined(separator: ", "))
+                await conversion(pane)
                 await photo(pane)
                 await savedAgain(pane)
                 await stillLoading(pane)
@@ -214,6 +218,96 @@ enum InAppChecks {
             note("done: \(checks) checks, \(failures) failed")
             NSApp.terminate(nil)
         }
+    }
+
+    /// File > Convert Images...: the menu items, the window on the selection, the language of its
+    /// texts, a WebP and a JPEG XL written from inside the app, and the recipe left for the next
+    /// window. The recipe NamiDbg had before is put back at the end.
+    private static func conversion(_ pane: ViewController) async {
+        let kept = UserDefaults.standard.data(forKey: BatchConvert.recipeKey)
+        UserDefaults.standard.removeObject(forKey: BatchConvert.recipeKey)
+        defer {
+            if let kept = kept {
+                UserDefaults.standard.set(kept, forKey: BatchConvert.recipeKey)
+            } else {
+                UserDefaults.standard.removeObject(forKey: BatchConvert.recipeKey)
+            }
+        }
+        func controllers() -> [NamiConvertWindowController] {
+            NSApp.windows.filter(\.isVisible).compactMap { $0.windowController as? NamiConvertWindowController }
+        }
+
+        let item = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items).first { $0.action == #selector(BatchConvert.convertSelection(_:)) }
+        check(item?.title == BatchConvert.menuTitle && item?.keyEquivalent == "c" && item?.keyEquivalentModifierMask == [.control, .command],
+              "File > Convert Images... has Control-Command-C", item?.title ?? "no item")
+        let below = item.flatMap { found in found.menu.flatMap { $0.item(at: $0.index(of: found) + 1) } }
+        check(below?.action == #selector(AppDelegate.filePrint(_:)), "File > Convert Images... is right above Print", below?.title ?? "nothing below")
+
+        // A video and an SVG are selected with two photos: the list takes the photos.
+        let wanted = ["Clip.mp4", "Drawing.svg", "Photo 1.jpg", "Photo 2.jpg"]
+        pane.collectionView.selectionIndexPaths = Set(wanted.compactMap { names(pane).firstIndex(of: $0) }.map { IndexPath(item: $0, section: 0) })
+        let selected = pane.publicVar.selectedUrls()
+        check(selected.map(\.lastPathComponent) == wanted, "the selection is read in the order of the grid", selected.map(\.lastPathComponent).joined(separator: ", "))
+        check(BatchConvert.shared.contextMenuItem(for: selected)?.isEnabled == true, "the context menu offers the conversion for photos")
+        check(BatchConvert.shared.contextMenuItem(for: selected.filter { !$0.lastPathComponent.hasPrefix("Photo") }) == nil,
+              "the context menu has no conversion for a video and an SVG")
+
+        BatchConvert.shared.show(adding: selected)
+        guard let controller = controllers().first else { return check(false, "the conversion window opens") }
+        let model = controller.model
+        await wait(10) { !model.isScanning && model.inputs.count == 2 }
+        check(model.inputs.map(\.url.lastPathComponent) == ["Photo 1.jpg", "Photo 2.jpg"] && model.ignoredCount == 2,
+              "the conversion window lists the two photos and counts the two other files",
+              "\(model.inputs.map(\.url.lastPathComponent)), \(model.ignoredCount) left out")
+        check(controller.window?.tabbingMode == .disallowed && controller.window?.tabGroup?.windows.count ?? 1 == 1, "the conversion window is not a tab")
+
+        // The texts of the module follow the language of Nami, whichever it is.
+        let language = Bundle.main.preferredLocalizations.first ?? "none"
+        var texts: Bundle?
+        for name in ["NamiConvert_NamiConvertUI", "NamiConvert_NamiConvertCore"] {
+            let bundle = Bundle.main.url(forResource: name, withExtension: "bundle").flatMap { Bundle(url: $0) }
+            check(bundle?.preferredLocalizations.first == language, "\(name): texts in the language of Nami (\(language))", bundle?.preferredLocalizations.first ?? "no bundle")
+            if name.hasSuffix("UI") { texts = bundle }
+        }
+        let title = controller.window?.title ?? ""
+        check(!title.isEmpty && title != "window.title" && title == texts?.localizedString(forKey: "window.title", value: nil, table: nil),
+              "the conversion window has its title", title)
+
+        // WebP goes through the libwebp Nami already links, JPEG XL through the libjxl of the module.
+        let output = folder.deletingLastPathComponent().appendingPathComponent("converted")
+        for (format, type) in [(OutputFormat.webp, UTType.webP.identifier), (.jpegXL, "public.jpeg-xl")] {
+            model.recipe.output.destination = .folder
+            model.recipe.output.folderPath = output.path
+            model.recipe.output.format = format
+            model.start(askingConflicts: false)
+            await wait(120) { !model.isRunning && model.summary != nil }
+            check(model.summary?.converted == 2 && model.summary?.failed == 0, "two photos become \(format.rawValue) inside the app",
+                  model.inputs.map(\.statusText).joined(separator: ", "))
+            let written = model.inputs.compactMap(\.output)
+            let read = written.compactMap { CGImageSourceCreateWithURL($0 as CFURL, nil) }
+            check(written.count == 2 && read.count == 2 && read.allSatisfy { CGImageSourceGetType($0) as String? == type && CGImageSourceGetCount($0) == 1 },
+                  "the \(format.rawValue) files are read back as such", read.map { CGImageSourceGetType($0) as String? ?? "unknown" }.joined(separator: ", "))
+        }
+
+        // New files after a batch that has ended replace its list.
+        BatchConvert.shared.show(adding: selected.filter { $0.lastPathComponent == "Photo 2.jpg" })
+        await wait(10) { !model.isScanning && model.inputs.count == 1 }
+        check(model.inputs.map(\.url.lastPathComponent) == ["Photo 2.jpg"] && controllers().count == 1, "asked again, the same window takes the new selection alone",
+              "\(model.inputs.map(\.url.lastPathComponent)), \(controllers().count) windows")
+
+        controller.window?.close()
+        await wait(0.3)
+        let saved = UserDefaults.standard.data(forKey: BatchConvert.recipeKey).flatMap { try? Recipe(jsonData: $0) }
+        check(saved?.output.format == .jpegXL && saved?.output.folderPath == output.path && !BatchConvert.shared.isWindowOpen,
+              "the closed conversion window leaves its recipe")
+        BatchConvert.shared.show()
+        let next = controllers().first
+        check(next != nil && next !== controller && next?.model.recipe.output.format == .jpegXL && next?.model.inputs.isEmpty == true,
+              "the next conversion window opens with that recipe and an empty list")
+        next?.window?.close()
+        await wait(0.3)
+        check(controllers().isEmpty && !BatchConvert.shared.isWindowOpen && !pane.view.window!.isMiniaturized, "the conversion window closes and Nami stays open")
+        pane.collectionView.deselectAll(nil)
     }
 
     private static func photo(_ pane: ViewController) async {

@@ -3,8 +3,9 @@
 
 Build a throwaway copy of the app with Tests/InAppChecks.swift inside and let it drive its own large
 view: a photo, a video and an SVG must keep their place, zoom and rotation while the folder they come
-from changes. The copy, in build/in-app (ignored by git), differs from the app in a few lines: its
-window is invisible, it has no Dock icon and it does not look for updates. Nothing appears on screen
+from changes. It also opens the conversion window on a selection and converts two photos to WebP and
+to JPEG XL. The copy, in build/in-app (ignored by git), differs from the app in a few lines: its
+windows are invisible, it has no Dock icon and it does not look for updates. Nothing appears on screen
 and nothing is clicked; it draws its own samples and quits by itself.
 
 About a minute and a half, plus the first build. The copy signs and stores its preferences as
@@ -35,6 +36,9 @@ edits = {
         ('        Updater.shared.start()\n', ''),
         ('        if !reopenTabsAfterRelaunch() && windowControllers.count == 0 {\n            _ = createNewWindow()\n        }\n',
          '        InAppChecks.run { self.createNewWindow(InAppChecks.folder.absoluteString) }\n')],
+    'FlowVision/Sources/BatchConvert.swift': [
+        ('        self.controller = controller\n        return controller\n',
+         '        controller.window?.alphaValue = 0\n        controller.window?.ignoresMouseEvents = true\n        self.controller = controller\n        return controller\n')],
 }
 
 

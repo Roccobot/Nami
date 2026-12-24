@@ -31,6 +31,8 @@ public final class NamiConvertWindowController: NSWindowController, NSWindowDele
         window.minSize = NSSize(width: 780, height: 560)
         window.isOpaque = false
         window.backgroundColor = .clear
+        // A window of its own in any app: never a tab of the windows of the app that opens it.
+        window.tabbingMode = .disallowed
 
         let hosting = NSHostingView(rootView: NamiConvertView(model: model))
         window.contentView = Self.translucentContainer(for: hosting)

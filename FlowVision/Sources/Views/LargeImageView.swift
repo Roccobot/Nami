@@ -1938,6 +1938,11 @@ class LargeImageView: NSView {
             let actionItemCopyPath = menu.addItem(withTitle: NSLocalizedString("Copy Path", comment: "复制路径"), action: #selector(actCopyPath), keyEquivalent: "")
             
             let actionItemShare = menu.addItem(withTitle: NSLocalizedString("Share...", comment: "共享..."), action: #selector(actShare(_:)), keyEquivalent: "")
+
+            // Nami: Convert Images... on the file on show (BatchConvert.swift)
+            if let fileURL = URL(string: file.path), let convertItem = BatchConvert.shared.contextMenuItem(for: [fileURL]) {
+                menu.addItem(convertItem)
+            }
             
             menu.addItem(NSMenuItem.separator())
 

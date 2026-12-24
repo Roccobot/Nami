@@ -67,11 +67,14 @@
 		F77098992F0E43E000E7D164 /* LayoutManagement.swift in Sources */ = {isa = PBXBuildFile; fileRef = F77098982F0E43DF00E7D164 /* LayoutManagement.swift */; };
 		F7790ECC2BA5CA9200406D35 /* WindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7790ECB2BA5CA9200406D35 /* WindowController.swift */; };
 		2F3DEC18FE0D1CDC50E77345 /* ExternalOpen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AED91719F27F9DCA90CB255 /* ExternalOpen.swift */; };
+		0E72357E7356E836A4C6226F /* BatchConvert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 015F0CEBD7D069B967738157 /* BatchConvert.swift */; };
 		09C5D019AD385217225AC80A /* WindowPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = C011D2E3484002FCB541D175 /* WindowPlacement.swift */; };
 		4B27327896FED331E9987009 /* TitleBarAutoHide.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01D3EE1E5966D32841B398F /* TitleBarAutoHide.swift */; };
 		BCB5986F058D737C783F211C /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B32E3C9D604AC6F4DCB681 /* Updater.swift */; };
 		62E40CA989F3610BE962FAFC /* AboutSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 313ED9923469A0F66FC62C27 /* AboutSettingsViewController.swift */; };
 		8452DC16F7DBAC8902B0A838 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 8E55BAF99AB208F0776BBB44 /* Sparkle */; };
+		039C5CA0FDA4ADDE835834DE /* NamiConvertCore in Frameworks */ = {isa = PBXBuildFile; productRef = 53C7F2560400A7E68EF9D667 /* NamiConvertCore */; };
+		37BECFB60FE4D4E5E10B92F8 /* NamiConvertUI in Frameworks */ = {isa = PBXBuildFile; productRef = 2A89A5526D4B712D353F92C0 /* NamiConvertUI */; };
 		F7790ED72BA5FB6A00406D35 /* CustomCollectionViewItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7790ED52BA5FB6A00406D35 /* CustomCollectionViewItem.swift */; };
 		F7790ED82BA5FB6A00406D35 /* CustomCollectionViewItem.xib in Resources */ = {isa = PBXBuildFile; fileRef = F7790ED62BA5FB6A00406D35 /* CustomCollectionViewItem.xib */; };
 		F7790EDB2BA8581600406D35 /* BTree in Frameworks */ = {isa = PBXBuildFile; productRef = F7790EDA2BA8581600406D35 /* BTree */; };
@@ -231,6 +234,7 @@
 		F77098982F0E43DF00E7D164 /* LayoutManagement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutManagement.swift; sourceTree = "<group>"; };
 		F7790ECB2BA5CA9200406D35 /* WindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowController.swift; sourceTree = "<group>"; };
 		7AED91719F27F9DCA90CB255 /* ExternalOpen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalOpen.swift; sourceTree = "<group>"; };
+		015F0CEBD7D069B967738157 /* BatchConvert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchConvert.swift; sourceTree = "<group>"; };
 		C011D2E3484002FCB541D175 /* WindowPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowPlacement.swift; sourceTree = "<group>"; };
 		A01D3EE1E5966D32841B398F /* TitleBarAutoHide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleBarAutoHide.swift; sourceTree = "<group>"; };
 		A7B32E3C9D604AC6F4DCB681 /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
@@ -293,6 +297,8 @@
 				F7C2DEB82C4E6AE9003DF765 /* Settings in Frameworks */,
 				F7E0B31C2DBF0F55007CBD17 /* SDWebImageWebPCoder in Frameworks */,
 				8452DC16F7DBAC8902B0A838 /* Sparkle in Frameworks */,
+				039C5CA0FDA4ADDE835834DE /* NamiConvertCore in Frameworks */,
+				37BECFB60FE4D4E5E10B92F8 /* NamiConvertUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -385,6 +391,7 @@
 				F7A075532BA1D716009C47A6 /* AppDelegate.swift */,
 				F7790ECB2BA5CA9200406D35 /* WindowController.swift */,
 				7AED91719F27F9DCA90CB255 /* ExternalOpen.swift */,
+				015F0CEBD7D069B967738157 /* BatchConvert.swift */,
 				C011D2E3484002FCB541D175 /* WindowPlacement.swift */,
 				A01D3EE1E5966D32841B398F /* TitleBarAutoHide.swift */,
 				A7B32E3C9D604AC6F4DCB681 /* Updater.swift */,
@@ -518,6 +525,8 @@
 				F7C2DEB72C4E6AE9003DF765 /* Settings */,
 				F7E0B31B2DBF0F55007CBD17 /* SDWebImageWebPCoder */,
 				8E55BAF99AB208F0776BBB44 /* Sparkle */,
+				53C7F2560400A7E68EF9D667 /* NamiConvertCore */,
+				2A89A5526D4B712D353F92C0 /* NamiConvertUI */,
 			);
 			productName = FlowVision;
 			productReference = F7A075502BA1D716009C47A6 /* NamiDbg.app */;
@@ -551,6 +560,7 @@
 			packageReferences = (
 				F7790ED92BA8581600406D35 /* XCLocalSwiftPackageReference "../BTree" */,
 				F7C2DEB62C4E6AE9003DF765 /* XCLocalSwiftPackageReference "../Settings" */,
+				BCD469CCB922106F959B57D0 /* XCLocalSwiftPackageReference "Packages/NamiConvert" */,
 				F7E0B31A2DBF0F55007CBD17 /* XCRemoteSwiftPackageReference "SDWebImageWebPCoder" */,
 				7F00C8C22B7D0F4C0E7EE7D7 /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
@@ -647,6 +657,7 @@
 				F7DECD6D2D00939300ECC099 /* CustomEffectView.swift in Sources */,
 				F7790ECC2BA5CA9200406D35 /* WindowController.swift in Sources */,
 				2F3DEC18FE0D1CDC50E77345 /* ExternalOpen.swift in Sources */,
+				0E72357E7356E836A4C6226F /* BatchConvert.swift in Sources */,
 				09C5D019AD385217225AC80A /* WindowPlacement.swift in Sources */,
 				4B27327896FED331E9987009 /* TitleBarAutoHide.swift in Sources */,
 				BCB5986F058D737C783F211C /* Updater.swift in Sources */,
@@ -981,6 +992,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../Settings;
 		};
+		BCD469CCB922106F959B57D0 /* XCLocalSwiftPackageReference "Packages/NamiConvert" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/NamiConvert;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -1020,6 +1035,14 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 7F00C8C22B7D0F4C0E7EE7D7 /* XCRemoteSwiftPackageReference "Sparkle" */;
 			productName = Sparkle;
+		};
+		53C7F2560400A7E68EF9D667 /* NamiConvertCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NamiConvertCore;
+		};
+		2A89A5526D4B712D353F92C0 /* NamiConvertUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NamiConvertUI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -1599,6 +1599,23 @@
         }
       }
     },
+    "Convert Images…" : {
+      "comment" : "File menu and context menus: opens the batch conversion window on the selected files",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convert Images…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Converti le immagini…"
+          }
+        }
+      }
+    },
     "Coordinates" : {
       "comment" : "Information panel row: GPS latitude and longitude",
       "localizations" : {
@@ -3992,6 +4009,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vista giustificata"
+          }
+        }
+      }
+    },
+    "Keep Converting" : {
+      "comment" : "Button: Nami stays open and the batch conversion goes on",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Converting"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua la conversione"
           }
         }
       }
@@ -7753,6 +7787,40 @@
         }
       }
     },
+    "Stop and Quit" : {
+      "comment" : "Button: stops the batch conversion, then quits Nami",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop and Quit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interrompi ed esci"
+          }
+        }
+      }
+    },
+    "Stop the conversion and quit Nami?" : {
+      "comment" : "Question when Nami is asked to quit while a batch conversion is running",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop the conversion and quit Nami?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuoi interrompere la conversione e uscire da Nami?"
+          }
+        }
+      }
+    },
     "Success" : {
       "comment" : "成功",
       "localizations" : {
@@ -8038,6 +8106,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "il file non esiste più"
+          }
+        }
+      }
+    },
+    "The files in progress will be finished. The others won't be converted." : {
+      "comment" : "Detail of the question asked when Nami quits while a batch conversion is running",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The files in progress will be finished. The others won't be converted."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I file in corso saranno completati. Gli altri non saranno convertiti."
           }
         }
       }

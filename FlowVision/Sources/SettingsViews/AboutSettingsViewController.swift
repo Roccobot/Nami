@@ -32,6 +32,10 @@ final class AboutSettingsViewController: NSViewController, SettingsPane {
         ("SDWebImage", "MIT"),
         ("SDWebImageWebPCoder", "MIT"),
         ("libwebp", "BSD-3-Clause"),
+        ("libjxl", "BSD-3-Clause"),
+        ("Highway", "Apache-2.0"),
+        ("Brotli", "MIT"),
+        ("skcms", "BSD-3-Clause"),
         ("BTree", "MIT"),
         ("Settings", "MIT"),
     ]

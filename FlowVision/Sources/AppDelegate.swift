@@ -284,6 +284,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         // Nami: About Nami in the middle of the screen, then Check for Updates (Updater.swift)
         installAboutAndUpdateMenuItems()
         installLanguageMenuItem()
+        // Nami: File > Convert Images... (BatchConvert.swift)
+        BatchConvert.shared.installMenuItem()
         Updater.shared.start()
 
         // Nami: after a restart, the tabs it was showing (Relaunch.swift)
@@ -300,9 +302,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         // End applicationDidFinishLaunching
     }
 
+    /// Nami: with a batch conversion running, quitting asks first and then waits for the files in
+    /// progress (BatchConvert.swift).
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        BatchConvert.shared.shouldTerminate()
+    }
+
     func applicationWillTerminate(_ aNotification: Notification) {
         // Nami: the next launch opens where the window used last is (ExternalOpen.swift)
         saveLastUsedWindowFrame()
+        // Nami: the next conversion window opens with the actions and the output settings of this one
+        BatchConvert.shared.saveRecipe()
         EnhancedIndex.flushPendingSave()
         log("App EXIT")
         log("-----------------------------------------------------------")

@@ -81,6 +81,8 @@ public final class ConversionModel: ObservableObject {
     private var scansInFlight = 0
     private var pendingEvents: [ConversionEvent] = []
     private var flushScheduled = false
+    /// The question about a file that exists, while it is on screen: the alert and its answer.
+    private var openQuestion: (alert: NSAlert, answer: (ConflictDecision) -> Void)?
 
     public init(urls: [URL] = [], recipe: Recipe = Recipe(), converter: NamiConverter = NamiConverter()) {
         self.recipe = recipe
@@ -162,7 +164,9 @@ public final class ConversionModel: ObservableObject {
         summary = nil
     }
 
-    func removeAllInputs() {
+    /// Empties the list. It does nothing while a batch is running.
+    public func removeAllInputs() {
+        guard !isRunning else { return }
         inputs.removeAll()
         selectedInputs.removeAll()
         ignoredCount = 0
@@ -331,6 +335,13 @@ public final class ConversionModel: ObservableObject {
         guard isRunning else { return }
         handle?.cancel()
         isStopping = true
+        // A question left on screen would keep the batch from ending: its file is skipped.
+        if let question = openQuestion {
+            openQuestion = nil
+            question.answer(ConflictDecision(.skip))
+            let sheet = question.alert.window
+            sheet.sheetParent?.endSheet(sheet, returnCode: .cancel)
+        }
     }
 
     /// The events are applied together several times a second: with many small files, one update of
@@ -394,12 +405,21 @@ public final class ConversionModel: ObservableObject {
         a.addButton(withTitle: L10n.t("conflict.button.replace")).hasDestructiveAction = true
         a.showsSuppressionButton = true
         a.suppressionButton?.title = L10n.t(question.replacesSource ? "conflict.applyAllOriginals" : "conflict.applyAll")
-        present(a) { response in
+        // The engine takes one answer: the one a stop gives comes before the alert is closed.
+        var answered = false
+        let answer: (ConflictDecision) -> Void = { decision in
+            guard !answered else { return }
+            answered = true
+            reply(decision)
+        }
+        openQuestion = (a, answer)
+        present(a) { [weak self] response in
+            if self?.openQuestion?.alert === a { self?.openQuestion = nil }
             let all = a.suppressionButton?.state == .on
             switch response {
-            case .alertFirstButtonReturn: reply(ConflictDecision(.rename, applyToAll: all))
-            case .alertThirdButtonReturn: reply(ConflictDecision(.replace, applyToAll: all))
-            default: reply(ConflictDecision(.skip, applyToAll: all))
+            case .alertFirstButtonReturn: answer(ConflictDecision(.rename, applyToAll: all))
+            case .alertThirdButtonReturn: answer(ConflictDecision(.replace, applyToAll: all))
+            default: answer(ConflictDecision(.skip, applyToAll: all))
             }
         }
     }

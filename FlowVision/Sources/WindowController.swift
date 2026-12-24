@@ -140,7 +140,8 @@ class WindowController: NSWindowController, NSWindowDelegate {
         
         globalVar.windowNum -= 1
         log("Window closed, remain: " + String(globalVar.windowNum))
-        if globalVar.windowNum == 0 && globalVar.terminateAfterLastWindowClosed {
+        // Nami: the conversion window counts as a window; closed last, it is the one that quits (BatchConvert.swift)
+        if globalVar.windowNum == 0 && globalVar.terminateAfterLastWindowClosed && !BatchConvert.shared.isWindowOpen {
             // 不这样会导致windowWillClose被调用两遍
             // Not doing this will cause windowWillClose to be called twice
             DispatchQueue.main.async {
