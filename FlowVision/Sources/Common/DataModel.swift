@@ -187,7 +187,7 @@ class SortKey: Comparable {
                 // 分辨率
                 // Resolution
                 if let size = imageInfo?.size {
-                    sortKey.exifPixel = Int(size.width * size.height)
+                    sortKey.exifPixel = ImageFacts.whole(size.width * size.height) ?? 0
                 }
                 // 评级
                 // Rating

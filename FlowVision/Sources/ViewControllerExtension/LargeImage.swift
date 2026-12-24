@@ -639,6 +639,11 @@ extension ViewController {
         if file.type != .image {return}
 
         let url=URL(string:file.path)!
+        // Nami: the large view of a vector file does not use the cache by size (SVGCanvasView.swift)
+        if SVGDocument.handles(url) {
+            preloadSVG(url)
+            return
+        }
         let scale = view.window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
         let maxBounds=largeImageView.bounds
         // print(maxBounds)
@@ -751,7 +756,10 @@ extension ViewController {
             if !justChangeLargeImageViewFile && !publicVar.isLaunchFromFile_changeLargeImage {
                 // 获取缩略图（以加快响应）
                 // Get thumbnail (to speed up response)
-                file.image = getImageThumb(url: url, refSize: file.originalSize)
+                // Nami: a vector file is drawn in the background, and the main thread never waits for it
+                if !SVGDocument.handles(url) {
+                    file.image = getImageThumb(url: url, refSize: file.originalSize)
+                }
             }
             if file.originalSize == nil {
                 file.originalSize = DEFAULT_SIZE
@@ -941,21 +949,28 @@ extension ViewController {
             lastUseHDR=isHDR
             lastLargeImageRotate=rotate
             
+            // Nami: vector files have a view of their own (SVGCanvasView.swift)
+            let isSVG = file.type == .image && SVGDocument.handles(url)
+            
             // 检查是否有大图缓存
             // Check for large image cache
-            var preGetImageCache = file.type == .image ? LargeImageProcessor.isImageCachedAndGet(url: url, size: largeSize, rotate: rotate, ver: file.ver, isHDR: isHDR, isRawUseEmbeddedThumb: publicVar.isRawUseEmbeddedThumb) : nil
+            var preGetImageCache = file.type == .image && !isSVG ? LargeImageProcessor.isImageCachedAndGet(url: url, size: largeSize, rotate: rotate, ver: file.ver, isHDR: isHDR, isRawUseEmbeddedThumb: publicVar.isRawUseEmbeddedThumb) : nil
             if forceRefresh {preGetImageCache = nil}
             let isImageCached = preGetImageCache != nil
             
             // 先显示小图
             // First show thumbnail
-            if firstShowThumb && !isImageCached {
+            if isSVG {
+                largeImageView.imageView.showSVG(url, quarterTurns: rotate, placeholder: file.getThumbFailed ? nil : file.image, isReloading: forceRefresh)
+            }else if firstShowThumb && !isImageCached {
                 largeImageView.imageView.image=file.image?.rotated(by: CGFloat(-90*rotate))
             }
             
             // 有大图缓存则直接载入
             // If large image is cached, load directly
-            if isImageCached {
+            if isSVG {
+                log("SVG:",url.absoluteString.removingPercentEncoding!)
+            }else if isImageCached {
                 log("Cache hit:",url.absoluteString.removingPercentEncoding!)
                 largeImageView.imageView.image=preGetImageCache
             }else{
@@ -991,6 +1006,11 @@ extension ViewController {
                 largeImageView.stopVideo()
                 largeImageView.imageView.isHidden = false
 
+                if isSVG {
+                    publicVar.isLaunchFromFile_changeLargeImage = false
+                    return
+                }
+                
                 if isImageCached {
                     return
                 }
