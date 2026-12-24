@@ -1692,10 +1692,10 @@ func formatVideoMetadata(_ videoMetadata: [String: String]) -> [(String, String)
                     }
                 }
             case "duration":
-                if let duration = Double(value) {
-                    let hours = Int(duration) / 3600
-                    let minutes = (Int(duration) % 3600) / 60
-                    let seconds = Int(duration) % 60
+                if let duration = Double(value).flatMap({ ImageFacts.whole($0.rounded(.down)) }) {
+                    let hours = duration / 3600
+                    let minutes = (duration % 3600) / 60
+                    let seconds = duration % 60
                     formattedValue = String(format: "%02d:%02d:%02d", hours, minutes, seconds)
                 }
             case "TAG:creation_time":
@@ -1718,9 +1718,9 @@ func formatVideoMetadata(_ videoMetadata: [String: String]) -> [(String, String)
                 let components = value.split(separator: "/")
                 if components.count == 2, let numerator = Double(components[0]), let denominator = Double(components[1]), denominator != 0 {
                     let frameRate = numerator / denominator
-                    if frameRate.truncatingRemainder(dividingBy: 1) == 0 {
+                    if let whole = ImageFacts.whole(frameRate), Double(whole) == frameRate {
                         // If the frame rate is an integer
-                        formattedValue = "\(Int(frameRate)) fps"
+                        formattedValue = "\(whole) fps"
                     } else {
                         // If the frame rate is not an integer
                         formattedValue = String(format: "%.2f fps", frameRate)
