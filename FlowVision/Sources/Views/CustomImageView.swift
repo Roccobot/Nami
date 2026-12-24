@@ -206,10 +206,29 @@ class CustomLargeImageView: IntegerImageView {
     override var isHidden: Bool {
         didSet { onContentChange?() }
     }
+
+    // Nami: SVG and Illustrator files are drawn by a view of their own (SVGCanvasView.swift)
+    private var svgCanvas: SVGCanvasView?
+
+    func showSVG(_ url: URL, quarterTurns: Int, placeholder: NSImage?, isReloading: Bool) {
+        let canvas = svgCanvas ?? SVGCanvasView(frame: bounds)
+        if svgCanvas == nil {
+            svgCanvas = canvas
+            addSubview(canvas, positioned: .below, relativeTo: nil)
+        }
+        super.image = nil
+        canvas.show(url, quarterTurns: quarterTurns, isMirrored: isMirroredH, placeholder: placeholder, isReloading: isReloading)
+        onContentChange?()
+    }
+
+    override var frame: NSRect {
+        didSet { svgCanvas?.imageViewDidMove() }
+    }
     
     override var image: NSImage? {
-        get { return super.image }
+        get { return svgCanvas?.isActive == true ? svgCanvas?.image : super.image }
         set {
+            svgCanvas?.clear()
             if isMirroredH, let img = newValue {
                 super.image = img.flippedHorizontally()
             } else {
@@ -222,6 +241,10 @@ class CustomLargeImageView: IntegerImageView {
     // 对当前显示的图像执行翻转（翻转的翻转=还原，无需保存原图）
     // Flip the currently displayed image (flip of flip = restore, no need to save original)
     func updateMirror() {
+        if let svgCanvas, svgCanvas.isActive {
+            svgCanvas.setMirrored(isMirroredH)
+            return
+        }
         if let img = super.image {
             super.image = img.flippedHorizontally()
         }

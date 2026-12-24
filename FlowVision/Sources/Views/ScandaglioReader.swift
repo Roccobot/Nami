@@ -153,9 +153,9 @@ enum ScandaglioReader {
             let orientation = props[kCGImagePropertyOrientation as String] as? Int ?? 1
             return (5...8).contains(orientation) ? (h, w) : (w, h)
         }
-        // SVG and AI: ImageIO does not read them, AppKit gives their intrinsic size.
-        guard ext == "svg" || ext == "ai", let image = NSImage(contentsOf: url) else { return nil }
-        return ImageFacts.pixels(width: image.size.width, height: image.size.height)
+        // SVG and AI: ImageIO does not read them.
+        guard ext == "svg" || ext == "ai", let size = SVGDocument.size(of: url) else { return nil }
+        return ImageFacts.pixels(width: size.width, height: size.height)
     }
 
     private static func shotText(exif: [String: Any]) -> String? {

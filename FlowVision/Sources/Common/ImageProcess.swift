@@ -19,7 +19,7 @@ private func isDrawableImageRect(_ rect: NSRect) -> Bool {
 
 // AppKit omits Illustrator's switch wrapper even when its fallback is ordinary SVG.
 // Only normalize the known metadata/fallback pair; other conditional content is preserved.
-private func svgDataForNativeRendering(_ data: Data) -> Data {
+func svgDataForNativeRendering(_ data: Data) -> Data {
     // 普通 SVG 只扫描字节，避免在批量缩略图加载时额外构建 XML 树。
     // UTF-16/32 and entity-generated markup still need XML parsing.
     let prefix = data.prefix(4)
@@ -69,25 +69,6 @@ private func svgDataForNativeRendering(_ data: Data) -> Data {
     }
     normalize(root)
     return changed ? document.xmlData : data
-}
-
-/// `textLength` and `textPixels` limit the bitmap of an SVG with text or a drop shadow, rendered
-/// by WebKit (`SVGTextRenderer`); without them every SVG is drawn by AppKit, enough to read its size.
-private func loadNativeImage(url: URL, textLength: CGFloat? = nil, textPixels: CGFloat = .infinity) -> NSImage? {
-    if url.pathExtension.lowercased() == "svg", let data = try? Data(contentsOf: url) {
-        let normalizedData = svgDataForNativeRendering(data)
-        if let textLength = textLength, SVGTextRenderer.needsWebKit(normalizedData),
-           let vector = NSImage(data: normalizedData), isDrawableImageSize(vector.size) {
-            let pixelSize = SVGTextRenderer.pixelSize(for: vector.size, length: textLength, pixels: textPixels)
-            return SVGTextRenderer.render(url: url, data: normalizedData, size: vector.size, pixelSize: pixelSize) ?? vector
-        }
-        if normalizedData != data, let image = NSImage(data: normalizedData) {
-            return image
-        }
-    }
-    // 普通 SVG 保留按文件类型加载的原生路径；大文件从 Data 自动识别格式更慢。
-    // Keep native file-type dispatch for unchanged images.
-    return NSImage(contentsOf: url)
 }
 
 extension NSImage {
@@ -1106,9 +1087,11 @@ func getImageThumb(url: URL, size oriSize: NSSize? = nil, refSize: NSSize? = nil
         // Handle other thumbnails
         // 使用原图的格式
         // Use original image format
-        if ["gif", "svg", "ai"].contains(url.pathExtension.lowercased()) {
-            guard let image = loadNativeImage(url: url, textLength: SVGTextRenderer.thumbnailLength),
-                  isDrawableImageSize(image.size) else {
+        if SVGDocument.handles(url) {
+            return SVGRenderer.thumbnail(of: url, size: size)
+        }
+        if url.pathExtension.lowercased() == "gif" {
+            guard let image = NSImage(contentsOf: url), isDrawableImageSize(image.size) else {
                 return nil
             }
             return image
@@ -1189,7 +1172,7 @@ func getFullExifThumbnail(url: URL, size oriSize: NSSize? = nil, rotate: Int = 0
     
     var maxSize = 65535
     if let oriSize = oriSize {
-        maxSize = 2 * Int(min(round(oriSize.width), round(oriSize.height)))
+        maxSize = 2 * (ImageFacts.whole(min(oriSize.width, oriSize.height, 1_000_000)) ?? maxSize)
     }
 
     let myOptions = [kCGImageSourceShouldCache : kCFBooleanFalse] as CFDictionary;
@@ -1303,8 +1286,8 @@ func getAnimateImage(url: URL, rotate: Int = 0, isThumbnail: Bool = false) -> NS
 }
 
 func getOriginalImage(url: URL, rotate: Int = 0) -> NSImage? {
-    return loadNativeImage(url: url, textLength: SVGTextRenderer.fullImageLength,
-                           textPixels: SVGTextRenderer.fullImagePixels)?.rotated(by: CGFloat(-90*rotate))
+    let image = SVGDocument.handles(url) ? SVGRenderer.image(of: url) : NSImage(contentsOf: url)
+    return image?.rotated(by: CGFloat(-90*rotate))
 }
 
 func getResizedImage(url: URL, size oriSize: NSSize, rotate: Int = 0, isRawUseEmbeddedThumb: Bool) -> NSImage? {
@@ -1402,8 +1385,8 @@ func getResizedImage(url: URL, size oriSize: NSSize, rotate: Int = 0, isRawUseEm
     // 创建足够大的上下文以适应旋转后的尺寸
     // Create context large enough to accommodate rotated size
     let context = CGContext(data: nil,
-                            width: Int(rotatedSize.width),
-                            height: Int(rotatedSize.height),
+                            width: ImageFacts.whole(rotatedSize.width.rounded(.down)) ?? 0,
+                            height: ImageFacts.whole(rotatedSize.height.rounded(.down)) ?? 0,
                             bitsPerComponent: image.bitsPerComponent,
                             bytesPerRow: 0,
                             space: colorSpace,
@@ -1983,9 +1966,9 @@ func getImageInfo(url: URL, needMetadata: Bool) -> ImageInfo? {
     }else if globalVar.HandledImageAndRawExtensions.contains(url.pathExtension.lowercased()){
         // 矢量格式
         // Vector format
-        if url.pathExtension.lowercased() == "svg" || url.pathExtension.lowercased() == "ai" {
-            if let nsImage = loadNativeImage(url: url), isDrawableImageSize(nsImage.size) {
-                let imageInfo = ImageInfo(nsImage.size)
+        if SVGDocument.handles(url) {
+            if let size = SVGDocument.size(of: url) {
+                let imageInfo = ImageInfo(size)
                 imageInfo.ext = url.pathExtension.lowercased()
                 return imageInfo
             }
@@ -2819,8 +2802,11 @@ class ThumbImageProcessor {
             
             // 更新缓存（包括nil情况）
             // Update cache (including nil cases)
-            let cacheWrapper = CacheWrapper(image: image)
-            cache.setObject(cacheWrapper, forKey: cacheKey)
+            // Nami: a draft is replaced soon, the next request must not find it here
+            if !(image is SVGDraftImage) {
+                let cacheWrapper = CacheWrapper(image: image)
+                cache.setObject(cacheWrapper, forKey: cacheKey)
+            }
             
             lock.lock()
             // 任务完成，移除信号量

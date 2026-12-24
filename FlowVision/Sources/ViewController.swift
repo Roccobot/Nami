@@ -694,7 +694,7 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
         
         // System Settings - Appearance - Show scroll bars
         NotificationCenter.default.addObserver(self, selector: #selector(preferredScrollerStyleDidChange(_:)), name: NSScroller.preferredScrollerStyleDidChangeNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(svgTextDidRender(_:)), name: SVGTextRenderer.didRender, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(svgThumbnailDidRender(_:)), name: SVGRenderer.thumbnailDidRender, object: nil)
 
         // 双击目录树
         // Double-click directory tree
