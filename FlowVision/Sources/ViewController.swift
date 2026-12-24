@@ -457,7 +457,15 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
     var quickSearchText: String = ""
     var quickSearchState: Bool = false
     
+    // Nami: the gesture under way on the trackpad (TrackpadPan.swift)
+    var trackpadScroll = TrackpadScroll()
+    
     override func swipe(with event: NSEvent) {
+        // Nami: in the large view the swipe goes to the previous or the next image (TrackpadPan.swift)
+        if publicVar.isInLargeView, event.deltaX != 0, !largeImageView.isInEditMode {
+            showNeighborImage(towardsLeft: event.deltaX > 0)
+            return
+        }
         guard !publicVar.isInLargeView, event.deltaX != 0 else {
             super.swipe(with: event)
             return
@@ -2124,7 +2132,13 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
         
         // 滚轮用作缩放时
         // When scroll wheel is used for zooming
-        if globalVar.scrollMouseWheelToZoom || isCommandKeyPressed() {return}
+        if globalVar.scrollMouseWheelToZoom || isCommandKeyPressed() {
+            trackpadScroll.spend()
+            return
+        }
+        
+        // Nami: the trackpad moves the image and never gets to the wheel's path below (TrackpadPan.swift)
+        if handleTrackpadScroll(event) {return}
         
         // 滚动滚轮或者双指操作触控板来移动图像
         // Scroll wheel or double finger operation on trackpad to move image

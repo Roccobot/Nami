@@ -50,6 +50,7 @@
 		F76F6A652F5B15B700D798DC /* ProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F76F6A642F5B15B200D798DC /* ProgressBar.swift */; };
 		F76F6A672F5EB69100D798DC /* CustomProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F76F6A662F5EB68C00D798DC /* CustomProfileView.swift */; };
 		F77098912F0E3C6B00E7D164 /* KeyShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = F77098902F0E3C6200E7D164 /* KeyShortcut.swift */; };
+		FCA6D4E3C75B279B3AF888F7 /* TrackpadPan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 731BDC68F794B8441C0A504D /* TrackpadPan.swift */; };
 		F77098932F0E411500E7D164 /* FileSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = F77098922F0E411200E7D164 /* FileSystem.swift */; };
 		02F268C61BE8ED5112B28CB7 /* SelectionBrowsing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19EC7F8BF6B231C95D19F0B0 /* SelectionBrowsing.swift */; };
 		F77098952F0E427800E7D164 /* FileOperation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F77098942F0E427700E7D164 /* FileOperation.swift */; };
@@ -104,6 +105,7 @@
 		E4A192B4F85FB0FC5BC7650F /* ScandaglioBytes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 888F2EDF1699E6A2E9473050 /* ScandaglioBytes.swift */; };
 		F7FED5F32F7D0B1100E35164 /* Tagging.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7FED5F22F7D0B0E00E35164 /* Tagging.swift */; };
 		406EF4857FD7F841C108A723 /* Toast.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4D60BFE552D8F29E487C435 /* Toast.swift */; };
+		3A6153CB5DE252DF3936ED27 /* LargeImagePan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34CB7702C0239F531A028F51 /* LargeImagePan.swift */; };
 		F5630FF0F5832F4CFBED5AE2 /* InterfaceTranslator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C32D789AA62C5BB4F222B6AD /* InterfaceTranslator.swift */; };
 		3E555872A8D380B75438F785 /* LanguageSwitch.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAFDBF1F2C28010552B2E02B /* LanguageSwitch.swift */; };
 /* End PBXBuildFile section */
@@ -196,6 +198,7 @@
 		F76F6A642F5B15B200D798DC /* ProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressBar.swift; sourceTree = "<group>"; };
 		F76F6A662F5EB68C00D798DC /* CustomProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomProfileView.swift; sourceTree = "<group>"; };
 		F77098902F0E3C6200E7D164 /* KeyShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyShortcut.swift; sourceTree = "<group>"; };
+		731BDC68F794B8441C0A504D /* TrackpadPan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackpadPan.swift; sourceTree = "<group>"; };
 		F77098922F0E411200E7D164 /* FileSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSystem.swift; sourceTree = "<group>"; };
 		19EC7F8BF6B231C95D19F0B0 /* SelectionBrowsing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionBrowsing.swift; sourceTree = "<group>"; };
 		F77098942F0E427700E7D164 /* FileOperation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileOperation.swift; sourceTree = "<group>"; };
@@ -244,6 +247,7 @@
 		888F2EDF1699E6A2E9473050 /* ScandaglioBytes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScandaglioBytes.swift; sourceTree = "<group>"; };
 		F7FED5F22F7D0B0E00E35164 /* Tagging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tagging.swift; sourceTree = "<group>"; };
 		B4D60BFE552D8F29E487C435 /* Toast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Toast.swift; sourceTree = "<group>"; };
+		34CB7702C0239F531A028F51 /* LargeImagePan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargeImagePan.swift; sourceTree = "<group>"; };
 		C32D789AA62C5BB4F222B6AD /* InterfaceTranslator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterfaceTranslator.swift; sourceTree = "<group>"; };
 		AAFDBF1F2C28010552B2E02B /* LanguageSwitch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSwitch.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -277,6 +281,7 @@
 				4807ED0AA004639216420FE5 /* SVGTextRenderer.swift */,
 				F76E2EFD2C3B765C0031B0B4 /* Log.swift */,
 				B4D60BFE552D8F29E487C435 /* Toast.swift */,
+				34CB7702C0239F531A028F51 /* LargeImagePan.swift */,
 				C32D789AA62C5BB4F222B6AD /* InterfaceTranslator.swift */,
 				AAFDBF1F2C28010552B2E02B /* LanguageSwitch.swift */,
 				F73865DA2C37BC1500837FE4 /* RefCode.swift */,
@@ -376,6 +381,7 @@
 				F77098922F0E411200E7D164 /* FileSystem.swift */,
 				19EC7F8BF6B231C95D19F0B0 /* SelectionBrowsing.swift */,
 				F77098902F0E3C6200E7D164 /* KeyShortcut.swift */,
+				731BDC68F794B8441C0A504D /* TrackpadPan.swift */,
 				F77098962F0E436600E7D164 /* LargeImage.swift */,
 				F77098982F0E43DF00E7D164 /* LayoutManagement.swift */,
 				F74D55572F0E491D00C9AB85 /* LayoutProfileConfig.swift */,
@@ -571,6 +577,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				406EF4857FD7F841C108A723 /* Toast.swift in Sources */,
+				3A6153CB5DE252DF3936ED27 /* LargeImagePan.swift in Sources */,
 				F5630FF0F5832F4CFBED5AE2 /* InterfaceTranslator.swift in Sources */,
 				3E555872A8D380B75438F785 /* LanguageSwitch.swift in Sources */,
 				F78960F22BDCC26B00C2571B /* LargeImageView.swift in Sources */,
@@ -584,6 +591,7 @@
 				F7AC30052D37E26B00F48AEF /* CustomPathControl.swift in Sources */,
 				F74636372C4F43AE0086E920 /* AdvancedSettingsViewController.swift in Sources */,
 				F77098912F0E3C6B00E7D164 /* KeyShortcut.swift in Sources */,
+				FCA6D4E3C75B279B3AF888F7 /* TrackpadPan.swift in Sources */,
 				F7790ED72BA5FB6A00406D35 /* CustomCollectionViewItem.swift in Sources */,
 				F7663C162F222AAC0028DF35 /* ImageEditingView.swift in Sources */,
 				F7AA00012F9E000000AA0001 /* VideoPlayerControlsView.swift in Sources */,
