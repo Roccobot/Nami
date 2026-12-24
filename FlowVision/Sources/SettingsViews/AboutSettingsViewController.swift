@@ -36,9 +36,39 @@ final class AboutSettingsViewController: NSViewController, SettingsPane {
         ("Settings", "MIT"),
     ]
 
+    /// A neutral grey with the lowest contrast that is still legible, 4.5:1 (WCAG AA for text),
+    /// against the background of the window in each theme, which changes from one macOS to another.
+    static let signatureColor = NSColor(name: nil) { appearance in
+        var background = NSColor.windowBackgroundColor
+        appearance.performAsCurrentDrawingAppearance {
+            background = NSColor.windowBackgroundColor.usingColorSpace(.sRGB) ?? background
+        }
+        return grey(contrast: 4.5, on: background)
+    }
+
+    /// The grey, darker than a light `background` or lighter than a dark one, that has at least
+    /// this contrast with it, computed as WCAG does.
+    static func grey(contrast: CGFloat, on background: NSColor) -> NSColor {
+        func linear(_ value: CGFloat) -> CGFloat {
+            value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+        }
+        guard let color = background.usingColorSpace(.sRGB) else { return .secondaryLabelColor }
+        let ground = 0.2126 * linear(color.redComponent) + 0.7152 * linear(color.greenComponent) + 0.0722 * linear(color.blueComponent)
+        let levels = Array(0...255)
+        // From the farthest grey towards the background, the last one that keeps the contrast
+        let level = ground > 0.18
+            ? levels.last { (ground + 0.05) / (linear(CGFloat($0) / 255) + 0.05) >= contrast } ?? 0
+            : levels.first { (linear(CGFloat($0) / 255) + 0.05) / (ground + 0.05) >= contrast } ?? 255
+        return NSColor(srgbRed: CGFloat(level) / 255, green: CGFloat(level) / 255, blue: CGFloat(level) / 255, alpha: 1)
+    }
+
     override func loadView() {
         let logo = NSImageView(image: NSApp.applicationIconImage ?? NSImage())
-        let signature = NSImageView(image: NSImage(named: "Signature") ?? NSImage())
+        // A copy as a template: the asset is turquoise, and the pane shows it in grey
+        let stamp = NSImage(named: "Signature")?.copy() as? NSImage ?? NSImage()
+        stamp.isTemplate = true
+        let signature = NSImageView(image: stamp)
+        signature.contentTintColor = Self.signatureColor
         for (image, side) in [(logo, Self.logoSide), (signature, Self.signatureSide)] {
             image.imageScaling = .scaleProportionallyUpOrDown
             image.setAccessibilityElement(false)
