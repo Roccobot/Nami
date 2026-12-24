@@ -1,0 +1,9 @@
+/* Generated for a static build (what CMake's generate_export_header writes with *_STATIC_DEFINE). */
+#ifndef JXL_THREADS_EXPORT_H
+#define JXL_THREADS_EXPORT_H
+#define JXL_THREADS_EXPORT
+#define JXL_THREADS_NO_EXPORT
+#define JXL_THREADS_DEPRECATED __attribute__((__deprecated__))
+#define JXL_THREADS_DEPRECATED_EXPORT JXL_THREADS_EXPORT JXL_THREADS_DEPRECATED
+#define JXL_THREADS_DEPRECATED_NO_EXPORT JXL_THREADS_NO_EXPORT JXL_THREADS_DEPRECATED
+#endif

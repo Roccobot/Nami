@@ -1,0 +1,5 @@
+.build/
+shots/
+*.xcodeproj
+.swiftpm/
+build/

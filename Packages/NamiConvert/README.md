@@ -1,0 +1,311 @@
+# 🌊 NamiConvert
+
+Il modulo di **Nami per macOS** che converte le immagini in lotto: prende una selezione di file, applica una catena ordinata di azioni (ridimensiona, correggi i colori, aggiungi un testo, modifica i metadati...) e scrive i risultati secondo i criteri d'uscita (formato, cartella, nomi, file esistenti, metadati).
+
+È un pacchetto Swift autonomo. Il motore non ha interfaccia e non dipende da Nami; la finestra è facoltativa. Come Nami lo usa (voce di menu, selezione, lingua, ultima ricetta) è scritto in [`docs/Convert.md`](../../docs/Convert.md).
+
+## 📦 Che cosa c'è nel pacchetto
+
+| Percorso | Contenuto |
+|---|---|
+| `Package.swift` | Prodotti, bersagli e impostazioni di compilazione |
+| `Sources/NamiConvertCore/` | Il motore, senza interfaccia: è l'unica parte indispensabile |
+| `Sources/NamiConvertUI/` | La finestra a tre schede (Ingresso, Azioni, Uscita), che usa solo l'API pubblica del motore |
+| `Sources/NamiConvertDemo/` | Una piccola app che apre la finestra da sola, per le prove; un'app che usa il modulo non la collega |
+| `Tests/NamiConvertCoreTests/` | Le prove del motore, su immagini generate al momento |
+| `Tests/NamiConvertUITests/` | Le prove dei testi e della logica della finestra che non vogliono lo schermo |
+| `Vendor/CWebP`, `Vendor/CJXL` | I sorgenti di libwebp e di libjxl (con Highway, Brotli e skcms), con le loro licenze |
+| `Tools/make_strings.py` | Genera i file dei testi della finestra, in inglese e in italiano |
+| `Tools/vendor_libs.py` | Aggiorna i sorgenti in `Vendor/` |
+| `Makefile` | `make`, `make test`, `make demo` |
+| `CREDITS.md` | Crediti, versioni e licenze delle librerie |
+
+I prodotti sono tre: le librerie `NamiConvertCore` e `NamiConvertUI`, e l'eseguibile `NamiConvertDemo`.
+
+## ✅ Requisiti
+
+- macOS 12 o successivo, su un Mac con Apple Silicon: gli stessi di Nami.
+- Xcode con Swift 5.9 o successivo. Il pacchetto si compila in modalità Swift 5, con C++17 per libjxl.
+- Nessuna dipendenza da scaricare: tutto è nella cartella.
+- Nessuno stato globale: ogni cosa passa da `NamiConverter` e da `Recipe`.
+- Il pacchetto si collega **come cartella locale**. Le due librerie in `Vendor/` hanno l'opzione `-w`, che toglie gli avvisi del loro codice originale, e SwiftPM la accetta solo per un pacchetto radice o locale.
+
+## 🧩 Il motore: `NamiConvertCore`
+
+### I tipi
+
+| Tipo | Che cos'è |
+|---|---|
+| `NamiConverter` | Il motore. Si crea una volta e si usa per tutti i lotti. |
+| `NamiConverter.Options` | I limiti del motore: vedi 'Memoria e limiti'. |
+| `Recipe` | La ricetta: `name`, `actions`, `output`, `version`. Si salva in JSON. |
+| `ActionStep` | Un'azione della catena: `kind`, `params`, `isEnabled`, `id`. |
+| `ActionKind` | Le azioni del catalogo, con `category`, `paramSpecs` e `defaultParams`. |
+| `ParamValue` | Il valore di un parametro: numero, sì o no, testo, colore. |
+| `OutputSettings` | I criteri d'uscita. |
+| `OutputFormat` | Il formato d'uscita, o `.sameAsSource`. |
+| `ConversionEvent` | Gli eventi di un lotto: inizio, file cominciato, file finito, fine. |
+| `FileResult` | L'esito di un file: `.converted`, `.skipped(motivo)` o `.failed(motivo)`, coi file scritti, i byte e i secondi. |
+| `BatchSummary` | Il riepilogo del lotto. |
+| `ConflictQuestion`, `ConflictDecision` | La domanda su un file che esiste già, e la risposta. |
+| `NamiConvertError` | Gli errori, con un testo in inglese e in italiano. |
+
+### Avviare un lotto
+
+```swift
+// Con async e await: restituisce il riepilogo alla fine. Annullare il Task ferma il lotto.
+func run(_ urls: [URL], recipe: Recipe, conflictHandler: ConflictHandler? = nil,
+         onEvent: (@Sendable (ConversionEvent) -> Void)? = nil) async -> BatchSummary
+
+// Come flusso di eventi: interrompere la lettura ferma il lotto.
+func events(_ urls: [URL], recipe: Recipe, conflictHandler: ConflictHandler? = nil) -> AsyncStream<ConversionEvent>
+
+// Per AppKit: eventi e domande arrivano sul thread principale. Il valore restituito ha `cancel()`.
+func convert(_ urls: [URL], recipe: Recipe,
+             conflictHandler: ((ConflictQuestion, @escaping (ConflictDecision) -> Void) -> Void)? = nil,
+             onEvent: @escaping (ConversionEvent) -> Void) -> ConversionHandle
+```
+
+In tutti e tre i modi:
+
+- c'è un evento all'inizio e uno alla fine di ogni file, più l'inizio e la fine del lotto;
+- un lotto annullato lascia finire i file in corso, e gli altri non partono (`summary.cancelled` è vero);
+- un errore su un file non ferma gli altri: quel file risulta `.failed(motivo)`;
+- la ricetta si usa in una copia coi valori riportati dentro i loro limiti (`Recipe.sanitized()`).
+
+```swift
+import NamiConvertCore
+
+let converter = NamiConverter()
+var recipe = Recipe(name: "Web 2048")
+recipe.actions = [
+    ActionStep(.resize, params: ["mode": .text("longestSide"), "width": .number(2048)]),
+    ActionStep(.autoLevels)
+]
+recipe.output.format = .webp
+recipe.output.filenamePattern = "{name}_web_##"
+
+let handle = converter.convert(urls, recipe: recipe) { event in
+    if case .finished(let summary) = event { print(summary.converted, summary.failed, summary.seconds) }
+}
+```
+
+### I file che esistono già
+
+`output.conflictPolicy` decide che cosa succede quando il nome d'uscita è già di un file: `.rename` (di serie) aggiunge `_1`, `_2`...; `.skip` lascia il file com'è; `.replace` lo sostituisce; `.ask` chiede al gestore.
+
+```swift
+let summary = await converter.run(urls, recipe: recipe, conflictHandler: { question in
+    // question.existing è il file già presente, question.source l'originale in conversione,
+    // question.replacesSource dice se il file presente è quell'originale.
+    ConflictDecision(.rename, applyToAll: true)
+})
+```
+
+- Si apre una domanda per volta.
+- `applyToAll` fa valere la risposta per i file che seguono, e separatamente per i file qualunque e per gli originali: una risposta data per un file qualunque non vale per un originale.
+- Con `.ask` e senza un gestore, il file si salta.
+
+Queste regole valgono con qualunque criterio, e non si possono disattivare:
+
+- un'uscita non sostituisce mai una cartella, un collegamento, un file scritto dallo stesso lotto né l'originale di un altro file del lotto: prende un nome libero;
+- il proprio originale si sostituisce solo con `allowOverwritingOriginals` attivo, e con la regola `.replace` o con la risposta `.replace` alla domanda; senza quell'opzione l'uscita prende un altro nome e nessuna domanda riguarda l'originale;
+- un originale si riconosce dal file, non dal nome: valgono anche un nome scritto con maiuscole diverse e un collegamento che lo raggiunge;
+- due uscite che differiscono solo per le maiuscole non si sovrappongono, perché i nomi si prenotano.
+
+`mayReplaceOriginals(_:recipe:)` dice se un lotto potrebbe sostituire i suoi originali senza una domanda per ogni file: un'interfaccia chiede conferma solo in quel caso.
+
+### Quali file si convertono
+
+```swift
+isConvertibleImage(url)          // giudicato dall'estensione: il contenuto si legge alla conversione
+convertibleContentTypes()        // i tipi da offrire in un pannello di scelta
+readableTypeIdentifiers()        // i tipi che il modulo converte su questo Mac
+OutputFormat.writableFormats     // i formati che questo Mac scrive adesso
+OutputFormat.avif.isWritable
+```
+
+- Si converte quello che ImageIO legge su quel Mac: JPEG, PNG, TIFF, GIF, HEIC, AVIF, WebP, JPEG XL, i RAW delle fotocamere, PSD, BMP e gli altri.
+- Restano fuori le icone e i cursori di Windows (`.ico`, `.cur`).
+- Di un'icona `.icns` si converte la misura più grande.
+- SVG e PDF non sono originali convertibili.
+
+### Preset in JSON
+
+```swift
+try recipe.save(to: url)
+let loaded = try Recipe(contentsOf: url)
+let data = try recipe.jsonData()
+let again = try Recipe(jsonData: data)
+```
+
+- Le chiavi che mancano prendono i valori di serie: `{"actions":[{"kind":"resize"}]}` è un preset valido.
+- I colori sono `{"color": "#RRGGBBAA"}` nei parametri, e `"#RRGGBBAA"` nei criteri d'uscita.
+- Un valore fuori dal suo intervallo si riporta dentro, una scelta che non esiste torna a quella di serie, un angolo fa il giro. Gli intervalli sono in `ActionKind.paramSpecs`.
+- Un preset con una `version` più alta di `Recipe.currentVersion` dà `unsupportedPresetVersion`.
+
+## 📤 I criteri d'uscita
+
+Sono tutti in `recipe.output` (`OutputSettings`).
+
+| Campo | Valori | Di serie | Note |
+|---|---|---|---|
+| `format` | vedi 'I formati d'uscita' | `.jpeg` | `.sameAsSource` tiene il formato dell'originale se quel Mac lo scrive, altrimenti JPEG. |
+| `destination` | `.folder`, `.subfolder`, `.sourceFolder` | `.folder` | |
+| `folderPath` | un percorso, anche con `~` | `~/Desktop/NamiConvert` | Per `.folder`. La cartella si crea se manca. |
+| `subfolderName` | un nome | `NamiConvert` | Per `.subfolder`: una sottocartella accanto a ogni originale. |
+| `keepFolderStructure` | sì, no | no | Con `.folder` ricrea le sottocartelle a partire dalla cartella comune agli originali. |
+| `filenamePattern` | uno schema | `{name}` | Vedi 'I nomi dei file'. L'estensione è quella del formato. |
+| `letterCase` | `unchanged`, `allLowercase`, `allUppercase`, `nameLowercase`, `nameUppercase`, `extensionLowercase`, `extensionUppercase`, `capitalizeWords` | `unchanged` | |
+| `counterStart` | un intero in `OutputSettings.counterRange` | 1 | Il primo valore del contatore `#`. |
+| `conflictPolicy` | `.rename`, `.skip`, `.replace`, `.ask` | `.rename` | Vedi 'I file che esistono già'. |
+| `allowOverwritingOriginals` | sì, no | no | Senza, un'uscita che coincide col suo originale prende un altro nome. |
+| `metadata` | `keepEXIF`, `keepIPTC`, `keepXMP`, `removeGPS` | tutto conservato | `removeGPS` toglie solo la posizione. |
+| `colorProfile` | `.keep`, `.convertToSRGB`, `.remove` | `.keep` | `.keep` conserva lo spazio colore dell'originale (Display P3, Adobe RGB...). |
+| `autoOrient` | sì, no | sì | Vedi 'L'orientamento'. |
+| `keepFileDates` | sì, no | no | Copia le date di creazione e di modifica dell'originale. |
+| `keepAnimation` | sì, no | sì | Conserva fotogrammi e pagine dove il formato li ammette. |
+| `flattenColor` | un colore | bianco | Lo sfondo, sempre opaco, per i formati senza trasparenza. |
+
+## 🖼️ I formati d'uscita
+
+WebP e JPEG XL li scrivono libwebp e libjxl, che sono nel pacchetto; gli altri li scrive ImageIO, e `isWritable` lo chiede a ImageIO ogni volta, perché dipende dalla versione di macOS.
+
+| Formato | Estensione | Di serie | Più fotogrammi | Trasparenza | 16 bit | Scala di grigi |
+|---|---|---|---|---|---|---|
+| JPEG | `.jpg` | qualità 85, non progressivo | no | no | no | sì |
+| PNG | `.png` | non interlacciato | no | sì | sì | sì |
+| WebP | `.webp` | senza perdita; qualità 80 e metodo 4 se con perdita | sì | sì | no | no |
+| AVIF | `.avif` | qualità 95 | no | sì | no | no |
+| HEIC | `.heic` | qualità 85 | no | sì | no | no |
+| TIFF | `.tif` | LZW | sì, come pagine | sì | sì | sì |
+| JPEG XL | `.jxl` | senza perdita; qualità 80 e sforzo 7 se con perdita | sì | sì | sì | no |
+| GIF | `.gif` | ritardo di 0,1 s dove manca, ripetizione senza fine | sì | sì, a 1 bit | no | sì |
+
+- **Metadati e profilo colore** si conservano in tutti i formati tranne il GIF, che non ha dove tenerli ed è sempre in sRGB.
+- **Senza perdita**: l'AVIF non ha questa modalità, e la sua qualità più alta è 99.
+- **16 bit**: dove il formato li ammette si conservano quando l'originale ne ha più di 8; gli altri formati si scrivono a 8 bit.
+- **Scala di grigi**: un'immagine grigia si scrive in grigio solo dove la tabella dice sì; negli altri formati si scrive in RGB, senza cambiarne l'aspetto.
+- **Lato massimo**: WebP 16.383 pixel, GIF 65.500, JPEG 65.535 (`maxPixelSide`). Un'immagine più grande dà `sideTooLong`.
+- **'Come l'originale'**: l'estensione dell'originale si conserva com'è (`IMG.JPG` resta `.JPG`, `foto.jpeg` resta `.jpeg`); un `.heif` si scrive come HEIC e tiene `.heif`.
+- **Animazioni**: di un GIF, un WebP o un PNG animato si conservano fotogrammi, durate e ripetizioni, e le azioni si applicano a ogni fotogramma. I fotogrammi di misura diversa si adattano alla tela del primo: ridotti se più grandi, mai ingranditi, centrati su fondo trasparente. Le pagine di un TIFF restano immagini a sé.
+
+### L'orientamento
+
+- Con `autoOrient` attivo (di serie) i pixel si raddrizzano all'apertura, e le azioni lavorano sull'immagine come la si vede.
+- Con `autoOrient` disattivato i pixel restano come li ha scritti la fotocamera, e l'orientamento si conserva nel file in JPEG, PNG, WebP, JPEG XL, TIFF e HEIC.
+- GIF e AVIF si raddrizzano sempre, perché non conservano l'orientamento; così anche le animazioni e i TIFF di più pagine.
+- **Rotazione senza perdita**: se la catena ha solo `losslessRotate` e azioni sui metadati, e il formato resta quello dell'originale, un JPEG o un TIFF non si ricomprime: cambia solo l'orientamento scritto nel file. Negli altri formati si ruotano i pixel.
+
+## 🏷️ I nomi dei file
+
+| Segnaposto | Valore |
+|---|---|
+| `{name}`, `{ext}`, `{folder}` | nome, estensione e cartella dell'originale |
+| `{width}`, `{height}` | misure dell'originale |
+| `{outwidth}`, `{outheight}` | misure dell'uscita |
+| `{date}`, `{date:yyyy-MM-dd}` | data del lotto |
+| `{taken}`, `{taken:yyyyMMdd_HHmmss}` | data di scatto |
+| `{make}`, `{model}`, `{lens}`, `{iso}` | fotocamera, obiettivo, ISO |
+| `{title}`, `{author}`, `{copyright}`, `{keywords}` | campi IPTC |
+| `{latitude}`, `{longitude}` | posizione, in gradi decimali |
+| `#`, `##`, `###`... | contatore con gli zeri davanti, da `counterStart` |
+
+- `{{` scrive una graffa e `\#` un cancelletto; le graffe vuote si scrivono come sono.
+- I caratteri `/ \ :` diventano `-`, i caratteri di controllo si tolgono, e un nome troppo lungo per il disco si accorcia a un carattere intero.
+- Un file sostituito prende la grafia del nome chiesto: `IMG.JPG` sostituito da `IMG.jpg` si chiama `IMG.jpg`.
+- Gli stessi segnaposto valgono nei testi delle azioni `text` e `qrCode`. Il codice QR non si aggiunge se un segnaposto resta vuoto, per esempio senza posizione.
+
+## 🧰 Le azioni
+
+Le chiavi (`kind`) sono quelle dei preset JSON. Parametri, intervalli, scelte e valori di serie di ogni azione sono in `ActionKind.paramSpecs`, in `Sources/NamiConvertCore/ActionCatalog.swift`; i nomi che la finestra mostra sono in `Tools/make_strings.py`.
+
+| Categoria | Azioni |
+|---|---|
+| Geometria | `resize`, `crop`, `autoCrop`, `canvasResize`, `rotate`, `mirror`, `autoOrient`, `losslessRotate`, `addBorder`, `roundCorners`, `aspectPad`, `deskew`, `blurredFrame` |
+| Colore | `grayscale`, `reduceColors`, `bitDepth`, `replaceColor`, `colorToTransparent`, `swapChannels`, `invert`, `sepia`, `threshold`, `convertProfile`, `assignProfile`, `desaturate`, `extractChannel`, `removeAlpha`, `clearTransparent`, `monoMixer` |
+| Regolazioni | `brightnessContrast`, `gamma`, `exposure`, `hueSaturationLightness`, `vibrance`, `levels`, `curves`, `autoLevels`, `autoContrast`, `equalize`, `colorBalance`, `temperatureTint`, `shadowsHighlights`, `posterize`, `solarize`, `normalize`, `blackWhitePoints`, `autoWhiteBalance` |
+| Filtri | `gaussianBlur`, `boxBlur`, `motionBlur`, `sharpen`, `unsharpMask`, `median`, `noiseReduction`, `addNoise`, `emboss`, `edgeDetect`, `erodeDilate`, `customMatrix`, `soften`, `enhanceDetails` |
+| Sovrapposizioni | `watermark`, `text`, `mask`, `qrCode` |
+| Metadati | `removeMetadata`, `removeGPS`, `editIPTC`, `shiftDate`, `setResolution` |
+
+Un profilo colore dato da file (`convertProfile`, `assignProfile`) deve essere RGB o grigio e adatto alla scrittura; altrimenti il file dà `invalidProfile`.
+
+## ⚙️ Come lavora il motore
+
+- **In parallelo**: i file si elaborano insieme fino a `maxConcurrentFiles`, di serie il numero dei core di prestazione. Il codificatore JPEG XL usa i core che gli altri file lasciano liberi.
+- **Colore**: l'elaborazione è in Core Image a 16 bit in virgola mobile, nello spazio colore dell'originale: una foto Display P3 tiene i suoi colori attraverso le azioni. Un'immagine sRGB dà lo stesso risultato pixel per pixel.
+- **Scrittura sicura**: ogni file si scrive prima in una cartella di passaggio che il sistema crea per quel disco, e arriva al suo nome solo a scrittura riuscita. Un file vuoto conta come errore. A lotto finito le cartelle di passaggio si tolgono.
+- **Nomi**: valgono le regole di 'I file che esistono già'.
+
+### 🧠 Memoria e limiti
+
+`NamiConverter.Options` contiene i limiti, e i valori di serie si calcolano dalla memoria del Mac:
+
+| Opzione | Di serie | Che cosa limita |
+|---|---|---|
+| `maxConcurrentFiles` | i core di prestazione | I file elaborati insieme. |
+| `memoryBudget` | un quarto della memoria, al massimo 8 GB | La memoria stimata dei file in corso: un file aspetta se il totale la supererebbe, e un file più grande del limite parte da solo. |
+| `maxImagePixels` | la memoria divisa per 32, al massimo 2^30 pixel | La misura di una sola immagine, anche dopo un'azione che la ingrandisce. Oltre, il file dà `imageTooLarge`. |
+| `maxFrameBytes` | un quarto della memoria | I fotogrammi di un solo file, che restano in memoria insieme fino alla scrittura. |
+
+Un lato non supera mai 1.000.000 di pixel, e un testo da disegnare troppo grande dà `textTooLarge`.
+
+## 🪟 La finestra: `NamiConvertUI`
+
+```swift
+let controller = NamiConvertWindowController(urls: urls, recipe: recipe, converter: converter)
+controller.onClose = { /* si lascia il riferimento */ }
+controller.showWindow(nil)
+```
+
+- Chi apre la finestra tiene un riferimento al controller finché è aperta. `controller.model.recipe` è la ricetta com'è al momento, `controller.isConverting` dice se un lotto è in corso.
+- Tre schede: **Ingresso** (la lista dei file, col trascinamento e l'aggiunta di file e cartelle), **Azioni** (la catena, ordinabile, con l'editor dei parametri), **Uscita** (formato, cartella, nomi, file esistenti, metadati).
+- In basso: il menu dei preset, l'avanzamento, e `Converti` (`⌘↩`) o `Interrompi`.
+- Le cartelle si leggono fuori dal thread principale, sottocartelle comprese; i file nascosti e il contenuto dei pacchetti (un'app, una libreria di foto) restano fuori, e la lista dice quanti elementi non sono immagini convertibili.
+- Domande e pannelli sono attaccati alla finestra. Nelle domande la risposta che non perde niente è quella di serie.
+- La conferma sugli originali appare solo quando il lotto potrebbe sostituirli (`mayReplaceOriginals`).
+- Chiudere la finestra durante una conversione chiede conferma; la finestra ricorda posizione e misura.
+- Da macOS 26 lo sfondo è `NSGlassEffectView`; prima è `NSVisualEffectView`.
+- Chi vuole solo la vista: `NSHostingView(rootView: NamiConvertView(model: ConversionModel(urls: urls)))`.
+
+### I testi
+
+- I testi della finestra nascono in `Tools/make_strings.py`, in inglese e in italiano: si modifica quel file e si lancia `python3 -I Tools/make_strings.py Sources/NamiConvertUI/Resources`.
+- I testi degli errori sono in `Sources/NamiConvertCore/Resources`.
+- La lingua è quella dell'app che contiene il modulo: l'app deve dichiarare l'italiano fra le sue lingue, altrimenti la finestra resta in inglese.
+
+## 🧪 Le prove
+
+```sh
+swift test                      # tutte
+swift test --filter SafetyTests # una classe
+```
+
+- Nessun file esterno: le immagini di prova si generano al momento, in cartelle temporanee.
+- Che cosa coprono: ogni azione; ogni formato d'uscita, coi suoi limiti; animazioni e TIFF di più pagine; metadati, profilo colore e orientamento formato per formato; colori Display P3 attraverso le azioni; nomi, contatore e file esistenti; la protezione degli originali; i valori estremi di ogni parametro e i preset fuori misura; i limiti di memoria; l'annullamento; i testi nelle due lingue e la lettura delle cartelle.
+- AVIF e HEIC si saltano dove macOS non li scrive.
+- I tempi si misurano solo con la build ottimizzata (`swift test -c release -Xswiftc -enable-testing`): senza ottimizzazione libwebp e libjxl sono decine di volte più lente.
+- `make demo` apre la finestra con qualche immagine d'esempio; `make screenshot` e `make selftest` la provano da sola, e mostrano una finestra sullo schermo.
+
+## 🧭 Le scelte
+
+- **Swift 5 e SwiftUI**, come Nami; il controller AppKit avvolge la vista SwiftUI.
+- **ImageIO per tutto quello che Apple scrive**; libwebp e libjxl solo per WebP e JPEG XL, che macOS legge ma non scrive.
+- **I sorgenti delle librerie sono nel pacchetto**: nessuno scaricamento e nessun binario già compilato, con le versioni fissate.
+- **Niente si perde senza una scelta esplicita**: di serie i file esistenti si rinominano, metadati e profilo colore restano, WebP e JPEG XL sono senza perdita, gli originali non si sostituiscono.
+- **Avvisi**: nessuno nel codice Swift; tolti con `-w` solo nel codice C e C++ di terze parti, copiato com'è.
+
+## ⚠️ I limiti
+
+- **JPEG e PNG**: ImageIO non lascia scegliere il sottocampionamento del colore di un JPEG né il livello di compressione di un PNG.
+- **Mediana**: oltre 3 × 3 è una serie di passaggi 3 × 3, che approssima una mediana più grande.
+- **Gruppi di metadati**: EXIF comprende `exif`, `exifEX`, `tiff` e `aux`; IPTC comprende `photoshop`, `Iptc4xmpCore`, `Iptc4xmpExt` e `dc`; XMP è tutto il resto. Altri programmi li raggruppano in altro modo.
+- **WebP e JPEG XL**: l'EXIF si prepara con ImageIO e poi se ne correggono le misure in pixel; i campi IPTC sono nel pacchetto XMP, perché questi formati non hanno un blocco IPTC.
+- **SVG e PDF** non si convertono, e di un'icona `.icns` si converte una misura sola.
+- **Provato su un solo sistema**: macOS 27 su Apple Silicon. Su macOS da 12 a 26 non sono verificati l'elenco dei formati di ImageIO, AVIF, HEIC e l'aspetto senza Liquid Glass.
+- **La destinazione di serie è sulla Scrivania**: la prima volta macOS può chiedere il permesso di accedervi.
+
+## 📚 Librerie e licenze
+
+NamiConvert è sotto **GPL-3.0-or-later**. Le librerie che contiene, con versioni, licenze e autori, sono in [`CREDITS.md`](CREDITS.md); i testi delle licenze sono in `Vendor/CWebP/licenses` e `Vendor/CJXL/licenses`.

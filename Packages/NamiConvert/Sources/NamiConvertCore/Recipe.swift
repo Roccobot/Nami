@@ -1,0 +1,209 @@
+import Foundation
+
+// MARK: - Parameter values
+
+/// RGBA color with components 0...1 (sRGB space).
+public struct RGBAColor: Codable, Hashable, Sendable {
+    public var red: Double
+    public var green: Double
+    public var blue: Double
+    public var alpha: Double
+
+    public init(red: Double, green: Double, blue: Double, alpha: Double = 1) {
+        self.red = red; self.green = green; self.blue = blue; self.alpha = alpha
+    }
+
+    /// The same color with every component finite and inside 0...1.
+    public var clamped: RGBAColor {
+        func c(_ v: Double, _ fallback: Double) -> Double { v.isFinite ? min(max(v, 0), 1) : fallback }
+        return RGBAColor(red: c(red, 0), green: c(green, 0), blue: c(blue, 0), alpha: c(alpha, 1))
+    }
+
+    public static let white = RGBAColor(red: 1, green: 1, blue: 1)
+    public static let black = RGBAColor(red: 0, green: 0, blue: 0)
+    public static let clear = RGBAColor(red: 0, green: 0, blue: 0, alpha: 0)
+
+    /// Hexadecimal form `#RRGGBBAA`.
+    public var hex: String {
+        func c(_ v: Double) -> String { String(format: "%02X", Int((v * 255).rounded())) }
+        let k = clamped
+        return "#" + c(k.red) + c(k.green) + c(k.blue) + c(k.alpha)
+    }
+
+    public init?(hex: String) {
+        var s = hex.trimmingCharacters(in: .whitespaces)
+        if s.hasPrefix("#") { s.removeFirst() }
+        guard s.count == 6 || s.count == 8, let v = UInt64(s, radix: 16) else { return nil }
+        let full = s.count == 6 ? (v << 8) | 0xFF : v
+        red = Double((full >> 24) & 0xFF) / 255
+        green = Double((full >> 16) & 0xFF) / 255
+        blue = Double((full >> 8) & 0xFF) / 255
+        alpha = Double(full & 0xFF) / 255
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.singleValueContainer()
+        let s = try c.decode(String.self)
+        guard let v = RGBAColor(hex: s) else {
+            throw DecodingError.dataCorruptedError(in: c, debugDescription: "Invalid colour \(s)")
+        }
+        self = v
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        try c.encode(hex)
+    }
+}
+
+/// Value of a parameter of an action.
+public enum ParamValue: Hashable, Sendable {
+    case number(Double)
+    case bool(Bool)
+    case text(String)
+    case color(RGBAColor)
+
+    public var number: Double? { if case .number(let v) = self { return v }; return nil }
+    public var bool: Bool? { if case .bool(let v) = self { return v }; return nil }
+    public var text: String? { if case .text(let v) = self { return v }; return nil }
+    public var color: RGBAColor? { if case .color(let v) = self { return v }; return nil }
+}
+
+extension ParamValue: Codable {
+    private enum Keys: String, CodingKey { case color }
+
+    public init(from decoder: Decoder) throws {
+        if let keyed = try? decoder.container(keyedBy: Keys.self), keyed.contains(.color) {
+            self = .color(try keyed.decode(RGBAColor.self, forKey: .color))
+            return
+        }
+        let c = try decoder.singleValueContainer()
+        if let b = try? c.decode(Bool.self) { self = .bool(b); return }
+        if let d = try? c.decode(Double.self) { self = .number(d); return }
+        self = .text(try c.decode(String.self))
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        switch self {
+        case .number(let v): var c = encoder.singleValueContainer(); try c.encode(v)
+        case .bool(let v): var c = encoder.singleValueContainer(); try c.encode(v)
+        case .text(let v): var c = encoder.singleValueContainer(); try c.encode(v)
+        case .color(let v): var c = encoder.container(keyedBy: Keys.self); try c.encode(v, forKey: .color)
+        }
+    }
+}
+
+// MARK: - Step of the chain
+
+/// An action of the chain, with its parameters.
+public struct ActionStep: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var kind: ActionKind
+    public var isEnabled: Bool
+    /// Parameters set. The missing ones take the default value of the action.
+    public var params: [String: ParamValue]
+
+    public init(_ kind: ActionKind, params: [String: ParamValue] = [:], isEnabled: Bool = true, id: UUID = UUID()) {
+        self.id = id; self.kind = kind; self.isEnabled = isEnabled
+        self.params = kind.defaultParams.merging(params) { _, new in new }
+    }
+
+    private enum Keys: String, CodingKey { case id, kind, enabled, params }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        let kind = try c.decode(ActionKind.self, forKey: .kind)
+        self.kind = kind
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        isEnabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
+        let stored = try c.decodeIfPresent([String: ParamValue].self, forKey: .params) ?? [:]
+        params = kind.defaultParams.merging(stored) { _, new in new }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: Keys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(kind, forKey: .kind)
+        try c.encode(isEnabled, forKey: .enabled)
+        try c.encode(params, forKey: .params)
+    }
+
+    // Typed access. A value is checked against the description of its parameter (`ActionKind.paramSpecs`):
+    // a number outside its range moves to the nearest end (an angle wraps around), a choice that does not
+    // exist and a number that is not finite give way to the default value, a color is brought inside 0...1.
+    // A preset can hold anything: the actions only ever see values they can work with.
+    public func number(_ key: String) -> Double {
+        let fallback = kind.defaultParams[key]?.number ?? 0
+        guard let raw = params[key]?.number, raw.isFinite else { return fallback }
+        switch ActionKind.checks[kind]?[key] {
+        case .range(let r)?:
+            return min(max(raw, r.lowerBound), r.upperBound)
+        case .wrap(let r)?:
+            if r.contains(raw) { return raw }
+            let span = r.upperBound - r.lowerBound
+            var v = (raw - r.lowerBound).truncatingRemainder(dividingBy: span)
+            if v < 0 { v += span }
+            return r.lowerBound + v
+        default:
+            return raw
+        }
+    }
+    public func int(_ key: String) -> Int { Int(min(max(number(key).rounded(), -9e15), 9e15)) }
+    public func bool(_ key: String) -> Bool { params[key]?.bool ?? kind.defaultParams[key]?.bool ?? false }
+    public func text(_ key: String) -> String {
+        let fallback = kind.defaultParams[key]?.text ?? ""
+        guard let raw = params[key]?.text else { return fallback }
+        if case .choices(let allowed)? = ActionKind.checks[kind]?[key], !allowed.contains(raw) { return fallback }
+        return raw
+    }
+    public func color(_ key: String) -> RGBAColor { (params[key]?.color ?? kind.defaultParams[key]?.color ?? .black).clamped }
+}
+
+// MARK: - Recipe
+
+/// Recipe: ordered actions plus output settings. It is saved and loaded as a JSON preset.
+public struct Recipe: Codable, Hashable, Sendable {
+    public static let currentVersion = 1
+
+    public var version: Int
+    public var name: String
+    public var actions: [ActionStep]
+    public var output: OutputSettings
+
+    public init(name: String = "", actions: [ActionStep] = [], output: OutputSettings = OutputSettings()) {
+        self.version = Recipe.currentVersion; self.name = name; self.actions = actions; self.output = output
+    }
+
+    private enum Keys: String, CodingKey { case version, name, actions, output }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        version = try c.decodeIfPresent(Int.self, forKey: .version) ?? Recipe.currentVersion
+        guard version <= Recipe.currentVersion else { throw NamiConvertError.unsupportedPresetVersion(version) }
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        actions = try c.decodeIfPresent([ActionStep].self, forKey: .actions) ?? []
+        output = try c.decodeIfPresent(OutputSettings.self, forKey: .output) ?? OutputSettings()
+    }
+
+    /// Readable JSON, with sorted keys.
+    public func jsonData() throws -> Data {
+        let e = JSONEncoder()
+        e.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        return try e.encode(self)
+    }
+
+    public init(jsonData: Data) throws {
+        self = try JSONDecoder().decode(Recipe.self, from: jsonData)
+    }
+
+    public func save(to url: URL) throws { try jsonData().write(to: url, options: .atomic) }
+
+    /// The same recipe with every output setting inside its range. The converter works on this copy.
+    public func sanitized() -> Recipe {
+        var r = self
+        r.output = output.sanitized()
+        return r
+    }
+
+    public init(contentsOf url: URL) throws { try self.init(jsonData: Data(contentsOf: url)) }
+}

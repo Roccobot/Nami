@@ -1,0 +1,166 @@
+// Small demo app: opens the NamiConvert window with a few generated images.
+//   NamiConvertDemo [file...]              normal window
+//   NamiConvertDemo --screenshot out.png   saves a picture of the window and quits
+//   NamiConvertDemo --self-test out.json   tests input, conversion and progress, then quits
+import AppKit
+import CoreGraphics
+import ImageIO
+import NamiConvertCore
+import NamiConvertUI
+
+final class DemoController: NSObject, NSApplicationDelegate {
+    let args = Array(CommandLine.arguments.dropFirst())
+    var window: NamiConvertWindowController?
+    let workDir = FileManager.default.temporaryDirectory.appendingPathComponent("NamiConvertDemo-\(UUID().uuidString)", isDirectory: true)
+    let launched = Date()
+
+    func value(after flag: String) -> String? {
+        guard let i = args.firstIndex(of: flag), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }
+
+    var screenshotPath: String? { value(after: "--screenshot") }
+    var selfTestPath: String? { value(after: "--self-test") }
+    var automated: Bool { screenshotPath != nil || selfTestPath != nil }
+
+    func applicationDidFinishLaunching(_ note: Notification) {
+        let files = args.filter { !$0.hasPrefix("--") && $0 != screenshotPath && $0 != selfTestPath }.map { URL(fileURLWithPath: $0) }
+        let urls = files.isEmpty ? makeSamples() : files
+
+        var recipe = Recipe(name: "Demo", actions: [
+            ActionStep(.resize, params: ["mode": .text("longestSide"), "width": .number(800)]),
+            ActionStep(.autoLevels),
+            ActionStep(.text, params: ["text": .text("{name}"), "size": .number(4), "sizeUnit": .text("percentShortest")])
+        ])
+        if automated {
+            recipe.output.folderPath = workDir.appendingPathComponent("out").path
+        }
+        let wc = NamiConvertWindowController(urls: urls, recipe: recipe)
+        wc.model.selectStep(recipe.actions.first?.id)
+        wc.onClose = { if !self.automated { NSApp.terminate(nil) } }
+        window = wc
+
+        if automated {
+            // Without taking the focus away from the user.
+            wc.window?.orderFrontRegardless()
+        } else {
+            wc.showWindow(nil)
+            NSApp.activate(ignoringOtherApps: true)
+        }
+
+        if let path = selfTestPath {
+            runSelfTest(path)
+        } else if let path = screenshotPath {
+            wc.model.tab = .actions
+            // About 120 frames at 60 Hz.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                let ok = self.capture(to: path)
+                exit(ok ? 0 : 1)
+            }
+        }
+    }
+
+    // MARK: Sample images
+
+    func makeSamples() -> [URL] {
+        try? FileManager.default.createDirectory(at: workDir, withIntermediateDirectories: true)
+        let palette: [(Double, Double, Double)] = [(0.95, 0.45, 0.2), (0.2, 0.55, 0.9), (0.3, 0.75, 0.45), (0.8, 0.3, 0.6), (0.95, 0.8, 0.25), (0.4, 0.4, 0.45)]
+        return palette.enumerated().map { i, c in
+            let w = 1600 + i * 120, h = 1200
+            let cs = CGColorSpace(name: CGColorSpace.sRGB)!
+            let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: cs,
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            let colors = [CGColor(srgbRed: c.0, green: c.1, blue: c.2, alpha: 1), CGColor(srgbRed: c.2, green: c.0 * 0.6, blue: c.1, alpha: 1)] as CFArray
+            ctx.drawLinearGradient(CGGradient(colorsSpace: cs, colors: colors, locations: [0, 1])!, start: .zero,
+                                   end: CGPoint(x: w, y: h), options: [])
+            ctx.setFillColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.35))
+            ctx.fillEllipse(in: CGRect(x: w / 4, y: h / 4, width: w / 2, height: h / 2))
+            let url = workDir.appendingPathComponent(String(format: "Sample %02d.png", i + 1))
+            let d = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil)!
+            CGImageDestinationAddImage(d, ctx.makeImage()!, nil)
+            CGImageDestinationFinalize(d)
+            return url
+        }
+    }
+
+    // MARK: Screenshot
+
+    @discardableResult
+    func capture(to path: String) -> Bool {
+        guard let view = window?.window?.contentView else { return false }
+        view.layoutSubtreeIfNeeded()
+        let bounds = view.bounds
+        guard let rep = view.bitmapImageRepForCachingDisplay(in: bounds) else { return false }
+        view.cacheDisplay(in: bounds, to: rep)
+        // The glass is transparent: it is composed on a solid background, as a viewer would see it.
+        guard let final = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: rep.pixelsWide, pixelsHigh: rep.pixelsHigh,
+                                           bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                           colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return false }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: final)
+        let rect = NSRect(x: 0, y: 0, width: rep.pixelsWide, height: rep.pixelsHigh)
+        NSColor.windowBackgroundColor.setFill()
+        rect.fill()
+        rep.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+        NSGraphicsContext.restoreGraphicsState()
+        guard let png = final.representation(using: .png, properties: [:]) else { return false }
+        let url = URL(fileURLWithPath: path)
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        return (try? png.write(to: url)) != nil
+    }
+
+    // MARK: Automatic test
+
+    func runSelfTest(_ path: String) {
+        guard let model = window?.model else { exit(1) }
+        // The list fills after the files are read, off the main thread.
+        if model.isScanning && Date().timeIntervalSince(launched) < 30 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { self.runSelfTest(path) }
+            return
+        }
+        var steps: [[String: Any]] = []
+        let inputCount = model.inputs.count
+        // 1. Input and actions: the files are there, the tab changes and an action is added.
+        model.tab = .actions
+        let before = model.recipe.actions.count
+        model.recipe.actions.append(ActionStep(.addBorder, params: ["width": .number(12)]))
+        let moved = inputCount > 0 && model.recipe.actions.count == before + 1 && model.tab == .actions
+        steps.append(["step": "move", "passed": moved,
+                      "detail": "\(inputCount) files in the input list, actions tab open, actions \(before) -> \(model.recipe.actions.count)"])
+        // 2. Conversion.
+        model.tab = .output
+        let t0 = Date()
+        model.start(askingConflicts: false)
+        func poll() {
+            if model.isRunning && Date().timeIntervalSince(t0) < 60 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1, execute: poll); return
+            }
+            let s = model.summary
+            let outputs = model.inputs.compactMap(\.output).filter { FileManager.default.fileExists(atPath: $0.path) }
+            let actOK = s?.converted == inputCount && outputs.count == inputCount
+            steps.append(["step": "act", "passed": actOK,
+                          "detail": "converted \(s?.converted ?? 0) of \(inputCount) files in \(String(format: "%.2f", s?.seconds ?? 0)) s, \(s?.failed ?? -1) errors"])
+            // 3. Progress on screen.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                let text = model.progressText
+                let shot = self.workDir.appendingPathComponent("selftest.png").path
+                let drawn = self.capture(to: shot)
+                let hudOK = drawn && text.contains("\(inputCount)") && model.inputs.allSatisfy { if case .done = $0.status { return true }; return false }
+                steps.append(["step": "hud", "passed": hudOK, "detail": "status bar shows \"\(text)\"; every file marked converted; window drawn: \(drawn)"])
+                let json: [String: Any] = ["version": 1, "steps": steps]
+                let data = (try? JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys])) ?? Data()
+                let url = URL(fileURLWithPath: path)
+                try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try? data.write(to: url)
+                exit(steps.allSatisfy { ($0["passed"] as? Bool) == true } ? 0 : 1)
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: poll)
+    }
+}
+
+let app = NSApplication.shared
+let controller = DemoController()
+app.setActivationPolicy(controller.automated ? .accessory : .regular)
+app.delegate = controller
+app.run()

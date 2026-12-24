@@ -1,0 +1,16 @@
+"error.unreadableImage" = "Il file non si può leggere come immagine.";
+"error.inputNotSupported" = "I file %@ non si possono convertire.";
+"error.formatNotAvailable" = "Questo Mac non può scrivere il formato %@.";
+"error.writeFailed" = "Non è stato possibile scrivere il file convertito.";
+"error.renderFailed" = "Non è stato possibile elaborare l'immagine.";
+"error.emptyResult" = "Le azioni hanno lasciato un'immagine vuota.";
+"error.imageTooLarge" = "L'immagine è troppo grande per la memoria di questo Mac.";
+"error.sideTooLong" = "Un file %1$@ non può superare %2$@ pixel per lato.";
+"error.textTooLarge" = "Il testo è troppo grande per essere disegnato.";
+"error.missingFile" = "File non trovato: %@";
+"error.invalidProfile" = "Profilo colore non valido: %@";
+"error.invalidParameter" = "Valore non valido: %@";
+"error.outputExists" = "Esiste già un file con questo nome.";
+"error.unsupportedPresetVersion" = "Questo preset viene da una versione più recente (%@).";
+"error.destinationNotSet" = "Cartella di destinazione non impostata.";
+"error.cancelled" = "Conversione interrotta.";

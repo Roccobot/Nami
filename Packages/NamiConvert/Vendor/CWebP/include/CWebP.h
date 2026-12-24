@@ -1,0 +1,6 @@
+#include "../src/webp/types.h"
+#include "../src/webp/encode.h"
+#include "../src/webp/decode.h"
+#include "../src/webp/mux_types.h"
+#include "../src/webp/mux.h"
+#include "../src/webp/demux.h"
