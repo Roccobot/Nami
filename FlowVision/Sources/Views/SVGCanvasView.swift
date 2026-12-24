@@ -31,9 +31,13 @@ final class SVGCanvasView: NSView {
     private let pieces = (0..<4).map { _ in CALayer() }
     private let detailLayer = CALayer()
 
+    /// The file being read, before there is a document to draw.
+    private var reading: SVGRenderTask?
     /// One drawing at a time; `needsAnother` asks for a new one as soon as it ends.
     private var task: SVGRenderTask?
     private var needsAnother = false
+    /// Drawings asked again after one that gave nothing.
+    private var retries = 0
     private var settling: DispatchWorkItem?
     /// Grows at every new file, so late answers about the previous one are recognized.
     private var generation = 0
@@ -49,6 +53,8 @@ final class SVGCanvasView: NSView {
     /// With nothing to show, AppKit's drawing takes the place of a slower one after this time.
     private static let draftDelay: TimeInterval = 0.25
     private static let draftLength = 1024.0
+    /// How many seconds to wait for a file that keeps AppKit busy.
+    private static let longestWait = 60
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -81,27 +87,49 @@ final class SVGCanvasView: NSView {
         self.url = url
         self.quarterTurns = ((quarterTurns % 4) + 4) % 4
         self.isMirrored = isMirrored
-        document = SVGDocument.cached(url)
-        if isReloading, let document { SVGRenderer.forgetBase(of: document) }
-        base = document.flatMap(SVGRenderer.base(of:))
+        document = nil
+        base = nil
         detail = nil
+        detailLayer.contents = nil
         lastSize = bounds.size
-        setPieces(base.map { $0.surface } ?? placeholder)
+        setPieces(placeholder)
         arrange()
-        if document != nil {
-            settle()
+        read(url, isEmpty: placeholder == nil, isReloading: isReloading)
+    }
+
+    /// Reads the file, away from the main thread unless it is already in memory, and draws it.
+    /// `isEmpty` is true with nothing on screen in the meantime.
+    private func read(_ url: URL, isEmpty: Bool, isReloading: Bool = false) {
+        if let document = SVGDocument.cached(url) {
+            begin(document, isEmpty: isEmpty, isReloading: isReloading)
             return
         }
-        let generation = generation
+        let reading = SVGRenderTask()
+        self.reading = reading
         DispatchQueue.global(qos: .userInteractive).async { [weak self] in
+            // With an arrow key held down the file may be gone before its turn comes
+            guard !reading.isCancelled else { return }
             let document = SVGDocument.load(url)
             DispatchQueue.main.async {
-                guard let self, self.generation == generation, let document else { return }
-                self.document = document
-                self.settle()
-                if document.engine == .webKit && placeholder == nil { self.scheduleDraft(document) }
+                guard let self, self.reading === reading, let document else { return }
+                self.reading = nil
+                self.begin(document, isEmpty: isEmpty, isReloading: isReloading)
             }
         }
+    }
+
+    private func begin(_ document: SVGDocument, isEmpty: Bool, isReloading: Bool) {
+        self.document = document
+        if isReloading {
+            SVGRenderer.forgetBase(of: document)
+            SVGTextRenderer.forgetDelays(of: document)
+        } else if let ready = SVGRenderer.base(of: document) {
+            base = ready
+            setPieces(ready.surface)
+            arrange()
+        }
+        settle()
+        if base == nil && isEmpty && document.engine == .webKit { scheduleDraft(document) }
     }
 
     /// Leaves the image view to another image.
@@ -121,6 +149,8 @@ final class SVGCanvasView: NSView {
     func setMirrored(_ isMirrored: Bool) {
         self.isMirrored = isMirrored
         arrange()
+        // The other side of a zoomed drawing is on screen now
+        if base != nil && settling == nil { settle() }
     }
 
     /// The file as an image, for the code that asks the image view for one (editing, text
@@ -254,16 +284,25 @@ final class SVGCanvasView: NSView {
 
     override func viewDidUnhide() {
         super.viewDidUnhide()
-        if isActive && document != nil && task == nil { settle() }
+        guard isActive, task == nil else { return }
+        if document != nil {
+            settle()
+        } else if let url, reading == nil {
+            // Closed before the file was read
+            read(url, isEmpty: true)
+        }
     }
 
     // MARK: Drawing
 
     private func cancelWork() {
         generation += 1
+        reading?.cancel()
+        reading = nil
         task?.cancel()
         task = nil
         needsAnother = false
+        retries = 0
         settling?.cancel()
         settling = nil
     }
@@ -299,7 +338,8 @@ final class SVGCanvasView: NSView {
 
     /// Draws again, in the background, what is not sharp at the current zoom and position.
     private func settle() {
-        guard isActive, let document else { return }
+        // Nothing is drawn for a large view that is closed: opening it again comes back here
+        guard isActive, !isHiddenOrHasHiddenAncestor, let document else { return }
         let whole = wantedWhole
         guard base != nil else {
             // The first image: the whole drawing, not larger than what is quick to make
@@ -334,12 +374,30 @@ final class SVGCanvasView: NSView {
         task = SVGRenderer.render(document, region, priority: .large) { [weak self] bitmap in
             guard let self, self.generation == generation else { return }
             self.task = nil
-            if let bitmap { self.adopt(bitmap, of: document) }
+            if let bitmap {
+                self.retries = 0
+                self.adopt(bitmap, of: document)
+            }
             // Moved or zoomed in the meantime, or the first image was smaller than the view
             if self.needsAnother || bitmap != nil {
                 self.needsAnother = false
                 if self.settling == nil { self.settle() }
+            } else {
+                self.retry(document)
             }
+        }
+    }
+
+    /// A drawing gave nothing, often because an older one of the same file is still busy: looks
+    /// for what that one leaves, or asks again, once a second.
+    private func retry(_ document: SVGDocument) {
+        guard retries < (document.isBusy ? Self.longestWait : 2) else { return }
+        retries += 1
+        let generation = generation
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            guard let self, self.generation == generation, self.task == nil else { return }
+            if self.base == nil, let ready = SVGRenderer.base(of: document) { self.adopt(ready, of: document) }
+            self.settle()
         }
     }
 

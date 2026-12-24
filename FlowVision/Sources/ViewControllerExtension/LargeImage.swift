@@ -962,7 +962,8 @@ extension ViewController {
             // First show thumbnail
             if isSVG {
                 largeImageView.imageView.showSVG(url, quarterTurns: rotate, placeholder: file.getThumbFailed ? nil : file.image, isReloading: forceRefresh)
-            }else if firstShowThumb && !isImageCached {
+            // Nami: the vector file next to this one, crossed while the folder is refreshed, does not stay on screen
+            }else if (firstShowThumb || largeImageView.imageView.isShowingSVG) && !isImageCached {
                 largeImageView.imageView.image=file.image?.rotated(by: CGFloat(-90*rotate))
             }
             
@@ -1067,6 +1068,8 @@ extension ViewController {
                     if largeImage != nil{
                         
                         func doReplace() {
+                            // Nami: another file may have taken the place of one opened from the Finder
+                            if task.isCancelled {return}
                             if pos != currLargeImagePos && !isThisFromFinder {return}
                             if rotate != largeImageView.file.rotate {return}
                             if largeImageView.file.largeSize != nil && largeSize != largeImageView.file.largeSize {return}

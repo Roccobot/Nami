@@ -25,14 +25,22 @@ extension ViewController {
     @objc func svgThumbnailDidRender(_ notification: Notification) {
         guard let url = notification.object as? URL,
               let image = notification.userInfo?[SVGRenderer.imageKey] as? NSImage else { return }
+        var shown: FileModel?
         fileDB.lock()
-        defer { fileDB.unlock() }
-        guard let file = fileDB.db[SortKeyDir(fileDB.curFolder)]?.files.first(where: { $0.1.path == url.absoluteString })?.1,
-              file.image is SVGDraftImage || (file.getThumbFailed && !(image is SVGDraftImage)) else { return }
-        file.image = image
-        file.getThumbFailed = false
-        if let item = collectionView.item(at: IndexPath(item: file.id, section: 0)) as? CustomCollectionViewItem {
-            item.configureWithImage(file, playAnimation: true)
+        let current = fileDB.curFolder
+        // The list of a folder left in the meantime is kept, and shown again as it is
+        for folder in Set([current, url.deletingLastPathComponent().absoluteString]) {
+            guard let file = fileDB.db[SortKeyDir(folder)]?.files.first(where: { $0.1.path == url.absoluteString })?.1,
+                  file.getThumbFailed || SVGRenderer.isBetter(image, than: file.image) else { continue }
+            file.image = image
+            file.getThumbFailed = false
+            if folder == current { shown = file }
         }
+        fileDB.unlock()
+        // The grid may ask for its list from here, and the lock is not reentrant
+        guard let shown, let item = collectionView.item(at: IndexPath(item: shown.id, section: 0)) as? CustomCollectionViewItem else { return }
+        fileDB.lock()
+        item.configureWithImage(shown, playAnimation: true)
+        fileDB.unlock()
     }
 }

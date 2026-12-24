@@ -40,6 +40,9 @@ enum SVGTextRenderer {
         }
         DispatchQueue.main.async { SVGWebPool.shared.submit(job, lane: lane) }
     }
+
+    /// Gives another chance to a file that ran out of time. Main thread only.
+    static func forgetDelays(of document: SVGDocument) { SVGWebPool.shared.forgetDelays(of: document) }
 }
 
 private final class SVGWebJob {
@@ -68,19 +71,25 @@ private final class SVGWebPool {
         if lane == .background { large.warmUp() }
         (lane == .large ? large : background).submit(job)
     }
+
+    func forgetDelays(of document: SVGDocument) {
+        for lane in [large, background] { lane.forgetDelays(of: document) }
+    }
 }
 
 private final class SVGWebLane {
     private let workers: [SVGWebWorker]
     private var queue: [SVGWebJob] = []
-    /// Files that ran out of time here: AppKit draws them, and nobody waits for them again.
-    private var tooHeavy: Set<String> = []
+    /// Files that ran out of time here, and when: AppKit draws them, and nobody waits for them
+    /// again for a while. Not for good, because the Mac may just have been busy.
+    private var delays: [String: Date] = [:]
+    private static let delayMemory: TimeInterval = 300
 
     init(workers count: Int, timeout: TimeInterval) {
         workers = (0..<count).map { _ in SVGWebWorker(timeout: timeout) }
         for worker in workers {
             worker.onIdle = { [weak self] in self?.pump() }
-            worker.onTimeout = { [weak self] job in self?.tooHeavy.insert(job.document.key) }
+            worker.onTimeout = { [weak self] job in self?.delays[job.document.key] = Date() }
         }
     }
 
@@ -93,9 +102,15 @@ private final class SVGWebLane {
 
     func warmUp() { workers.first?.warmUp() }
 
+    func forgetDelays(of document: SVGDocument) { delays[document.key] = nil }
+
+    private func isTooHeavy(_ document: SVGDocument) -> Bool {
+        delays[document.key].map { -$0.timeIntervalSinceNow < Self.delayMemory } ?? false
+    }
+
     private func pump() {
         while let job = queue.first {
-            if job.task.isCancelled || tooHeavy.contains(job.document.key) {
+            if job.task.isCancelled || isTooHeavy(job.document) {
                 queue.removeFirst()
                 job.completion(nil)
                 continue
@@ -124,7 +139,11 @@ private final class SVGWebWorker: NSObject, WKNavigationDelegate {
     private let timeout: TimeInterval
     private let source = SVGWebSource()
     private var view: WKWebView?
+    /// The scale of the main screen when the view was made: with another one it would draw fewer
+    /// pixels than the page is laid out for.
+    private var viewScale: CGFloat = 0
     private var job: SVGWebJob?
+    private var geometry: SVGPageGeometry?
     private var startDate = Date()
     private var navigation: WKNavigation?
     private var loadedKey: String?
@@ -150,9 +169,11 @@ private final class SVGWebWorker: NSObject, WKNavigationDelegate {
             self.discardView()
             self.finish(nil)
         }
+        let geometry = SVGPageGeometry(job.region)
+        self.geometry = geometry
+        if geometry.scale != viewScale { discardView() }
         let view = self.view ?? makeView()
         self.view = view
-        let geometry = SVGPageGeometry(job.region)
         view.frame = NSRect(origin: .zero, size: geometry.viewSize)
         if hasLoaded(job.document) {
             view.evaluateJavaScript("document.getElementById('i').style.cssText='\(geometry.css)'") { [weak self] _, _ in
@@ -196,6 +217,7 @@ private final class SVGWebWorker: NSObject, WKNavigationDelegate {
         configuration.suppressesIncrementalRendering = true
         configuration.setURLSchemeHandler(source, forURLScheme: SVGWebSource.scheme)
         let view = WKWebView(frame: .zero, configuration: configuration)
+        viewScale = SVGPageGeometry.mainScale
         view.setValue(false, forKey: "drawsBackground")
         view.navigationDelegate = self
         return view
@@ -255,9 +277,9 @@ private final class SVGWebWorker: NSObject, WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        guard webView === view, let job, navigation === self.navigation else { return }
+        guard webView === view, let job, let geometry, navigation === self.navigation else { return }
         loadedKey = job.document.key
-        checkAndSnapshot(job, SVGPageGeometry(job.region))
+        checkAndSnapshot(job, geometry)
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
@@ -280,12 +302,15 @@ private final class SVGWebWorker: NSObject, WKNavigationDelegate {
 /// Where the image goes in the page to show `region`, in CSS pixels. A view outside any window
 /// is drawn at the scale of the main screen.
 private struct SVGPageGeometry {
+    static var mainScale: CGFloat { NSScreen.main?.backingScaleFactor ?? 1 }
+
+    let scale: CGFloat
     let regionSize: CGSize
     let viewSize: CGSize
     let css: String
 
     init(_ region: SVGRegion) {
-        let scale = NSScreen.main?.backingScaleFactor ?? 1
+        scale = Self.mainScale
         regionSize = CGSize(width: CGFloat(region.width) / scale, height: CGFloat(region.height) / scale)
         viewSize = CGSize(width: regionSize.width.rounded(.up), height: regionSize.height.rounded(.up))
         css = "left:\(-CGFloat(region.x) / scale)px;top:\(-CGFloat(region.y) / scale)px;"

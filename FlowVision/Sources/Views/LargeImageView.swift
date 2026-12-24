@@ -1558,6 +1558,14 @@ class LargeImageView: NSView {
         return result
     }
     
+    /// Nami: how many times its actual size an image can grow. A vector file is as sharp at any
+    /// size, and an icon that fills the window can still be enlarged as much as a photo.
+    var maxZoomRatio: CGFloat {
+        guard let url = URL(string: file.path), SVGDocument.handles(url),
+              let actual = getCurrentImageOriginalSizeInScreenScale(), actual.width > 0, actual.height > 0 else { return 10 }
+        return 10 * max(1, min(bounds.width / actual.width, bounds.height / actual.height))
+    }
+
     func customZoomSize() -> NSSize {
         // 返回您希望的缩放大小
         // Return desired zoom size
@@ -2093,7 +2101,7 @@ class LargeImageView: NSView {
 //            return true
 //        }
         
-        if enlarge && width>originalSize.width * 10 {
+        if enlarge && width>originalSize.width * maxZoomRatio {
             return true
         }
         if !enlarge && width<originalSize.width/2 && (max(width,height) < 200)  {
@@ -2265,7 +2273,25 @@ class LargeImageView: NSView {
     
     @objc func actQRCode() {
         if file.type == .video {return}
-        if let image=file.image,
+        // Nami: a vector file is drawn for this, at a size where a code can be read
+        if let url = URL(string: file.path), SVGDocument.handles(url) {
+            readVectorFile(url) { $0.showQRCodes(in: $1) }
+            return
+        }
+        showQRCodes(in: file.image)
+    }
+
+    /// Hands over a vector file as a bitmap large enough to be read, unless another one is on screen by then.
+    private func readVectorFile(_ url: URL, then use: @escaping (LargeImageView, NSImage?) -> Void) {
+        let file = file, rotate = file.rotate
+        SVGRenderer.readableImage(of: url) { [weak self] image in
+            guard let self, self.file === file, file.rotate == rotate else { return }
+            use(self, image?.rotated(by: CGFloat(-90 * rotate)))
+        }
+    }
+
+    private func showQRCodes(in image: NSImage?) {
+        if let image,
            let qrCodes = recognizeQRCode(from: image) {
             let text=qrCodes.joined(separator: "\n")
             showInformationCopy(title: NSLocalizedString("qrcode-recog-result", comment: "二维码识别结果"), message: text)
@@ -2277,9 +2303,21 @@ class LargeImageView: NSView {
     @objc func actOCR() {
         if file.type == .video {return}
         guard let url=URL(string:file.path),
-              let size=imageView.image?.size,
-              let image=LargeImageProcessor.getImageCache(url: url, size: size, rotate: file.rotate, ver: file.ver, useOriginalImage: true, isHDR: false, isRawUseEmbeddedThumb: false)
+              let size=imageView.image?.size
         else {return}
+        // Nami: the drawing on screen may be small, and the text has to be the one WebKit draws
+        if SVGDocument.handles(url) {
+            readVectorFile(url) { view, image in
+                if let image { view.recognizeText(in: image, size: size) }
+            }
+            return
+        }
+        guard let image=LargeImageProcessor.getImageCache(url: url, size: size, rotate: file.rotate, ver: file.ver, useOriginalImage: true, isHDR: false, isRawUseEmbeddedThumb: false)
+        else {return}
+        recognizeText(in: image, size: size)
+    }
+
+    private func recognizeText(in image: NSImage, size: NSSize) {
         image.size = size
         
         if #available(macOS 13.0, *) {
@@ -2447,6 +2485,8 @@ class LargeImageView: NSView {
         longPressZoomTimer = nil
         wheelZoomRegenTimer?.invalidate()
         wheelZoomRegenTimer = nil
+        // Nami: a vector file still being drawn would keep the other windows waiting
+        imageView.dropSVG()
     }
     
     // MARK: - 图片编辑模式

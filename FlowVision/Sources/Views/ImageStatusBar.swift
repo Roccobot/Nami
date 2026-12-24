@@ -20,9 +20,8 @@ final class ImageStatusBar: NSVisualEffectView {
 
     static let height: CGFloat = 26
 
-    /// The limits of `LargeImageView.isExceedZoomLimit`: up to 10 times the actual size, and
-    /// down to half of it or to a longer side of 200 points, whichever is smaller.
-    private static let maxZoomRatio: CGFloat = 10
+    /// The lower limit of `LargeImageView.isExceedZoomLimit`: half of the actual size or a longer
+    /// side of 200 points, whichever is smaller. The upper one is `LargeImageView.maxZoomRatio`.
     private static let minZoomLongSide: CGFloat = 200
 
     private static let font = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular)
@@ -74,7 +73,15 @@ final class ImageStatusBar: NSVisualEffectView {
     private var detailsRequestedKey = ""
     private var coordinatesReservedWidth: CGFloat = 0
 
-    private lazy var zoomLabelWidth: CGFloat = Self.textWidth("1000%")
+    /// The digits of the highest percentage the image can reach: the label always has room for it.
+    private var zoomDigits = 4 {
+        didSet {
+            guard zoomDigits != oldValue else { return }
+            zoomLabelWidth = Self.textWidth(String(repeating: "0", count: zoomDigits) + "%")
+            layoutFields()
+        }
+    }
+    private lazy var zoomLabelWidth: CGFloat = Self.textWidth("0000%")
 
     private lazy var decimalFormatter: NumberFormatter = {
         let formatter = NumberFormatter()
@@ -365,7 +372,7 @@ final class ImageStatusBar: NSVisualEffectView {
 
     private func zoomRange(actualSize: NSSize) -> (min: CGFloat, max: CGFloat) {
         let longSide = max(actualSize.width, actualSize.height)
-        return (min(0.5, Self.minZoomLongSide / longSide), Self.maxZoomRatio)
+        return (min(0.5, Self.minZoomLongSide / longSide), largeImageView?.maxZoomRatio ?? 10)
     }
 
     private func refreshZoom(updateSlider: Bool = true) {
@@ -384,6 +391,7 @@ final class ImageStatusBar: NSVisualEffectView {
         guard updateSlider else { return }
         // Logarithmic scale: the same knob travel doubles or halves the zoom anywhere
         let range = zoomRange(actualSize: actualSize)
+        zoomDigits = max(4, String(Int((range.max * 100).rounded())).count)
         zoomSlider.minValue = Double(log2(range.min))
         zoomSlider.maxValue = Double(log2(range.max))
         zoomSlider.doubleValue = Double(log2(min(max(ratio, range.min), range.max)))

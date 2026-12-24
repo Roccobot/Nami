@@ -221,12 +221,17 @@ class CustomLargeImageView: IntegerImageView {
         onContentChange?()
     }
 
+    var isShowingSVG: Bool { svgCanvas?.isActive == true }
+
+    /// Stops drawing a vector file and lets go of it: its window is closing.
+    func dropSVG() { svgCanvas?.clear() }
+
     override var frame: NSRect {
         didSet { svgCanvas?.imageViewDidMove() }
     }
     
     override var image: NSImage? {
-        get { return svgCanvas?.isActive == true ? svgCanvas?.image : super.image }
+        get { return isShowingSVG ? svgCanvas?.image : super.image }
         set {
             svgCanvas?.clear()
             if isMirroredH, let img = newValue {

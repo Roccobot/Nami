@@ -130,7 +130,18 @@ for (name, head) in [
     let data = Data((head + "<path d=\"M0 0h5v5z\"/></svg>").utf8)
     check(SVGDocument.headerSize(data) == NSImage(data: data)!.size, "Size from the root tag: \(name)")
 }
-check(SVGDocument.headerSize(Data(#"<svg width="10mm" height="10mm"/>"#.utf8)) == nil, "Other units are left to AppKit")
+for width in ["10mm", "2.5cm", "1in", "10pt", "10pc", "10em", "1.5ex", "10rem", "40Q", "10vw", "10 MM", "+7", ".5in", "1e2", "1.2E1mm", "-5", "-5mm", "0", "50%", "33.3 %", "150%", "0%", "-50%"] {
+    let data = Data("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"\(width)\" height=\"30\" viewBox=\"0 0 80 60\"><path d=\"M0 0h5v5z\"/></svg>".utf8)
+    let (read, native) = (SVGDocument.headerSize(data), NSImage(data: data)!.size)
+    check(read != nil && abs(read!.width - native.width) < 0.01 && abs(read!.height - native.height) < 0.01, "Width of \(width) as NSImage: \(String(describing: read)) instead of \(native)")
+}
+check(SVGDocument.headerSize(Data(#"<svg width="wide" height="10"/>"#.utf8)) == nil, "A width that is no length is left to AppKit")
+for side in ["1e-20", "1e30", "0", "nan", "1e400"] {
+    let url = file("Lato \(side)", "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"\(side)\" height=\"\(side)\"><path d=\"M0 0h40v30z\"/></svg>")
+    let size = SVGDocument.size(of: url)
+    check(size.map { (0.001...10_000_000).contains($0.width) && (0.001...10_000_000).contains($0.height) } ?? true, "A side of \(side) gives a size that can be drawn, or none: \(String(describing: size))")
+    _ = SVGRenderer.thumbnail(of: url, size: nil)
+}
 for value in [Double.nan, .infinity, -.infinity, -5, 0, 0.2, 1e300] {
     let region = SVGRegion(wholeWidth: value, height: value)
     check((1...Int(SVGRegion.longestSide)).contains(region.width) && region.pixels > 0, "A side of \(value) pixels stays in range")
@@ -296,6 +307,9 @@ pdf.closePDF()
 check(SVGDocument.load(illustrator)?.engine == .appKit && SVGDocument.size(of: illustrator) == page.size, "Read an Illustrator file")
 let thumbnail = SVGRenderer.thumbnail(of: colored, size: nil)!
 check(thumbnail.size == NSSize(width: 400, height: 300) && thumbnail.representations[0] is NSBitmapImageRep, "A thumbnail is a bitmap with the size of the file")
+let small = SVGRenderer.thumbnail(of: colored, size: NSSize(width: 100, height: 75))!, wide = SVGRenderer.thumbnail(of: colored, size: NSSize(width: 500, height: 375))!
+check(SVGRenderer.isLargeEnough(small, for: NSSize(width: 100, height: 75)) && !SVGRenderer.isLargeEnough(small, for: NSSize(width: 500, height: 375)) && SVGRenderer.isLargeEnough(wide, for: NSSize(width: 500, height: 375)), "A thumbnail is made again for larger cells")
+check(SVGRenderer.isBetter(wide, than: small) && !SVGRenderer.isBetter(small, than: wide) && SVGRenderer.isBetter(small, than: nil), "The larger thumbnail stays")
 for url in [colored, coloredText, illustrator] {
     let name = url.lastPathComponent
     for (turns, isMirrored, expected) in [(0, false, "rgby"), (1, false, "yrgb"), (2, false, "byrg"), (3, false, "gbyr"),
@@ -333,6 +347,41 @@ for url in [colored, coloredText, illustrator] {
     let edge = (0..<400).filter { let c = near.bytes[((60 * 400 + $0) * 4)..<((60 * 400 + $0) * 4 + 4)].map { Int($0) }; return min(c[0], c[1]) > 20 }.count
     check(edge <= 2, "Edges are sharp after the zoom: \(edge) mixed pixels, \(name)")
 }
+// Turned over while zoomed, the part on screen is another one and is drawn again
+holder.frame = NSRect(x: 0, y: 0, width: 400, height: 300)
+canvas.show(plain, quarterTurns: 0, isMirrored: false, placeholder: nil, isReloading: false)
+wait(10) { canvasLayers[0].contents is IOSurface }
+holder.frame = NSRect(x: 0, y: 0, width: 12_000, height: 9_000)
+canvas.imageViewDidMove()
+wait(10) { canvasLayers[4].contents is IOSurface && !canvasLayers[4].isHidden }
+let first = canvasLayers[4].contents as! IOSurface
+canvas.setMirrored(true)
+wait(10) { (canvasLayers[4].contents as! IOSurface) !== first }
+check((canvasLayers[4].contents as! IOSurface) !== first, "A zoomed drawing is drawn again when it is mirrored")
+// Nothing is drawn for a view that is closed, and opening it again draws the file
+holder.frame = NSRect(x: 0, y: 0, width: 400, height: 300)
+holder.isHidden = true
+let unseen = file("Mai visto", "\(head43)\(quarters)</svg>")
+canvas.show(unseen, quarterTurns: 0, isMirrored: false, placeholder: nil, isReloading: false)
+wait(0.6) { false }
+check(canvasLayers[0].contents == nil && SVGRenderer.base(of: SVGDocument.load(unseen)!) == nil, "Nothing is drawn for a hidden view")
+holder.isHidden = false
+wait(5) { canvasLayers[0].contents is IOSurface }
+check(corners(composite(holder.layer!, holder.frame.size)), is: "rgby", "The drawing comes when the view is shown")
+// A drawing refused because an older one of the same file never ends is asked again
+let blocked = file("Occupato", "\(head43)\(quarters)</svg>")
+let blockedDocument = SVGDocument.load(blocked)!
+SVGDocument.longestDrawing = 0.1
+let ticket = blockedDocument.beginDrawing()!
+usleep(150_000)
+check(blockedDocument.isBusy && blockedDocument.beginDrawing() == nil, "A file that keeps AppKit busy is left alone")
+canvas.show(blocked, quarterTurns: 0, isMirrored: false, placeholder: nil, isReloading: false)
+wait(1.5) { false }
+check(!(canvasLayers[0].contents is IOSurface), "Nothing to show in the meantime")
+blockedDocument.endDrawing(ticket)
+SVGDocument.longestDrawing = 10
+wait(3) { canvasLayers[0].contents is IOSurface }
+check(corners(composite(holder.layer!, holder.frame.size)), is: "rgby", "The drawing comes as soon as the file is free")
 canvas.clear()
 check(canvas.isHidden && canvas.image == nil && canvasLayers.allSatisfy { $0.contents == nil }, "The canvas lets everything go")
 
@@ -350,16 +399,28 @@ let heavy = [file("Pesante 1", endless + "</svg>"), file("Pesante 2", endless + 
 let sprites = file("Copie", "\(head43)<defs><g id=\"a\"><rect width=\"9\" height=\"9\"/></g></defs>" + (0..<500).map { "<use href=\"#a\" x=\"\($0 % 40 * 10)\" y=\"\($0 / 40 * 10)\"/>" }.joined() + "</svg>")
 check(heavy.allSatisfy { SVGDocument.load($0)!.isTooLargeForAppKit }, "Copies that multiply are recognized")
 check(!SVGDocument.load(sprites)!.isTooLargeForAppKit && SVGDocument.load(sprites)!.engine == .appKit, "Ordinary copies stay with AppKit")
+// Copies of copies one inside the other, read on a thread with a small stack
+let chain = file("Catena", "\(head43)<g id=\"n0\"><path d=\"M0 0h9v9z\"/></g>" + (1...50_000).map { "<g id=\"n\($0)\"><use href=\"#n\($0 - 1)\"/></g>" }.joined() + "</svg>")
+var chainIsRead = false
+DispatchQueue.global(qos: .utility).async {
+    let document = SVGDocument.load(chain)
+    DispatchQueue.main.async { chainIsRead = document?.isTooLargeForAppKit == true }
+}
+wait(10) { chainIsRead }
+check(chainIsRead, "A long chain of copies goes to WebKit")
+check(SVGDocument.load(plain)!.maxCopies, is: 8, "A light file may be parsed by several threads")
+let many = file("Tanti elementi", head43 + String(repeating: "<path d=\"M0 0h1v1z\"/>", count: 300_000) + "</svg>")
+check(SVGDocument.load(many)!.maxCopies, is: 1, "A file with many elements is parsed once")
 let before = footprint()
 var answers: [String: (image: NSImage?, seconds: Double)] = [:]
 var late: [String: NSImage] = [:]
 let observer = NotificationCenter.default.addObserver(forName: SVGRenderer.thumbnailDidRender, object: nil, queue: nil) { note in
     late[(note.object as! URL).lastPathComponent] = note.userInfo![SVGRenderer.imageKey] as? NSImage
 }
-func askThumbnail(_ url: URL) {
+func askThumbnail(_ url: URL, listedAs alias: URL? = nil) {
     let start = CACurrentMediaTime()
     DispatchQueue.global(qos: .userInitiated).async {
-        let image = SVGRenderer.thumbnail(of: url, size: nil)
+        let image = SVGRenderer.thumbnail(of: url, size: nil, listedAs: alias)
         DispatchQueue.main.async { answers[url.lastPathComponent] = (image, CACurrentMediaTime() - start) }
     }
 }
@@ -368,19 +429,34 @@ wait(0.5) { false }
 // Both background web views are taken: a file for AppKit does not notice, a file for WebKit gets
 // a draft and is drawn as soon as one is free, and the large view has a web view of its own.
 let other = file("Altro testo", "\(head43)<text x=\"40\" y=\"200\" font-size=\"60\">Altro</text></svg>")
+let linked = file("Collegato", "\(head43)<text x=\"40\" y=\"200\" font-size=\"60\">Alias</text></svg>")
+let alias = folder.appendingPathComponent("Alias di Collegato")
 askThumbnail(sprites)
 askThumbnail(other)
+askThumbnail(linked, listedAs: alias)
 let start = CACurrentMediaTime()
 check(drawn(written, SVGRegion(wholeWidth: 1000, height: 750)) != nil && CACurrentMediaTime() - start < 1.5, "The large view does not wait for heavy thumbnails")
-wait(8) { answers.count == 4 }
-check(answers.count == 4, "No thumbnail blocks the grid")
+wait(8) { answers.count == 5 }
+check(answers.count == 5, "No thumbnail blocks the grid")
 check(answers[sprites.lastPathComponent]!.seconds < 1 && answers[sprites.lastPathComponent]!.image != nil, "A light file does not wait for the heavy ones")
 check(answers[other.lastPathComponent]!.image is SVGDraftImage, "A file for WebKit gets a draft in the meantime")
 check(heavy.allSatisfy { answers[$0.lastPathComponent]!.image == nil && answers[$0.lastPathComponent]!.seconds < 4 }, "A file that cannot be drawn gives up")
 wait(15) { late[other.lastPathComponent] != nil }
 check(late[other.lastPathComponent] != nil && !(late[other.lastPathComponent] is SVGDraftImage), "The draft is replaced by WebKit's drawing")
+wait(5) { late[alias.lastPathComponent] != nil }
+check(late[alias.lastPathComponent] != nil && late[linked.lastPathComponent] == nil, "A late thumbnail has the name of the alias")
+check(SVGRenderer.isBetter(late[other.lastPathComponent]!, than: answers[other.lastPathComponent]!.image), "WebKit's drawing takes the place of the draft")
+check(!SVGRenderer.isBetter(answers[other.lastPathComponent]!.image!, than: late[other.lastPathComponent]!), "A draft does not take the place of WebKit's drawing")
 check(footprint() - before < 400, "Heavy files take no memory in the app: \(footprint() - before) MB")
 NotificationCenter.default.removeObserver(observer)
+
+// With an arrow key held down only the last files asked for are drawn in advance
+let passed = (0..<60).map { file("Vicino \($0)", "\(head43)\(shapes24)<circle r=\"\($0)\"/></svg>") }
+for url in passed { SVGRenderer.preload(url, within: CGSize(width: 1600, height: 1200)) }
+func isPreloaded(_ url: URL) -> Bool { SVGDocument.cached(url).map { SVGRenderer.base(of: $0) != nil } ?? false }
+wait(10) { passed.suffix(8).allSatisfy(isPreloaded) }
+check(passed.suffix(8).allSatisfy(isPreloaded), "The last neighbors are drawn in advance")
+check(passed.dropLast(8).filter(isPreloaded).count < 20, "The files already passed are not: \(passed.dropLast(8).filter(isPreloaded).count)")
 
 // A file saved again is read again
 let changing = file("Che cambia", "\(head43)<rect width=\"400\" height=\"300\" fill=\"#f00\"/></svg>")

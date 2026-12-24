@@ -25,6 +25,9 @@ final class SVGDocument {
     /// True for a file whose `<use>` copies multiply beyond what AppKit can hold: it would take
     /// gigabytes of memory, with no way to stop it. WebKit draws it in a process that can be ended.
     let isTooLargeForAppKit: Bool
+    /// How many copies of the parsed drawing may be kept, one for each thread that draws a part of
+    /// it: fewer as the file grows, down to one.
+    let maxCopies: Int
 
     private let lock = NSLock()
     private var idleReps: [NSImageRep] = []
@@ -32,13 +35,19 @@ final class SVGDocument {
     private var drawings: [Int: Date] = [:]
     private var drawingSerial = 0
 
-    private init(url: URL, key: String, data: Data, size: NSSize, engine: Engine, firstRep: NSImageRep?, isTooLarge: Bool = false) {
+    /// What the cache counts for the file: its bytes, and the copies of the drawing it may keep.
+    private let cost: Int
+
+    /// `weight` is the memory that a parsed copy takes, in bytes.
+    private init(url: URL, key: String, data: Data, size: NSSize, engine: Engine, firstRep: NSImageRep?, weight: Int, isTooLarge: Bool = false) {
         self.url = url
         self.key = key
         self.data = data
         self.size = size
         self.engine = engine
         isTooLargeForAppKit = isTooLarge
+        maxCopies = max(1, min(data.count > 1_000_000 ? 4 : 8, Self.memoryOfCopies / max(weight, 1)))
+        cost = data.count + (isTooLarge ? 0 : weight * maxCopies)
         hasFilters = data.range(of: Data("<filter".utf8)) != nil || data.range(of: Data(":filter".utf8)) != nil
         if let firstRep { idleReps = [firstRep] }
     }
@@ -46,9 +55,12 @@ final class SVGDocument {
     private static let cache: NSCache<NSString, SVGDocument> = {
         let cache = NSCache<NSString, SVGDocument>()
         cache.countLimit = 64
-        cache.totalCostLimit = 128 * 1024 * 1024
+        cache.totalCostLimit = 512 * 1024 * 1024
         return cache
     }()
+
+    /// The memory that the parsed copies of one file may take together, unless one takes more.
+    private static let memoryOfCopies = 200 * 1024 * 1024
 
     static func handles(_ url: URL) -> Bool {
         ["svg", "ai"].contains(url.pathExtension.lowercased())
@@ -61,6 +73,9 @@ final class SVGDocument {
         return "\(url.path)|\(values?.contentModificationDate?.timeIntervalSince1970 ?? 0)|\(values?.fileSize ?? 0)"
     }
 
+    /// False once the file has been saved again after this reading.
+    var isCurrent: Bool { Self.key(for: url) == key }
+
     /// The document if it was already read, without touching the bytes: safe on the main thread.
     static func cached(_ url: URL) -> SVGDocument? {
         cache.object(forKey: key(for: url) as NSString)
@@ -71,7 +86,7 @@ final class SVGDocument {
         let key = key(for: url)
         if let document = cache.object(forKey: key as NSString) { return document }
         guard let document = read(url, key: key) else { return nil }
-        cache.setObject(document, forKey: key as NSString, cost: max(document.data.count, 1024))
+        cache.setObject(document, forKey: key as NSString, cost: max(document.cost, 1024))
         return document
     }
 
@@ -79,31 +94,38 @@ final class SVGDocument {
         if url.pathExtension.lowercased() != "svg" {
             guard let image = NSImage(contentsOf: url), let rep = image.representations.first,
                   isDrawable(image.size) else { return nil }
-            return SVGDocument(url: url, key: key, data: Data(), size: image.size, engine: .appKit, firstRep: rep)
+            // Every copy keeps the whole file
+            let bytes = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+            return SVGDocument(url: url, key: key, data: Data(), size: image.size, engine: .appKit, firstRep: rep, weight: bytes)
         }
         guard let bytes = try? Data(contentsOf: url) else { return nil }
         let data = svgDataForNativeRendering(bytes)
-        let declared = headerSize(data)
-        if SVGUseCounter.elements(in: data, upTo: maxElements) >= maxElements {
-            guard let size = declared, isDrawable(size) else { return nil }
-            return SVGDocument(url: url, key: key, data: data, size: size, engine: .webKit, firstRep: nil, isTooLarge: true)
+        let declared = headerSize(data).flatMap { isDrawable($0) ? $0 : nil }
+        let elements = SVGElementCounter.elements(in: data, upTo: maxElements)
+        func document(_ size: NSSize, _ engine: Engine, _ rep: NSImageRep?) -> SVGDocument {
+            SVGDocument(url: url, key: key, data: data, size: size, engine: engine, firstRep: rep,
+                        weight: elements * elementWeight, isTooLarge: elements >= maxElements)
         }
+        if elements >= maxElements { return declared.map { document($0, .webKit, nil) } }
         if SVGTextRenderer.needsWebKit(data), let size = declared ?? NSImage(data: data)?.size, isDrawable(size) {
-            return SVGDocument(url: url, key: key, data: data, size: size, engine: .webKit, firstRep: nil)
+            return document(size, .webKit, nil)
         }
         if let image = NSImage(data: data), let rep = image.representations.first, isDrawable(image.size) {
-            return SVGDocument(url: url, key: key, data: data, size: image.size, engine: .appKit, firstRep: rep)
+            return document(image.size, .appKit, rep)
         }
         // AppKit refuses some valid files, such as one with an embedded photo over 10 MB.
-        guard let size = declared, isDrawable(size) else { return nil }
-        return SVGDocument(url: url, key: key, data: data, size: size, engine: .webKit, firstRep: nil)
+        return declared.map { document($0, .webKit, nil) }
     }
 
     /// AppKit needs about a kilobyte for each element, copies included.
+    private static let elementWeight = 1024
     private static let maxElements = 1_000_000
 
+    /// Sizes out of this range are mistakes, and the percentages and the products made of them
+    /// would not fit in an Int.
     private static func isDrawable(_ size: NSSize) -> Bool {
-        size.width.isFinite && size.height.isFinite && size.width > 0 && size.height > 0
+        let range = 0.001...10_000_000
+        return range.contains(size.width) && range.contains(size.height)
     }
 
     /// Runs `body` with a representation no other thread is using, parsing a new one if needed.
@@ -115,7 +137,7 @@ final class SVGDocument {
         guard let rep = idle ?? makeRepresentation() else { return nil }
         defer {
             lock.lock()
-            if idleReps.count < (data.count > 1_000_000 ? 4 : 8) { idleReps.append(rep) }
+            if idleReps.count < maxCopies { idleReps.append(rep) }
             lock.unlock()
         }
         return body(rep)
@@ -127,14 +149,14 @@ final class SVGDocument {
 
     /// AppKit cannot be interrupted, and some files keep it busy for minutes: while a drawing has
     /// been running this long, no other one of the same file starts.
-    private static let longestDrawing: TimeInterval = 10
+    static var longestDrawing: TimeInterval = 10
 
     /// Announces a drawing; nil if the file has to be left alone.
     func beginDrawing() -> Int? {
         guard !isTooLargeForAppKit else { return nil }
         lock.lock()
         defer { lock.unlock() }
-        if let oldest = drawings.values.min(), -oldest.timeIntervalSinceNow > Self.longestDrawing { return nil }
+        guard !isHeld else { return nil }
         drawingSerial += 1
         drawings[drawingSerial] = Date()
         return drawingSerial
@@ -144,10 +166,20 @@ final class SVGDocument {
         lock.lock(); drawings[ticket] = nil; lock.unlock()
     }
 
+    /// True while a drawing that takes too long keeps the others from starting.
+    var isBusy: Bool {
+        lock.lock(); defer { lock.unlock() }
+        return isHeld
+    }
+
+    private var isHeld: Bool {
+        drawings.values.min().map { -$0.timeIntervalSinceNow > Self.longestDrawing } ?? false
+    }
+
     // MARK: Size
 
     /// The size of a file in points without parsing it whole: the root tag is enough for nearly
-    /// every SVG, and `NSImage` answers for the others.
+    /// every SVG, and the others are read, once.
     static func size(of url: URL) -> NSSize? {
         if let document = cached(url) { return document.size }
         if url.pathExtension.lowercased() == "svg", let file = try? FileHandle(forReadingFrom: url) {
@@ -156,30 +188,46 @@ final class SVGDocument {
                 return size
             }
         }
-        guard let size = NSImage(contentsOf: url)?.size, isDrawable(size) else { return nil }
-        return size
+        return load(url)?.size
     }
 
     private static let headerLength = 65_536
 
-    /// The size declared by the root tag, with the rule `NSImage` follows: `width` and `height` as
-    /// plain numbers, `px` or `pt`, each one replaced by the side of `viewBox` when it is missing
-    /// or a percentage. Nil for anything else (other units, entities, UTF-16).
+    /// The size declared by the root tag, with the rule `NSImage` follows: a percentage is a share
+    /// of the side of `viewBox`, and the whole side takes the place of a `width` or `height` that
+    /// is missing, zero or negative. Nil for what this reader does not know (entities, UTF-16).
     static func headerSize(_ data: Data) -> NSSize? {
         guard let root = rootAttributes(data) else { return nil }
         let box = root["viewBox"].map { value in
             value.split(whereSeparator: { $0 == "," || $0.isWhitespace }).compactMap { Double($0) }
         }
         func side(_ name: String, _ boxIndex: Int) -> Double? {
-            if let value = root[name]?.trimmingCharacters(in: .whitespacesAndNewlines), !value.hasSuffix("%") {
-                let number = value.hasSuffix("px") || value.hasSuffix("pt") ? String(value.dropLast(2)) : value
-                return Double(number)
-            }
-            guard let box, box.count == 4 else { return nil }
-            return box[boxIndex]
+            let whole = box.flatMap { $0.count == 4 ? $0[boxIndex] : nil }
+            guard var value = root[name]?.trimmingCharacters(in: .whitespacesAndNewlines) else { return whole }
+            let isShare = value.hasSuffix("%")
+            if isShare { value.removeLast() }
+            guard let length = length(value) else { return nil }
+            if length <= 0 { return whole }
+            return isShare ? whole.map { $0 * length / 100 } : length
         }
         guard let width = side("width", 2), let height = side("height", 3) else { return nil }
         return NSSize(width: width, height: height)
+    }
+
+    /// A length in points: `NSImage` converts millimeters, centimeters and inches, and takes the
+    /// number as it is with any other unit.
+    private static func length(_ text: String) -> Double? {
+        // The 'e' of an exponent may be that of 'em'
+        var digits = text.prefix { "0123456789.+-eE".contains($0) }
+        while !digits.isEmpty, Double(digits) == nil { digits.removeLast() }
+        guard let number = Double(digits), number.isFinite else { return nil }
+        switch text[digits.endIndex...].trimmingCharacters(in: .whitespaces).lowercased() {
+        case "", "px", "pt", "pc", "em", "rem", "ex", "ch", "q", "vw", "vh", "vmin", "vmax": return number
+        case "mm": return number * 72 / 25.4
+        case "cm": return number * 720 / 25.4
+        case "in": return number * 72
+        default: return nil
+        }
     }
 
     /// `width`, `height` and `viewBox` of the root `<svg>` tag, or nil if the file starts with
@@ -258,7 +306,7 @@ final class SVGDocument {
 }
 
 /// Counts the elements of a file with every copy made by `<use>` written out.
-private final class SVGUseCounter: NSObject, XMLParserDelegate {
+private final class SVGElementCounter: NSObject, XMLParserDelegate {
     /// What an element with an `id` holds: its own elements, and the ones it copies.
     private struct Part {
         var elements = 0
@@ -266,15 +314,20 @@ private final class SVGUseCounter: NSObject, XMLParserDelegate {
     }
 
     private static let root = ""
+    /// Copies of copies beyond this depth are not followed: no drawing needs them, and every level
+    /// takes some of the stack.
+    private static let maxDepth = 500
     private var parts = [root: Part()]
     /// Whether each open element started a part.
     private var open: [Bool] = []
     private var names = [root]
 
-    /// The count, or `limit` if it is not lower. Zero, without reading the file, if nothing is copied.
+    /// The count, or `limit` if it is not lower.
     static func elements(in data: Data, upTo limit: Int) -> Int {
-        guard ["<use", ":use"].contains(where: { data.range(of: Data($0.utf8)) != nil }) else { return 0 }
-        let counter = SVGUseCounter()
+        guard ["<use", ":use"].contains(where: { data.range(of: Data($0.utf8)) != nil }) else {
+            return tags(in: data, upTo: limit)
+        }
+        let counter = SVGElementCounter()
         let parser = XMLParser(data: data)
         parser.delegate = counter
         parser.parse()
@@ -283,6 +336,7 @@ private final class SVGUseCounter: NSObject, XMLParserDelegate {
         var pending: Set<String> = []
         func total(_ name: String) -> Int {
             if let known = totals[name] { return known }
+            guard pending.count < maxDepth else { return limit }
             guard let part = counter.parts[name], pending.insert(name).inserted else { return 0 }
             var sum = part.elements
             for copy in part.copies where sum < limit { sum += total(copy) }
@@ -291,6 +345,23 @@ private final class SVGUseCounter: NSObject, XMLParserDelegate {
             return min(sum, limit)
         }
         return total(root)
+    }
+
+    /// The opening tags of a file that copies nothing, without parsing it.
+    private static func tags(in data: Data, upTo limit: Int) -> Int {
+        data.withUnsafeBytes { bytes in
+            guard let start = bytes.baseAddress else { return 0 }
+            let end = start + bytes.count
+            var count = 0
+            var next = start
+            while count < limit, let tag = memchr(next, 0x3C /* < */, end - next) {
+                next = UnsafeRawPointer(tag) + 1
+                guard next < end else { break }
+                // Not a closing tag, a comment or an instruction
+                if ![0x2F, 0x21, 0x3F].contains(next.load(as: UInt8.self)) { count += 1 }
+            }
+            return count
+        }
     }
 
     func parser(_ parser: XMLParser, didStartElement name: String, namespaceURI: String?, qualifiedName: String?, attributes: [String: String]) {

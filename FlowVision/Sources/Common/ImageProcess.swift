@@ -948,7 +948,8 @@ func getFileTypeIcon(url: URL) -> NSImage {
     return NSWorkspace.shared.icon(forFile: url.path)
 }
 
-func getImageThumb(url: URL, size oriSize: NSSize? = nil, refSize: NSSize? = nil, isPreferInternalThumb: Bool = false, cloudScan: ICloudScanContext? = nil) -> NSImage? {
+// Nami: `listed` is the alias that led to `url`, for a thumbnail announced later (SVGRenderer.swift)
+func getImageThumb(url: URL, size oriSize: NSSize? = nil, refSize: NSSize? = nil, isPreferInternalThumb: Bool = false, cloudScan: ICloudScanContext? = nil, listedAs listed: URL? = nil) -> NSImage? {
     
     // 目录预览中选中的图片在解码前再检查；普通文件仍复用列表模型的判断。
     if let cloudScan, cloudScan.shouldSkipContentRead(at: url) { return nil }
@@ -957,7 +958,7 @@ func getImageThumb(url: URL, size oriSize: NSSize? = nil, refSize: NSSize? = nil
         let cloudScan = cloudScan ?? ICloudScanContext()
         guard !cloudScan.shouldSkipContentRead(at: url),
               let resolved = try? URL(resolvingAliasFileAt: url, options: [.withoutUI, .withoutMounting]) else { return nil }
-        return getImageThumb(url: resolved, size: oriSize, refSize: refSize, isPreferInternalThumb: isPreferInternalThumb, cloudScan: cloudScan)
+        return getImageThumb(url: resolved, size: oriSize, refSize: refSize, isPreferInternalThumb: isPreferInternalThumb, cloudScan: cloudScan, listedAs: listed ?? url)
     }
     
     let size: NSSize?
@@ -1088,7 +1089,7 @@ func getImageThumb(url: URL, size oriSize: NSSize? = nil, refSize: NSSize? = nil
         // 使用原图的格式
         // Use original image format
         if SVGDocument.handles(url) {
-            return SVGRenderer.thumbnail(of: url, size: size)
+            return SVGRenderer.thumbnail(of: url, size: size, listedAs: listed)
         }
         if url.pathExtension.lowercased() == "gif" {
             guard let image = NSImage(contentsOf: url), isDrawableImageSize(image.size) else {

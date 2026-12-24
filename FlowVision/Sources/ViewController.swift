@@ -1710,10 +1710,14 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
 //                                        imageExist=false
 //                                    }
 //                                }
-                                if ["gif", "svg", "ai"].contains(file.ext.lowercased()){
+                                if file.ext.lowercased() == "gif" {
                                     // 由于无法正常生成指定大小的缩略图
                                     // Cannot generate thumbnail of specified size normally
                                     imageExist=true
+                                }
+                                if ["svg", "ai"].contains(file.ext.lowercased()) {
+                                    // Nami: the thumbnail has the size of the drawing in points, and only its pixels tell if it is large enough
+                                    imageExist = imageExist || file.getThumbFailed || SVGRenderer.isLargeEnough(thumbImage, for: revisedSize)
                                 }
                                 if globalVar.HandledRawExtensions.contains(file.ext.lowercased()){
                                     // imageExist=true // RAW优先使用内嵌缩略图
@@ -1778,8 +1782,13 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
                                         if ver != dirModel.ver {return}
                                         
                                         fileDB.lock()
-                                        file.image=image
-                                        file.getThumbFailed=getThumbFailed
+                                        // Nami: neither a draft nor an icon takes the place of a finished thumbnail (LargeSVG.swift)
+                                        let isProvisional = getThumbFailed || image is SVGDraftImage
+                                        let isFinished = file.image != nil && !file.getThumbFailed && !(file.image is SVGDraftImage)
+                                        if !(isProvisional && isFinished && SVGDocument.handles(url)) {
+                                            file.image=image
+                                            file.getThumbFailed=getThumbFailed
+                                        }
                                         file.folderImages=folderImages
                                         fileDB.unlock()
                                         // 此处必须分开加锁解锁，因为下面这句调用底层会重入锁
