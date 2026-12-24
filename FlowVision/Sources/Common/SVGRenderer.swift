@@ -251,17 +251,16 @@ enum SVGRenderer {
         if document.engine == .webKit && !Thread.isMainThread {
             let result = wait(webKitTimeout, for: url) { finish in
                 SVGTextRenderer.render(document, region, lane: .background, task: SVGRenderTask()) { bitmap in
-                    finish(bitmap.flatMap { makeImage($0, document, NSImage.self) })
+                    finish(bitmap.flatMap { makeImage($0, document) })
                 }
             }
             if case .done(let image?) = result { return image }
             if case .late = result { isDraft = true }
         }
-        let type = isDraft ? SVGDraftImage.self : NSImage.self
-        let result = wait(appKitTimeout, for: url) { finish in
+        let result = wait(appKitTimeout, for: url) { [isDraft] finish in
             DispatchQueue.global(qos: .userInitiated).async {
                 largeWork.waitUntilIdle()
-                finish(draw(document, region, isParallel: false).flatMap { makeImage($0, document, type) })
+                finish(draw(document, region, isParallel: false).flatMap { makeImage($0, document, isDraft: isDraft) })
             }
         }
         if case .done(let image) = result { return image }
@@ -280,11 +279,11 @@ enum SVGRenderer {
         return wait.result(within: timeout)
     }
 
-    private static func makeImage<T: NSImage>(_ bitmap: SVGBitmap, _ document: SVGDocument, _ type: T.Type) -> T? {
+    private static func makeImage(_ bitmap: SVGBitmap, _ document: SVGDocument, isDraft: Bool = false) -> NSImage? {
         guard let cgImage = bitmap.makeImage() else { return nil }
         let rep = NSBitmapImageRep(cgImage: cgImage)
         rep.size = document.size
-        let image = T(size: document.size)
+        let image = isDraft ? SVGDraftImage(size: document.size) : NSImage(size: document.size)
         image.addRepresentation(rep)
         return image
     }
@@ -326,9 +325,9 @@ enum SVGRenderer {
     /// The whole file as a bitmap, for text recognition and the like.
     static func image(of url: URL) -> NSImage? {
         guard let document = SVGDocument.load(url) else { return nil }
-        if let base = base(of: document) { return makeImage(base, document, NSImage.self) }
+        if let base = base(of: document) { return makeImage(base, document) }
         let region = SVGRegion(fitting: document.size, length: baseLength)
-        return draw(document, region, isParallel: true).flatMap { makeImage($0, document, NSImage.self) }
+        return draw(document, region, isParallel: true).flatMap { makeImage($0, document) }
     }
 }
 
