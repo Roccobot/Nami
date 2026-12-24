@@ -49,7 +49,7 @@ final class GeneralSettingsViewController: NSViewController, SettingsPane {
 
         // Nami: window settings, and open behavior buttons as wide as their titles (WindowOptions.swift)
         addWindowOptions()
-        fitOpenBehaviorButtons()
+        fitToTitles(radioHomeFolder, radioLastFolder)
 
         // MARK: RTL support
         if let container = radioHomeFolder.superview {
@@ -112,7 +112,10 @@ final class GeneralSettingsViewController: NSViewController, SettingsPane {
             
             if status != noErr {
                 allSuccess = false
-                errorMessages.append("Failed for \(fileType): Error code: \(status)")
+                // Nami: the format by its name in the alert, the technical details in the log
+                let name = UTType(fileType)?.localizedDescription ?? fileType
+                if !errorMessages.contains(name) { errorMessages.append(name) }
+                log("Default app: \(fileType) refused, status \(status)", level: .error)
             }
         }
         

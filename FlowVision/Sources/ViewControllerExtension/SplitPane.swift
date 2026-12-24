@@ -234,6 +234,10 @@ extension ViewController {
         guard globalVar.autoHideToolbar, let window = view.window else { return false }
         // 与WindowController.mouseMoved中的工具栏显示阈值保持一致
         // Match the toolbar reveal threshold in WindowController.mouseMoved
+        // Nami: the tab bar too, while it shows (TitleBarAutoHide.swift)
+        if let controller = window.windowController as? WindowController {
+            return controller.isPointInTitleBar(locationInWindow)
+        }
         return locationInWindow.y > window.frame.height - 40
     }
 

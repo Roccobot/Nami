@@ -28,6 +28,10 @@ final class ActionsSettingsViewController: NSViewController, SettingsPane {
         radioEscKeyGoBack.state = globalVar.isEscKeyToGoBack ? .on : .off
         radioEscKeyCloseWindow.state = globalVar.isEscKeyToGoBack ? .off : .on
 
+        // Nami: buttons as wide as their titles (WindowOptions.swift)
+        fitToTitles(radioEnterKeyRename, radioEnterKeyOpen)
+        fitToTitles(radioEscKeyGoBack, radioEscKeyCloseWindow)
+
         // MARK: RTL support
         if let container = radioEnterKeyRename.superview {
             convertToLeadingLayoutForRTL(container)

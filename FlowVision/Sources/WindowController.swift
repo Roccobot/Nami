@@ -48,10 +48,9 @@ class WindowController: NSWindowController, NSWindowDelegate {
             window.acceptsMouseMovedEvents = true
             if globalVar.autoHideToolbar {
                 window.styleMask.insert(.fullSizeContentView)
-                window.tabbingMode = .disallowed
-            }else{
-                window.tabbingMode = .preferred
             }
+            // Nami: tabs also with the toolbar hidden automatically, which hides the tab bar too (TitleBarAutoHide.swift)
+            window.tabbingMode = .preferred
         }
         
         if globalVar.autoHideToolbar {
@@ -152,6 +151,8 @@ class WindowController: NSWindowController, NSWindowDelegate {
     
     func windowDidBecomeKey(_ notification: Notification) {
         log("windowDidBecomeKey")
+        // Nami: a new or newly selected tab shows its title bar only under the pointer (TitleBarAutoHide.swift)
+        updateTitleBar()
         refreshWindowFocusAppearance()
     }
 
@@ -197,6 +198,8 @@ class WindowController: NSWindowController, NSWindowDelegate {
             window?.titlebarAppearsTransparent = true
             window?.toolbar?.isVisible = false
         }
+        // Nami: full screen moves the title bar to a window of its own (TitleBarAutoHide.swift)
+        reapplyTitleBar()
 
         if viewController.publicVar.isInLargeView {
             if viewController.largeImageView.file.type == .image {
@@ -226,6 +229,8 @@ class WindowController: NSWindowController, NSWindowDelegate {
                 }
             }
         }
+        // Nami: the title bar is back in the window (TitleBarAutoHide.swift)
+        reapplyTitleBar()
         
         if viewController.publicVar.isInLargeView {
             if viewController.largeImageView.file.type == .image {
@@ -262,12 +267,8 @@ class WindowController: NSWindowController, NSWindowDelegate {
         }
         
         if globalVar.autoHideToolbar {
-            if location.y > window.frame.height - 40 && location.y <= window.frame.height,
-               location.x >= 0 && location.x <= window.frame.width {
-                showTitleBar()
-            } else if !window.styleMask.contains(.fullScreen) || (location.y < window.frame.height - 60) {
-                hideTitleBar()
-            }
+            // Nami: as one piece, tab bar included (TitleBarAutoHide.swift)
+            updateTitleBar()
         }else{
             if location.y > window.frame.height - 10 {
                 if toolbar.isVisible == false {
@@ -290,12 +291,15 @@ class WindowController: NSWindowController, NSWindowDelegate {
     func showTitleBar() {
         guard let window = window else { return }
         guard let toolbar = window.toolbar else { return }
-        if toolbar.isVisible == true { return }
+        if isTitleBarShown { return }
         window.standardWindowButton(.closeButton)?.isHidden = false
         window.standardWindowButton(.miniaturizeButton)?.isHidden = false
         window.standardWindowButton(.zoomButton)?.isHidden = false
         window.titlebarAppearsTransparent = false
         toolbar.isVisible = true
+        // Nami: everything takes its place before it shows (TitleBarAutoHide.swift)
+        setTitleBarContainer(hidden: false)
+        matchTitleBarOfOtherTabs()
     }
     
     // 隐藏标题栏和工具栏
@@ -303,12 +307,15 @@ class WindowController: NSWindowController, NSWindowDelegate {
     func hideTitleBar() {
         guard let window = window else { return }
         guard let toolbar = window.toolbar else { return }
-        if toolbar.isVisible == false { return }
+        if isTitleBarHidden { return }
+        // Nami: the whole title bar, so the tab bar doesn't stay behind (TitleBarAutoHide.swift)
+        setTitleBarContainer(hidden: true)
         window.standardWindowButton(.closeButton)?.isHidden = true
         window.standardWindowButton(.miniaturizeButton)?.isHidden = true
         window.standardWindowButton(.zoomButton)?.isHidden = true
         window.titlebarAppearsTransparent = true
         toolbar.isVisible = false
+        matchTitleBarOfOtherTabs()
     }
     
     // 安排延迟隐藏光标（在全屏模式下，鼠标停止移动后1秒隐藏）

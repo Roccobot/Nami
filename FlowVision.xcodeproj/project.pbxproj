@@ -35,6 +35,7 @@
 		F74636552C5237720086E920 /* ActionsSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74636542C5237720086E920 /* ActionsSettingsViewController.swift */; };
 		B87F0B228700FCF083D2E43B /* NameMangler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 928F7BAC4A51F0E7DC61C437 /* NameMangler.swift */; };
 		37C764DE09EC3AE02CCDB82F /* WindowOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C6A16FA8C18BC6FCDDE682 /* WindowOptions.swift */; };
+		E17740B6F53C7BB9EB0B2DE3 /* SettingsWindowFit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 857ECEB00D89C0653709CCE7 /* SettingsWindowFit.swift */; };
 		F74636562C523EFF0086E920 /* ActionsSettingsViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = F74636582C523EFF0086E920 /* ActionsSettingsViewController.xib */; };
 		F74D554E2F0E459C00C9AB85 /* WindowManagement.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74D554D2F0E459600C9AB85 /* WindowManagement.swift */; };
 		F74D55502F0E467900C9AB85 /* DirTree.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74D554F2F0E467400C9AB85 /* DirTree.swift */; };
@@ -61,6 +62,7 @@
 		F7790ECC2BA5CA9200406D35 /* WindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7790ECB2BA5CA9200406D35 /* WindowController.swift */; };
 		2F3DEC18FE0D1CDC50E77345 /* ExternalOpen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AED91719F27F9DCA90CB255 /* ExternalOpen.swift */; };
 		09C5D019AD385217225AC80A /* WindowPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = C011D2E3484002FCB541D175 /* WindowPlacement.swift */; };
+		4B27327896FED331E9987009 /* TitleBarAutoHide.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01D3EE1E5966D32841B398F /* TitleBarAutoHide.swift */; };
 		BCB5986F058D737C783F211C /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B32E3C9D604AC6F4DCB681 /* Updater.swift */; };
 		62E40CA989F3610BE962FAFC /* AboutSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 313ED9923469A0F66FC62C27 /* AboutSettingsViewController.swift */; };
 		8452DC16F7DBAC8902B0A838 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 8E55BAF99AB208F0776BBB44 /* Sparkle */; };
@@ -111,6 +113,7 @@
 		66EAA8E541361F466AA437B6 /* SafeFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D4AF3B7753DC68E1360DB02 /* SafeFiles.swift */; };
 		F5630FF0F5832F4CFBED5AE2 /* InterfaceTranslator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C32D789AA62C5BB4F222B6AD /* InterfaceTranslator.swift */; };
 		3E555872A8D380B75438F785 /* LanguageSwitch.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAFDBF1F2C28010552B2E02B /* LanguageSwitch.swift */; };
+		C86D5B88E72C59885E8B6C61 /* Relaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 588FBE71D677100AA47BC9CE /* Relaunch.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -177,6 +180,7 @@
 		F74636542C5237720086E920 /* ActionsSettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionsSettingsViewController.swift; sourceTree = "<group>"; };
 		928F7BAC4A51F0E7DC61C437 /* NameMangler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NameMangler.swift; sourceTree = "<group>"; };
 		A3C6A16FA8C18BC6FCDDE682 /* WindowOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowOptions.swift; sourceTree = "<group>"; };
+		857ECEB00D89C0653709CCE7 /* SettingsWindowFit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowFit.swift; sourceTree = "<group>"; };
 		F74636572C523EFF0086E920 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/ActionsSettingsViewController.xib; sourceTree = "<group>"; };
 		F74636592C523EFF0086E920 /* mul */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = mul; path = mul.lproj/ActionsSettingsViewController.xcstrings; sourceTree = "<group>"; };
 		F74D554D2F0E459600C9AB85 /* WindowManagement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowManagement.swift; sourceTree = "<group>"; };
@@ -212,6 +216,7 @@
 		F7790ECB2BA5CA9200406D35 /* WindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowController.swift; sourceTree = "<group>"; };
 		7AED91719F27F9DCA90CB255 /* ExternalOpen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalOpen.swift; sourceTree = "<group>"; };
 		C011D2E3484002FCB541D175 /* WindowPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowPlacement.swift; sourceTree = "<group>"; };
+		A01D3EE1E5966D32841B398F /* TitleBarAutoHide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleBarAutoHide.swift; sourceTree = "<group>"; };
 		A7B32E3C9D604AC6F4DCB681 /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
 		313ED9923469A0F66FC62C27 /* AboutSettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutSettingsViewController.swift; sourceTree = "<group>"; };
 		F7790ED52BA5FB6A00406D35 /* CustomCollectionViewItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomCollectionViewItem.swift; sourceTree = "<group>"; };
@@ -256,6 +261,7 @@
 		0D4AF3B7753DC68E1360DB02 /* SafeFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafeFiles.swift; sourceTree = "<group>"; };
 		C32D789AA62C5BB4F222B6AD /* InterfaceTranslator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterfaceTranslator.swift; sourceTree = "<group>"; };
 		AAFDBF1F2C28010552B2E02B /* LanguageSwitch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSwitch.swift; sourceTree = "<group>"; };
+		588FBE71D677100AA47BC9CE /* Relaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Relaunch.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -290,6 +296,7 @@
 				0D4AF3B7753DC68E1360DB02 /* SafeFiles.swift */,
 				C32D789AA62C5BB4F222B6AD /* InterfaceTranslator.swift */,
 				AAFDBF1F2C28010552B2E02B /* LanguageSwitch.swift */,
+				588FBE71D677100AA47BC9CE /* Relaunch.swift */,
 				F73865DA2C37BC1500837FE4 /* RefCode.swift */,
 				F7AAA8BC2D9BD1ED007CE330 /* VideoProcess.swift */,
 			);
@@ -353,6 +360,7 @@
 				F7790ECB2BA5CA9200406D35 /* WindowController.swift */,
 				7AED91719F27F9DCA90CB255 /* ExternalOpen.swift */,
 				C011D2E3484002FCB541D175 /* WindowPlacement.swift */,
+				A01D3EE1E5966D32841B398F /* TitleBarAutoHide.swift */,
 				A7B32E3C9D604AC6F4DCB681 /* Updater.swift */,
 				F7A075552BA1D716009C47A6 /* ViewController.swift */,
 				F770988F2F0E3C5400E7D164 /* ViewControllerExtension */,
@@ -445,6 +453,7 @@
 				F74636542C5237720086E920 /* ActionsSettingsViewController.swift */,
 				928F7BAC4A51F0E7DC61C437 /* NameMangler.swift */,
 				A3C6A16FA8C18BC6FCDDE682 /* WindowOptions.swift */,
+				857ECEB00D89C0653709CCE7 /* SettingsWindowFit.swift */,
 				313ED9923469A0F66FC62C27 /* AboutSettingsViewController.swift */,
 				F72B1E732F713D570056B19F /* TaggingSettingsViewController.xib */,
 				F72B1E752F713DA80056B19F /* TaggingSettingsViewController.swift */,
@@ -466,7 +475,6 @@
 				F7A0754C2BA1D716009C47A6 /* Sources */,
 				F7A0754D2BA1D716009C47A6 /* Frameworks */,
 				F7A0754E2BA1D716009C47A6 /* Resources */,
-				21D22D10FD162176D2F6B860 /* Export Base Strings */,
 				F78960F42BDFFC8800C2571B /* Embed Frameworks */,
 				F79465E52C36AB9A0080A52D /* CopyFiles */,
 			);
@@ -547,39 +555,6 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
-/* Begin PBXShellScriptBuildPhase section */
-		21D22D10FD162176D2F6B860 /* Export Base Strings */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"$(SRCROOT)/FlowVision/Resources/Base.lproj/Main.storyboard",
-				"$(SRCROOT)/FlowVision/Sources/SettingsViews/Base.lproj/GeneralSettingsViewController.xib",
-				"$(SRCROOT)/FlowVision/Sources/SettingsViews/Base.lproj/CustomSettingsViewController.xib",
-				"$(SRCROOT)/FlowVision/Sources/SettingsViews/Base.lproj/ActionsSettingsViewController.xib",
-				"$(SRCROOT)/FlowVision/Sources/SettingsViews/Base.lproj/TaggingSettingsViewController.xib",
-				"$(SRCROOT)/FlowVision/Sources/SettingsViews/Base.lproj/AdvancedSettingsViewController.xib",
-			);
-			name = "Export Base Strings";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BaseStrings/Main.strings",
-				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BaseStrings/GeneralSettingsViewController.strings",
-				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BaseStrings/CustomSettingsViewController.strings",
-				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BaseStrings/ActionsSettingsViewController.strings",
-				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BaseStrings/TaggingSettingsViewController.strings",
-				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BaseStrings/AdvancedSettingsViewController.strings",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "# Nami: the English texts of the storyboard and of the settings xibs live only inside the compiled nibs.\n# Export them as strings tables (BaseStrings, not a localization), so that switching the language\n# without a restart can translate what is already on screen. Each input pairs with the output\n# at the same position.\nset -e\ni=0\nwhile [ \"$i\" -lt \"$SCRIPT_INPUT_FILE_COUNT\" ]; do\n    eval \"src=\\$SCRIPT_INPUT_FILE_$i\"\n    eval \"dst=\\$SCRIPT_OUTPUT_FILE_$i\"\n    mkdir -p \"$(dirname \"$dst\")\"\n    \"$DEVELOPER_BIN_DIR/ibtool\" --export-strings-file \"$dst\" \"$src\"\n    i=$((i + 1))\ndone\n";
-		};
-/* End PBXShellScriptBuildPhase section */
-
 /* Begin PBXSourcesBuildPhase section */
 		F7A0754C2BA1D716009C47A6 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -589,6 +564,7 @@
 				66EAA8E541361F466AA437B6 /* SafeFiles.swift in Sources */,
 				F5630FF0F5832F4CFBED5AE2 /* InterfaceTranslator.swift in Sources */,
 				3E555872A8D380B75438F785 /* LanguageSwitch.swift in Sources */,
+				C86D5B88E72C59885E8B6C61 /* Relaunch.swift in Sources */,
 				F78960F22BDCC26B00C2571B /* LargeImageView.swift in Sources */,
 				749AFB24124E9FF06396AAE8 /* LargeImageFit.swift in Sources */,
 				AF696D9694C645D57E160971 /* RenameDialog.swift in Sources */,
@@ -632,6 +608,7 @@
 				F7790ECC2BA5CA9200406D35 /* WindowController.swift in Sources */,
 				2F3DEC18FE0D1CDC50E77345 /* ExternalOpen.swift in Sources */,
 				09C5D019AD385217225AC80A /* WindowPlacement.swift in Sources */,
+				4B27327896FED331E9987009 /* TitleBarAutoHide.swift in Sources */,
 				BCB5986F058D737C783F211C /* Updater.swift in Sources */,
 				F73865DE2C37BEAC00837FE4 /* CoreAreaView.swift in Sources */,
 				F70F9FC12BAFE7B300C50CDD /* Common.swift in Sources */,
@@ -654,6 +631,7 @@
 				F74636552C5237720086E920 /* ActionsSettingsViewController.swift in Sources */,
 				B87F0B228700FCF083D2E43B /* NameMangler.swift in Sources */,
 				37C764DE09EC3AE02CCDB82F /* WindowOptions.swift in Sources */,
+				E17740B6F53C7BB9EB0B2DE3 /* SettingsWindowFit.swift in Sources */,
 				62E40CA989F3610BE962FAFC /* AboutSettingsViewController.swift in Sources */,
 				F73865E22C37C0A300837FE4 /* Enum.swift in Sources */,
 				F73865E02C37C06C00837FE4 /* DataModel.swift in Sources */,

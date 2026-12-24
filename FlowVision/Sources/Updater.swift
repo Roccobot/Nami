@@ -85,8 +85,7 @@ final class Updater: NSObject, NSMenuItemValidation {
 @MainActor
 extension AppDelegate {
     /// Nami > About Nami opens AppKit's panel in the middle of the screen, as every window of the
-    /// app, and Check for Updates follows it. Called before installLanguageMenuItem, whose language
-    /// pass translates the new item.
+    /// app, and Check for Updates follows it.
     func installAboutAndUpdateMenuItems() {
         guard let appMenu = NSApp.mainMenu?.items.first?.submenu else { return }
         let aboutIndex = appMenu.items.firstIndex { $0.action == #selector(NSApplication.orderFrontStandardAboutPanel(_:)) }
