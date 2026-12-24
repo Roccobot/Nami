@@ -28,6 +28,8 @@ class CustomCollectionViewItem: NSCollectionViewItem {
     var finderTagDotsView: NSView?
     var ratingStarsView: NSView?
     var aliasBadgeView: NSImageView?
+    // Nami: the checkerboard behind a transparent thumbnail (TransparencyBoards.swift)
+    var transparencyBoard: CheckerboardView?
     private var mouseDownLocation: NSPoint? = nil
     
     private var lastClickTime: TimeInterval = 0
@@ -655,8 +657,8 @@ class CustomCollectionViewItem: NSCollectionViewItem {
         
         // 如果图像尺寸存在，添加图像尺寸
         // If image size exists, add image size
-        if let imageSize = imageSize {
-            let formattedImageSize = "\(Int(imageSize.width)) x \(Int(imageSize.height))"
+        if let (width, height) = imageSize.flatMap({ ImageFacts.pixels(width: $0.width, height: $0.height) }) {
+            let formattedImageSize = "\(width) x \(height)"
             tooltipParts.append("\(dimensionsLabel): \(formattedImageSize)")
         }
         
@@ -850,6 +852,7 @@ class CustomCollectionViewItem: NSCollectionViewItem {
             videoView.layer?.addSublayer(overlay)
             videoView.needsDisplay = true
         }
+        updateTransparencyBoard()
     }
 
     func deselectedColor(){
@@ -930,6 +933,7 @@ class CustomCollectionViewItem: NSCollectionViewItem {
             }
         }
         videoView.needsDisplay = true
+        updateTransparencyBoard()
     }
     
     func setCustomFrameSize(){

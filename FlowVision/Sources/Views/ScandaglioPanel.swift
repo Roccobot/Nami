@@ -14,8 +14,21 @@ import Cocoa
 enum ScandaglioStyle {
     /// In its own window, with the system colors.
     case window
-    /// Over the large image, white on a dark translucent card.
+    /// Over the large image, white on dark frosted glass.
     case overlay
+
+    /// Labels and headings. Over the glass they keep 4.5:1 even on a white image.
+    var secondaryText: NSColor {
+        self == .window ? .secondaryLabelColor : NSColor.white.withAlphaComponent(ScandaglioGlass.secondaryTextAlpha)
+    }
+}
+
+/// The dark tint over the blurred image. With the material counted as if it let a white image
+/// through untouched, the title and the values reach 6.2:1 and the labels 4.7:1
+/// (Tests/run_viewer_checks.py); the material only darkens it further.
+enum ScandaglioGlass {
+    static let tintAlpha: CGFloat = 0.62
+    static let secondaryTextAlpha: CGFloat = 0.8
 }
 
 final class ScandaglioPanel: NSView {
@@ -35,11 +48,37 @@ final class ScandaglioPanel: NSView {
 
     /// Called when the panel changes height on its own (more or fewer fields), so a window can follow.
     var onLayoutChange: (() -> Void)?
-    /// The view that holds the panel over the large image: it hides and shows with the panel.
+    /// The view that holds the panel over the large image. It shows when the panel is on, which is
+    /// the user's choice, and has room, which is not and leaves that choice alone.
     weak var host: NSView?
 
     override var isHidden: Bool {
-        didSet { host?.isHidden = isHidden }
+        didSet { updateHost() }
+    }
+
+    /// Whether the large view is big enough for the panel.
+    var hasRoom = true {
+        didSet { if hasRoom != oldValue { updateHost() } }
+    }
+
+    private func updateHost() {
+        host?.isHidden = isHidden || !hasRoom
+    }
+
+    /// The panel without the extended fields, which scroll when they do not fit.
+    private(set) var leastHeight: CGFloat = 0
+    /// Called when `leastHeight` changes with the file on show.
+    var onLeastHeightChange: (() -> Void)?
+
+    private func measure() {
+        guard style == .overlay else { return }
+        var height = fittingSize.height
+        if !extrasStack.isHidden {
+            height -= extrasStack.fittingSize.height + stack.customSpacing(after: extrasStack)
+        }
+        guard height != leastHeight else { return }
+        leastHeight = height
+        onLeastHeightChange?()
     }
 
     private static let extendedKey = "ScandaglioExtended"
@@ -66,7 +105,7 @@ final class ScandaglioPanel: NSView {
         translatesAutoresizingMaskIntoConstraints = false
         if style == .overlay {
             wantsLayer = true
-            layer?.backgroundColor = NSColor.black.withAlphaComponent(0.55).cgColor
+            layer?.backgroundColor = NSColor.black.withAlphaComponent(ScandaglioGlass.tintAlpha).cgColor
             layer?.cornerRadius = 12
         }
 
@@ -143,6 +182,7 @@ final class ScandaglioPanel: NSView {
         buildExtras(info.extras ?? [])
         applyExtended()
         invalidateIntrinsicContentSize()
+        measure()
     }
 
     // MARK: More fields
@@ -217,7 +257,7 @@ final class ScandaglioPanel: NSView {
             case .heading(let title):
                 let label = NSTextField(labelWithString: title.uppercased())
                 label.font = .systemFont(ofSize: 10, weight: .semibold)
-                label.textColor = style == .window ? .secondaryLabelColor : NSColor.white.withAlphaComponent(0.65)
+                label.textColor = style.secondaryText
                 label.translatesAutoresizingMaskIntoConstraints = false
                 add(label, spaceBefore: 12)
                 extrasStack.setCustomSpacing(2, after: label)
@@ -302,7 +342,7 @@ private final class ScandaglioRowView: NSView {
 
         let label = NSTextField(labelWithString: row.label)
         label.font = .systemFont(ofSize: 11)
-        label.textColor = style == .window ? .secondaryLabelColor : NSColor.white.withAlphaComponent(0.65)
+        label.textColor = style.secondaryText
         label.lineBreakMode = .byTruncatingTail
         label.maximumNumberOfLines = 1
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -310,19 +350,27 @@ private final class ScandaglioRowView: NSView {
         label.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
 
         let gap: CGFloat = 10
-        let value = ScandaglioValueField(wrappingLabelWithString: row.isPath ? ScandaglioPanel.pathBreaks(row.value) : row.value)
-        value.copyText = row.value
-        value.font = .systemFont(ofSize: 13)
+        let font = NSFont.systemFont(ofSize: 13)
+        let room = max(60, width - ceil(label.intrinsicContentSize.width) - gap)
+        var text = row.value
+        // The detail goes in parentheses only when the whole row stays on one line
+        if let detail = row.detail {
+            let full = "\(row.value) (\(detail))"
+            if ceil(NSAttributedString(string: full, attributes: [.font: font]).size().width) + 4 <= room { text = full }
+        }
+        let value = ScandaglioValueField(wrappingLabelWithString: row.isPath ? ScandaglioPanel.pathBreaks(text) : text)
+        value.copyText = text
+        value.font = font
         value.textColor = style == .window ? .labelColor : .white
         value.alignment = .right
         value.lineBreakMode = .byWordWrapping
         value.maximumNumberOfLines = 0
         value.isSelectable = false
         value.translatesAutoresizingMaskIntoConstraints = false
-        value.preferredMaxLayoutWidth = max(60, width - ceil(label.intrinsicContentSize.width) - gap)
+        value.preferredMaxLayoutWidth = room
         value.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         value.setAccessibilityLabel(row.label)
-        value.setAccessibilityValue(row.value)
+        value.setAccessibilityValue(text)
 
         addSubview(label)
         addSubview(value)
@@ -352,7 +400,7 @@ private final class ScandaglioLocationRow: NSView {
         translatesAutoresizingMaskIntoConstraints = false
         let label = NSTextField(labelWithString: NSLocalizedString("Location", comment: "位置"))
         label.font = .systemFont(ofSize: 11)
-        label.textColor = style == .window ? .secondaryLabelColor : NSColor.white.withAlphaComponent(0.65)
+        label.textColor = style.secondaryText
         label.translatesAutoresizingMaskIntoConstraints = false
         let button = NSButton(title: NSLocalizedString("Open in Map", comment: "在地图中打开"), target: self, action: #selector(openInMap))
         button.bezelStyle = .rounded

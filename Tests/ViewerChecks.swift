@@ -1,0 +1,176 @@
+// Checks of the parts of the large view that need no window: aspect ratio, bytes, whole numbers
+// from damaged files, trackpad movement, room of the information panel, contrast and choice of
+// the checkerboard tiles. Compiled by run_viewer_checks.py with the app's own source files.
+
+import Cocoa
+
+var failures = 0
+func check(_ condition: Bool, _ what: String) {
+    if !condition { failures += 1 }
+    print((condition ? "  ok    " : "  WRONG ") + what)
+}
+func same<T: Equatable>(_ got: T, _ expected: T, _ what: String) {
+    check(got == expected, "\(what): \(got)" + (got == expected ? "" : ", expected \(expected)"))
+}
+
+let italian = Locale(identifier: "it_IT"), american = Locale(identifier: "en_US")
+
+print("Aspect ratio")
+let ratios: [(Double, Double, String)] = [
+    (6000, 4000, "3:2"), (4000, 6000, "2:3"), (1920, 1080, "16:9"), (1080, 1920, "9:16"), (4032, 3024, "4:3"),
+    (1366, 768, "16:9"), (6000, 4002, "3:2"), (6048, 4024, "3:2"), (4288, 2848, "3:2"), (4080, 3072, "4:3"),
+    (1000, 667, "3:2"), (800, 533, "3:2"), (848, 480, "16:9"), (1920, 1088, "16:9"), (1000, 1000, "1:1"),
+    (1920, 1200, "8:5"), (1080, 2400, "9:20"), (1170, 2532, "6:13"), (5120, 1440, "32:9"), (17, 16, "17:16"),
+    (2480, 3508, "1:1,41"), (3508, 2480, "1,41:1"), (1998, 1080, "1,85:1"), (4096, 2160, "1,90:1"), (3440, 1440, "2,39:1"),
+    (1, 500, "1:500"), (24.5, 24.5, "1:1"), (0, 10, ""), (.infinity, 10, ""), (.nan, 10, ""),
+]
+for (w, h, text) in ratios { same(ImageFacts.ratioText(width: w, height: h, locale: italian), text, "\(w) x \(h)") }
+same(ImageFacts.ratioText(width: 1998, height: 1080, locale: american), "1.85:1", "1998 x 1080, US region")
+let sorted = ImageFacts.familiarRatios.map { Double($0.0) / Double($0.1) }.sorted()
+let gap = zip(sorted, sorted.dropFirst()).map { ($1 - $0) / $1 }.min()!
+check(gap > 2 * ImageFacts.ratioTolerance, String(format: "closest familiar ratios %.2f%% apart, tolerance %.2f%%", gap * 100, ImageFacts.ratioTolerance * 100))
+
+print("Bytes")
+same(ImageFacts.bytesText(8_412_345, locale: italian), "8.412.345 bytes", "Italian region")
+same(ImageFacts.bytesText(8_412_345, locale: american), "8,412,345 bytes", "US region")
+same(ImageFacts.bytesText(1234, locale: italian), "1.234 bytes", "four digits")
+same(ImageFacts.bytesText(1, locale: italian), "1 byte", "one byte")
+
+print("Values from damaged files")
+check(ImageFacts.whole(.infinity) == nil && ImageFacts.whole(.nan) == nil && ImageFacts.whole(1e30) == nil, "infinity, not a number and 1e30 give nothing")
+check(ImageFacts.altitude(.infinity) == nil && ImageFacts.altitude(4_294_967_295) == nil, "absurd altitudes give nothing")
+check(ImageFacts.altitude(-86.4) == -86, "altitude below sea level: -86")
+check(ImageFacts.pixels(width: 1e19, height: 10) == nil && ImageFacts.pixels(width: 100, height: 0) == nil, "absurd or empty sizes give nothing")
+
+print("Trackpad")
+let view = CGSize(width: 1000, height: 700)
+func pan(_ origin: CGPoint, _ size: CGSize, _ dx: CGFloat, _ dy: CGFloat) -> CGPoint {
+    LargeImagePan.origin(from: origin, size: size, view: view, delta: CGVector(dx: dx, dy: dy))
+}
+let big = CGSize(width: 3000, height: 2000)
+same(pan(CGPoint(x: -1000, y: -600), big, 30, -20), CGPoint(x: -970, y: -620), "larger image moves both ways")
+same(pan(CGPoint(x: -1000, y: -600), big, 5000, 5000), CGPoint(x: 0, y: 0), "stops at the left and bottom edges")
+same(pan(CGPoint(x: -1000, y: -600), big, -5000, -5000), CGPoint(x: -2000, y: -1300), "stops at the right and top edges")
+same(pan(CGPoint(x: -500, y: 100), CGSize(width: 2000, height: 500), 40, 40), CGPoint(x: -460, y: 100), "the axis that fits stays still")
+same(pan(CGPoint(x: 300, y: -600), big, 10, 0), CGPoint(x: 300, y: -600), "dragged past the edge: no jump outwards")
+same(pan(CGPoint(x: 300, y: -600), big, -10, 0), CGPoint(x: 290, y: -600), "dragged past the edge: comes back without a jump")
+check(!LargeImagePan.overflows(image: CGSize(width: 1000.4, height: 700), view: view), "a rounded fit is not a zoomed image")
+check(!LargeImagePan.isTouch(precise: false, phase: [], momentum: []), "a wheel is not a trackpad")
+check(!LargeImagePan.isTouch(precise: true, phase: [], momentum: []), "a wheel with precise deltas is not a trackpad")
+check(LargeImagePan.isTouch(precise: true, phase: .changed, momentum: []) && LargeImagePan.isTouch(precise: true, phase: [], momentum: .changed), "fingers and momentum are")
+
+func run(_ moves: [(CGFloat, CGFloat, NSEvent.Phase, NSEvent.Phase)], canPan: Bool, canSwitch: Bool) -> [TrackpadScroll.Step] {
+    var scroll = TrackpadScroll()
+    return moves.map { scroll.step(deltaX: $0.0, deltaY: $0.1, phase: $0.2, momentum: $0.3, canPan: canPan, canSwitch: canSwitch) }.filter { $0 != .none }
+}
+let stroke: [(CGFloat, CGFloat, NSEvent.Phase, NSEvent.Phase)] =
+    [(5, 0, .began, [])] + Array(repeating: (20, 1, .changed, []), count: 10) + [(0, 0, .ended, [])] + Array(repeating: (30, 0, [], .changed), count: 20)
+same(run(stroke, canPan: false, canSwitch: false).count, 0, "option off, whole image in view: images changed")
+same(run(stroke, canPan: false, canSwitch: true), [.showLeft], "option on: one image per stroke, momentum included")
+same(run(stroke.map { (-$0.0, $0.1, $0.2, $0.3) }, canPan: false, canSwitch: true), [.showRight], "option on, the other way")
+same(run(stroke.map { ($0.1, $0.0, $0.2, $0.3) }, canPan: false, canSwitch: true).count, 0, "option on, vertical stroke: images changed")
+check(run(stroke, canPan: true, canSwitch: false).allSatisfy { if case .pan = $0 { return true } else { return false } }, "larger image: only movement, momentum included")
+var zooming = TrackpadScroll()
+_ = zooming.step(deltaX: 0, deltaY: 5, phase: .began, momentum: [], canPan: true, canSwitch: false)
+zooming.spend()
+check(zooming.step(deltaX: 0, deltaY: 9, phase: [], momentum: .changed, canPan: true, canSwitch: false) == .none, "momentum of a zoom does not move the image")
+check(zooming.step(deltaX: 0, deltaY: 9, phase: .began, momentum: [], canPan: true, canSwitch: false) != .none, "the next gesture moves it")
+
+print("Room of the information panel")
+let card = CGSize(width: 320, height: 400)
+check(ScandaglioRoom.fits(least: card, in: CGSize(width: 350, height: 430)), "350 x 430 is enough for 320 x 400")
+check(!ScandaglioRoom.fits(least: card, in: CGSize(width: 349, height: 900)), "one point narrower is not")
+check(!ScandaglioRoom.fits(least: card, in: CGSize(width: 900, height: 429)), "one point lower is not")
+
+print("Contrast of a drawing on the tiles (the closer tile counts)")
+func line(_ name: String, _ level: Double) {
+    let l = Contrast.luminance(gray: level)
+    let today = (Contrast.ratio(l, Contrast.luminance(gray: 0x40)), Contrast.ratio(l, Contrast.luminance(gray: 0xDD)))
+    print(String(format: "  %@  light tiles %5.2f  dark tiles %5.2f  plain dark theme #404040 %5.2f  plain light theme #DDDDDD %5.2f",
+                 name, Contrast.least(l, on: .light), Contrast.least(l, on: .dark), today.0, today.1))
+}
+line("black #000000", 0); line("gray  #808080", 0x80); line("white #FFFFFF", 0xFF)
+let worst = (0...255).map { level -> (Int, Double) in
+    let l = Contrast.luminance(gray: Double(level))
+    return (level, max(Contrast.least(l, on: .light), Contrast.least(l, on: .dark)))
+}.min { $0.1 < $1.1 }!
+check(worst.1 >= 3, String(format: "worst gray with the tiles chosen by drawing: #%02X, %.2f:1", worst.0, worst.1))
+
+print("Large view, tiles at 30% (background colors are an estimate)")
+func over(_ tile: Int, _ ground: Double) -> Double { Double(tile) * 0.3 + ground * 0.7 }
+for (theme, ground, tiles) in [("dark, ground #282828, light tiles", 40.0, CheckerTiles.light), ("light, ground #ECECEC, dark tiles", 236.0, .dark), ("black background, light tiles", 0.0, .light)] {
+    for (name, level) in [("black", 0.0), ("gray", 128.0), ("white", 255.0)] {
+        let l = Contrast.luminance(gray: level)
+        let a = Contrast.ratio(l, Contrast.luminance(gray: over(tiles.levels.first, ground)))
+        let b = Contrast.ratio(l, Contrast.luminance(gray: over(tiles.levels.second, ground)))
+        print(String(format: "  %@: %@ %.2f, without tiles %.2f", theme, name, min(a, b), Contrast.ratio(l, Contrast.luminance(gray: ground))))
+    }
+}
+
+print("Text on the information panel, white image behind, glass counted as clear")
+let tint = 0.62, ground = 255 * (1 - tint)
+let groundLight = Contrast.luminance(gray: ground)
+let values = Contrast.ratio(1, groundLight), labels = Contrast.ratio(Contrast.luminance(gray: 255 * 0.8 + ground * 0.2), groundLight)
+let oldGround = 255 * 0.45
+let oldLabels = Contrast.ratio(Contrast.luminance(gray: 255 * 0.65 + oldGround * 0.35), Contrast.luminance(gray: oldGround))
+check(values >= 4.5 && labels >= 4.5, String(format: "values %.2f:1, labels %.2f:1 (labels before: %.2f:1)", values, labels, oldLabels))
+
+print("Tiles read from real images")
+func bitmap(alpha: Bool, _ draw: (NSRect) -> Void) -> NSImage {
+    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 200, pixelsHigh: 200, bitsPerSample: 8, samplesPerPixel: alpha ? 4 : 3,
+                               hasAlpha: alpha, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: alpha ? 32 : 0)!
+    let image = NSImage(size: NSSize(width: 200, height: 200))
+    if alpha, let context = NSGraphicsContext(bitmapImageRep: rep) {
+        NSGraphicsContext.saveGraphicsState(); NSGraphicsContext.current = context
+        draw(NSRect(x: 0, y: 0, width: 200, height: 200))
+        NSGraphicsContext.restoreGraphicsState()
+    }
+    image.addRepresentation(rep)
+    return image
+}
+func disc(_ color: NSColor) -> NSImage { bitmap(alpha: true) { color.setFill(); NSBezierPath(ovalIn: $0.insetBy(dx: 30, dy: 30)).fill() } }
+func facts(_ image: NSImage) -> String { let f = TransparencyFacts.read(image); return f.isTransparent ? "\(f.tiles)" : "none" }
+same(facts(disc(.black)), "light", "black drawing")
+same(facts(disc(NSColor(srgbRed: 0.35, green: 0.35, blue: 0.35, alpha: 1))), "light", "dark gray drawing")
+same(facts(disc(.white)), "dark", "white drawing")
+same(facts(disc(NSColor(srgbRed: 0.8, green: 0.1, blue: 0.1, alpha: 1))), "light", "red drawing")
+same(facts(bitmap(alpha: true) { NSColor.blue.setFill(); $0.fill() }), "none", "alpha channel, no transparent pixel")
+same(facts(bitmap(alpha: false) { _ in }), "none", "no alpha channel")
+for path in CommandLine.arguments.dropFirst() {
+    guard let image = NSImage(contentsOfFile: path) else { print("  \(path): not readable"); continue }
+    let start = Date()
+    print(String(format: "  %@: %@, %.1f ms", (path as NSString).lastPathComponent, facts(image), Date().timeIntervalSince(start) * 1000))
+}
+
+print("Keys of the History menu")
+final class MenuOwner: NSObject, NSMenuDelegate {
+    var runs = 0
+    @objc func goBack(_ sender: Any?) { runs += 1 }
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        let item = NSMenuItem(title: "Go Back", action: #selector(goBack(_:)), keyEquivalent: HistoryMenuDelegate.backKey)
+        item.target = self
+        menu.addItem(item)
+    }
+}
+do {
+    _ = NSApplication.shared
+    NSApp.setActivationPolicy(.prohibited)
+    let owner = MenuOwner(), delegate = HistoryMenuDelegate(owner: owner)
+    let bar = NSMenu(), title = NSMenuItem(title: "History", action: nil, keyEquivalent: ""), history = NSMenu(title: "History")
+    history.delegate = delegate
+    title.submenu = history
+    bar.addItem(title)
+    let commandLeft = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [.command, .function, .numericPad], timestamp: 0, windowNumber: 0, context: nil,
+                                       characters: HistoryMenuDelegate.backKey, charactersIgnoringModifiers: HistoryMenuDelegate.backKey, isARepeat: false, keyCode: 123)!
+    check(!bar.performKeyEquivalent(with: commandLeft) && owner.runs == 0, "never opened: Command and left arrow stays with the text")
+    delegate.menuNeedsUpdate(history)
+    check(history.items.first?.keyEquivalent == HistoryMenuDelegate.backKey, "open: the item shows its key")
+    check(bar.performKeyEquivalent(with: commandLeft) && owner.runs == 1, "an item with its key would take it")
+    delegate.menuDidClose(history)
+    RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+    check(!bar.performKeyEquivalent(with: commandLeft) && owner.runs == 1, "closed: Command and left arrow stays with the text")
+}
+
+print(failures == 0 ? "All checks passed" : "\(failures) checks failed")
+exit(failures == 0 ? 0 : 1)
