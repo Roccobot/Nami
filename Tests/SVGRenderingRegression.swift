@@ -1,6 +1,7 @@
 // Run with: python3 Tests/run_svg_rendering_regression.py
 import Cocoa
 import Metal
+import WebKit
 
 setbuf(stdout, nil)
 // WebKit and the layers need an application, with no icon and no window on screen
@@ -128,9 +129,9 @@ for (name, head) in [
     ("prologue", "<?xml version='1.0'?><!-- <svg width=\"1\"> --><!DOCTYPE svg [<!ENTITY a \"<svg>\">]>\n<svg xmlns='http://www.w3.org/2000/svg' height='7' width='9'>")
 ] {
     let data = Data((head + "<path d=\"M0 0h5v5z\"/></svg>").utf8)
-    check(SVGDocument.headerSize(data) == NSImage(data: data)!.size, "Size from the root tag: \(name)")
+    check(SVGHeader.size(data) == NSImage(data: data)!.size, "Size from the root tag: \(name)")
 }
-check(SVGDocument.headerSize(Data(#"<svg width="10mm" height="10mm"/>"#.utf8)) == nil, "Other units are left to AppKit")
+check(SVGHeader.size(Data(#"<svg width="10mm" height="10mm"/>"#.utf8)) == nil, "Other units are left to AppKit")
 for value in [Double.nan, .infinity, -.infinity, -5, 0, 0.2, 1e300] {
     let region = SVGRegion(wholeWidth: value, height: value)
     check((1...Int(SVGRegion.longestSide)).contains(region.width) && region.pixels > 0, "A side of \(value) pixels stays in range")
@@ -282,9 +283,21 @@ let canvas = SVGCanvasView(frame: holder.bounds)
 holder.addSubview(canvas)
 /// The layers of the canvas that hold pixels: four pieces and the detail.
 var canvasLayers: [CALayer] { canvas.layer!.sublayers![0].sublayers! }
+// An Illustrator file is a PDF inside, and takes the same way
+let illustrator = folder.appendingPathComponent("Quadranti.ai")
+var page = CGRect(x: 0, y: 0, width: 400, height: 300)
+let pdf = CGContext(illustrator as CFURL, mediaBox: &page, nil)!
+pdf.beginPDFPage(nil)
+for (x, y, red, green, blue) in [(0, 150, 1, 0, 0), (200, 150, 0, 1, 0), (200, 0, 0, 0, 1), (0, 0, 1, 1, 0)] as [(CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)] {
+    pdf.setFillColor(CGColor(srgbRed: red, green: green, blue: blue, alpha: 1))
+    pdf.fill(CGRect(x: x, y: y, width: 200, height: 150))
+}
+pdf.endPDFPage()
+pdf.closePDF()
+check(SVGDocument.load(illustrator)?.engine == .appKit && SVGDocument.size(of: illustrator) == page.size, "Read an Illustrator file")
 let thumbnail = SVGRenderer.thumbnail(of: colored, size: nil)!
 check(thumbnail.size == NSSize(width: 400, height: 300) && thumbnail.representations[0] is NSBitmapImageRep, "A thumbnail is a bitmap with the size of the file")
-for url in [colored, coloredText] {
+for url in [colored, coloredText, illustrator] {
     let name = url.lastPathComponent
     for (turns, isMirrored, expected) in [(0, false, "rgby"), (1, false, "yrgb"), (2, false, "byrg"), (3, false, "gbyr"),
                                           (0, true, "gryb"), (1, true, "rybg")] {
@@ -323,6 +336,72 @@ for url in [colored, coloredText] {
 }
 canvas.clear()
 check(canvas.isHidden && canvas.image == nil && canvasLayers.allSatisfy { $0.contents == nil }, "The canvas lets everything go")
+
+// MARK: Quick Look
+
+for (name, root, size) in [
+    ("an icon is enlarged", #"width="24" height="24""#, CGSize(width: 640, height: 640)),
+    ("viewBox alone", #"viewBox="0 0 24 12""#, CGSize(width: 640, height: 320)),
+    ("millimeters", #"width="210mm" height="297mm" viewBox="0 0 2100 2970""#, CGSize(width: 453, height: 640)),
+    ("em, with an e that is no exponent", #"width="10em" height="5em""#, CGSize(width: 640, height: 320)),
+    ("exponents", #"width="1e2" height="2e2""#, CGSize(width: 320, height: 640)),
+    ("percentages", #"width="100%" height="100%" viewBox="5 5 300 100""#, CGSize(width: 640, height: 213)),
+    ("a size between the two limits stays", #"width="900" height="700""#, CGSize(width: 900, height: 700)),
+    ("a large drawing fits the screen", #"width="3000" height="2000""#, CGSize(width: 1200, height: 800)),
+    ("a tall one too", #"width="1000" height="5000""#, CGSize(width: 160, height: 800)),
+    ("no size at all", "", CGSize(width: 640, height: 640)),
+    ("nonsense", #"width="-3" height="0" viewBox="a b""#, CGSize(width: 640, height: 640))
+] {
+    let data = Data("<svg xmlns=\"http://www.w3.org/2000/svg\" \(root)></svg>".utf8)
+    check(SVGPreviewPage.size(for: data), is: size, "The size of the preview, \(name)")
+}
+
+let packed = folder.appendingPathComponent("Compresso.svg")
+try Data(contentsOf: plain).write(to: packed)
+let gzip = Process()
+gzip.executableURL = URL(fileURLWithPath: "/usr/bin/gzip")
+gzip.arguments = [packed.path]
+try gzip.run()
+gzip.waitUntilExit()
+let compressed = try Data(contentsOf: packed.appendingPathExtension("gz"))
+check(SVGPreviewPage.unpacked(compressed) == (try! Data(contentsOf: plain)), "Unpack an .svgz")
+check(SVGPreviewPage.unpacked(compressed.prefix(30)) == compressed.prefix(30) && SVGPreviewPage.unpacked(Data(fixture.utf8)) == Data(fixture.utf8), "Leave damaged and ordinary files as they are")
+
+/// Stands in for Quick Look: the page asks it for the drawing.
+final class PreviewHost: NSObject, WKURLSchemeHandler, WKNavigationDelegate {
+    var data = Data()
+    var isLoaded = false
+    func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
+        task.didReceive(URLResponse(url: task.request.url!, mimeType: "image/svg+xml", expectedContentLength: data.count, textEncodingName: nil))
+        task.didReceive(data)
+        task.didFinish()
+    }
+    func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { isLoaded = true }
+}
+/// The page at the size it asks for, and whether it needs scroll bars.
+func preview(_ svg: String) -> (image: Pixels, scrolls: Bool) {
+    let host = PreviewHost(), configuration = WKWebViewConfiguration()
+    host.data = Data(svg.utf8)
+    configuration.setURLSchemeHandler(host, forURLScheme: "cid")
+    let view = WKWebView(frame: CGRect(origin: .zero, size: SVGPreviewPage.size(for: host.data)), configuration: configuration)
+    view.navigationDelegate = host
+    view.loadHTMLString(SVGPreviewPage.html, baseURL: URL(string: "cid:page"))
+    wait(10) { host.isLoaded }
+    var scrolls: Bool?, image: NSImage?
+    view.evaluateJavaScript("document.documentElement.scrollWidth>innerWidth||document.documentElement.scrollHeight>innerHeight") { answer, _ in scrolls = answer as? Bool }
+    view.takeSnapshot(with: nil) { snapshot, _ in image = snapshot }
+    wait(10) { scrolls != nil && image != nil }
+    return (Pixels(image!.cgImage(forProposedRect: nil, context: nil, hints: nil)!), scrolls!)
+}
+for (name, root) in [("no viewBox", #"width="40" height="30""#), ("viewBox alone", #"viewBox="0 0 40 30""#), ("larger than the screen", #"width="4000" height="3000" viewBox="0 0 40 30""#)] {
+    let shown = preview("<svg xmlns=\"http://www.w3.org/2000/svg\" \(root)><rect width=\"20\" height=\"15\" fill=\"red\"/><rect x=\"20\" width=\"20\" height=\"15\" fill=\"lime\"/><rect x=\"20\" y=\"15\" width=\"20\" height=\"15\" fill=\"blue\"/><rect y=\"15\" width=\"20\" height=\"15\" fill=\"yellow\"/><rect x=\"60\" width=\"40\" height=\"30\"/></svg>")
+    check(corners(shown.image), is: "rgby", "The first artboard fills the preview, \(name)")
+    check(!shown.scrolls, "The preview has no scroll bars, \(name)")
+}
+let ground = preview("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\"/>").image
+let grays = Set(stride(from: 0, to: ground.bytes.count, by: 4).map { ground.bytes[$0] })
+check(grays.allSatisfy { (0x80...0xB0).contains($0) } && grays.count >= 2, "Black and white both show on the checkerboard")
 
 // MARK: Files too heavy to draw
 

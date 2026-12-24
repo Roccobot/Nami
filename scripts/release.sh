@@ -19,6 +19,19 @@ xcodebuild -project FlowVision.xcodeproj -scheme FlowVision -configuration Relea
 APP=$DD/Build/Products/Release/Nami.app
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")
 BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Contents/Info.plist")
+# The Quick Look extension inside the app: macOS wants it in a sandbox, and Apple refuses an
+# extension whose version is not the app's.
+APPEX=$APP/Contents/PlugIns/NamiQuickLook.appex
+[ -d "$APPEX" ] || { echo "The Quick Look extension is missing from the app" >&2; exit 1; }
+APPEX_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APPEX/Contents/Info.plist")
+APPEX_BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APPEX/Contents/Info.plist")
+if [ "$APPEX_VERSION ($APPEX_BUILD)" != "$VERSION ($BUILD)" ]; then
+  echo "The Quick Look extension is $APPEX_VERSION ($APPEX_BUILD), the app $VERSION ($BUILD): set the same MARKETING_VERSION and CURRENT_PROJECT_VERSION for both targets" >&2
+  exit 1
+fi
+if ! codesign -d --entitlements - "$APPEX" 2>/dev/null | grep -A 2 com.apple.security.app-sandbox | grep -q true; then
+  echo "The Quick Look extension is not in a sandbox" >&2; exit 1
+fi
 # Sparkle ships universal binaries, and Xcode signs only the outside of its framework: keep the
 # arm64 part, then sign its nested code inside out with the Developer ID, the Downloader with its
 # own entitlements, and seal the app again over the new framework (no --deep, which would sign the
@@ -35,6 +48,7 @@ $SIGN "$IDENTITY" "$SPARKLE/XPCServices/Installer.xpc"
 $SIGN "$IDENTITY" "$SPARKLE/Autoupdate"
 $SIGN "$IDENTITY" "$SPARKLE/Updater.app"
 $SIGN "$IDENTITY" "$APP/Contents/Frameworks/Sparkle.framework"
+# Xcode has already signed the extension with its own entitlements; the seal of the app covers it.
 $SIGN "$IDENTITY" --preserve-metadata=entitlements "$APP"
 codesign --verify --deep --strict "$APP"
 # Nami ships for Apple Silicon only: no Mach-O file in the bundle may keep an Intel slice.
@@ -43,9 +57,11 @@ if [ -n "$INTEL" ]; then
   echo "Intel code left in the app (run scripts/thin-ffmpeg-kit.sh):" >&2; echo "$INTEL" >&2; exit 1
 fi
 # Notarization refuses the debugging entitlement that a plain build adds.
-if codesign -d --entitlements - "$APP" 2>/dev/null | grep -q get-task-allow; then
-  echo "get-task-allow is still in the signature" >&2; exit 1
-fi
+for BUNDLE in "$APP" "$APPEX"; do
+  if codesign -d --entitlements - "$BUNDLE" 2>/dev/null | grep -q get-task-allow; then
+    echo "get-task-allow is still in the signature of $BUNDLE" >&2; exit 1
+  fi
+done
 mkdir -p build/Release
 ZIP=build/Release/Nami-$VERSION.zip
 rm -f "$ZIP"
