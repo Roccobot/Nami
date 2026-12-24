@@ -45,7 +45,8 @@ extension LargeImageView {
 
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
-        refreshTransparencyBoard()
+        // AppKit also calls this while the view is still being read from the storyboard
+        if imageView != nil { refreshTransparencyBoard() }
     }
 }
 

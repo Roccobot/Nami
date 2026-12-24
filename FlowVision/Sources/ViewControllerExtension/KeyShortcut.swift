@@ -205,7 +205,8 @@ extension ViewController {
         
         // 防止过快触发事件
         // Prevent events from triggering too quickly
-        if !publicVar.timer.intervalSafe(name: "keyEvent", second: 0.1) {
+        // Nami: it is one key held down that has to slow down; a different key right after it counts
+        if !publicVar.timer.intervalSafe(name: "keyEvent\(event.keyCode)", second: 0.1) {
             return event
         }
         
