@@ -45,7 +45,7 @@ extension ScandaglioReader {
             if facts.hdr { lines.append("HDR") }
             add(ScandaglioText.colorMode, lines.joined(separator: "\n"))
         }
-        add(ScandaglioText.size, common.bytes.map(formatBytes))
+        rows += sizeRow(common.bytes)
         add(ScandaglioText.duration, facts?.durationMs.flatMap(clipDuration))
         add("FPS", facts?.fps.flatMap { $0 > 0 ? fpsText($0) : nil })
         add(ScandaglioText.lastModified, common.modified.map(moment))
@@ -81,11 +81,13 @@ extension ScandaglioReader {
                 || track.hasMediaCharacteristic(.containsHDRVideo)
         }
         let size = track.naturalSize.applying(track.preferredTransform)
-        facts.width = Int(abs(size.width).rounded())
-        facts.height = Int(abs(size.height).rounded())
+        if let (width, height) = ImageFacts.pixels(width: abs(size.width), height: abs(size.height)) {
+            facts.width = width
+            facts.height = height
+        }
         if track.nominalFrameRate > 0 { facts.fps = Double(track.nominalFrameRate) }
         let seconds = CMTimeGetSeconds(asset.duration)
-        if seconds.isFinite && seconds > 0 { facts.durationMs = Int64((seconds * 1000).rounded()) }
+        if seconds > 0, let ms = ImageFacts.whole(seconds * 1000) { facts.durationMs = Int64(ms) }
         if let audio = asset.tracks(withMediaType: .audio).first, let desc = formatDescription(audio) {
             facts.audioCodec = audioCodecName(fourCC: CMFormatDescriptionGetMediaSubType(desc))
         }
@@ -176,8 +178,9 @@ extension ScandaglioReader {
             facts.fps = rate(video["r_frame_rate"] as? String) ?? rate(video["avg_frame_rate"] as? String)
         }
         facts.audioCodec = audio.flatMap { audioCodecName(ffmpeg: $0["codec_name"] as? String) }
-        if let text = (root["format"] as? [String: Any])?["duration"] as? String, let seconds = Double(text), seconds > 0 {
-            facts.durationMs = Int64((seconds * 1000).rounded())
+        if let text = (root["format"] as? [String: Any])?["duration"] as? String, let seconds = Double(text), seconds > 0,
+           let ms = ImageFacts.whole(seconds * 1000) {
+            facts.durationMs = Int64(ms)
         }
         return video == nil && audio == nil ? nil : facts
     }

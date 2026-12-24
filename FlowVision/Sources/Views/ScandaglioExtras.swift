@@ -37,8 +37,14 @@ extension ScandaglioReader {
         let properties = file.imageInfo?.properties ?? [:]
 
         var props = convertExifData(file: file) ?? [:]
-        // The AIV rows already show these.
-        for key in ["Filename", "FileSize", "Resolution", "FileModifiedTime"] { props[key] = nil }
+        // The AIV rows already show these; 'Color mode' says what the color model does, and more.
+        for key in ["Filename", "FileSize", "Resolution", "FileModifiedTime", kCGImagePropertyColorModel as String] { props[key] = nil }
+        // Dates without seconds, as in the AIV rows. formatExifData keeps a text that is not in
+        // the EXIF form only for the keys at the top, so the dates of the file and of the
+        // metadata go there.
+        for (key, date) in [("FileCreatedTime", file.createDate), ("FileAddedTime", file.addDate)] {
+            if let date { props[key] = moment(date) }
+        }
         let exifKey = kCGImagePropertyExifDictionary as String
         let tiffKey = kCGImagePropertyTIFFDictionary as String
         if var exif = props[exifKey] as? [String: Any] {
@@ -57,6 +63,10 @@ extension ScandaglioReader {
             tiff[kCGImagePropertyTIFFDateTime as String] = nil
             props[tiffKey] = tiff
         }
+        for (dictionary, key) in [(exifKey, kCGImagePropertyExifDateTimeDigitized), (tiffKey, kCGImagePropertyTIFFDateTime)] {
+            guard let text = (props[dictionary] as? [String: Any])?[key as String] as? String, let date = exifDate(text) else { continue }
+            props[key as String] = moment(date)
+        }
         let gps = props[kCGImagePropertyGPSDictionary as String] as? [String: Any] ?? [:]
         props[kCGImagePropertyGPSDictionary as String] = nil
 
@@ -71,7 +81,7 @@ extension ScandaglioReader {
                 extras.append(.location(latitude: place.0, longitude: place.1))
             } else if let high = altitude(gps) {
                 extras.append(.row(ScandaglioRow(label: NSLocalizedString("Exif-GPSAltitude", comment: "GPS海拔"),
-                                                 value: String(format: ScandaglioText.altitudeValue, Int(high.rounded())))))
+                                                 value: String(format: ScandaglioText.altitudeValue, high))))
             }
             if !properties.isEmpty {
                 extras.append(.block(title: NSLocalizedString("EXIF Metadata", comment: "EXIF元数据"), text: jsonDump(properties)))
@@ -110,6 +120,7 @@ extension ScandaglioReader {
         let audioIndex = NSLocalizedString("AudioMetadata-Index", comment: "索引")
         let video = NSLocalizedString("Video Stream", comment: "视频流")
         let audio = NSLocalizedString("Audio Stream", comment: "音频流")
+        let created = NSLocalizedString("VideoMetadata-CreationTime", comment: "创建时间")
         var result: [ScandaglioExtra] = [.heading(NSLocalizedString("Container", comment: "容器"))]
         var videos = 0, audios = 0
         for (key, value) in pairs where key != "-" {
@@ -120,9 +131,18 @@ extension ScandaglioReader {
                 audios += 1
                 result.append(.heading(audios > 1 ? "\(audio) \(audios)" : audio))
             }
-            result.append(.row(ScandaglioRow(label: key, value: value)))
+            result.append(.row(ScandaglioRow(label: key, value: key == created ? withoutSeconds(value) : value)))
         }
         return result
+    }
+
+    /// The creation date as formatVideoMetadata writes it (medium date and time), without seconds.
+    /// Anything else is kept as it is.
+    private static func withoutSeconds(_ text: String) -> String {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .medium
+        return formatter.date(from: text).map(moment) ?? text
     }
 
     /// Same output as the info window's JSON dump: sorted keys, pretty printed.

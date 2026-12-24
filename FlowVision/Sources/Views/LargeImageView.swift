@@ -559,6 +559,7 @@ class LargeImageView: NSView {
         // Nami: a fitted image is fitted again instead (LargeImageFit.swift)
         imageView.frame = fittedFrameAfterResize(from: oldSize) ?? CGRect(x: newX, y: newY, width: imageViewSize.width, height: imageViewSize.height)
         placeTransparencyBoard()
+        updateScandaglioRoom()
         
         // 同步编辑画布位置
         // Sync editing canvas position

@@ -132,6 +132,14 @@ private final class ScandaglioFlippedView: NSView {
 /// The overlay's scroll view. When the whole card fits, the wheel goes on to the large view, as
 /// it did over the EXIF text.
 private final class ScandaglioOverlayScroll: NSScrollView {
+    /// The frosted glass below, a view of its own because blurring needs what is behind it, and
+    /// this view cuts its content to rounded corners.
+    let glass = NSVisualEffectView()
+
+    override var isHidden: Bool {
+        didSet { glass.isHidden = isHidden }
+    }
+
     var canScroll: Bool {
         guard let document = documentView else { return false }
         return document.frame.height > contentView.bounds.height + 0.5
@@ -168,6 +176,15 @@ extension LargeImageView {
         host.layer?.masksToBounds = true
         host.isHidden = true
 
+        let glass = host.glass
+        glass.translatesAutoresizingMaskIntoConstraints = false
+        glass.appearance = NSAppearance(named: .darkAqua)
+        glass.material = .hudWindow
+        glass.blendingMode = .withinWindow
+        glass.state = .active
+        glass.maskImage = Self.roundedMask(radius: 12)
+        addSubview(glass)
+
         let document = ScandaglioFlippedView()
         document.translatesAutoresizingMaskIntoConstraints = false
         document.addSubview(panel)
@@ -180,11 +197,15 @@ extension LargeImageView {
         let fit = host.heightAnchor.constraint(equalTo: panel.heightAnchor)
         fit.priority = NSLayoutConstraint.Priority(700)
         NSLayoutConstraint.activate([
-            host.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -15),
-            host.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -15),
-            host.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 15),
+            host.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -ScandaglioRoom.margin),
+            host.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -ScandaglioRoom.margin),
+            host.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: ScandaglioRoom.margin),
             host.widthAnchor.constraint(equalTo: panel.widthAnchor),
             fit,
+            glass.topAnchor.constraint(equalTo: host.topAnchor),
+            glass.bottomAnchor.constraint(equalTo: host.bottomAnchor),
+            glass.leadingAnchor.constraint(equalTo: host.leadingAnchor),
+            glass.trailingAnchor.constraint(equalTo: host.trailingAnchor),
             document.topAnchor.constraint(equalTo: host.contentView.topAnchor),
             document.leadingAnchor.constraint(equalTo: host.contentView.leadingAnchor),
             document.trailingAnchor.constraint(equalTo: host.contentView.trailingAnchor),
@@ -194,6 +215,28 @@ extension LargeImageView {
             panel.trailingAnchor.constraint(equalTo: document.trailingAnchor),
         ])
         scandaglioPanel = panel
+        panel.onLeastHeightChange = { [weak self] in self?.updateScandaglioRoom() }
+    }
+
+    /// The shape of the glass: a rounded square that stretches from its middle.
+    private static func roundedMask(radius: CGFloat) -> NSImage {
+        let side = radius * 2 + 1
+        let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
+            NSColor.black.setFill()
+            NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
+            return true
+        }
+        image.capInsets = NSEdgeInsets(top: radius, left: radius, bottom: radius, right: radius)
+        image.resizingMode = .stretch
+        return image
+    }
+
+    /// Hides the overlay while the view is too small for it, and brings it back as soon as there
+    /// is room again, at every step of a resize. Whether the overlay is on does not change.
+    func updateScandaglioRoom() {
+        guard let panel = scandaglioPanel else { return }
+        panel.hasRoom = ScandaglioRoom.fits(least: NSSize(width: ScandaglioPanel.contentWidth + ScandaglioPanel.inset * 2, height: panel.leastHeight),
+                                            in: bounds.size)
     }
 
     /// Whether `event` lands on the overlay while it is on screen.

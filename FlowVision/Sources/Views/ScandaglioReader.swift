@@ -17,6 +17,8 @@ struct ScandaglioRow {
     let value: String
     /// A folder path: on screen it may wrap only between one folder and the next.
     var isPath: Bool = false
+    /// More of the same value, shown in parentheses when it fits the line.
+    var detail: String? = nil
 }
 
 struct ScandaglioInfo {
@@ -101,7 +103,7 @@ enum ScandaglioReader {
 
         add(ScandaglioText.format, imageFormat(source: source, ext: ext))
         add(ScandaglioText.pixels, pixelsText(imagePixels(url: url, ext: ext, props: props)))
-        add(ScandaglioText.size, common.bytes.map(formatBytes))
+        rows += sizeRow(common.bytes)
         if let motion = header.motion {
             add("FPS", motion.fps.map(fpsText))
             add(ScandaglioText.duration, animationDuration(motion.durationMs))
@@ -111,7 +113,7 @@ enum ScandaglioReader {
         if let place = coordinates(gps) {
             add(ScandaglioText.coordinates, String(format: "%.6f, %.6f", place.0, place.1))
             if let high = altitude(gps) {
-                add(ScandaglioText.altitude, String(format: ScandaglioText.altitudeValue, Int(high.rounded())))
+                add(ScandaglioText.altitude, String(format: ScandaglioText.altitudeValue, high))
             }
         }
         let taken = (exif[kCGImagePropertyExifDateTimeOriginal as String] as? String).flatMap(exifDate)
@@ -153,17 +155,20 @@ enum ScandaglioReader {
         }
         // SVG and AI: ImageIO does not read them, AppKit gives their intrinsic size.
         guard ext == "svg" || ext == "ai", let image = NSImage(contentsOf: url) else { return nil }
-        let w = Int(image.size.width.rounded()), h = Int(image.size.height.rounded())
-        return w > 0 && h > 0 ? (w, h) : nil
+        return ImageFacts.pixels(width: image.size.width, height: image.size.height)
     }
 
     private static func shotText(exif: [String: Any]) -> String? {
         var lens: [String] = []
-        if let focal = exif[kCGImagePropertyExifFocalLength as String] as? Double, focal > 0 {
+        if let focal = exif[kCGImagePropertyExifFocalLength as String] as? Double, focal > 0, focal.isFinite {
             lens.append("\(neat(focal)) mm")
         }
-        if let time = exif[kCGImagePropertyExifExposureTime as String] as? Double, time > 0 {
-            lens.append(time < 1 ? "1/\(Int((1 / time).rounded())) s" : "\(neat(time)) s")
+        if let time = exif[kCGImagePropertyExifExposureTime as String] as? Double, time > 0, time.isFinite {
+            if time >= 1 {
+                lens.append("\(neat(time)) s")
+            } else if let fraction = ImageFacts.whole(1 / time) {
+                lens.append("1/\(fraction) s")
+            }
         }
         var iso: String?
         if let value = (exif[kCGImagePropertyExifISOSpeedRatings as String] as? [Int])?.first, value > 0 {
@@ -182,9 +187,10 @@ enum ScandaglioReader {
         return (south ? -lat : lat, west ? -lon : lon)
     }
 
-    static func altitude(_ gps: [String: Any]) -> Double? {
+    /// Whole meters, nil when the file declares an altitude that is not a number or cannot be true.
+    static func altitude(_ gps: [String: Any]) -> Int? {
         guard let high = gps[kCGImagePropertyGPSAltitude as String] as? Double else { return nil }
-        return (gps[kCGImagePropertyGPSAltitudeRef as String] as? Int) == 1 ? -high : high
+        return ImageFacts.altitude((gps[kCGImagePropertyGPSAltitudeRef as String] as? Int) == 1 ? -high : high)
     }
 
     /// Colors from ImageIO, for the formats whose header Scandaglio does not read (TIFF, HEIC, AVIF...).
@@ -235,6 +241,12 @@ enum ScandaglioReader {
     /// As everywhere in Nami, the Finder's way (readableFileSize, ImageProcess.swift).
     static func formatBytes(_ value: Int) -> String {
         readableFileSize(value)
+    }
+
+    /// The size, with the bytes beside it. Under 1000 the size is already in bytes.
+    static func sizeRow(_ bytes: Int?) -> [ScandaglioRow] {
+        guard let bytes else { return [] }
+        return [ScandaglioRow(label: ScandaglioText.size, value: formatBytes(bytes), detail: bytes < 1000 ? nil : ImageFacts.bytesText(bytes))]
     }
 
     /// Frames per second, at most two decimals and no trailing zeros (23,976 gives 23,98).
@@ -324,7 +336,7 @@ enum ScandaglioReader {
         return formatter.string(from: date)
     }
 
-    private static func exifDate(_ text: String) -> Date? {
+    static func exifDate(_ text: String) -> Date? {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone.current
