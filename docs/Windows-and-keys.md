@@ -2,12 +2,11 @@
 
 Il comportamento che il titolare vuole per Nami per macOS: una finestra sola, riusata per ogni file
 aperto, che torna dov'era e adatta l'immagine mentre cambia misura. Ogni voce ha una sigla del blocco
-`Approdo`, lo stato e i criteri con cui si collauda. Quello che il codice fa oggi è letto nei
-sorgenti, non provato a schermo.
+`Approdo`, dove vive nel codice e i criteri con cui si collauda.
 
 ## Approdo-01: una finestra sola, riusata per ogni file
 
-**Stato**: nel codice (`ExternalOpen.swift`), da collaudare a schermo.
+**Nel codice**: `ExternalOpen.swift`.
 
 **Come funziona**:
 
@@ -40,14 +39,9 @@ strumenti nascosta automaticamente.
 
 ## Approdo-02: all'avvio una finestra, dov'era
 
-**Stato**: da fare.
+**Nel codice**: `WindowPlacement.swift` e `WindowController.swift`.
 
-**Oggi**: all'avvio si apre una finestra (`applicationDidFinishLaunching`). Ogni finestra che si
-chiude salva la sua cornice in `windowFrame` (`saveWindowState` in `WindowController.swift`), e una
-finestra nuova la riprende; una finestra a tutto schermo non la salva. Con più finestre aperte alla
-chiusura dell'app vince quella che si chiude per ultima, in un ordine che l'app non sceglie.
-
-**Come deve essere**:
+**Come funziona**:
 
 - All'avvio c'è sempre una sola finestra, anche se alla chiusura ce n'erano di più.
 - È nella posizione e nella misura dell'ultima finestra usata, com'era al momento della chiusura
@@ -63,31 +57,28 @@ alla riapertura c'è una finestra sola, in basso a destra e della stessa misura.
 
 ## Approdo-03: l'immagine si adatta alla finestra mentre la ridimensioni
 
-**Stato**: da fare.
+**Nel codice**: `Views/LargeImageFit.swift`.
 
-**Oggi**: mentre la finestra cambia misura l'immagine aperta resta della stessa misura e si sposta
-solo per restare al centro (`resizeSubviews` in `Views/LargeImageView.swift`).
-
-**Come deve essere**:
+**Come funziona**:
 
 - Quando l'immagine è adattata alla finestra, a ogni movimento del bordo, pixel per pixel, si
   riadatta subito, senza aspettare che il trascinamento finisca. Vale anche per i video.
 - Se l'utente ha scelto un ingrandimento a mano (per esempio il 100%), quell'ingrandimento resta, e
-  l'immagine si ricentra come oggi.
+  l'immagine si ricentra.
 
 **Collaudo**: aperta un'immagine adattata, trascinare lentamente l'angolo della finestra: l'immagine
 cambia misura insieme alla finestra, senza scatti né ritardi visibili, anche con una foto grande.
 
 ## Approdo-04: Invio per confermare e navigare
 
-**Stato**: c'è già, nessuna modifica. In Impostazioni, scheda Azioni, `Tasto Invio:` offre
+**Come funziona**: in Impostazioni, scheda Azioni, `Tasto Invio:` offre
 `Rinomina` (di serie, il comportamento di FlowVision) e `Apri`. Con `Apri` Invio apre l'immagine
 selezionata e la richiude, come lo Spazio (`KeyShortcut.swift`, `isEnterKeyToOpen`); su un video
-lo chiude, dove lo Spazio lo mette in pausa. Il titolare lo usa così com'è.
+lo chiude, dove lo Spazio lo mette in pausa.
 
 ## Approdo-05: più file aperti insieme
 
-**Stato**: nel codice (`ExternalOpen.swift`), da collaudare a schermo.
+**Nel codice**: `ExternalOpen.swift`.
 
 **Come funziona**: `Quando apri più file insieme` (`When opening multiple files`), un menu a tendina,
 vale per ogni modo di aprire più file insieme: trascinamento sull'icona nel Dock o sull'immagine
@@ -97,7 +88,7 @@ aperta, `⌘O` o `⌘↓` su una selezione nel Finder, doppio clic su un file di
 |---|---|
 | `Cartella`, di serie | Si apre il primo file nella finestra di Approdo-01, e le frecce sfogliano la sua cartella. |
 | `Selezione` | Si apre il primo file, e le frecce sfogliano solo i file aperti insieme, nell'ordine della griglia. |
-| `Più schede` | Ogni file si apre in una scheda della finestra usata per ultima, ad app aperta come ad app chiusa; da 10 file in su prima compare la domanda `Vuoi aprire %d schede insieme?` (`Open %d tabs?`). |
+| `Più schede` | Ogni file si apre in una scheda della finestra usata per ultima, ad app aperta come ad app chiusa; da 10 file in su prima compare la domanda `Vuoi davvero aprire %d schede?` (`Open %d tabs?`). |
 
 `Più schede` vale anche con `Crea schede al volo` disattivata e con la barra degli strumenti nascosta
 automaticamente.
@@ -108,7 +99,7 @@ niente. Le prove con `Più schede` si fanno ad app aperta e ad app chiusa.
 
 ## Approdo-06: la misura di una finestra nuova
 
-**Stato**: nel codice (`ExternalOpen.swift`, `WindowPlacement.swift`), da collaudare a schermo.
+**Nel codice**: `ExternalOpen.swift` e `WindowPlacement.swift`.
 
 **Come funziona**: una finestra aperta con `Nuova finestra` (`⌘N` o menu dell'icona nel Dock)
 compare in una delle due misure scelte da `Nuova finestra:` (`New window:`), un menu a tendina:
@@ -131,7 +122,7 @@ mostra la cartella iniziale.
 
 ## Approdo-07: la barra delle schede si nasconde coi comandi
 
-**Stato**: nel codice (`TitleBarAutoHide.swift`), da collaudare a schermo.
+**Nel codice**: `TitleBarAutoHide.swift`.
 
 **Come funziona**: con `Nascondi automaticamente la barra degli strumenti` la testata della finestra
 (pulsanti della finestra, titolo, barra degli strumenti e barra delle schede) è un pezzo solo.

@@ -72,13 +72,13 @@ Download the latest version from the [website](https://roccobot.github.io/Nami/)
 
 ### Environment
 
-Xcode 15.2+
+Xcode 26 or later: the code uses the macOS 26 SDK.
 
 ### Libraries
 
  - https://github.com/arthenica/ffmpeg-kit
- - https://github.com/attaswift/BTree
- - https://github.com/sindresorhus/Settings
+ - https://github.com/attaswift/BTree, commit `407fda7`
+ - https://github.com/sindresorhus/Settings, commit `f414757`
 
 ### Steps
 
@@ -198,13 +198,13 @@ Scarica l'ultima versione dalla [pagina di download](https://roccobot.github.io/
 
 #### Ambiente
 
-Xcode 15.2 o successivo
+Xcode 26 o successivo: il codice usa l'SDK di macOS 26.
 
 #### Librerie
 
  - https://github.com/arthenica/ffmpeg-kit
- - https://github.com/attaswift/BTree
- - https://github.com/sindresorhus/Settings
+ - https://github.com/attaswift/BTree, commit `407fda7`
+ - https://github.com/sindresorhus/Settings, commit `f414757`
 
 #### Passi
 

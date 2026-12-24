@@ -19,11 +19,18 @@ from email.utils import formatdate
 from pathlib import Path
 
 REPO = "https://github.com/Roccobot/Nami"
-# LSMinimumSystemVersion of the built app (MACOSX_DEPLOYMENT_TARGET of the project).
-MINIMUM_SYSTEM = "12.0"
+PROJECT = Path(__file__).resolve().parent.parent / "FlowVision.xcodeproj/project.pbxproj"
 # The release notes as pages of the site, one per language (scripts/release_notes.py): Sparkle
 # shows the one of the Mac's language, English otherwise.
 NOTES = "https://roccobot.github.io/Nami/notes"
+
+
+def minimum_system() -> str:
+    """The oldest macOS the app opens on, as the project declares it in every configuration."""
+    found = set(re.findall(r"MACOSX_DEPLOYMENT_TARGET = ([\d.]+);", PROJECT.read_text(encoding="utf-8")))
+    if len(found) != 1:
+        raise SystemExit(f"Not one MACOSX_DEPLOYMENT_TARGET in {PROJECT}: {sorted(found)}")
+    return found.pop()
 
 
 def item(version: str, build: str, signature: str) -> str:
@@ -39,7 +46,7 @@ def item(version: str, build: str, signature: str) -> str:
             <pubDate>{formatdate(usegmt=True)}</pubDate>
             <sparkle:version>{build}</sparkle:version>
             <sparkle:shortVersionString>{version}</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>{MINIMUM_SYSTEM}</sparkle:minimumSystemVersion>
+            <sparkle:minimumSystemVersion>{minimum_system()}</sparkle:minimumSystemVersion>
             <sparkle:releaseNotesLink>{NOTES}/{version}-en.html</sparkle:releaseNotesLink>
             <sparkle:releaseNotesLink xml:lang="it">{NOTES}/{version}-it.html</sparkle:releaseNotesLink>
             <enclosure url="{url}" sparkle:edSignature="{ed_signature}" length="{length}" type="application/octet-stream"/>
