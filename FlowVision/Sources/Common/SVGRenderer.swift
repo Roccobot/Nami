@@ -137,8 +137,8 @@ final class SVGDraftImage: NSImage {}
 enum SVGRenderer {
     enum Priority { case large, preload, thumbnail }
 
-    /// Posted on the main thread with the file URL as object when WebKit finishes a thumbnail
-    /// after its draft was handed out; the image is in `userInfo` under `imageKey`.
+    /// Posted on the main thread with the file URL as object when a thumbnail is ready after the
+    /// grid stopped waiting for it; the image is in `userInfo` under `imageKey`.
     static let thumbnailDidRender = Notification.Name("NamiSVGThumbnailDidRender")
     static let imageKey = "image"
 
@@ -153,11 +153,25 @@ enum SVGRenderer {
                        completion: @escaping (SVGBitmap?) -> Void) -> SVGRenderTask {
         let task = SVGRenderTask()
         func drawWithAppKit() {
-            if priority == .large { largeWork.begin() }
-            (priority == .large ? largeQueue : preloadQueue).async {
-                if priority != .large { largeWork.waitUntilIdle() }
-                let bitmap = draw(document, region, isParallel: priority == .large, task: task)
-                if priority == .large { largeWork.end() }
+            guard priority == .large else {
+                preloadQueue.async {
+                    largeWork.waitUntilIdle()
+                    // A file that keeps AppKit busy does not stop the preloads behind it
+                    let isDone = DispatchSemaphore(value: 0)
+                    DispatchQueue.global(qos: .utility).async {
+                        let bitmap = draw(document, region, isParallel: false, task: task)
+                        isDone.signal()
+                        DispatchQueue.main.async { completion(task.isCancelled ? nil : bitmap) }
+                    }
+                    _ = isDone.wait(timeout: .now() + appKitTimeout)
+                }
+                return
+            }
+            largeWork.begin()
+            largeQueue.async {
+                // What WebKit could not draw may never end here either: one thread is enough for it
+                let bitmap = draw(document, region, isParallel: document.engine == .appKit, task: task)
+                largeWork.end()
                 DispatchQueue.main.async { completion(task.isCancelled ? nil : bitmap) }
             }
         }
@@ -182,7 +196,8 @@ enum SVGRenderer {
     /// `isParallel` splits a large region into bands drawn at the same time; a cancelled task
     /// stops at the next band.
     static func draw(_ document: SVGDocument, _ region: SVGRegion, isParallel: Bool, task: SVGRenderTask? = nil) -> SVGBitmap? {
-        guard task?.isCancelled != true, let bitmap = SVGBitmap(region: region) else { return nil }
+        guard task?.isCancelled != true, let bitmap = SVGBitmap(region: region), let ticket = document.beginDrawing() else { return nil }
+        defer { document.endDrawing(ticket) }
         var bands = 1
         if isParallel && !document.hasFilters && region.pixels > 500_000 {
             let threads = max(1, min(8, ProcessInfo.processInfo.activeProcessorCount - 2))
@@ -221,34 +236,48 @@ enum SVGRenderer {
 
     /// Longest side of a thumbnail in pixels when the grid does not say its size.
     private static let thumbnailLength = 768.0
-    /// How long the grid waits for WebKit: other thumbnails are queued behind it.
-    private static let thumbnailTimeout: TimeInterval = 2.5
+    /// How long the grid waits for WebKit, and for AppKit: other thumbnails are queued behind.
+    private static let webKitTimeout: TimeInterval = 2.5
+    private static let appKitTimeout: TimeInterval = 5
 
     /// The thumbnail of a file for a cell of `size` points, as a bitmap: the grid draws it on the
-    /// main thread. Blocks the calling thread.
+    /// main thread. Blocks the calling thread for a limited time; what comes later is announced
+    /// by `thumbnailDidRender`.
     static func thumbnail(of url: URL, size: NSSize?) -> NSImage? {
         guard let document = SVGDocument.load(url) else { return nil }
         let length = size.map { min(max(max($0.width, $0.height) * 2, 256), 1536) } ?? thumbnailLength
         let region = SVGRegion(fitting: document.size, length: length)
+        var isDraft = false
         if document.engine == .webKit && !Thread.isMainThread {
-            let wait = SVGThumbnailWait()
-            SVGTextRenderer.render(document, region, lane: .background, task: SVGRenderTask()) { bitmap in
-                let image = bitmap.flatMap { makeImage($0, document, NSImage.self) }
-                if !wait.finish(image), let image {
-                    DispatchQueue.main.async {
-                        NotificationCenter.default.post(name: thumbnailDidRender, object: url, userInfo: [imageKey: image])
-                    }
+            let result = wait(webKitTimeout, for: url) { finish in
+                SVGTextRenderer.render(document, region, lane: .background, task: SVGRenderTask()) { bitmap in
+                    finish(bitmap.flatMap { makeImage($0, document, NSImage.self) })
                 }
             }
-            switch wait.result(within: thumbnailTimeout) {
-            case .late:
-                return draw(document, region, isParallel: false).flatMap { makeImage($0, document, SVGDraftImage.self) }
-            case .done(let image):
-                if let image { return image }
+            if case .done(let image?) = result { return image }
+            if case .late = result { isDraft = true }
+        }
+        let type = isDraft ? SVGDraftImage.self : NSImage.self
+        let result = wait(appKitTimeout, for: url) { finish in
+            DispatchQueue.global(qos: .userInitiated).async {
+                largeWork.waitUntilIdle()
+                finish(draw(document, region, isParallel: false).flatMap { makeImage($0, document, type) })
             }
         }
-        if !Thread.isMainThread { largeWork.waitUntilIdle() }
-        return draw(document, region, isParallel: false).flatMap { makeImage($0, document, NSImage.self) }
+        if case .done(let image) = result { return image }
+        return nil
+    }
+
+    /// Waits for `work` to finish, and announces a thumbnail that comes too late.
+    private static func wait(_ timeout: TimeInterval, for url: URL, work: (@escaping (NSImage?) -> Void) -> Void) -> SVGThumbnailWait.Result {
+        let wait = SVGThumbnailWait()
+        work { image in
+            guard !wait.finish(image), let image else { return }
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(name: thumbnailDidRender, object: url, userInfo: [imageKey: image])
+            }
+        }
+        return wait.result(within: timeout)
     }
 
     private static func makeImage<T: NSImage>(_ bitmap: SVGBitmap, _ document: SVGDocument, _ type: T.Type) -> T? {
@@ -284,7 +313,7 @@ enum SVGRenderer {
     /// from any thread.
     static func preload(_ url: URL, within box: CGSize) {
         preloadQueue.async {
-            guard let document = SVGDocument.load(url), base(of: document) == nil else { return }
+            guard let document = SVGDocument.load(url), !document.isTooLargeForAppKit, base(of: document) == nil else { return }
             let size = document.size
             let fitted = max(size.width, size.height) * min(box.width / size.width, box.height / size.height)
             let length = fitted >= 1 ? min(fitted, baseLength) : baseLength
@@ -303,13 +332,18 @@ enum SVGRenderer {
     }
 }
 
-/// Lets background drawings wait, for a while, for those of the large view.
+/// Lets background drawings wait for those of the large view, up to two seconds from when the
+/// last one started.
 private final class SVGWorkGate {
     private let condition = NSCondition()
     private var running = 0
+    private var limit = Date.distantPast
 
     func begin() {
-        condition.lock(); running += 1; condition.unlock()
+        condition.lock()
+        running += 1
+        limit = Date().addingTimeInterval(2)
+        condition.unlock()
     }
 
     func end() {
@@ -319,8 +353,7 @@ private final class SVGWorkGate {
     func waitUntilIdle() {
         condition.lock()
         defer { condition.unlock() }
-        let limit = Date().addingTimeInterval(2)
-        while running > 0 { if !condition.wait(until: limit) { return } }
+        while running > 0, limit.timeIntervalSinceNow > 0 { condition.wait(until: limit) }
     }
 }
 

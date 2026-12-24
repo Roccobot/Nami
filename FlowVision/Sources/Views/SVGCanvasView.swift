@@ -158,7 +158,7 @@ final class SVGCanvasView: NSView {
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.draftDelay) { [weak self] in
             guard let self, self.generation == generation, self.base == nil else { return }
             DispatchQueue.global(qos: .userInteractive).async { [weak self] in
-                let draft = SVGRenderer.draw(document, SVGRegion(fitting: document.size, length: Self.draftLength), isParallel: true)
+                let draft = SVGRenderer.draw(document, SVGRegion(fitting: document.size, length: Self.draftLength), isParallel: false)
                 DispatchQueue.main.async {
                     guard let self, self.generation == generation, self.base == nil, let draft else { return }
                     self.setPieces(draft.surface)

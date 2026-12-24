@@ -21,14 +21,14 @@ extension ViewController {
         }
     }
 
-    /// Replaces the draft of a thumbnail with WebKit's drawing, which was not ready in time.
+    /// Puts a thumbnail that was not ready in time in place of its draft, or of the file icon.
     @objc func svgThumbnailDidRender(_ notification: Notification) {
         guard let url = notification.object as? URL,
               let image = notification.userInfo?[SVGRenderer.imageKey] as? NSImage else { return }
         fileDB.lock()
         defer { fileDB.unlock() }
         guard let file = fileDB.db[SortKeyDir(fileDB.curFolder)]?.files.first(where: { $0.1.path == url.absoluteString })?.1,
-              file.image is SVGDraftImage else { return }
+              file.image is SVGDraftImage || (file.getThumbFailed && !(image is SVGDraftImage)) else { return }
         file.image = image
         file.getThumbFailed = false
         if let item = collectionView.item(at: IndexPath(item: file.id, section: 0)) as? CustomCollectionViewItem {
