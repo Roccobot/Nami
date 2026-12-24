@@ -456,10 +456,15 @@ extension ViewController {
                 return nil
             }
             
-            // 检查按键是否是 Command+⬅️➡️ 键
-            // Check if key is Command+⬅️➡️
+            // Nami: Command and an arrow (ArrowShortcuts.swift)
+            if isOnlyCommandPressed, handleCommandArrow(specialKey) {
+                return nil
+            }
+            
+            // 检查按键是否是 Option+⬅️➡️ 键
+            // Check if key is Option+⬅️➡️
             // RTL: swap frame seek direction
-            if (specialKey == .leftArrow || specialKey == .rightArrow) && isOnlyCommandPressed {
+            if (specialKey == .leftArrow || specialKey == .rightArrow) && isOnlyAltPressed {
                 if publicVar.isInLargeView,
                    largeImageView.file.type == .video {
                     let isRTL_Cmd = view.userInterfaceLayoutDirection == .rightToLeft
@@ -472,9 +477,9 @@ extension ViewController {
                 }
             }
             
-            // 检查按键是否是 Command+⬆️ 键
-            // Check if key is Command+⬆️
-            if (specialKey == .upArrow && isOnlyCommandPressed) || (specialKey == .home && noModifierKey) {
+            // 检查按键是否是 Home 键
+            // Check if key is Home
+            if specialKey == .home && noModifierKey {
                 if publicVar.isInLargeView{
                     locateLargeImage(direction: -2)
                 }else{
@@ -489,9 +494,9 @@ extension ViewController {
                 return nil
             }
             
-            // 检查按键是否是 Command+⬇️ 键
-            // Check if key is Command+⬇️
-            if (specialKey == .downArrow && isOnlyCommandPressed) || (specialKey == .end && noModifierKey) {
+            // 检查按键是否是 End 键
+            // Check if key is End
+            if specialKey == .end && noModifierKey {
                 if publicVar.isInLargeView{
                     locateLargeImage(direction: 2)
                 }else{
@@ -629,6 +634,12 @@ extension ViewController {
                         }
                     }
                 }
+            }
+            
+            // Nami: Shift+Space goes back to the thumbnails from images and videos, whatever Enter does
+            if characters == " " && isOnlyShiftPressed && publicVar.isInLargeView {
+                closeLargeImage(0)
+                return nil
             }
             
             // 检查按键是否是 空格 键

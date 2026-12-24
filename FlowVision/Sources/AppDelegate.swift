@@ -11,6 +11,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
 
     @IBOutlet weak var favoritesMenu: NSMenu!
     @IBOutlet weak var historyMenu: NSMenu!
+    // Nami: keeps the keys shown by the menu out of its hands (HistoryMenuDelegate.swift)
+    private lazy var historyMenuDelegate = HistoryMenuDelegate(owner: self)
     @IBOutlet weak var viewMenu: NSMenu!
     @IBOutlet weak var systemThemeMenuItem: NSMenuItem!
     @IBOutlet weak var lightModeMenuItem: NSMenuItem!
@@ -259,7 +261,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         favoritesMenu.removeAllItems()
         favoritesMenu.delegate = self
         historyMenu.removeAllItems()
-        historyMenu.delegate = self
+        historyMenu.delegate = historyMenuDelegate
         viewMenu.delegate = self
 
         // 初始化标签系统
@@ -673,12 +675,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
 
             // 返回、前进
             // Back, forward
-            let backMenuItem = NSMenuItem(title: NSLocalizedString("Go Back", comment: "后退"), action: #selector(historyBack(_:)), keyEquivalent: "[")
+            let backMenuItem = NSMenuItem(title: NSLocalizedString("Go Back", comment: "后退"), action: #selector(historyBack(_:)), keyEquivalent: HistoryMenuDelegate.backKey)
             backMenuItem.keyEquivalentModifierMask=[.command]
             backMenuItem.target = self
             historyMenu.addItem(backMenuItem)
             
-            let forwardMenuItem = NSMenuItem(title: NSLocalizedString("Go Forward", comment: "前进"), action: #selector(historyForward(_:)), keyEquivalent: "]")
+            let forwardMenuItem = NSMenuItem(title: NSLocalizedString("Go Forward", comment: "前进"), action: #selector(historyForward(_:)), keyEquivalent: HistoryMenuDelegate.forwardKey)
             forwardMenuItem.keyEquivalentModifierMask=[.command]
             forwardMenuItem.target = self
             historyMenu.addItem(forwardMenuItem)
