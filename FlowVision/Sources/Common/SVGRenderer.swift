@@ -245,14 +245,18 @@ enum SVGRenderer {
     /// How long the grid waits for WebKit, and for AppKit: other thumbnails are queued behind.
     private static let webKitTimeout: TimeInterval = 2.5
     private static let appKitTimeout: TimeInterval = 5
-    /// AppKit's thumbnails have a queue of their own: a drawing goes on after the grid has stopped
-    /// waiting for it, and many heavy files would hold up everything else on a shared one.
-    private static let thumbnailQueue: OperationQueue = {
+    /// AppKit's thumbnails have queues of their own: a drawing goes on after the grid has stopped
+    /// waiting for it, and many slow files would hold up everything else on a shared one. For the
+    /// same reason the heavy files have one, and the simple files another.
+    private static let thumbnailQueue = makeThumbnailQueue()
+    private static let heavyThumbnailQueue = makeThumbnailQueue()
+
+    private static func makeThumbnailQueue() -> OperationQueue {
         let queue = OperationQueue()
         queue.maxConcurrentOperationCount = max(2, ProcessInfo.processInfo.activeProcessorCount / 2)
         queue.qualityOfService = .userInitiated
         return queue
-    }()
+    }
 
     private static func thumbnailLength(for size: NSSize) -> Double {
         min(max(max(size.width, size.height) * 2, 256), 1536)
@@ -292,7 +296,7 @@ enum SVGRenderer {
         }
         let isDraft = webKit != nil
         let wait = startWaiting(for: document, as: listed ?? url) { finish in
-            thumbnailQueue.addOperation {
+            (document.isHeavy ? heavyThumbnailQueue : thumbnailQueue).addOperation {
                 largeWork.waitUntilIdle()
                 finish(draw(document, region, isParallel: false).flatMap { makeImage($0, document, isDraft: isDraft) })
             }

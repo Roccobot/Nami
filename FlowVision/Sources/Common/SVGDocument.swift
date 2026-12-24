@@ -25,17 +25,23 @@ final class SVGDocument {
     /// True for a file whose `<use>` copies multiply beyond what AppKit can hold: it would take
     /// gigabytes of memory, with no way to stop it. WebKit draws it in a process that can be ended.
     let isTooLargeForAppKit: Bool
-    /// How many copies of the parsed drawing may be kept, one for each thread that draws a part of
-    /// it: fewer as the file grows, down to one.
+    /// True for a file that may keep AppKit busy for long: its thumbnail waits in a queue apart, and
+    /// never holds up those of the simple files.
+    let isHeavy: Bool
+    /// How many copies of the parsed drawing are kept while a large view shows the file, one for
+    /// each thread that draws a part of it: fewer as the file grows, down to one.
     let maxCopies: Int
 
     private let lock = NSLock()
     private var idleReps: [NSImageRep] = []
+    /// How many large views show the file. With none, one copy of the drawing is enough.
+    private var viewers = 0
     /// When the drawings under way started.
     private var drawings: [Int: Date] = [:]
     private var drawingSerial = 0
 
-    /// What the cache counts for the file: its bytes, and the copies of the drawing it may keep.
+    /// What the cache counts for the file: its bytes, and the one copy of the drawing that it keeps
+    /// when no large view shows it.
     private let cost: Int
 
     /// `weight` is the memory that a parsed copy takes, in bytes.
@@ -47,15 +53,19 @@ final class SVGDocument {
         self.engine = engine
         isTooLargeForAppKit = isTooLarge
         maxCopies = max(1, min(data.count > 1_000_000 ? 4 : 8, Self.memoryOfCopies / max(weight, 1)))
-        cost = data.count + (isTooLarge ? 0 : weight * maxCopies)
+        cost = data.count + (isTooLarge ? 0 : weight)
         hasFilters = data.range(of: Data("<filter".utf8)) != nil || data.range(of: Data(":filter".utf8)) != nil
+        // An Illustrator file has no data, and its weight is its length
+        isHeavy = hasFilters || (data.isEmpty ? weight : data.count) > 2_000_000 || weight >= 10_000 * Self.elementWeight
         if let firstRep { idleReps = [firstRep] }
     }
 
     private static let cache: NSCache<NSString, SVGDocument> = {
         let cache = NSCache<NSString, SVGDocument>()
         cache.countLimit = 64
-        cache.totalCostLimit = 512 * 1024 * 1024
+        // A drawing with 100,000 elements takes about 110 MB, and the large view keeps it with its
+        // six neighbors
+        cache.totalCostLimit = Int(min(ProcessInfo.processInfo.physicalMemory / 16, 1 << 30))
         return cache
     }()
 
@@ -119,7 +129,8 @@ final class SVGDocument {
 
     /// AppKit needs about a kilobyte for each element, copies included.
     private static let elementWeight = 1024
-    private static let maxElements = 1_000_000
+    /// From this many elements on, a file with copies is too large for AppKit.
+    static var maxElements = 1_000_000
 
     /// Sizes out of this range are mistakes, and the percentages and the products made of them
     /// would not fit in an Int.
@@ -137,10 +148,33 @@ final class SVGDocument {
         guard let rep = idle ?? makeRepresentation() else { return nil }
         defer {
             lock.lock()
-            if idleReps.count < maxCopies { idleReps.append(rep) }
+            if idleReps.count < (viewers > 0 ? maxCopies : 1) { idleReps.append(rep) }
             lock.unlock()
         }
         return body(rep)
+    }
+
+    /// A large view shows the file: the copies made to draw it are kept, up to `maxCopies`.
+    func beginShowing() {
+        lock.lock(); viewers += 1; lock.unlock()
+    }
+
+    /// The large view shows it no more: all the copies but one are freed, away from the main thread.
+    func endShowing() {
+        lock.lock(); viewers -= 1; lock.unlock()
+        DispatchQueue.global(qos: .utility).async { self.freeCopies() }
+    }
+
+    private func freeCopies() {
+        var unused: [NSImageRep] = []
+        lock.lock()
+        if viewers == 0 && idleReps.count > 1 {
+            unused = idleReps
+            idleReps = [unused.removeFirst()]
+        }
+        lock.unlock()
+        // Freeing them takes time: not while the lock is held
+        withExtendedLifetime(unused) {}
     }
 
     private func makeRepresentation() -> NSImageRep? {
@@ -322,10 +356,11 @@ private final class SVGElementCounter: NSObject, XMLParserDelegate {
     private var open: [Bool] = []
     private var names = [root]
 
-    /// The count, or `limit` if it is not lower.
+    /// The count, or `limit` if it is not lower. A file that copies nothing never reaches it: what
+    /// it has written out AppKit can hold.
     static func elements(in data: Data, upTo limit: Int) -> Int {
         guard ["<use", ":use"].contains(where: { data.range(of: Data($0.utf8)) != nil }) else {
-            return tags(in: data, upTo: limit)
+            return tags(in: data, upTo: limit - 1)
         }
         let counter = SVGElementCounter()
         let parser = XMLParser(data: data)

@@ -15,7 +15,15 @@ final class SVGCanvasView: NSView {
     private(set) var isActive = false
 
     private var url: URL?
-    private var document: SVGDocument?
+    private var document: SVGDocument? { didSet { holdDocument() } }
+    /// The document that keeps its copies for this view: none while the large view is closed.
+    private var held: SVGDocument? {
+        didSet {
+            guard held !== oldValue else { return }
+            oldValue?.endShowing()
+            held?.beginShowing()
+        }
+    }
     /// Quarter turns clockwise, 0 to 3, then the mirroring: both are only a transform of the layers.
     private var quarterTurns = 0
     private var isMirrored = false
@@ -72,6 +80,8 @@ final class SVGCanvasView: NSView {
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) not implemented") }
+
+    deinit { held?.endShowing() }
 
     // Clicks, drags and drops belong to the image view.
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
@@ -272,8 +282,11 @@ final class SVGCanvasView: NSView {
         if isActive { settle() }
     }
 
+    private func holdDocument() { held = isHiddenOrHasHiddenAncestor ? nil : document }
+
     override func viewDidHide() {
         super.viewDidHide()
+        holdDocument()
         guard isActive else { return }
         // The large view was closed: keep only the whole drawing
         cancelWork()
@@ -284,6 +297,7 @@ final class SVGCanvasView: NSView {
 
     override func viewDidUnhide() {
         super.viewDidUnhide()
+        holdDocument()
         guard isActive, task == nil else { return }
         if document != nil {
             settle()

@@ -382,6 +382,31 @@ blockedDocument.endDrawing(ticket)
 SVGDocument.longestDrawing = 10
 wait(3) { canvasLayers[0].contents is IOSurface }
 check(corners(composite(holder.layer!, holder.frame.size)), is: "rgby", "The drawing comes as soon as the file is free")
+// The copies made to draw a file in parallel stay only while a large view shows it
+let copied = file("Copie del disegno", "\(head43)\(quarters)<circle r=\"9\"/></svg>")
+let copiedDocument = SVGDocument.load(copied)!
+/// Three threads draw the file at once, and give back their copies.
+func borrowThree() { _ = copiedDocument.withRepresentation { _ in copiedDocument.withRepresentation { _ in copiedDocument.withRepresentation { _ in } } } }
+func keptCopies() -> Int { (Mirror(reflecting: copiedDocument).children.first { $0.label == "idleReps" }!.value as! [NSImageRep]).count }
+func showCopied() {
+    canvas.show(copied, quarterTurns: 0, isMirrored: false, placeholder: nil, isReloading: false)
+    wait(5) { canvasLayers[0].contents is IOSurface }
+    wait(0.3) { false }
+    borrowThree()
+}
+borrowThree()
+check(keptCopies(), is: 1, "One copy is enough for a file that no large view shows")
+showCopied()
+check(keptCopies() >= 3, "The large view keeps the copies of its file: \(keptCopies())")
+holder.isHidden = true
+wait(0.5) { false }
+check(keptCopies(), is: 1, "The copies are freed when the large view is closed")
+holder.isHidden = false
+showCopied()
+check(keptCopies() >= 3, "The copies are kept again when it is opened: \(keptCopies())")
+canvas.show(colored, quarterTurns: 0, isMirrored: false, placeholder: nil, isReloading: false)
+wait(0.5) { false }
+check(keptCopies(), is: 1, "The copies are freed when another file is shown")
 canvas.clear()
 check(canvas.isHidden && canvas.image == nil && canvasLayers.allSatisfy { $0.contents == nil }, "The canvas lets everything go")
 
@@ -399,6 +424,13 @@ let heavy = [file("Pesante 1", endless + "</svg>"), file("Pesante 2", endless + 
 let sprites = file("Copie", "\(head43)<defs><g id=\"a\"><rect width=\"9\" height=\"9\"/></g></defs>" + (0..<500).map { "<use href=\"#a\" x=\"\($0 % 40 * 10)\" y=\"\($0 / 40 * 10)\"/>" }.joined() + "</svg>")
 check(heavy.allSatisfy { SVGDocument.load($0)!.isTooLargeForAppKit }, "Copies that multiply are recognized")
 check(!SVGDocument.load(sprites)!.isTooLargeForAppKit && SVGDocument.load(sprites)!.engine == .appKit, "Ordinary copies stay with AppKit")
+// The limit is for what the copies add: AppKit reads a long file without them
+SVGDocument.maxElements = 1000
+let long = SVGDocument.load(file("Lungo", head43 + String(repeating: "<path d=\"M0 0h1v1z\"/>", count: 1500) + "</svg>"))!
+let multiplied = SVGDocument.load(file("Lungo con copie", "\(head43)<g id=\"a\">" + String(repeating: "<path d=\"M0 0h1v1z\"/>", count: 600) + "</g><use href=\"#a\"/></svg>"))!
+SVGDocument.maxElements = 1_000_000
+check(long.engine == .appKit && !long.isTooLargeForAppKit, "A long file without copies stays with AppKit")
+check(multiplied.engine == .webKit && multiplied.isTooLargeForAppKit, "The same limit holds for a file with copies")
 // Copies of copies one inside the other, read on a thread with a small stack
 let chain = file("Catena", "\(head43)<g id=\"n0\"><path d=\"M0 0h9v9z\"/></g>" + (1...50_000).map { "<g id=\"n\($0)\"><use href=\"#n\($0 - 1)\"/></g>" }.joined() + "</svg>")
 var chainIsRead = false
@@ -463,6 +495,21 @@ let changing = file("Che cambia", "\(head43)<rect width=\"400\" height=\"300\" f
 check(drawn(changing, SVGRegion(wholeWidth: 40, height: 30))!.color(0.5, 0.5) == [255, 0, 0, 255], "Read the file")
 _ = file("Che cambia", "\(head43)<rect width=\"400\" height=\"300\" fill=\"#0000ff\"/></svg>")
 check(drawn(changing, SVGRegion(wholeWidth: 40, height: 30))!.color(0.5, 0.5) == [0, 0, 255, 255], "Read the file again once saved")
+
+// Files that keep AppKit busy for seconds have a queue of their own: last, because they go on drawing
+let gradient = "<defs><radialGradient id=\"g\"><stop offset=\"0\" stop-color=\"red\"/><stop offset=\"1\" stop-color=\"blue\" stop-opacity=\".1\"/></radialGradient></defs>"
+let slow = head43 + gradient + (0..<10_000).map { "<circle cx=\"\($0 % 400)\" cy=\"\($0 % 300)\" r=\"400\" fill=\"url(#g)\"/>" }.joined() + "</svg>"
+let slowFiles = (0..<ProcessInfo.processInfo.activeProcessorCount).map { file("Lento \($0)", slow) }
+let simpleFiles = (0..<8).map { file("Semplice \($0)", "\(head43)\(quarters)<circle r=\"\($0)\"/></svg>") }
+check(SVGDocument.load(slowFiles[0])!.isHeavy && !SVGDocument.load(simpleFiles[0])!.isHeavy, "Heavy files are told from simple ones")
+answers = [:]
+for url in slowFiles { askThumbnail(url) }
+wait(1) { false }
+for url in simpleFiles { askThumbnail(url) }
+wait(5) { simpleFiles.allSatisfy { answers[$0.lastPathComponent] != nil } }
+let longest = simpleFiles.map { answers[$0.lastPathComponent]?.image == nil ? 99 : answers[$0.lastPathComponent]!.seconds }.max()!
+check(longest < 2, String(format: "Simple files do not wait for the heavy ones: %.1f s", longest))
+check(slowFiles.contains { answers[$0.lastPathComponent] == nil }, "The heavy files were still drawing")
 
 try? FileManager.default.removeItem(at: folder)
 print("SVG rendering regression: \(checks) checks passed")
