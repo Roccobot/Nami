@@ -67,6 +67,7 @@ extension WindowController {
         let isInside = point.x >= 0 && point.x <= size.width && point.y <= size.height
         if isInside && point.y > size.height - Self.titleBarRevealHeight {
             showTitleBar()
+            layoutTitleBarGround()
         } else if window.styleMask.contains(.fullScreen) {
             if !isPointInTitleBar(NSPoint(x: point.x, y: point.y + 20)) { hideTitleBar() }
         } else if !isInside || !isPointInTitleBar(point) {
@@ -82,6 +83,25 @@ extension WindowController {
         container.isHidden = hidden
         // Tabs may have come or gone while it was hidden, and the buttons go below them
         if !hidden { (window?.contentViewController as? PaneContainerViewController)?.layoutPaneCloseButtons() }
+        layoutTitleBarGround()
+        // Again when the toolbar has taken its final height
+        if !hidden { DispatchQueue.main.async { [weak self] in self?.layoutTitleBarGround() } }
+    }
+
+    /// Puts the ground under the title bar on show, and takes it away when it hides.
+    func layoutTitleBarGround() {
+        guard let content = window?.contentView else { return }
+        let existing = content.subviews.lazy.compactMap { $0 as? TitleBarGround }.first
+        guard globalVar.autoHideToolbar, let bottom = titleBarBottom else {
+            existing?.isHidden = true
+            return
+        }
+        let ground = existing ?? TitleBarGround()
+        if existing == nil { content.addSubview(ground) }
+        let y = content.convert(NSPoint(x: 0, y: bottom), from: nil).y
+        let frame = NSRect(x: 0, y: y, width: content.bounds.width, height: content.bounds.maxY - y)
+        if ground.frame != frame { ground.frame = frame }
+        ground.isHidden = false
     }
 
     /// Entering or leaving full screen, macOS moves the title bar and can show it again.
@@ -104,4 +124,28 @@ extension WindowController {
             }
         }
     }
+}
+
+/// What the title bar stands on while it shows over the content. The system draws a ground under
+/// a toolbar only over something that scrolls: over a bright photo the name of the file could not
+/// be read. Same material and same line as the status bar at the bottom of the image.
+final class TitleBarGround: NSVisualEffectView {
+    private let line = NSBox()
+
+    init() {
+        super.init(frame: .zero)
+        material = .titlebar
+        blendingMode = .withinWindow
+        state = .followsWindowActiveState
+        autoresizingMask = [.width, .minYMargin]
+        line.boxType = .separator
+        line.frame = NSRect(x: 0, y: 0, width: 0, height: 1)
+        line.autoresizingMask = [.width, .maxYMargin]
+        addSubview(line)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    /// Clicks go to the title bar above it
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
