@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="linear-gradient-1" x1="390" y1="0" x2="490" y2="660" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#43b59e"/>
+      <stop offset="1" stop-color="#43b59e"/>
+    </linearGradient>
+    <radialGradient id="radial-gradient-1" cx="0" cy="0" r="554" gradientTransform="matrix(1 0 0 0.81 510 490)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4fd9be" stop-opacity="0.27"/>
+      <stop offset="0.3" stop-color="#4fd9be" stop-opacity="0.208"/>
+      <stop offset="0.6" stop-color="#4fd9be" stop-opacity="0.089"/>
+      <stop offset="0.82" stop-color="#4fd9be" stop-opacity="0.022"/>
+      <stop offset="1" stop-color="#4fd9be" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="linear-gradient-2" x1="512" y1="276" x2="512" y2="748" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#004247"/>
+      <stop offset="1" stop-color="#004247"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-3" x1="872" y1="495" x2="660" y2="810" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00727b"/>
+      <stop offset="1" stop-color="#008577"/>
+    </linearGradient>
+    <radialGradient id="radial-gradient-2" cx="0" cy="0" r="313.608" gradientTransform="matrix(0.991 -0.137 0.055 0.399 566 624)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4fd9be" stop-opacity="0.39"/>
+      <stop offset="0.3" stop-color="#4fd9be" stop-opacity="0.3"/>
+      <stop offset="0.6" stop-color="#4fd9be" stop-opacity="0.129"/>
+      <stop offset="0.82" stop-color="#4fd9be" stop-opacity="0.031"/>
+      <stop offset="1" stop-color="#4fd9be" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="linear-gradient-4" x1="182" y1="362" x2="297" y2="1042" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ebfff7"/>
+      <stop offset="0.5" stop-color="#5fd4bc"/>
+      <stop offset="1" stop-color="#43b59e"/>
+    </linearGradient>
+  </defs>
+  <title>Nami / Marea chiara / Ricciolo</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <rect id="Cielo" x="0" y="0" width="1024" height="1024" fill="url(#linear-gradient-1)"/>
+    <rect id="Alone" x="0" y="0" width="1024" height="1024" fill="url(#radial-gradient-1)"/>
+    <circle id="Luna" cx="512" cy="512" r="236" fill="url(#linear-gradient-2)"/>
+    <path id="Mare" d="M0 550 C151 550 200 564 298 616 C488 731 760 497 1024 557 L1024 1024 L0 1024 Z" fill="url(#linear-gradient-3)"/>
+    <path id="Riflesso" d="M0 550 C151 550 200 564 298 616 C488 731 760 497 1024 557 L1024 1024 L0 1024 Z" fill="url(#radial-gradient-2)"/>
+    <path id="Onda" d="M0 512.8 C23.162 483.743 69.335 433.737 143.404 397.893 C177.55 381.368 235.702 359.269 307.077 359.269 C361.818 359.269 436.522 374.295 484.118 421.913 C488.638 426.435 512 450.373 512 474.009 C512 494.664 495.345 511.999 473.87 511.999 C454.043 511.999 436.001 496.036 436.001 473.749 C436.001 470.742 436.447 468.111 436.752 466.27 C437.429 462.18 438.412 456.602 434.651 452.48 C431.896 449.46 428.191 448.572 424.207 448.572 C414.755 448.572 390.164 459.011 372.136 477.452 C341.502 508.786 338.315 547.152 338.315 563.315 C338.315 609.424 361.413 643.018 373.348 657.679 C468.982 775.155 760.88 814.306 1024 764.14 L1024 1024 L0 1024 Z" fill="url(#linear-gradient-4)"/>
+  </g>
+</svg>

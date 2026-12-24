@@ -4,105 +4,11 @@
   },
   "groups": [
     {
-      "name": "Onda",
+      "name": "Nami",
       "layers": [
         {
-          "name": "Onda",
-          "image-name": "onda.png",
-          "glass": true,
-          "position": {
-            "scale": 1,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          }
-        },
-        {
-          "name": "Mare",
-          "image-name": "mare.png",
-          "glass": true,
-          "position": {
-            "scale": 1,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          }
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.3
-      },
-      "translucency": {
-        "enabled": false,
-        "value": 0.2
-      },
-      "specular": true
-    },
-    {
-      "name": "Luna",
-      "layers": [
-        {
-          "name": "Luna colorata",
-          "image-name": "luna-tinted.png",
-          "glass": true,
-          "position": {
-            "scale": 1,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          },
-          "hidden-specializations": [
-            {
-              "value": true
-            },
-            {
-              "appearance": "tinted",
-              "value": false
-            }
-          ]
-        },
-        {
-          "name": "Luna",
-          "image-name": "luna.png",
-          "glass": true,
-          "position": {
-            "scale": 1,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          },
-          "hidden-specializations": [
-            {
-              "value": false
-            },
-            {
-              "appearance": "tinted",
-              "value": true
-            }
-          ]
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.3
-      },
-      "translucency": {
-        "enabled": false,
-        "value": 0.2
-      },
-      "specular": true
-    },
-    {
-      "name": "Cielo",
-      "layers": [
-        {
-          "name": "Cielo",
-          "image-name": "cielo.png",
+          "name": "Nami",
+          "image-name": "nami.png",
           "glass": false,
           "position": {
             "scale": 1,
@@ -110,25 +16,16 @@
               0,
               0
             ]
-          },
-          "hidden-specializations": [
-            {
-              "value": false
-            },
-            {
-              "appearance": "tinted",
-              "value": true
-            }
-          ]
+          }
         }
       ],
       "shadow": {
         "kind": "none",
-        "opacity": 0.3
+        "opacity": 0
       },
       "translucency": {
         "enabled": false,
-        "value": 0.2
+        "value": 0
       },
       "specular": false
     }
