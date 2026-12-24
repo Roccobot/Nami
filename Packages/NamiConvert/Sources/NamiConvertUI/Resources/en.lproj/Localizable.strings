@@ -191,7 +191,7 @@
 "choice.vertical" = "Vertical";
 "choice.width" = "Width";
 "close.continue" = "Continue";
-"close.detail" = "The files in progress are finished. The others aren't converted.";
+"close.detail" = "The files in progress will be finished. The others won't be converted.";
 "close.question" = "Stop the conversion?";
 "close.stop" = "Stop";
 "confirm.cancel" = "Cancel";

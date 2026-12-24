@@ -17,6 +17,8 @@ public enum NamiConvertError: Error, Equatable, LocalizedError, Sendable {
     case missingFile(String)
     case invalidProfile(String)
     case invalidParameter(String)
+    /// The custom matrix has a wrong number of weights (the number it needs).
+    case matrixWeights(Int)
     case outputExists
     case unsupportedPresetVersion(Int)
     case destinationNotSet
@@ -41,6 +43,7 @@ public enum NamiConvertError: Error, Equatable, LocalizedError, Sendable {
         case .missingFile(let p): return String(format: t("error.missingFile"), p)
         case .invalidProfile(let p): return String(format: t("error.invalidProfile"), p)
         case .invalidParameter(let k): return String(format: t("error.invalidParameter"), k)
+        case .matrixWeights(let count): return String(format: t("error.matrixWeights"), n(count))
         case .outputExists: return t("error.outputExists")
         case .unsupportedPresetVersion(let v): return String(format: t("error.unsupportedPresetVersion"), String(v))
         case .destinationNotSet: return t("error.destinationNotSet")

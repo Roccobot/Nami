@@ -1,0 +1,1706 @@
+{
+ "core": {
+  "error.cancelled": {
+   "en": "Conversion stopped.",
+   "it": "Conversione interrotta."
+  },
+  "error.destinationNotSet": {
+   "en": "Destination folder not set.",
+   "it": "Cartella di destinazione non impostata."
+  },
+  "error.emptyResult": {
+   "en": "The actions left an empty image.",
+   "it": "Le azioni hanno lasciato un'immagine vuota."
+  },
+  "error.formatNotAvailable": {
+   "en": "This Mac can't write the %@ format.",
+   "it": "Questo Mac non può scrivere il formato %@."
+  },
+  "error.imageTooLarge": {
+   "en": "The image is too large for this Mac's memory.",
+   "it": "L'immagine è troppo grande per la memoria di questo Mac."
+  },
+  "error.inputNotSupported": {
+   "en": "%@ files can't be converted.",
+   "it": "I file %@ non si possono convertire."
+  },
+  "error.invalidParameter": {
+   "en": "Value not valid: %@",
+   "it": "Valore non valido: %@"
+  },
+  "error.invalidProfile": {
+   "en": "Color profile not valid: %@",
+   "it": "Profilo colore non valido: %@"
+  },
+  "error.matrixWeights": {
+   "en": "The matrix needs %@ weights, separated by commas.",
+   "it": "La matrice richiede %@ pesi, separati da virgole."
+  },
+  "error.missingFile": {
+   "en": "File not found: %@",
+   "it": "File non trovato: %@"
+  },
+  "error.outputExists": {
+   "en": "A file with this name already exists.",
+   "it": "Esiste già un file con questo nome."
+  },
+  "error.renderFailed": {
+   "en": "The image couldn't be processed.",
+   "it": "Non è stato possibile elaborare l'immagine."
+  },
+  "error.sideTooLong": {
+   "en": "A %1$@ file can't exceed %2$@ pixels per side.",
+   "it": "Un file %1$@ non può superare %2$@ pixel per lato."
+  },
+  "error.textTooLarge": {
+   "en": "The text is too large to draw.",
+   "it": "Il testo è troppo grande per essere disegnato."
+  },
+  "error.unreadableImage": {
+   "en": "The file can't be read as an image.",
+   "it": "Il file non si può leggere come immagine."
+  },
+  "error.unsupportedPresetVersion": {
+   "en": "This preset was made by a newer version (%@).",
+   "it": "Questo preset viene da una versione più recente (%@)."
+  },
+  "error.writeFailed": {
+   "en": "The converted file couldn't be written.",
+   "it": "Non è stato possibile scrivere il file convertito."
+  }
+ },
+ "ui": {
+  "action.addBorder": {
+   "en": "Add a border",
+   "it": "Aggiungi una cornice"
+  },
+  "action.addNoise": {
+   "en": "Add noise",
+   "it": "Aggiungi rumore"
+  },
+  "action.aspectPad": {
+   "en": "Pad to an aspect ratio",
+   "it": "Estendi la tela alle proporzioni"
+  },
+  "action.assignProfile": {
+   "en": "Assign color profile",
+   "it": "Assegna un profilo colore"
+  },
+  "action.autoContrast": {
+   "en": "Fix contrast automatically",
+   "it": "Correggi il contrasto in automatico"
+  },
+  "action.autoCrop": {
+   "en": "Trim borders",
+   "it": "Ritaglia i bordi"
+  },
+  "action.autoLevels": {
+   "en": "Fix levels automatically",
+   "it": "Correggi i livelli in automatico"
+  },
+  "action.autoOrient": {
+   "en": "Straighten using EXIF",
+   "it": "Raddrizza secondo l'EXIF"
+  },
+  "action.autoWhiteBalance": {
+   "en": "Balance white automatically",
+   "it": "Bilancia il bianco in automatico"
+  },
+  "action.bitDepth": {
+   "en": "Change bit depth",
+   "it": "Converti la profondità"
+  },
+  "action.blackWhitePoints": {
+   "en": "Set black and white points",
+   "it": "Imposta punto nero e punto bianco"
+  },
+  "action.blurredFrame": {
+   "en": "Add a blurred frame",
+   "it": "Aggiungi una cornice sfocata"
+  },
+  "action.boxBlur": {
+   "en": "Blur (average)",
+   "it": "Sfoca (media)"
+  },
+  "action.brightnessContrast": {
+   "en": "Adjust brightness and contrast",
+   "it": "Regola luminosità e contrasto"
+  },
+  "action.canvasResize": {
+   "en": "Resize canvas",
+   "it": "Ridimensiona la tela"
+  },
+  "action.clearTransparent": {
+   "en": "Clean transparent pixels",
+   "it": "Pulisci i pixel trasparenti"
+  },
+  "action.colorBalance": {
+   "en": "Balance colors",
+   "it": "Bilancia i colori"
+  },
+  "action.colorToTransparent": {
+   "en": "Make a color transparent",
+   "it": "Rendi trasparente un colore"
+  },
+  "action.convertProfile": {
+   "en": "Convert color profile",
+   "it": "Converti il profilo colore"
+  },
+  "action.crop": {
+   "en": "Crop",
+   "it": "Ritaglia"
+  },
+  "action.curves": {
+   "en": "Adjust curves",
+   "it": "Regola le curve"
+  },
+  "action.customMatrix": {
+   "en": "Apply a custom matrix",
+   "it": "Applica una matrice personalizzata"
+  },
+  "action.desaturate": {
+   "en": "Desaturate",
+   "it": "Desatura"
+  },
+  "action.deskew": {
+   "en": "Straighten scans",
+   "it": "Raddrizza le scansioni"
+  },
+  "action.edgeDetect": {
+   "en": "Detect edges",
+   "it": "Rileva i contorni"
+  },
+  "action.editIPTC": {
+   "en": "Edit IPTC and XMP",
+   "it": "Modifica IPTC e XMP"
+  },
+  "action.emboss": {
+   "en": "Emboss",
+   "it": "Applica il rilievo"
+  },
+  "action.enhanceDetails": {
+   "en": "Enhance details",
+   "it": "Migliora i dettagli"
+  },
+  "action.equalize": {
+   "en": "Equalize",
+   "it": "Equalizza"
+  },
+  "action.erodeDilate": {
+   "en": "Erode or dilate",
+   "it": "Erodi o dilata"
+  },
+  "action.exposure": {
+   "en": "Adjust exposure",
+   "it": "Regola l'esposizione"
+  },
+  "action.extractChannel": {
+   "en": "Extract a channel",
+   "it": "Estrai un canale"
+  },
+  "action.gamma": {
+   "en": "Adjust gamma",
+   "it": "Regola la gamma"
+  },
+  "action.gaussianBlur": {
+   "en": "Blur (Gaussian)",
+   "it": "Sfoca (gaussiana)"
+  },
+  "action.grayscale": {
+   "en": "Convert to grayscale",
+   "it": "Converti in scala di grigi"
+  },
+  "action.hueSaturationLightness": {
+   "en": "Adjust hue, saturation and lightness",
+   "it": "Regola tonalità, saturazione e luminosità"
+  },
+  "action.invert": {
+   "en": "Invert",
+   "it": "Inverti"
+  },
+  "action.levels": {
+   "en": "Adjust levels",
+   "it": "Regola i livelli"
+  },
+  "action.losslessRotate": {
+   "en": "Rotate without loss",
+   "it": "Ruota senza perdita"
+  },
+  "action.mask": {
+   "en": "Apply a mask",
+   "it": "Applica una maschera"
+  },
+  "action.median": {
+   "en": "Apply median",
+   "it": "Applica la mediana"
+  },
+  "action.mirror": {
+   "en": "Flip",
+   "it": "Rifletti"
+  },
+  "action.monoMixer": {
+   "en": "Mix to black and white",
+   "it": "Miscela in bianco e nero"
+  },
+  "action.motionBlur": {
+   "en": "Blur with motion",
+   "it": "Sfoca con movimento"
+  },
+  "action.noiseReduction": {
+   "en": "Reduce noise",
+   "it": "Riduci il rumore"
+  },
+  "action.normalize": {
+   "en": "Normalize",
+   "it": "Normalizza"
+  },
+  "action.posterize": {
+   "en": "Posterize",
+   "it": "Posterizza"
+  },
+  "action.qrCode": {
+   "en": "Add a QR code",
+   "it": "Aggiungi un codice QR"
+  },
+  "action.reduceColors": {
+   "en": "Reduce colors",
+   "it": "Riduci i colori"
+  },
+  "action.removeAlpha": {
+   "en": "Remove the alpha channel",
+   "it": "Rimuovi il canale alfa"
+  },
+  "action.removeGPS": {
+   "en": "Remove GPS location",
+   "it": "Rimuovi la posizione GPS"
+  },
+  "action.removeMetadata": {
+   "en": "Remove metadata",
+   "it": "Rimuovi i metadati"
+  },
+  "action.replaceColor": {
+   "en": "Replace a color",
+   "it": "Sostituisci un colore"
+  },
+  "action.resize": {
+   "en": "Resize",
+   "it": "Ridimensiona"
+  },
+  "action.rotate": {
+   "en": "Rotate",
+   "it": "Ruota"
+  },
+  "action.roundCorners": {
+   "en": "Round the corners",
+   "it": "Arrotonda gli angoli"
+  },
+  "action.sepia": {
+   "en": "Apply sepia",
+   "it": "Applica la seppia"
+  },
+  "action.setResolution": {
+   "en": "Set resolution",
+   "it": "Imposta la risoluzione"
+  },
+  "action.shadowsHighlights": {
+   "en": "Adjust shadows and highlights",
+   "it": "Regola ombre e luci"
+  },
+  "action.sharpen": {
+   "en": "Sharpen",
+   "it": "Rendi nitido"
+  },
+  "action.shiftDate": {
+   "en": "Shift EXIF date",
+   "it": "Sposta la data EXIF"
+  },
+  "action.soften": {
+   "en": "Soften",
+   "it": "Ammorbidisci"
+  },
+  "action.solarize": {
+   "en": "Solarize",
+   "it": "Solarizza"
+  },
+  "action.swapChannels": {
+   "en": "Swap channels",
+   "it": "Scambia i canali"
+  },
+  "action.temperatureTint": {
+   "en": "Adjust temperature and tint",
+   "it": "Regola temperatura e tinta"
+  },
+  "action.text": {
+   "en": "Add text",
+   "it": "Aggiungi un testo"
+  },
+  "action.threshold": {
+   "en": "Convert to black and white",
+   "it": "Converti in bianco e nero"
+  },
+  "action.unsharpMask": {
+   "en": "Apply unsharp mask",
+   "it": "Applica la maschera di contrasto"
+  },
+  "action.vibrance": {
+   "en": "Adjust vibrance",
+   "it": "Regola la vividezza"
+  },
+  "action.watermark": {
+   "en": "Add a watermark",
+   "it": "Aggiungi una filigrana"
+  },
+  "actions.add": {
+   "en": "Add action",
+   "it": "Aggiungi un'azione"
+  },
+  "actions.choose": {
+   "en": "Choose…",
+   "it": "Scegli…"
+  },
+  "actions.empty": {
+   "en": "No actions: the conversion only changes the format of the files.",
+   "it": "Nessuna azione: la conversione cambia solo il formato dei file."
+  },
+  "actions.enabled": {
+   "en": "Active",
+   "it": "Attiva"
+  },
+  "actions.moveDown": {
+   "en": "Move down",
+   "it": "Sposta giù"
+  },
+  "actions.moveUp": {
+   "en": "Move up",
+   "it": "Sposta su"
+  },
+  "actions.noParams": {
+   "en": "This action has no settings.",
+   "it": "Questa azione non ha impostazioni."
+  },
+  "actions.remove": {
+   "en": "Remove the action",
+   "it": "Rimuovi l'azione"
+  },
+  "actions.reset": {
+   "en": "Reset values",
+   "it": "Ripristina i valori"
+  },
+  "actions.selectHint": {
+   "en": "Select an action to change its values.",
+   "it": "Seleziona un'azione per cambiarne i valori."
+  },
+  "bar.convert": {
+   "en": "Convert",
+   "it": "Converti"
+  },
+  "bar.convertHelp": {
+   "en": "Convert the files in the list (⌘↩)",
+   "it": "Converti i file dell'elenco (⌘↩)"
+  },
+  "bar.loadPreset": {
+   "en": "Open preset…",
+   "it": "Apri un preset…"
+  },
+  "bar.preset": {
+   "en": "Preset",
+   "it": "Preset"
+  },
+  "bar.progress": {
+   "en": "%1$ld of %2$ld files",
+   "it": "%1$ld di %2$ld file"
+  },
+  "bar.savePreset": {
+   "en": "Save preset…",
+   "it": "Salva il preset…"
+  },
+  "bar.stop": {
+   "en": "Stop",
+   "it": "Interrompi"
+  },
+  "bar.stopping": {
+   "en": "Finishing the files in progress",
+   "it": "Completamento dei file in corso"
+  },
+  "bar.summary": {
+   "en": "Converted: %1$ld · Skipped: %2$ld · Errors: %3$ld · %4$@ s",
+   "it": "Convertiti: %1$ld · Saltati: %2$ld · Errori: %3$ld · %4$@ s"
+  },
+  "bar.summaryStopped": {
+   "en": "Conversion stopped. Converted: %1$ld · Skipped: %2$ld · Errors: %3$ld · %4$@ s",
+   "it": "Conversione interrotta. Convertiti: %1$ld · Saltati: %2$ld · Errori: %3$ld · %4$@ s"
+  },
+  "case.allLowercase": {
+   "en": "All lowercase",
+   "it": "Tutto minuscolo"
+  },
+  "case.allUppercase": {
+   "en": "All uppercase",
+   "it": "Tutto maiuscolo"
+  },
+  "case.capitalizeWords": {
+   "en": "Capitalized words",
+   "it": "Iniziali maiuscole"
+  },
+  "case.extensionLowercase": {
+   "en": "Lowercase extension",
+   "it": "Estensione minuscola"
+  },
+  "case.extensionUppercase": {
+   "en": "Uppercase extension",
+   "it": "Estensione maiuscola"
+  },
+  "case.nameLowercase": {
+   "en": "Lowercase name",
+   "it": "Nome minuscolo"
+  },
+  "case.nameUppercase": {
+   "en": "Uppercase name",
+   "it": "Nome maiuscolo"
+  },
+  "case.unchanged": {
+   "en": "No change",
+   "it": "Nessuna modifica"
+  },
+  "category.adjustments": {
+   "en": "Adjustments",
+   "it": "Regolazioni"
+  },
+  "category.color": {
+   "en": "Color",
+   "it": "Colore"
+  },
+  "category.filters": {
+   "en": "Filters",
+   "it": "Filtri"
+  },
+  "category.geometry": {
+   "en": "Geometry",
+   "it": "Geometria"
+  },
+  "category.metadata": {
+   "en": "Metadata",
+   "it": "Metadati"
+  },
+  "category.overlays": {
+   "en": "Overlays",
+   "it": "Sovrapposizioni"
+  },
+  "choice.absolute": {
+   "en": "Absolute size",
+   "it": "Dimensione assoluta"
+  },
+  "choice.absoluteColorimetric": {
+   "en": "Absolute colorimetric",
+   "it": "Colorimetrico assoluto"
+  },
+  "choice.add": {
+   "en": "Addition to existing ones",
+   "it": "Aggiunta a quelle presenti"
+  },
+  "choice.adobeRGB": {
+   "en": "Adobe RGB (1998)",
+   "it": "Adobe RGB (1998)"
+  },
+  "choice.all": {
+   "en": "All images",
+   "it": "Tutte le immagini"
+  },
+  "choice.alpha": {
+   "en": "Alpha",
+   "it": "Alfa"
+  },
+  "choice.always": {
+   "en": "Always",
+   "it": "Sempre"
+  },
+  "choice.auto": {
+   "en": "Automatic",
+   "it": "Automatico"
+  },
+  "choice.bgr": {
+   "en": "BGR",
+   "it": "BGR"
+  },
+  "choice.bicubic": {
+   "en": "Bicubic",
+   "it": "Bicubico"
+  },
+  "choice.bilinear": {
+   "en": "Bilinear",
+   "it": "Bilineare"
+  },
+  "choice.blue": {
+   "en": "Blue",
+   "it": "Blu"
+  },
+  "choice.bottom": {
+   "en": "Bottom",
+   "it": "In basso"
+  },
+  "choice.bottomLeft": {
+   "en": "Bottom left",
+   "it": "In basso a sinistra"
+  },
+  "choice.bottomRight": {
+   "en": "Bottom right",
+   "it": "In basso a destra"
+  },
+  "choice.brg": {
+   "en": "BRG",
+   "it": "BRG"
+  },
+  "choice.center": {
+   "en": "Center",
+   "it": "Al centro"
+  },
+  "choice.centimeters": {
+   "en": "Centimeters",
+   "it": "Centimetri"
+  },
+  "choice.color": {
+   "en": "Chosen color",
+   "it": "Colore scelto"
+  },
+  "choice.custom": {
+   "en": "Custom size",
+   "it": "Dimensione personalizzata"
+  },
+  "choice.dilate": {
+   "en": "Dilation",
+   "it": "Dilatazione"
+  },
+  "choice.displayP3": {
+   "en": "Display P3",
+   "it": "Display P3"
+  },
+  "choice.edges": {
+   "en": "From the edges",
+   "it": "Dai bordi"
+  },
+  "choice.ellipse": {
+   "en": "Ellipse",
+   "it": "Ellisse"
+  },
+  "choice.enlargeOnly": {
+   "en": "Enlargement only",
+   "it": "Solo ingrandimento"
+  },
+  "choice.erode": {
+   "en": "Erosion",
+   "it": "Erosione"
+  },
+  "choice.file": {
+   "en": "From a file",
+   "it": "Da un file"
+  },
+  "choice.fill": {
+   "en": "Fill",
+   "it": "Riempi"
+  },
+  "choice.fit": {
+   "en": "Fit",
+   "it": "Adatta"
+  },
+  "choice.flipHorizontal": {
+   "en": "Horizontal flip",
+   "it": "Riflessione orizzontale"
+  },
+  "choice.flipVertical": {
+   "en": "Vertical flip",
+   "it": "Riflessione verticale"
+  },
+  "choice.floydSteinberg": {
+   "en": "Floyd-Steinberg",
+   "it": "Floyd-Steinberg"
+  },
+  "choice.gbr": {
+   "en": "GBR",
+   "it": "GBR"
+  },
+  "choice.genericGray": {
+   "en": "Gray",
+   "it": "Grigio"
+  },
+  "choice.grb": {
+   "en": "GRB",
+   "it": "GRB"
+  },
+  "choice.green": {
+   "en": "Green",
+   "it": "Verde"
+  },
+  "choice.heavy": {
+   "en": "Heavy",
+   "it": "Forte"
+  },
+  "choice.height": {
+   "en": "Height",
+   "it": "Altezza"
+  },
+  "choice.horizontal": {
+   "en": "Horizontal",
+   "it": "Orizzontale"
+  },
+  "choice.inches": {
+   "en": "Inches",
+   "it": "Pollici"
+  },
+  "choice.lanczos": {
+   "en": "Lanczos",
+   "it": "Lanczos"
+  },
+  "choice.landscape": {
+   "en": "Landscape",
+   "it": "Orizzontale"
+  },
+  "choice.landscapeOnly": {
+   "en": "Landscape images only",
+   "it": "Solo immagini orizzontali"
+  },
+  "choice.left": {
+   "en": "Left",
+   "it": "A sinistra"
+  },
+  "choice.light": {
+   "en": "Light",
+   "it": "Leggera"
+  },
+  "choice.longestSide": {
+   "en": "Longest side",
+   "it": "Lato lungo"
+  },
+  "choice.medium": {
+   "en": "Medium",
+   "it": "Media"
+  },
+  "choice.megapixels": {
+   "en": "Megapixels",
+   "it": "Megapixel"
+  },
+  "choice.millimeters": {
+   "en": "Millimeters",
+   "it": "Millimetri"
+  },
+  "choice.nearest": {
+   "en": "Nearest neighbor",
+   "it": "Pixel più vicino"
+  },
+  "choice.none": {
+   "en": "None",
+   "it": "Nessuna"
+  },
+  "choice.original": {
+   "en": "Original size",
+   "it": "Dimensione originale"
+  },
+  "choice.percent": {
+   "en": "Percent",
+   "it": "Percentuale"
+  },
+  "choice.percentHeight": {
+   "en": "% of height",
+   "it": "% dell'altezza"
+  },
+  "choice.percentShortest": {
+   "en": "% of shortest side",
+   "it": "% del lato corto"
+  },
+  "choice.percentWidth": {
+   "en": "% of width",
+   "it": "% della larghezza"
+  },
+  "choice.perceptual": {
+   "en": "Perceptual",
+   "it": "Percettivo"
+  },
+  "choice.pixels": {
+   "en": "Pixels",
+   "it": "Pixel"
+  },
+  "choice.points": {
+   "en": "Points",
+   "it": "Punti"
+  },
+  "choice.portrait": {
+   "en": "Portrait",
+   "it": "Verticale"
+  },
+  "choice.portraitOnly": {
+   "en": "Portrait images only",
+   "it": "Solo immagini verticali"
+  },
+  "choice.rbg": {
+   "en": "RBG",
+   "it": "RBG"
+  },
+  "choice.rectangle": {
+   "en": "Rectangle",
+   "it": "Rettangolo"
+  },
+  "choice.red": {
+   "en": "Red",
+   "it": "Rosso"
+  },
+  "choice.reduceOnly": {
+   "en": "Reduction only",
+   "it": "Solo riduzione"
+  },
+  "choice.relative": {
+   "en": "Relative size",
+   "it": "Dimensione relativa"
+  },
+  "choice.relativeColorimetric": {
+   "en": "Relative colorimetric",
+   "it": "Colorimetrico relativo"
+  },
+  "choice.replace": {
+   "en": "Replacement",
+   "it": "Sostituzione"
+  },
+  "choice.rgb": {
+   "en": "RGB",
+   "it": "RGB"
+  },
+  "choice.right": {
+   "en": "Right",
+   "it": "A destra"
+  },
+  "choice.rotate180": {
+   "en": "180°",
+   "it": "180°"
+  },
+  "choice.rotate270": {
+   "en": "90° counterclockwise",
+   "it": "90° in senso antiorario"
+  },
+  "choice.rotate90": {
+   "en": "90° clockwise",
+   "it": "90° in senso orario"
+  },
+  "choice.roundedRectangle": {
+   "en": "Rounded rectangle",
+   "it": "Rettangolo arrotondato"
+  },
+  "choice.sRGB": {
+   "en": "sRGB",
+   "it": "sRGB"
+  },
+  "choice.sameAsImage": {
+   "en": "Image size",
+   "it": "Dimensione dell'immagine"
+  },
+  "choice.saturation": {
+   "en": "Saturation",
+   "it": "Saturazione"
+  },
+  "choice.shortestSide": {
+   "en": "Shortest side",
+   "it": "Lato corto"
+  },
+  "choice.squareLongest": {
+   "en": "Square on the longest side",
+   "it": "Quadrato sul lato lungo"
+  },
+  "choice.squareShortest": {
+   "en": "Square on the shortest side",
+   "it": "Quadrato sul lato corto"
+  },
+  "choice.stretch": {
+   "en": "Full image",
+   "it": "Immagine intera"
+  },
+  "choice.tile": {
+   "en": "Tiling",
+   "it": "Ripetizione"
+  },
+  "choice.top": {
+   "en": "Top",
+   "it": "In alto"
+  },
+  "choice.topLeft": {
+   "en": "Top left",
+   "it": "In alto a sinistra"
+  },
+  "choice.topRight": {
+   "en": "Top right",
+   "it": "In alto a destra"
+  },
+  "choice.transparent": {
+   "en": "Transparent",
+   "it": "Trasparente"
+  },
+  "choice.vertical": {
+   "en": "Vertical",
+   "it": "Verticale"
+  },
+  "choice.width": {
+   "en": "Width",
+   "it": "Larghezza"
+  },
+  "close.continue": {
+   "en": "Continue",
+   "it": "Continua"
+  },
+  "close.detail": {
+   "en": "The files in progress will be finished. The others won't be converted.",
+   "it": "I file in corso saranno completati. Gli altri non saranno convertiti."
+  },
+  "close.question": {
+   "en": "Stop the conversion?",
+   "it": "Vuoi interrompere la conversione?"
+  },
+  "close.stop": {
+   "en": "Stop",
+   "it": "Interrompi"
+  },
+  "confirm.cancel": {
+   "en": "Cancel",
+   "it": "Annulla"
+  },
+  "confirm.originals": {
+   "en": "Do you really want to overwrite the original files?",
+   "it": "Vuoi davvero sovrascrivere i file originali?"
+  },
+  "confirm.originalsDetail": {
+   "en": "The converted files take their place. This can't be undone.",
+   "it": "I file convertiti prendono il loro posto. L'operazione non si può annullare."
+  },
+  "confirm.overwrite": {
+   "en": "Overwrite",
+   "it": "Sovrascrivi"
+  },
+  "conflict.applyAll": {
+   "en": "Same choice for the next files",
+   "it": "Stessa scelta per i file successivi"
+  },
+  "conflict.applyAllOriginals": {
+   "en": "Same choice for the next originals",
+   "it": "Stessa scelta per gli originali successivi"
+  },
+  "conflict.ask": {
+   "en": "Question each time",
+   "it": "Domanda ogni volta"
+  },
+  "conflict.button.rename": {
+   "en": "Keep both",
+   "it": "Tieni entrambi"
+  },
+  "conflict.button.replace": {
+   "en": "Overwrite",
+   "it": "Sovrascrivi"
+  },
+  "conflict.button.skip": {
+   "en": "Skip",
+   "it": "Salta"
+  },
+  "conflict.detail": {
+   "en": "Folder: %@",
+   "it": "Cartella: %@"
+  },
+  "conflict.detailOriginal": {
+   "en": "It's the original file. If you overwrite it, the original is lost.",
+   "it": "È il file originale. Se lo sovrascrivi, l'originale va perso."
+  },
+  "conflict.question": {
+   "en": "%@ already exists.",
+   "it": "%@ esiste già."
+  },
+  "conflict.rename": {
+   "en": "New name with a number",
+   "it": "Nuovo nome con un numero"
+  },
+  "conflict.replace": {
+   "en": "Replacement",
+   "it": "Sostituzione"
+  },
+  "conflict.skip": {
+   "en": "No conversion",
+   "it": "Nessuna conversione"
+  },
+  "destination.folder": {
+   "en": "Chosen folder",
+   "it": "Cartella scelta"
+  },
+  "destination.sourceFolder": {
+   "en": "Folder of the original",
+   "it": "Cartella dell'originale"
+  },
+  "destination.subfolder": {
+   "en": "Subfolder next to each original",
+   "it": "Sottocartella accanto a ogni originale"
+  },
+  "error.noFolder": {
+   "en": "Choose the destination folder.",
+   "it": "Scegli la cartella di destinazione."
+  },
+  "error.presetTitle": {
+   "en": "The preset can't be opened.",
+   "it": "Il preset non si può aprire."
+  },
+  "format.avif": {
+   "en": "AVIF",
+   "it": "AVIF"
+  },
+  "format.gif": {
+   "en": "GIF",
+   "it": "GIF"
+  },
+  "format.heic": {
+   "en": "HEIC",
+   "it": "HEIC"
+  },
+  "format.jpeg": {
+   "en": "JPEG",
+   "it": "JPEG"
+  },
+  "format.jpegXL": {
+   "en": "JPEG XL",
+   "it": "JPEG XL"
+  },
+  "format.png": {
+   "en": "PNG",
+   "it": "PNG"
+  },
+  "format.sameAsSource": {
+   "en": "Same as the original",
+   "it": "Come l'originale"
+  },
+  "format.tiff": {
+   "en": "TIFF",
+   "it": "TIFF"
+  },
+  "format.webp": {
+   "en": "WebP",
+   "it": "WebP"
+  },
+  "input.addFiles": {
+   "en": "Add files…",
+   "it": "Aggiungi file…"
+  },
+  "input.addFolder": {
+   "en": "Add folder…",
+   "it": "Aggiungi cartella…"
+  },
+  "input.count.one": {
+   "en": "%ld file",
+   "it": "%ld file"
+  },
+  "input.count.other": {
+   "en": "%ld files",
+   "it": "%ld file"
+  },
+  "input.empty": {
+   "en": "No files yet. Drag images here or add them with the buttons below.",
+   "it": "Nessun file. Trascina qui le immagini o aggiungile con i pulsanti in basso."
+  },
+  "input.folder": {
+   "en": "Folder",
+   "it": "Cartella"
+  },
+  "input.ignored.one": {
+   "en": "%ld file left out: it isn't an image that can be converted.",
+   "it": "%ld file escluso: non è un'immagine convertibile."
+  },
+  "input.ignored.other": {
+   "en": "%ld files left out: they aren't images that can be converted.",
+   "it": "%ld file esclusi: non sono immagini convertibili."
+  },
+  "input.name": {
+   "en": "Name",
+   "it": "Nome"
+  },
+  "input.remove": {
+   "en": "Remove",
+   "it": "Rimuovi"
+  },
+  "input.removeAll": {
+   "en": "Remove all",
+   "it": "Rimuovi tutto"
+  },
+  "input.scanning": {
+   "en": "Reading the files",
+   "it": "Lettura dei file"
+  },
+  "input.status": {
+   "en": "Status",
+   "it": "Stato"
+  },
+  "output.allowOriginals": {
+   "en": "Overwriting of originals",
+   "it": "Sovrascrittura degli originali"
+  },
+  "output.autoOrient": {
+   "en": "Automatic straightening (EXIF)",
+   "it": "Raddrizzamento automatico (EXIF)"
+  },
+  "output.case": {
+   "en": "Letter case",
+   "it": "Maiuscole e minuscole"
+  },
+  "output.choose": {
+   "en": "Choose…",
+   "it": "Scegli…"
+  },
+  "output.compression": {
+   "en": "Compression",
+   "it": "Compressione"
+  },
+  "output.conflict": {
+   "en": "Existing files",
+   "it": "File esistenti"
+  },
+  "output.counterStart": {
+   "en": "Counter start",
+   "it": "Inizio del contatore"
+  },
+  "output.destination": {
+   "en": "Destination folder",
+   "it": "Cartella di destinazione"
+  },
+  "output.effort": {
+   "en": "Compression effort",
+   "it": "Sforzo di compressione"
+  },
+  "output.example": {
+   "en": "Example: %@",
+   "it": "Esempio: %@"
+  },
+  "output.flatten": {
+   "en": "Background for formats without transparency",
+   "it": "Sfondo per i formati senza trasparenza"
+  },
+  "output.folder": {
+   "en": "Folder",
+   "it": "Cartella"
+  },
+  "output.format": {
+   "en": "Format",
+   "it": "Formato"
+  },
+  "output.interlaced": {
+   "en": "Interlacing",
+   "it": "Interlacciatura"
+  },
+  "output.keepAnimation": {
+   "en": "Animations and pages",
+   "it": "Animazioni e pagine"
+  },
+  "output.keepDates": {
+   "en": "Original file dates",
+   "it": "Date originali dei file"
+  },
+  "output.keepEXIF": {
+   "en": "EXIF data",
+   "it": "Dati EXIF"
+  },
+  "output.keepIPTC": {
+   "en": "IPTC data",
+   "it": "Dati IPTC"
+  },
+  "output.keepStructure": {
+   "en": "Original folder structure",
+   "it": "Struttura delle cartelle originale"
+  },
+  "output.keepXMP": {
+   "en": "XMP data",
+   "it": "Dati XMP"
+  },
+  "output.loop": {
+   "en": "Repetitions (0 = endless)",
+   "it": "Ripetizioni (0 = infinite)"
+  },
+  "output.lossless": {
+   "en": "Lossless compression",
+   "it": "Compressione senza perdita"
+  },
+  "output.method": {
+   "en": "Compression effort",
+   "it": "Sforzo di compressione"
+  },
+  "output.pattern": {
+   "en": "Name pattern",
+   "it": "Schema del nome"
+  },
+  "output.patternHelp": {
+   "en": "Placeholders: {name} {ext} {folder} {width} {height} {outwidth} {outheight} {date} {taken} {make} {model} {lens} {iso} {title} {author} {copyright} {keywords} {latitude} {longitude}. ### is a counter (001).",
+   "it": "Segnaposto: {name} {ext} {folder} {width} {height} {outwidth} {outheight} {date} {taken} {make} {model} {lens} {iso} {title} {author} {copyright} {keywords} {latitude} {longitude}. ### è un contatore (001)."
+  },
+  "output.profile": {
+   "en": "Color profile",
+   "it": "Profilo colore"
+  },
+  "output.progressive": {
+   "en": "Progressive loading",
+   "it": "Caricamento progressivo"
+  },
+  "output.quality": {
+   "en": "Quality",
+   "it": "Qualità"
+  },
+  "output.removeGPS": {
+   "en": "Removal of the GPS location",
+   "it": "Rimozione della posizione GPS"
+  },
+  "output.section.destination": {
+   "en": "Destination",
+   "it": "Destinazione"
+  },
+  "output.section.format": {
+   "en": "Format",
+   "it": "Formato"
+  },
+  "output.section.metadata": {
+   "en": "Metadata and color",
+   "it": "Metadati e colore"
+  },
+  "output.section.name": {
+   "en": "File names",
+   "it": "Nomi dei file"
+  },
+  "output.section.options": {
+   "en": "Options",
+   "it": "Opzioni"
+  },
+  "output.subfolderName": {
+   "en": "Subfolder name",
+   "it": "Nome della sottocartella"
+  },
+  "output.unavailable": {
+   "en": "This format isn't available yet on this Mac.",
+   "it": "Questo formato non è ancora disponibile su questo Mac."
+  },
+  "param.amount": {
+   "en": "Amount",
+   "it": "Quantità"
+  },
+  "param.anchor": {
+   "en": "Position",
+   "it": "Posizione"
+  },
+  "param.angle": {
+   "en": "Angle",
+   "it": "Angolo"
+  },
+  "param.apply": {
+   "en": "Scope",
+   "it": "Ambito"
+  },
+  "param.author": {
+   "en": "Author",
+   "it": "Autore"
+  },
+  "param.autoCrop": {
+   "en": "Automatic crop",
+   "it": "Ritaglio automatico"
+  },
+  "param.background": {
+   "en": "Background",
+   "it": "Sfondo"
+  },
+  "param.backgroundColor": {
+   "en": "Background color",
+   "it": "Colore di sfondo"
+  },
+  "param.bias": {
+   "en": "Offset",
+   "it": "Scostamento"
+  },
+  "param.black": {
+   "en": "Black point",
+   "it": "Punto nero"
+  },
+  "param.blue": {
+   "en": "Blue",
+   "it": "Blu"
+  },
+  "param.blur": {
+   "en": "Blur",
+   "it": "Sfocatura"
+  },
+  "param.bold": {
+   "en": "Bold",
+   "it": "Grassetto"
+  },
+  "param.bottom": {
+   "en": "Bottom",
+   "it": "Basso"
+  },
+  "param.brightness": {
+   "en": "Brightness",
+   "it": "Luminosità"
+  },
+  "param.canvas": {
+   "en": "Canvas",
+   "it": "Tela"
+  },
+  "param.channel": {
+   "en": "Channel",
+   "it": "Canale"
+  },
+  "param.clip": {
+   "en": "Clipping (%)",
+   "it": "Taglio (%)"
+  },
+  "param.color": {
+   "en": "Color",
+   "it": "Colore"
+  },
+  "param.colorProfile": {
+   "en": "Color profile",
+   "it": "Profilo colore"
+  },
+  "param.colors": {
+   "en": "Number of colors",
+   "it": "Numero di colori"
+  },
+  "param.contrast": {
+   "en": "Contrast",
+   "it": "Contrasto"
+  },
+  "param.copyright": {
+   "en": "Copyright",
+   "it": "Copyright"
+  },
+  "param.correction": {
+   "en": "Error correction",
+   "it": "Correzione degli errori"
+  },
+  "param.days": {
+   "en": "Days",
+   "it": "Giorni"
+  },
+  "param.depth": {
+   "en": "Bits per channel",
+   "it": "Bit per canale"
+  },
+  "param.description": {
+   "en": "Description",
+   "it": "Descrizione"
+  },
+  "param.direction": {
+   "en": "Direction",
+   "it": "Direzione"
+  },
+  "param.dither": {
+   "en": "Dithering",
+   "it": "Retinatura"
+  },
+  "param.dpi": {
+   "en": "Resolution (DPI)",
+   "it": "Risoluzione (DPI)"
+  },
+  "param.enlargeCanvas": {
+   "en": "Canvas growth",
+   "it": "Ampliamento della tela"
+  },
+  "param.exif": {
+   "en": "EXIF",
+   "it": "EXIF"
+  },
+  "param.feather": {
+   "en": "Feathering",
+   "it": "Sfumatura"
+  },
+  "param.fill": {
+   "en": "Fill",
+   "it": "Riempimento"
+  },
+  "param.filter": {
+   "en": "Resampling filter",
+   "it": "Filtro di ricampionamento"
+  },
+  "param.followOrientation": {
+   "en": "Orientation matching",
+   "it": "Adattamento all'orientamento"
+  },
+  "param.font": {
+   "en": "Font (empty = system)",
+   "it": "Carattere (vuoto = di sistema)"
+  },
+  "param.gamma": {
+   "en": "Gamma",
+   "it": "Gamma"
+  },
+  "param.green": {
+   "en": "Green",
+   "it": "Verde"
+  },
+  "param.height": {
+   "en": "Height",
+   "it": "Altezza"
+  },
+  "param.highlights": {
+   "en": "Highlights",
+   "it": "Luci"
+  },
+  "param.hours": {
+   "en": "Hours",
+   "it": "Ore"
+  },
+  "param.hue": {
+   "en": "Hue",
+   "it": "Tonalità"
+  },
+  "param.inputBlack": {
+   "en": "Input black",
+   "it": "Nero in ingresso"
+  },
+  "param.inputWhite": {
+   "en": "Input white",
+   "it": "Bianco in ingresso"
+  },
+  "param.intensity": {
+   "en": "Intensity",
+   "it": "Intensità"
+  },
+  "param.intent": {
+   "en": "Rendering intent",
+   "it": "Intento di resa"
+  },
+  "param.invert": {
+   "en": "Inversion",
+   "it": "Inversione"
+  },
+  "param.iptc": {
+   "en": "IPTC",
+   "it": "IPTC"
+  },
+  "param.italic": {
+   "en": "Italic",
+   "it": "Corsivo"
+  },
+  "param.keepPrintSize": {
+   "en": "Fixed print size",
+   "it": "Dimensione di stampa fissa"
+  },
+  "param.keepRatio": {
+   "en": "Fixed proportions",
+   "it": "Proporzioni fisse"
+  },
+  "param.keywordMode": {
+   "en": "Keyword handling",
+   "it": "Gestione delle parole chiave"
+  },
+  "param.keywords": {
+   "en": "Keywords (comma separated)",
+   "it": "Parole chiave (separate da virgole)"
+  },
+  "param.left": {
+   "en": "Left",
+   "it": "Sinistra"
+  },
+  "param.level": {
+   "en": "Threshold",
+   "it": "Soglia"
+  },
+  "param.levels": {
+   "en": "Levels",
+   "it": "Livelli"
+  },
+  "param.lightness": {
+   "en": "Lightness",
+   "it": "Luminosità"
+  },
+  "param.linearLight": {
+   "en": "Linear light",
+   "it": "Luce lineare"
+  },
+  "param.margin": {
+   "en": "Margin",
+   "it": "Margine"
+  },
+  "param.marginX": {
+   "en": "Horizontal margin",
+   "it": "Margine orizzontale"
+  },
+  "param.marginY": {
+   "en": "Vertical margin",
+   "it": "Margine verticale"
+  },
+  "param.maxAngle": {
+   "en": "Maximum angle",
+   "it": "Angolo massimo"
+  },
+  "param.megapixels": {
+   "en": "Megapixels",
+   "it": "Megapixel"
+  },
+  "param.method": {
+   "en": "Method",
+   "it": "Metodo"
+  },
+  "param.minutes": {
+   "en": "Minutes",
+   "it": "Minuti"
+  },
+  "param.mode": {
+   "en": "Mode",
+   "it": "Modalità"
+  },
+  "param.monochrome": {
+   "en": "Monochrome noise",
+   "it": "Rumore monocromatico"
+  },
+  "param.normalize": {
+   "en": "Normalization",
+   "it": "Normalizzazione"
+  },
+  "param.offsetX": {
+   "en": "Horizontal offset",
+   "it": "Scostamento orizzontale"
+  },
+  "param.offsetY": {
+   "en": "Vertical offset",
+   "it": "Scostamento verticale"
+  },
+  "param.opacity": {
+   "en": "Opacity",
+   "it": "Opacità"
+  },
+  "param.operation": {
+   "en": "Operation",
+   "it": "Operazione"
+  },
+  "param.order": {
+   "en": "Channel order",
+   "it": "Ordine dei canali"
+  },
+  "param.orientation": {
+   "en": "Orientation",
+   "it": "Orientamento"
+  },
+  "param.outputBlack": {
+   "en": "Output black",
+   "it": "Nero in uscita"
+  },
+  "param.outputWhite": {
+   "en": "Output white",
+   "it": "Bianco in uscita"
+  },
+  "param.path": {
+   "en": "File",
+   "it": "File"
+  },
+  "param.percent": {
+   "en": "Size (%)",
+   "it": "Dimensione (%)"
+  },
+  "param.points": {
+   "en": "Curve points (x,y; x,y)",
+   "it": "Punti della curva (x,y; x,y)"
+  },
+  "param.profile": {
+   "en": "Profile",
+   "it": "Profilo"
+  },
+  "param.radius": {
+   "en": "Radius",
+   "it": "Raggio"
+  },
+  "param.ratio": {
+   "en": "Aspect ratio (for example 16:9)",
+   "it": "Proporzioni (per esempio 16:9)"
+  },
+  "param.red": {
+   "en": "Red",
+   "it": "Rosso"
+  },
+  "param.reference": {
+   "en": "Reference",
+   "it": "Riferimento"
+  },
+  "param.right": {
+   "en": "Right",
+   "it": "Destra"
+  },
+  "param.saturation": {
+   "en": "Saturation",
+   "it": "Saturazione"
+  },
+  "param.scaling": {
+   "en": "Scaling",
+   "it": "Ridimensionamento"
+  },
+  "param.seconds": {
+   "en": "Seconds",
+   "it": "Secondi"
+  },
+  "param.shadow": {
+   "en": "Shadow",
+   "it": "Ombra"
+  },
+  "param.shadowBlur": {
+   "en": "Shadow blur",
+   "it": "Sfocatura dell'ombra"
+  },
+  "param.shadowColor": {
+   "en": "Shadow color",
+   "it": "Colore dell'ombra"
+  },
+  "param.shadows": {
+   "en": "Shadows",
+   "it": "Ombre"
+  },
+  "param.shape": {
+   "en": "Shape",
+   "it": "Forma"
+  },
+  "param.sharpness": {
+   "en": "Sharpness",
+   "it": "Nitidezza"
+  },
+  "param.size": {
+   "en": "Size",
+   "it": "Dimensione"
+  },
+  "param.sizeUnit": {
+   "en": "Size unit",
+   "it": "Unità della dimensione"
+  },
+  "param.sizing": {
+   "en": "Sizing",
+   "it": "Dimensionamento"
+  },
+  "param.smooth": {
+   "en": "Smoothing",
+   "it": "Smussatura"
+  },
+  "param.source": {
+   "en": "Original color",
+   "it": "Colore di origine"
+  },
+  "param.stops": {
+   "en": "Exposure (EV)",
+   "it": "Esposizione (EV)"
+  },
+  "param.strength": {
+   "en": "Strength",
+   "it": "Intensità"
+  },
+  "param.target": {
+   "en": "New color",
+   "it": "Nuovo colore"
+  },
+  "param.temperature": {
+   "en": "Temperature",
+   "it": "Temperatura"
+  },
+  "param.text": {
+   "en": "Text",
+   "it": "Testo"
+  },
+  "param.threshold": {
+   "en": "Threshold",
+   "it": "Soglia"
+  },
+  "param.tint": {
+   "en": "Tint",
+   "it": "Tinta"
+  },
+  "param.title": {
+   "en": "Title",
+   "it": "Titolo"
+  },
+  "param.tolerance": {
+   "en": "Tolerance",
+   "it": "Tolleranza"
+  },
+  "param.top": {
+   "en": "Top",
+   "it": "Alto"
+  },
+  "param.transform": {
+   "en": "Transformation",
+   "it": "Trasformazione"
+  },
+  "param.unit": {
+   "en": "Unit",
+   "it": "Unità"
+  },
+  "param.weights": {
+   "en": "Weights",
+   "it": "Pesi"
+  },
+  "param.white": {
+   "en": "White point",
+   "it": "Punto bianco"
+  },
+  "param.width": {
+   "en": "Width",
+   "it": "Larghezza"
+  },
+  "param.x": {
+   "en": "Horizontal offset",
+   "it": "Scostamento orizzontale"
+  },
+  "param.xmp": {
+   "en": "XMP",
+   "it": "XMP"
+  },
+  "param.y": {
+   "en": "Vertical offset",
+   "it": "Scostamento verticale"
+  },
+  "profile.convertToSRGB": {
+   "en": "Conversion to sRGB",
+   "it": "Conversione in sRGB"
+  },
+  "profile.keep": {
+   "en": "Original profile",
+   "it": "Profilo originale"
+  },
+  "profile.remove": {
+   "en": "No profile",
+   "it": "Nessun profilo"
+  },
+  "status.done": {
+   "en": "Converted",
+   "it": "Convertito"
+  },
+  "status.failed": {
+   "en": "Error",
+   "it": "Errore"
+  },
+  "status.skipped": {
+   "en": "Skipped",
+   "it": "Saltato"
+  },
+  "status.waiting": {
+   "en": "Waiting",
+   "it": "In attesa"
+  },
+  "status.working": {
+   "en": "Converting",
+   "it": "In conversione"
+  },
+  "tab.actions": {
+   "en": "Actions",
+   "it": "Azioni"
+  },
+  "tab.input": {
+   "en": "Input",
+   "it": "Ingresso"
+  },
+  "tab.output": {
+   "en": "Output",
+   "it": "Uscita"
+  },
+  "tiff.lzw": {
+   "en": "LZW",
+   "it": "LZW"
+  },
+  "tiff.none": {
+   "en": "None",
+   "it": "Nessuna"
+  },
+  "tiff.packBits": {
+   "en": "PackBits",
+   "it": "PackBits"
+  },
+  "window.title": {
+   "en": "Batch conversion",
+   "it": "Conversione in lotto"
+  }
+ }
+}

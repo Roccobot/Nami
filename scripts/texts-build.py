@@ -3,9 +3,9 @@
 
 Usage: scripts/texts-build.py <output.html>
 
-Reads all the string catalogs, joins the texts that are identical in both languages, says where each
-one appears (menu path, settings pane or part of the app) and writes scripts/texts-page.html.in with
-that data inside. The page is published as a private artifact and keeps the revisions in its own
+Reads all the string catalogs and the texts of the batch conversion module, joins the texts that are
+identical in both languages, says where each one appears (menu path, settings pane or part of the
+app) and writes scripts/texts-page.html.in with that data inside. The page is published as a private artifact and keeps the revisions in its own
 store; scripts/texts-apply.py brings them back into the catalogs.
 """
 import collections
@@ -47,11 +47,38 @@ PARTS = [
     (r'^(?:SplitPane|PaneContainer|WindowManagement)', 'Finestre e schede'),
 ]
 OTHER = 'Avvisi e altri testi'
+# The batch conversion module keeps its texts in one file of its own: the section of that file for
+# each table, then where the texts of a key appear (area, detail): first match wins.
+MODULE = ROOT / 'Packages/NamiConvert'
+MODULE_TEXTS = MODULE / 'Tools/strings.json'
+MODULE_TABLES = {'Convert': 'ui', 'ConvertEngine': 'core'}
+CONVERT = 'Conversione in lotto'
+CONVERT_PARTS = [
+    (r'^(?:tab|window|bar)\.', CONVERT, 'Finestra'),
+    (r'^(?:input|status)\.', f'{CONVERT} › Ingresso', ''),
+    (r'^actions\.', f'{CONVERT} › Azioni', ''),
+    (r'^category\.', f'{CONVERT} › Azioni', 'Categorie'),
+    (r'^action\.', f'{CONVERT} › Azioni', 'Nomi delle azioni'),
+    (r'^param\.', f'{CONVERT} › Azioni', 'Valori'),
+    (r'^choice\.', f'{CONVERT} › Azioni', 'Scelte'),
+    (r'^conflict\.(?:rename|ask|skip|replace)$', f'{CONVERT} › Uscita', ''),
+    (r'^(?:output|destination|case|profile|format|tiff)\.', f'{CONVERT} › Uscita', ''),
+]
+CONVERT_ALERTS = (CONVERT, 'Domande e avvisi')
+CONVERT_ERRORS = (f'{CONVERT} › Errori', '')
 
 
 def text_of(entry, lang):
     unit = entry.get('localizations', {}).get(lang, {}).get('stringUnit')
     return unit['value'] if unit else None
+
+
+def module_catalogs():
+    """The texts of the module, one table per section, in the shape of a string catalog."""
+    texts = json.loads(MODULE_TEXTS.read_text(encoding='utf-8'))
+    return {table: {key: {'localizations': {lang: {'stringUnit': {'value': text[lang]}} for lang in ('en', 'it')}}
+                    for key, text in texts[section].items()}
+            for table, section in MODULE_TABLES.items()}
 
 
 def menu_paths():
@@ -81,11 +108,17 @@ def menu_paths():
 def main():
     out = Path(sys.argv[1])
     catalogs = {name: json.loads(path.read_text())['strings'] for name, path in CATALOGS.items() if path.exists()}
+    # After the catalogs of the app: a text the module shares with the app keeps the identifier it had.
+    catalogs.update(module_catalogs())
     sources = {p.name: p.read_text() for p in sorted((APP / 'Sources').rglob('*.swift'))}
     italian_menu = {text_of(v, 'en'): text_of(v, 'it') for v in catalogs['Main'].values()}
     paths = menu_paths()
 
     def place(table, key):
+        if table == 'ConvertEngine':
+            return CONVERT_ERRORS
+        if table == 'Convert':
+            return next(((area, detail) for pattern, area, detail in CONVERT_PARTS if re.match(pattern, key)), CONVERT_ALERTS)
         if table == 'InfoPlist':
             return 'Richieste di macOS', ''
         if table == 'Main':
@@ -129,7 +162,7 @@ def main():
 
     def order(area):
         rank = ('Menu', 'Barra dei menu', 'Barra', 'Griglia', 'Cartelle', 'Ricerca', 'Immagine', 'Annotazioni',
-                'Informazioni', 'Operazioni', 'Impostazioni')
+                'Informazioni', 'Operazioni', 'Conversione', 'Impostazioni')
         return (next((i for i, r in enumerate(rank) if area.startswith(r)), len(rank)), area)
 
     data = {

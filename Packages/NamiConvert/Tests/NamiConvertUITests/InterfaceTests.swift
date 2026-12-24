@@ -88,7 +88,7 @@ final class InterfaceTests: XCTestCase {
         let core = NamiConvertError.texts
         let keys = ["unreadableImage", "inputNotSupported", "formatNotAvailable", "writeFailed", "renderFailed", "emptyResult",
                     "imageTooLarge", "sideTooLong", "textTooLarge", "missingFile", "invalidProfile", "invalidParameter",
-                    "outputExists", "unsupportedPresetVersion", "destinationNotSet", "cancelled"]
+                    "matrixWeights", "outputExists", "unsupportedPresetVersion", "destinationNotSet", "cancelled"]
         for language in ["en", "it"] {
             let texts = try table(core, language)
             for key in keys { XCTAssertNotNil(texts["error.\(key)"], "\(language): error.\(key)") }
@@ -96,7 +96,7 @@ final class InterfaceTests: XCTestCase {
         }
         let errors: [NamiConvertError] = [.unreadableImage, .inputNotSupported("ICO"), .formatNotAvailable("AVIF"), .writeFailed, .renderFailed,
                                           .emptyResult, .imageTooLarge, .sideTooLong("WebP", 16_383), .textTooLarge, .missingFile("/a/b.png"),
-                                          .invalidProfile("/a/b.icc"), .invalidParameter("x"), .outputExists, .unsupportedPresetVersion(9),
+                                          .invalidProfile("/a/b.icc"), .invalidParameter("x"), .matrixWeights(9), .outputExists, .unsupportedPresetVersion(9),
                                           .destinationNotSet, .cancelled]
         XCTAssertEqual(errors.count, keys.count)
         for error in errors {

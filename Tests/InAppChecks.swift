@@ -238,8 +238,12 @@ enum InAppChecks {
         }
 
         let item = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items).first { $0.action == #selector(BatchConvert.convertSelection(_:)) }
-        check(item?.title == BatchConvert.menuTitle && item?.keyEquivalent == "c" && item?.keyEquivalentModifierMask == [.control, .command],
-              "File > Convert Images... has Control-Command-C", item?.title ?? "no item")
+        check(item?.title == BatchConvert.menuTitle, "File > Convert Images... is in the menu", item?.title ?? "no item")
+        check(item?.keyEquivalent == "c" && item?.keyEquivalentModifierMask == [.control, .command], "File > Convert Images... has Control-Command-C",
+              "\(item?.keyEquivalent ?? "no key") with modifiers \(item?.keyEquivalentModifierMask.rawValue ?? 0)")
+        // AppKit leaves a second item with the keys of another without any: the keys are of this item alone.
+        let sameKeys = BatchConvert.everyItem(of: NSApp.mainMenu).filter { $0.keyEquivalent == "c" && $0.keyEquivalentModifierMask == [.control, .command] }
+        check(sameKeys.count == 1, "no other item of the menus has Control-Command-C", sameKeys.map(\.title).joined(separator: ", "))
         let below = item.flatMap { found in found.menu.flatMap { $0.item(at: $0.index(of: found) + 1) } }
         check(below?.action == #selector(AppDelegate.filePrint(_:)), "File > Convert Images... is right above Print", below?.title ?? "nothing below")
 
@@ -282,7 +286,7 @@ enum InAppChecks {
             model.start(askingConflicts: false)
             await wait(120) { !model.isRunning && model.summary != nil }
             check(model.summary?.converted == 2 && model.summary?.failed == 0, "two photos become \(format.rawValue) inside the app",
-                  model.inputs.map(\.statusText).joined(separator: ", "))
+                  model.inputs.map { "\($0.status)" }.joined(separator: ", "))
             let written = model.inputs.compactMap(\.output)
             let read = written.compactMap { CGImageSourceCreateWithURL($0 as CFURL, nil) }
             check(written.count == 2 && read.count == 2 && read.allSatisfy { CGImageSourceGetType($0) as String? == type && CGImageSourceGetCount($0) == 1 },

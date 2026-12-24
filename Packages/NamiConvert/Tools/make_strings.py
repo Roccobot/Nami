@@ -1,172 +1,41 @@
 #!/usr/bin/env python3
-"""Writes the texts of the window, in English and in Italian.
+"""Writes the texts of the module, in English and in Italian.
 
-Usage: python3 -I Tools/make_strings.py Sources/NamiConvertUI/Resources
+Usage: python3 -I Tools/make_strings.py
 
-Every row is a key with its English and its Italian text. The two Localizable.strings files are
-written from the rows, so the two languages always have the same keys.
+The texts are in Tools/strings.json: "core" has the messages of the engine, "ui" the texts of the
+window, and every key has its English and its Italian text. The Localizable.strings files of the two
+targets are written from there, so the two languages always have the same keys. It stops on a text
+that is missing, or whose placeholders differ between the two languages.
 """
+import json
+import re
 import sys
-T = {}
-def add(prefix, rows):
-    for k, en, it in rows: T[prefix + k] = (en, it)
-add("action.", [
-("resize","Resize","Ridimensiona"),("crop","Crop","Ritaglia"),("autoCrop","Trim borders","Ritaglia i bordi"),
-("canvasResize","Resize canvas","Ridimensiona la tela"),("rotate","Rotate","Ruota"),("mirror","Flip","Rifletti"),
-("autoOrient","Straighten using EXIF","Raddrizza secondo l'EXIF"),("losslessRotate","Rotate without loss","Ruota senza perdita"),
-("addBorder","Add a border","Aggiungi una cornice"),("roundCorners","Round the corners","Arrotonda gli angoli"),
-("grayscale","Convert to grayscale","Converti in scala di grigi"),("reduceColors","Reduce colors","Riduci i colori"),
-("bitDepth","Change bit depth","Converti la profondità"),("replaceColor","Replace a color","Sostituisci un colore"),
-("colorToTransparent","Make a color transparent","Rendi trasparente un colore"),("swapChannels","Swap channels","Scambia i canali"),
-("invert","Invert","Inverti"),("sepia","Apply sepia","Applica la seppia"),("threshold","Convert to black and white","Converti in bianco e nero"),
-("convertProfile","Convert color profile","Converti il profilo colore"),("assignProfile","Assign color profile","Assegna un profilo colore"),
-("brightnessContrast","Adjust brightness and contrast","Regola luminosità e contrasto"),("gamma","Adjust gamma","Regola la gamma"),
-("exposure","Adjust exposure","Regola l'esposizione"),("hueSaturationLightness","Adjust hue, saturation and lightness","Regola tonalità, saturazione e luminosità"),
-("vibrance","Adjust vibrance","Regola la vividezza"),("levels","Adjust levels","Regola i livelli"),("curves","Adjust curves","Regola le curve"),
-("autoLevels","Fix levels automatically","Correggi i livelli in automatico"),("autoContrast","Fix contrast automatically","Correggi il contrasto in automatico"),
-("equalize","Equalize","Equalizza"),("colorBalance","Balance colors","Bilancia i colori"),("temperatureTint","Adjust temperature and tint","Regola temperatura e tinta"),
-("shadowsHighlights","Adjust shadows and highlights","Regola ombre e luci"),("posterize","Posterize","Posterizza"),("solarize","Solarize","Solarizza"),
-("gaussianBlur","Blur (Gaussian)","Sfoca (gaussiana)"),("boxBlur","Blur (average)","Sfoca (media)"),("motionBlur","Blur with motion","Sfoca con movimento"),
-("sharpen","Sharpen","Rendi nitido"),("unsharpMask","Apply unsharp mask","Applica la maschera di contrasto"),("median","Apply median","Applica la mediana"),
-("noiseReduction","Reduce noise","Riduci il rumore"),("addNoise","Add noise","Aggiungi rumore"),("emboss","Emboss","Applica il rilievo"),
-("edgeDetect","Detect edges","Rileva i contorni"),("erodeDilate","Erode or dilate","Erodi o dilata"),("customMatrix","Apply a custom matrix","Applica una matrice personalizzata"),
-("watermark","Add a watermark","Aggiungi una filigrana"),("text","Add text","Aggiungi un testo"),("mask","Apply a mask","Applica una maschera"),
-("aspectPad","Pad to an aspect ratio","Porta a un rapporto d'aspetto"),("deskew","Straighten scans","Raddrizza le scansioni"),
-("blurredFrame","Add a blurred frame","Aggiungi una cornice sfocata"),("desaturate","Desaturate","Desatura"),("extractChannel","Extract a channel","Estrai un canale"),
-("removeAlpha","Remove the alpha channel","Rimuovi il canale alfa"),("clearTransparent","Clean transparent pixels","Pulisci i pixel trasparenti"),
-("monoMixer","Mix to black and white","Miscela in bianco e nero"),("normalize","Normalize","Normalizza"),
-("blackWhitePoints","Set black and white points","Imposta punto nero e punto bianco"),("autoWhiteBalance","Balance white automatically","Bilancia il bianco in automatico"),
-("soften","Soften","Ammorbidisci"),("enhanceDetails","Enhance details","Migliora i dettagli"),("qrCode","Add a QR code","Aggiungi un codice QR"),
-("removeMetadata","Remove metadata","Rimuovi i metadati"),("removeGPS","Remove GPS location","Rimuovi la posizione GPS"),
-("editIPTC","Edit IPTC and XMP","Modifica IPTC e XMP"),("shiftDate","Shift EXIF date","Sposta la data EXIF"),("setResolution","Set resolution","Imposta la risoluzione"),
-])
-add("category.", [("geometry","Geometry","Geometria"),("color","Color","Colore"),("adjustments","Adjustments","Regolazioni"),
-("filters","Filters","Filtri"),("overlays","Overlays","Sovrapposizioni"),("metadata","Metadata","Metadati")])
-add("param.", [
-("mode","Mode","Modalità"),("unit","Unit","Unità"),("width","Width","Larghezza"),("height","Height","Altezza"),("megapixels","Megapixels","Megapixel"),
-("keepRatio","Fixed proportions","Proporzioni fisse"),("followOrientation","Orientation matching","Adattamento all'orientamento"),
-("scaling","Scaling","Ridimensionamento"),("filter","Resampling filter","Filtro di ricampionamento"),("linearLight","Linear light","Luce lineare"),
-("method","Method","Metodo"),("anchor","Position","Posizione"),("x","Horizontal offset","Scostamento orizzontale"),("y","Vertical offset","Scostamento verticale"),
-("top","Top","Alto"),("bottom","Bottom","Basso"),("left","Left","Sinistra"),("right","Right","Destra"),("reference","Reference","Riferimento"),
-("color","Color","Colore"),("tolerance","Tolerance","Tolleranza"),("angle","Angle","Angolo"),("apply","Scope","Ambito"),("smooth","Smoothing","Smussatura"),
-("autoCrop","Automatic crop","Ritaglio automatico"),("background","Background","Sfondo"),("direction","Direction","Direzione"),
-("transform","Transformation","Trasformazione"),("enlargeCanvas","Canvas growth","Ampliamento della tela"),("radius","Radius","Raggio"),("fill","Fill","Riempimento"),
-("red","Red","Rosso"),("green","Green","Verde"),("blue","Blue","Blu"),("colors","Number of colors","Numero di colori"),("dither","Dithering","Retinatura"),
-("depth","Bits per channel","Bit per canale"),("source","Original color","Colore di origine"),("target","New color","Nuovo colore"),
-("order","Channel order","Ordine dei canali"),("intensity","Intensity","Intensità"),("level","Threshold","Soglia"),("profile","Profile","Profilo"),
-("path","File","File"),("intent","Rendering intent","Intento di resa"),("brightness","Brightness","Luminosità"),("contrast","Contrast","Contrasto"),
-("gamma","Gamma","Gamma"),("stops","Exposure (EV)","Esposizione (EV)"),("hue","Hue","Tonalità"),("saturation","Saturation","Saturazione"),
-("lightness","Lightness","Luminosità"),("amount","Amount","Quantità"),("channel","Channel","Canale"),("inputBlack","Input black","Nero in ingresso"),
-("inputWhite","Input white","Bianco in ingresso"),("outputBlack","Output black","Nero in uscita"),("outputWhite","Output white","Bianco in uscita"),
-("points","Curve points (x,y; x,y)","Punti della curva (x,y; x,y)"),("clip","Clipping (%)","Taglio (%)"),("temperature","Temperature","Temperatura"),("tint","Tint","Tinta"),
-("shadows","Shadows","Ombre"),("highlights","Highlights","Luci"),("levels","Levels","Livelli"),("threshold","Threshold","Soglia"),("size","Size","Dimensione"),
-("sharpness","Sharpness","Nitidezza"),("monochrome","Monochrome noise","Rumore monocromatico"),("strength","Strength","Intensità"),
-("operation","Operation","Operazione"),("weights","Weights","Pesi"),("normalize","Normalization","Normalizzazione"),("bias","Offset","Scostamento"),
-("opacity","Opacity","Opacità"),("offsetX","Horizontal offset","Scostamento orizzontale"),("offsetY","Vertical offset","Scostamento verticale"),
-("sizing","Sizing","Dimensionamento"),("percent","Size (%)","Dimensione (%)"),("text","Text","Testo"),("marginX","Horizontal margin","Margine orizzontale"),
-("marginY","Vertical margin","Margine verticale"),("font","Font (empty = system)","Carattere (vuoto = di sistema)"),("sizeUnit","Size unit","Unità della dimensione"),
-("bold","Bold","Grassetto"),("italic","Italic","Corsivo"),("shadow","Shadow","Ombra"),("shadowColor","Shadow color","Colore dell'ombra"),
-("shadowBlur","Shadow blur","Sfocatura dell'ombra"),("backgroundColor","Background color","Colore di sfondo"),("shape","Shape","Forma"),
-("feather","Feathering","Sfumatura"),("invert","Inversion","Inversione"),("exif","EXIF","EXIF"),("iptc","IPTC","IPTC"),("xmp","XMP","XMP"),
-("colorProfile","Color profile","Profilo colore"),("title","Title","Titolo"),("description","Description","Descrizione"),("author","Author","Autore"),
-("copyright","Copyright","Copyright"),("keywords","Keywords (comma separated)","Parole chiave (separate da virgole)"),("keywordMode","Keyword handling","Gestione delle parole chiave"),
-("days","Days","Giorni"),("hours","Hours","Ore"),("minutes","Minutes","Minuti"),("seconds","Seconds","Secondi"),("dpi","Resolution (DPI)","Risoluzione (DPI)"),
-("keepPrintSize","Fixed print size","Dimensione di stampa fissa"),
-("ratio","Aspect ratio (for example 16:9)","Rapporto d'aspetto (per esempio 16:9)"),("orientation","Orientation","Orientamento"),
-("maxAngle","Maximum angle","Angolo massimo"),("canvas","Canvas","Tela"),("margin","Margin","Margine"),("blur","Blur","Sfocatura"),
-("black","Black point","Punto nero"),("white","White point","Punto bianco"),("correction","Error correction","Correzione degli errori"),
-])
-add("choice.", [
-("fit","Fit","Adatta"),("fill","Fill","Riempi"),("longestSide","Longest side","Lato lungo"),("shortestSide","Shortest side","Lato corto"),
-("megapixels","Megapixels","Megapixel"),("width","Width","Larghezza"),("height","Height","Altezza"),("pixels","Pixels","Pixel"),("percent","Percent","Percentuale"),
-("inches","Inches","Pollici"),("centimeters","Centimeters","Centimetri"),("millimeters","Millimeters","Millimetri"),("always","Always","Sempre"),
-("reduceOnly","Reduction only","Solo riduzione"),("enlargeOnly","Enlargement only","Solo ingrandimento"),("lanczos","Lanczos","Lanczos"),
-("bicubic","Bicubic","Bicubico"),("bilinear","Bilinear","Bilineare"),("nearest","Nearest neighbor","Pixel più vicino"),("rectangle","Rectangle","Rettangolo"),
-("edges","From the edges","Dai bordi"),("topLeft","Top left","In alto a sinistra"),("top","Top","In alto"),("topRight","Top right","In alto a destra"),
-("left","Left","A sinistra"),("center","Center","Al centro"),("right","Right","A destra"),("bottomLeft","Bottom left","In basso a sinistra"),
-("bottom","Bottom","In basso"),("bottomRight","Bottom right","In basso a destra"),("color","Chosen color","Colore scelto"),("absolute","Absolute size","Dimensione assoluta"),
-("relative","Relative size","Dimensione relativa"),("squareLongest","Square on the longest side","Quadrato sul lato lungo"),
-("squareShortest","Square on the shortest side","Quadrato sul lato corto"),("all","All images","Tutte le immagini"),("portraitOnly","Portrait images only","Solo immagini verticali"),
-("landscapeOnly","Landscape images only","Solo immagini orizzontali"),("horizontal","Horizontal","Orizzontale"),("vertical","Vertical","Verticale"),
-("rotate90","90° clockwise","90° in senso orario"),("rotate180","180°","180°"),("rotate270","90° counterclockwise","90° in senso antiorario"),
-("flipHorizontal","Horizontal flip","Riflessione orizzontale"),("flipVertical","Vertical flip","Riflessione verticale"),("transparent","Transparent","Trasparente"),
-("floydSteinberg","Floyd-Steinberg","Floyd-Steinberg"),("none","None","Nessuna"),("sRGB","sRGB","sRGB"),("displayP3","Display P3","Display P3"),
-("adobeRGB","Adobe RGB (1998)","Adobe RGB (1998)"),("genericGray","Gray","Grigio"),("file","From a file","Da un file"),("perceptual","Perceptual","Percettivo"),
-("relativeColorimetric","Relative colorimetric","Colorimetrico relativo"),("saturation","Saturation","Saturazione"),
-("absoluteColorimetric","Absolute colorimetric","Colorimetrico assoluto"),("rgb","RGB","RGB"),("red","Red","Rosso"),("green","Green","Verde"),("blue","Blue","Blu"),
-("light","Light","Leggera"),("medium","Medium","Media"),("heavy","Heavy","Forte"),("erode","Erosion","Erosione"),("dilate","Dilation","Dilatazione"),
-("original","Original size","Dimensione originale"),("tile","Tiling","Ripetizione"),("stretch","Full image","Immagine intera"),("points","Points","Punti"),
-("percentHeight","% of height","% dell'altezza"),("percentWidth","% of width","% della larghezza"),("percentShortest","% of shortest side","% del lato corto"),
-("ellipse","Ellipse","Ellisse"),("roundedRectangle","Rounded rectangle","Rettangolo arrotondato"),("add","Addition to existing ones","Aggiunta a quelle presenti"),
-("replace","Replacement","Sostituzione"),("bgr","BGR","BGR"),("rbg","RBG","RBG"),("brg","BRG","BRG"),("grb","GRB","GRB"),("gbr","GBR","GBR"),
-("auto","Automatic","Automatico"),("landscape","Landscape","Orizzontale"),("portrait","Portrait","Verticale"),
-("sameAsImage","Image size","Dimensione dell'immagine"),("custom","Custom size","Dimensione personalizzata"),("alpha","Alpha","Alfa"),
-])
-add("", [
-("tab.input","Input","Ingresso"),("tab.actions","Actions","Azioni"),("tab.output","Output","Uscita"),
-("input.addFiles","Add files…","Aggiungi file…"),("input.addFolder","Add folder…","Aggiungi cartella…"),("input.remove","Remove","Rimuovi"),
-("input.removeAll","Remove all","Rimuovi tutto"),("input.empty","No files yet. Drag images here or add them with the buttons below.","Nessun file. Trascina qui le immagini o aggiungile con i pulsanti in basso."),
-("input.count.one","%ld file","%ld file"),("input.count.other","%ld files","%ld file"),
-("input.scanning","Reading the files","Lettura dei file"),
-("input.ignored.one","%ld file left out: it isn't an image that can be converted.","%ld file escluso: non è un'immagine convertibile."),
-("input.ignored.other","%ld files left out: they aren't images that can be converted.","%ld file esclusi: non sono immagini convertibili."),
-("input.name","Name","Nome"),("input.folder","Folder","Cartella"),("input.status","Status","Stato"),
-("actions.add","Add action","Aggiungi un'azione"),("actions.remove","Remove the action","Rimuovi l'azione"),("actions.moveUp","Move up","Sposta su"),
-("actions.moveDown","Move down","Sposta giù"),("actions.empty","No actions: the conversion only changes the format of the files.","Nessuna azione: la conversione cambia solo il formato dei file."),
-("actions.enabled","Active","Attiva"),("actions.selectHint","Select an action to change its values.","Seleziona un'azione per cambiarne i valori."),
-("actions.reset","Reset values","Ripristina i valori"),("actions.noParams","This action has no settings.","Questa azione non ha impostazioni."),
-("actions.choose","Choose…","Scegli…"),
-("output.section.destination","Destination","Destinazione"),("output.section.name","File names","Nomi dei file"),("output.section.format","Format","Formato"),
-("output.section.metadata","Metadata and color","Metadati e colore"),("output.section.options","Options","Opzioni"),
-("output.destination","Destination folder","Cartella di destinazione"),("output.subfolderName","Subfolder name","Nome della sottocartella"),
-("output.folder","Folder","Cartella"),("output.choose","Choose…","Scegli…"),("output.keepStructure","Original folder structure","Struttura delle cartelle originale"),
-("output.pattern","Name pattern","Schema del nome"),("output.patternHelp","Placeholders: {name} {ext} {folder} {width} {height} {outwidth} {outheight} {date} {taken} {make} {model} {lens} {iso} {title} {author} {copyright} {keywords} {latitude} {longitude}. ### is a counter (001).",
-"Segnaposto: {name} {ext} {folder} {width} {height} {outwidth} {outheight} {date} {taken} {make} {model} {lens} {iso} {title} {author} {copyright} {keywords} {latitude} {longitude}. ### è un contatore (001)."),
-("output.case","Letter case","Maiuscole e minuscole"),("output.counterStart","Counter start","Inizio del contatore"),("output.example","Example: %@","Esempio: %@"),
-("output.conflict","Existing files","File esistenti"),("output.allowOriginals","Overwriting of originals","Sovrascrittura degli originali"),
-("output.format","Format","Formato"),("output.quality","Quality","Qualità"),("output.lossless","Lossless compression","Compressione senza perdita"),
-("output.progressive","Progressive loading","Caricamento progressivo"),("output.interlaced","Interlacing","Interlacciatura"),
-("output.method","Compression effort","Sforzo di compressione"),("output.effort","Compression effort","Sforzo di compressione"),("output.compression","Compression","Compressione"),
-("output.loop","Repetitions (0 = endless)","Ripetizioni (0 = infinite)"),("output.unavailable","This format isn't available yet on this Mac.","Questo formato non è ancora disponibile su questo Mac."),
-("output.keepEXIF","EXIF data","Dati EXIF"),("output.keepIPTC","IPTC data","Dati IPTC"),("output.keepXMP","XMP data","Dati XMP"),
-("output.removeGPS","Removal of the GPS location","Rimozione della posizione GPS"),("output.profile","Color profile","Profilo colore"),
-("output.autoOrient","Automatic straightening (EXIF)","Raddrizzamento automatico (EXIF)"),("output.keepDates","Original file dates","Date originali dei file"),
-("output.keepAnimation","Animations and pages","Animazioni e pagine"),("output.flatten","Background for formats without transparency","Sfondo per i formati senza trasparenza"),
-("destination.subfolder","Subfolder next to each original","Sottocartella accanto a ogni originale"),("destination.sourceFolder","Folder of the original","Cartella dell'originale"),
-("destination.folder","Chosen folder","Cartella scelta"),
-("conflict.rename","New name with a number","Nuovo nome con un numero"),("conflict.ask","Question each time","Domanda ogni volta"),
-("conflict.skip","No conversion","Nessuna conversione"),("conflict.replace","Replacement","Sostituzione"),
-("case.unchanged","No change","Nessuna modifica"),("case.allLowercase","All lowercase","Tutto minuscolo"),("case.allUppercase","All uppercase","Tutto maiuscolo"),
-("case.nameLowercase","Lowercase name","Nome minuscolo"),("case.nameUppercase","Uppercase name","Nome maiuscolo"),("case.extensionLowercase","Lowercase extension","Estensione minuscola"),
-("case.extensionUppercase","Uppercase extension","Estensione maiuscola"),("case.capitalizeWords","Capitalized words","Iniziali maiuscole"),
-("profile.convertToSRGB","Conversion to sRGB","Conversione in sRGB"),("profile.keep","Original profile","Profilo originale"),("profile.remove","No profile","Nessun profilo"),
-("format.sameAsSource","Same as the original","Come l'originale"),("format.jpeg","JPEG","JPEG"),("format.png","PNG","PNG"),("format.webp","WebP","WebP"),
-("format.avif","AVIF","AVIF"),("format.heic","HEIC","HEIC"),("format.tiff","TIFF","TIFF"),("format.jpegXL","JPEG XL","JPEG XL"),("format.gif","GIF","GIF"),
-("tiff.none","None","Nessuna"),("tiff.lzw","LZW","LZW"),("tiff.packBits","PackBits","PackBits"),
-("bar.convert","Convert","Converti"),("bar.stop","Stop","Interrompi"),("bar.progress","%1$ld of %2$ld files","%1$ld di %2$ld file"),
-("bar.convertHelp","Convert the files in the list (⌘↩)","Converti i file dell'elenco (⌘↩)"),
-("bar.stopping","Finishing the files in progress","Completamento dei file in corso"),
-("bar.summary","Converted: %1$ld · Skipped: %2$ld · Errors: %3$ld · %4$@ s","Convertiti: %1$ld · Saltati: %2$ld · Errori: %3$ld · %4$@ s"),
-("bar.summaryStopped","Conversion stopped. Converted: %1$ld · Skipped: %2$ld · Errors: %3$ld · %4$@ s","Conversione interrotta. Convertiti: %1$ld · Saltati: %2$ld · Errori: %3$ld · %4$@ s"),
-("bar.savePreset","Save preset…","Salva il preset…"),("bar.loadPreset","Open preset…","Apri un preset…"),("bar.preset","Preset","Preset"),
-("conflict.question","%@ already exists.","%@ esiste già."),("conflict.detail","Folder: %@","Cartella: %@"),
-("conflict.detailOriginal","It's the original file. If you overwrite it, the original is lost.","È il file originale. Se lo sovrascrivi, l'originale va perso."),
-("conflict.button.replace","Overwrite","Sovrascrivi"),("conflict.button.skip","Skip","Salta"),("conflict.button.rename","Keep both","Tieni entrambi"),
-("conflict.applyAll","Same choice for the next files","Stessa scelta per i file successivi"),
-("conflict.applyAllOriginals","Same choice for the next originals","Stessa scelta per gli originali successivi"),
-("confirm.originals","Do you really want to overwrite the original files?","Vuoi davvero sovrascrivere i file originali?"),
-("confirm.originalsDetail","The converted files take their place. This can't be undone.","I file convertiti prendono il loro posto. L'operazione non si può annullare."),
-("close.question","Stop the conversion?","Vuoi interrompere la conversione?"),
-("close.detail","The files in progress are finished. The others aren't converted.","I file in corso sono completati. Gli altri non sono convertiti."),
-("close.continue","Continue","Continua"),("close.stop","Stop","Interrompi"),
-("confirm.overwrite","Overwrite","Sovrascrivi"),("confirm.cancel","Cancel","Annulla"),
-("status.waiting","Waiting","In attesa"),("status.working","Converting","In conversione"),("status.done","Converted","Convertito"),
-("status.skipped","Skipped","Saltato"),("status.failed","Error","Errore"),("window.title","Batch conversion","Conversione in lotto"),
-("error.presetTitle","The preset can't be opened.","Il preset non si può aprire."),
-("error.noFolder","Choose the destination folder.","Scegli la cartella di destinazione."),
-])
-def esc(s): return s.replace('\\','\\\\').replace('"','\\"')
-for lang, idx in (("en",0),("it",1)):
-    with open(sys.argv[1] + f"/{lang}.lproj/Localizable.strings","w") as f:
-        for k in sorted(T): f.write(f'"{esc(k)}" = "{esc(T[k][idx])}";\n')
-print(len(T))
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TARGETS = {'core': 'Sources/NamiConvertCore/Resources', 'ui': 'Sources/NamiConvertUI/Resources'}
+PLACEHOLDER = re.compile(r'%(?:\d+\$)?(?:l{0,2}[du]|@)')
+
+
+def escape(text):
+    return text.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n')
+
+
+def main():
+    data = json.loads((ROOT / 'Tools/strings.json').read_text(encoding='utf-8'))
+    for part, folder in TARGETS.items():
+        texts = data[part]
+        for key, text in texts.items():
+            if not text.get('en') or not text.get('it'):
+                sys.exit(f'{part} {key}: a language is missing')
+            if sorted(PLACEHOLDER.findall(text['en'])) != sorted(PLACEHOLDER.findall(text['it'])):
+                sys.exit(f'{part} {key}: the placeholders of the two languages differ')
+        for language in ('en', 'it'):
+            lines = [f'"{escape(key)}" = "{escape(texts[key][language])}";\n' for key in sorted(texts)]
+            (ROOT / folder / f'{language}.lproj/Localizable.strings').write_text(''.join(lines), encoding='utf-8')
+        print(f'{part}: {len(texts)} texts')
+
+
+if __name__ == '__main__':
+    main()

@@ -256,6 +256,17 @@ final class RobustnessTests: XCTestCase {
         XCTAssertEqual(message(wrong), NamiConvertError.invalidParameter("wide").localizedDescription)
     }
 
+    func testAMatrixWithTheWrongNumberOfWeightsSaysHowManyItNeeds() async {
+        let dir = Fixture.tempDir()
+        let input = Fixture.png(in: dir)
+        for (size, count, weights) in [("3", 9, "1,2,3"), ("5", 25, "0,-1,0, -1,5,-1, 0,-1,0"), ("3", 9, "")] {
+            let step = ActionStep(.customMatrix, params: ["size": .text(size), "weights": .text(weights)])
+            let s = await convert([input], recipe([step], folder: dir.appendingPathComponent("out-\(size)-\(weights.count)")))
+            XCTAssertEqual(message(s), NamiConvertError.matrixWeights(count).localizedDescription, "\(size): '\(weights)'")
+        }
+        XCTAssertTrue(NamiConvertError.matrixWeights(25).localizedDescription.contains("25"))
+    }
+
     // MARK: Profiles
 
     func testProfileFromAFile() async {

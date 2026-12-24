@@ -25,6 +25,7 @@ Nami is a fork of [FlowVision](https://github.com/netdcy/FlowVision) by netdcy.
  - Support for video playback
  - Support for HDR display
  - Recursive mode
+ - Batch conversion: an ordered chain of actions (resize, crop, rotate, watermark, color, metadata and more) on many images at once, saved as JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL or GIF
 
 ## Installation and Usage
 
@@ -67,6 +68,7 @@ Download the latest version from the [website](https://roccobot.github.io/Nami/)
  - ⌘↑ or ⌘← / ⌘↓ or ⌘→ in the image view: first / last image
  - ⌥← / ⌥→ in a video: one frame back / forward
  - ⇧Space in the image view: back to the thumbnails
+ - ⌃⌘C: `Convert Images…`, the batch conversion of the selected files
 
 ## Build
 
@@ -79,6 +81,8 @@ Xcode 26 or later: the code uses the macOS 26 SDK.
  - https://github.com/arthenica/ffmpeg-kit
  - https://github.com/attaswift/BTree, commit `407fda7`
  - https://github.com/sindresorhus/Settings, commit `f414757`
+
+The batch conversion module is in this repository, in `Packages/NamiConvert`: a Swift package with its own manual and tests, which Xcode builds with the app.
 
 ### Steps
 
@@ -143,6 +147,7 @@ Nami è un visualizzatore di immagini a cascata per macOS, fork di [FlowVision](
  - Riproduzione dei video
  - Supporto agli schermi HDR
  - Modalità ricorsiva
+ - Conversione in lotto: una catena ordinata di azioni (ridimensiona, ritaglia, ruota, filigrana, colore, metadati e altro) su molte immagini insieme, salvate in JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL o GIF
 
 ### Installazione e uso
 
@@ -193,6 +198,7 @@ Scarica l'ultima versione dalla [pagina di download](https://roccobot.github.io/
  - ⌘↑ o ⌘←, ⌘↓ o ⌘→ nel visualizzatore: prima e ultima immagine
  - ⌥← e ⌥→ in un video: un fotogramma indietro o avanti
  - ⇧Spazio nel visualizzatore: ritorno alle miniature
+ - ⌃⌘C: `Converti le immagini…`, la conversione in lotto degli elementi selezionati
 
 ### Build
 
@@ -205,6 +211,8 @@ Xcode 26 o successivo: il codice usa l'SDK di macOS 26.
  - https://github.com/arthenica/ffmpeg-kit
  - https://github.com/attaswift/BTree, commit `407fda7`
  - https://github.com/sindresorhus/Settings, commit `f414757`
+
+Il modulo della conversione in lotto è in questo repository, in `Packages/NamiConvert`: un pacchetto Swift col suo manuale e le sue prove, che Xcode compila insieme all'app.
 
 #### Passi
 

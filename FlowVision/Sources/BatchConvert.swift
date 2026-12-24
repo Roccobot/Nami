@@ -39,6 +39,10 @@ final class BatchConvert: NSObject {
         NSLocalizedString("Convert Images…", comment: "File menu and context menus: opens the batch conversion window on the selected files")
     }
 
+    /// Control-Command-C, in the family of the keys of the other items Nami adds to the menus.
+    static let menuKey = "c"
+    static let menuKeyModifiers: NSEvent.ModifierFlags = [.control, .command]
+
     // MARK: - Menus
 
     /// File > Convert Images... (Control-Command-C), right above Print. The item targets this
@@ -48,10 +52,20 @@ final class BatchConvert: NSObject {
         let items = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items) ?? []
         guard let printItem = items.first(where: { $0.action == #selector(AppDelegate.filePrint(_:)) }),
               let menu = printItem.menu else { return }
-        let item = NSMenuItem(title: Self.menuTitle, action: #selector(convertSelection(_:)), keyEquivalent: "c")
-        item.keyEquivalentModifierMask = [.control, .command]
+        // The storyboard still has the Format menu of the Xcode template, hidden, where Copy Ruler
+        // has these keys: AppKit leaves a second item with the keys of another without any.
+        for other in Self.everyItem(of: NSApp.mainMenu) where other.keyEquivalent == Self.menuKey && other.keyEquivalentModifierMask == Self.menuKeyModifiers {
+            other.keyEquivalent = ""
+        }
+        let item = NSMenuItem(title: Self.menuTitle, action: #selector(convertSelection(_:)), keyEquivalent: Self.menuKey)
+        item.keyEquivalentModifierMask = Self.menuKeyModifiers
         item.target = self
         menu.insertItem(item, at: menu.index(of: printItem))
+    }
+
+    /// The items of a menu and of its submenus, at every depth.
+    static func everyItem(of menu: NSMenu?) -> [NSMenuItem] {
+        (menu?.items ?? []).flatMap { [$0] + everyItem(of: $0.submenu) }
     }
 
     /// The item of a context menu for these files and folders, or nil when none of them is a

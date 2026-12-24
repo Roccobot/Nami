@@ -15,7 +15,8 @@ Il modulo di **Nami per macOS** che converte le immagini in lotto: prende una se
 | `Tests/NamiConvertCoreTests/` | Le prove del motore, su immagini generate al momento |
 | `Tests/NamiConvertUITests/` | Le prove dei testi e della logica della finestra che non vogliono lo schermo |
 | `Vendor/CJXL` | I sorgenti di libjxl (con Highway, Brotli e skcms), con le loro licenze |
-| `Tools/make_strings.py` | Genera i file dei testi della finestra, in inglese e in italiano |
+| `Tools/strings.json` | I testi della finestra e i messaggi del motore, in inglese e in italiano |
+| `Tools/make_strings.py` | Scrive i file dei testi a partire da `Tools/strings.json` |
 | `Tools/vendor_libs.py` | Aggiorna i sorgenti di libjxl in `Vendor/` |
 | `Makefile` | `make`, `make test`, `make demo` |
 | `CREDITS.md` | Crediti, versioni e licenze delle librerie |
@@ -218,7 +219,7 @@ WebP e JPEG XL li scrivono libwebp e libjxl; gli altri li scrive ImageIO, e `isW
 
 ## 🧰 Le azioni
 
-Le chiavi (`kind`) sono quelle dei preset JSON. Parametri, intervalli, scelte e valori di serie di ogni azione sono in `ActionKind.paramSpecs`, in `Sources/NamiConvertCore/ActionCatalog.swift`; i nomi che la finestra mostra sono in `Tools/make_strings.py`.
+Le chiavi (`kind`) sono quelle dei preset JSON. Parametri, intervalli, scelte e valori di serie di ogni azione sono in `ActionKind.paramSpecs`, in `Sources/NamiConvertCore/ActionCatalog.swift`; i nomi che la finestra mostra sono in `Tools/strings.json`.
 
 | Categoria | Azioni |
 |---|---|
@@ -271,8 +272,8 @@ controller.showWindow(nil)
 
 ### I testi
 
-- I testi della finestra nascono in `Tools/make_strings.py`, in inglese e in italiano: si modifica quel file e si lancia `python3 -I Tools/make_strings.py Sources/NamiConvertUI/Resources`.
-- I testi degli errori sono in `Sources/NamiConvertCore/Resources`.
+- I testi della finestra (`ui`) e i messaggi del motore (`core`) sono in `Tools/strings.json`, in inglese e in italiano: si modifica quel file e si lancia `python3 -I Tools/make_strings.py`, che riscrive i file dei testi in `Sources/NamiConvertUI/Resources` e in `Sources/NamiConvertCore/Resources`.
+- Lo script si ferma se a un testo manca una lingua, o se i segnaposto delle due lingue non coincidono.
 - La lingua è quella dell'app che contiene il modulo: l'app deve dichiarare l'italiano fra le sue lingue, altrimenti la finestra resta in inglese.
 
 ## 🧪 Le prove

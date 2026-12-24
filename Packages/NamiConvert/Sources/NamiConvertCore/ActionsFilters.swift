@@ -102,7 +102,7 @@ extension ActionRunner {
             let n = step.text("size") == "5" ? 25 : 9
             var values = step.text("weights").split(whereSeparator: { $0 == "," || $0 == ";" || $0 == " " })
                 .compactMap { Double($0) }
-            guard values.count == n else { throw NamiConvertError.invalidParameter("weights") }
+            guard values.count == n else { throw NamiConvertError.matrixWeights(n) }
             let sum = values.reduce(0, +)
             if step.bool("normalize"), sum != 0 { values = values.map { $0 / sum } }
             let vec = CIVector(values: values.map { CGFloat($0) }, count: n)

@@ -1,6 +1,6 @@
 "action.addBorder" = "Aggiungi una cornice";
 "action.addNoise" = "Aggiungi rumore";
-"action.aspectPad" = "Porta a un rapporto d'aspetto";
+"action.aspectPad" = "Estendi la tela alle proporzioni";
 "action.assignProfile" = "Assegna un profilo colore";
 "action.autoContrast" = "Correggi il contrasto in automatico";
 "action.autoCrop" = "Ritaglia i bordi";
@@ -191,7 +191,7 @@
 "choice.vertical" = "Verticale";
 "choice.width" = "Larghezza";
 "close.continue" = "Continua";
-"close.detail" = "I file in corso sono completati. Gli altri non sono convertiti.";
+"close.detail" = "I file in corso saranno completati. Gli altri non saranno convertiti.";
 "close.question" = "Vuoi interrompere la conversione?";
 "close.stop" = "Interrompi";
 "confirm.cancel" = "Annulla";
@@ -355,7 +355,7 @@
 "param.points" = "Punti della curva (x,y; x,y)";
 "param.profile" = "Profilo";
 "param.radius" = "Raggio";
-"param.ratio" = "Rapporto d'aspetto (per esempio 16:9)";
+"param.ratio" = "Proporzioni (per esempio 16:9)";
 "param.red" = "Rosso";
 "param.reference" = "Riferimento";
 "param.right" = "Destra";
