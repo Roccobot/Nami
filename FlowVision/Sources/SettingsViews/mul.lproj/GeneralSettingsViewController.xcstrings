@@ -277,14 +277,14 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "When this option is enabled, the multi-tab bar cannot be used.\nRestart the application for changes to take effect."
+            "state" : "translated",
+            "value" : "The toolbar and the tabs appear when you move the pointer to the top of the window.\nRestart Nami to apply the change."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con questa opzione attiva, la barra delle schede non è disponibile.\nRiavvia Nami per applicare le modifiche."
+            "value" : "La barra degli strumenti e le schede compaiono quando porti il puntatore in cima alla finestra.\nRiavvia Nami per applicare le modifiche."
           }
         }
       }

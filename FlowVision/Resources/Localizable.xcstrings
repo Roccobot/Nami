@@ -18,6 +18,74 @@
         }
       }
     },
+    "%1$d ratings not saved: %2$@" : {
+      "comment" : "Notice: more than one file did not take its rating; %2$@ is the reason of the first",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$d ratings not saved: %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$d valutazioni non salvate: %2$@"
+          }
+        }
+      }
+    },
+    "%@ bytes" : {
+      "comment" : "Exact size in bytes: tooltip of the size in the status bar under the large image, and in parentheses beside Size in the information panel; %@ is a number with separators, such as 8,412,345",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bytes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ byte"
+          }
+        }
+      }
+    },
+    "%@ is no longer there" : {
+      "comment" : "Actions settings, box of the app that renames, when the chosen app was moved or deleted; its old path is underneath",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is no longer there"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ non c'è più"
+          }
+        }
+      }
+    },
+    "%@ isn't responding" : {
+      "comment" : "Notice when the app that renames does not take the files; %@ is its name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ isn't responding"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ non risponde"
+          }
+        }
+      }
+    },
     "%d bit/channel" : {
       "comment" : "Color mode: bits per channel, such as 8 bit/channel",
       "localizations" : {
@@ -69,6 +137,57 @@
         }
       }
     },
+    "%d items weren't copied." : {
+      "comment" : "File operation notice, title: more than one item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d items weren't copied."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d elementi non sono stati copiati."
+          }
+        }
+      }
+    },
+    "%d items weren't deleted." : {
+      "comment" : "File operation notice, title: more than one item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d items weren't deleted."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d elementi non sono stati eliminati."
+          }
+        }
+      }
+    },
+    "%d items weren't moved." : {
+      "comment" : "File operation notice, title: more than one item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d items weren't moved."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d elementi non sono stati spostati."
+          }
+        }
+      }
+    },
     "%d m a.s.l." : {
       "comment" : "Information panel: altitude in meters above sea level",
       "localizations" : {
@@ -99,6 +218,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%d%% dello schermo, centrata"
+          }
+        }
+      }
+    },
+    "'%@' wasn't copied." : {
+      "comment" : "File operation notice, title: one item; %@ is its name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "'%@' wasn't copied."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'elemento '%@' non è stato copiato."
+          }
+        }
+      }
+    },
+    "'%@' wasn't created." : {
+      "comment" : "File operation notice, title: new folder or text file; %@ is its name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "'%@' wasn't created."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'elemento '%@' non è stato creato."
+          }
+        }
+      }
+    },
+    "'%@' wasn't deleted." : {
+      "comment" : "File operation notice, title: one item; %@ is its name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "'%@' wasn't deleted."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'elemento '%@' non è stato eliminato."
+          }
+        }
+      }
+    },
+    "'%@' wasn't moved." : {
+      "comment" : "File operation notice, title: one item; %@ is its name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "'%@' wasn't moved."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'elemento '%@' non è stato spostato."
+          }
+        }
+      }
+    },
+    "'%@' wasn't renamed." : {
+      "comment" : "File operation notice, title: one item; %@ is its name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "'%@' wasn't renamed."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'elemento '%@' non è stato rinominato."
           }
         }
       }
@@ -137,6 +341,23 @@
         }
       }
     },
+    "1 byte" : {
+      "comment" : "As above, for a file of one byte",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 byte"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 byte"
+          }
+        }
+      }
+    },
     "1 color" : {
       "comment" : "Indexed color mode: a palette with a single color",
       "localizations" : {
@@ -150,6 +371,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 colore"
+          }
+        }
+      }
+    },
+    "A name can't be '.' or '..'." : {
+      "comment" : "Notice: macOS keeps these two names for itself",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A name can't be '.' or '..'."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il nome non può essere '.' o '..'."
           }
         }
       }
@@ -460,6 +698,23 @@
         }
       }
     },
+    "An item with the same name already exists." : {
+      "comment" : "File operation notice: why the item was not copied, moved or renamed",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An item with the same name already exists."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esiste già un elemento con lo stesso nome."
+          }
+        }
+      }
+    },
     "App by Rocco 'Roccobot' Casadei, 2026" : {
       "comment" : "Settings > Info: who made Nami, above the address of the site",
       "localizations" : {
@@ -473,6 +728,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App creata da Rocco 'Roccobot' Casadei, 2026"
+          }
+        }
+      }
+    },
+    "App chosen: %@" : {
+      "comment" : "Actions settings, box of the app that renames, when another app was chosen; its path is underneath",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App chosen: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App scelta: %@"
           }
         }
       }
@@ -1072,6 +1344,23 @@
         }
       }
     },
+    "Changing the extension doesn't convert the file." : {
+      "comment" : "Rename dialog: note under the fields while the extension is unlocked",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changing the extension doesn't convert the file."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiare l'estensione non converte il file."
+          }
+        }
+      }
+    },
     "Check for Updates…" : {
       "comment" : "Nami menu: checks at once whether a newer version of Nami is out",
       "localizations" : {
@@ -1102,6 +1391,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scegli un file o una cartella"
+          }
+        }
+      }
+    },
+    "Choose an app…" : {
+      "comment" : "Actions settings, box of the app that renames: button",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an app…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un'app…"
+          }
+        }
+      }
+    },
+    "Choose the app that renames the selected items." : {
+      "comment" : "Panel that chooses the app that renames",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the app that renames the selected items."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli l'app che rinomina gli elementi selezionati."
           }
         }
       }
@@ -1646,6 +1969,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demo"
+          }
+        }
+      }
+    },
+    "Detect Name Mangler" : {
+      "comment" : "Actions settings, box of the app that renames: button that forgets the chosen app and goes back to looking for Name Mangler",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detect Name Mangler"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rileva Name Mangler"
           }
         }
       }
@@ -2619,6 +2959,23 @@
         }
       }
     },
+    "Extension" : {
+      "comment" : "Rename dialog: accessibility label of the field with the file extension",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extension"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estensione"
+          }
+        }
+      }
+    },
     "Failed to set this app as the default for some file types:" : {
       "comment" : "Error alert after Set as Default Application; the list of file types follows on the next lines",
       "localizations" : {
@@ -3554,6 +3911,74 @@
         }
       }
     },
+    "It isn't in /Applications or ~/Applications." : {
+      "comment" : "Actions settings, under 'Name Mangler not found'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It isn't in /Applications or ~/Applications."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è in /Applications né in ~/Applications."
+          }
+        }
+      }
+    },
+    "It no longer exists." : {
+      "comment" : "File operation notice: why the item was not changed",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It no longer exists."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non esiste più."
+          }
+        }
+      }
+    },
+    "It's a disk." : {
+      "comment" : "File operation notice: why the item was not moved or renamed (the top folder of a mounted disk)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's a disk."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È un disco."
+          }
+        }
+      }
+    },
+    "It's locked in the Finder." : {
+      "comment" : "File operation notice: why the item was not changed (Locked is checked in the Finder's Get Info window)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's locked in the Finder."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È bloccato nel Finder."
+          }
+        }
+      }
+    },
     "Justified View" : {
       "comment" : "自适应视图",
       "localizations" : {
@@ -3737,6 +4162,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blocca rotazione"
+          }
+        }
+      }
+    },
+    "Lock the extension" : {
+      "comment" : "Rename dialog: tooltip of the open padlock; the file keeps its own extension again",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock the extension"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocca l'estensione"
           }
         }
       }
@@ -4132,19 +4574,36 @@
         }
       }
     },
-    "Name Mangler isn't responding" : {
-      "comment" : "Notice: Name Mangler did not take the selected items for renaming",
+    "Name Mangler found" : {
+      "comment" : "Actions settings, box of the app that renames; its path is underneath",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name Mangler isn't responding"
+            "value" : "Name Mangler found"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name Mangler non risponde"
+            "value" : "Name Mangler rilevato"
+          }
+        }
+      }
+    },
+    "Name Mangler not found" : {
+      "comment" : "Actions settings, box of the app that renames",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name Mangler not found"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name Mangler non rilevato"
           }
         }
       }
@@ -4434,6 +4893,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non includere cartelle"
+          }
+        }
+      }
+    },
+    "Not now" : {
+      "comment" : "Language change notice: second button",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non adesso"
           }
         }
       }
@@ -4796,18 +5272,18 @@
       }
     },
     "pan-zoom-info" : {
-      "comment" : "对于缩放后平移的说明...",
+      "comment" : "Explanation of the option 'pan-zoom': it now concerns only the mouse wheel",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The default behavior of the mouse wheel or touchpad scrolling is to switch images. When this feature is enabled, after the image is zoomed in, the scrolling behavior changes to panning. This is typically used for viewing long screenshots or comics."
+            "value" : "By default, the mouse wheel changes image. With this option on, when the image is zoomed in, the wheel moves it: useful for long screenshots or comics. On a trackpad, two fingers always move a zoomed image."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di serie, la rotella del mouse e lo scorrimento sul trackpad cambiano immagine. Con questa opzione attiva, quando l'immagine è ingrandita lo scorrimento la sposta: serve per guardare schermate lunghe o fumetti."
+            "value" : "Di serie, la rotella del mouse cambia immagine. Con questa opzione attiva, quando l'immagine è ingrandita la rotella la sposta: serve per guardare schermate lunghe o fumetti. Sul trackpad, due dita spostano sempre un'immagine ingrandita."
           }
         }
       }
@@ -5186,6 +5662,23 @@
         }
       }
     },
+    "Quit Nami completely and reopen it to apply the language change." : {
+      "comment" : "Notice after View > English or the language of macOS (Control-Command-L)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Nami completely and reopen it to apply the language change."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiudi completamente Nami e riaprila per rendere effettivo il cambio di lingua."
+          }
+        }
+      }
+    },
     "Rating" : {
       "comment" : "评级",
       "localizations" : {
@@ -5203,6 +5696,23 @@
         }
       }
     },
+    "Rating not saved: %@" : {
+      "comment" : "Notice: a file did not take its rating; %@ is the reason",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rating not saved: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valutazione non salvata: %@"
+          }
+        }
+      }
+    },
     "rating-info" : {
       "comment" : "对于评级的说明...",
       "localizations" : {
@@ -5216,6 +5726,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "**La valutazione XMP**\nLa valutazione XMP è un sistema universale per dare a un'immagine da 1 a 5 stelle e segnarne la priorità, ed è scritta nel campo xmp:Rating dei metadati.\nÈ un metadato standard, non un formato di Nami, e la riconoscono molte app che supportano XMP.\n\n**Che cos'è XMP**\nXMP (Extensible Metadata Platform) è una specie di scheda scritta dentro l'immagine, che conserva informazioni come valutazioni, parole chiave e copyright.\nEXIF registra soprattutto i parametri di scatto della fotocamera (es. tempo di esposizione, apertura, ISO); XMP contiene piuttosto descrizioni modificabili. Tutti e due si trovano nell'area dei metadati dell'immagine, ma in blocchi diversi, e possono convivere.\n\n**File RAW e file sidecar XMP**\nNei formati comuni come JPEG e PNG, i dati XMP si scrivono senza rischi dentro il file originale. Per le foto RAW delle fotocamere digitali, invece, la prassi è non toccare il file originale e salvare le informazioni XMP, valutazione compresa, in un file a parte nella stessa cartella, con lo stesso nome dell'immagine ed estensione .xmp: il file sidecar.\nNella fotografia professionale i file sidecar conservano, oltre a valutazioni e tag, soprattutto le correzioni non distruttive applicate ai RAW (es. esposizione, bilanciamento del bianco e ritaglio in app come Lightroom), e anche copyright e parole chiave.\nPer ora Nami non legge e non scrive i file sidecar .xmp.\n\n**Nessuna valutazione**\nCon 'Nessuna valutazione' Nami cancella il campo xmp:Rating, invece di scriverci 0: l'immagine resta senza valutazione.\n\n**⚠️ Importante**\nImpostare o cancellare una valutazione riscrive il file.\nDi solito la data di modifica del file si aggiorna, e anche la dimensione può cambiare di poco, perché i metadati sono riscritti.\nSe usi la data di modifica per sincronizzare, fare backup o ordinare, tienine conto prima di valutare molti file insieme."
+          }
+        }
+      }
+    },
+    "RAW files aren't supported" : {
+      "comment" : "Notice about ratings: second part of 'Rating not saved: ...'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RAW files aren't supported"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "i file RAW non sono supportati"
           }
         }
       }
@@ -5628,23 +6155,6 @@
         }
       }
     },
-    "Requires Name Mangler, which isn't installed." : {
-      "comment" : "Actions settings: note under the Name Mangler checkbox when Name Mangler is missing",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requires Name Mangler, which isn't installed."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Serve Name Mangler, che non è installato."
-          }
-        }
-      }
-    },
     "Reset" : {
       "comment" : "重置",
       "localizations" : {
@@ -5658,6 +6168,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ripristina"
+          }
+        }
+      }
+    },
+    "Restart the app" : {
+      "comment" : "Language change notice: first button",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart the app"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riavvia l'app"
           }
         }
       }
@@ -6461,6 +6988,23 @@
         }
       }
     },
+    "Some items have a temporary name" : {
+      "comment" : "Notice, title: a rename stopped and some items could not get their original name back",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some items have a temporary name"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcuni elementi hanno un nome provvisorio"
+          }
+        }
+      }
+    },
     "Sort" : {
       "comment" : "排序",
       "localizations" : {
@@ -7226,6 +7770,23 @@
         }
       }
     },
+    "Swipe with two fingers to change image" : {
+      "comment" : "Actions settings: checkbox, off by default",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe with two fingers to change image"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scorri con due dita per cambiare immagine"
+          }
+        }
+      }
+    },
     "Switch Split Direction" : {
       "comment" : "切换分屏方向",
       "localizations" : {
@@ -7413,6 +7974,193 @@
         }
       }
     },
+    "The %d items weren't renamed and keep their names." : {
+      "comment" : "File operation notice, title: renaming more than one item is all or nothing",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The %d items weren't renamed and keep their names."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d elementi non sono stati rinominati e conservano i loro nomi."
+          }
+        }
+      }
+    },
+    "The disk doesn't accept this name." : {
+      "comment" : "File operation notice: why the item was not renamed",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The disk doesn't accept this name."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il disco non accetta questo nome."
+          }
+        }
+      }
+    },
+    "the file is locked in the Finder" : {
+      "comment" : "Notice about ratings: second part of 'Rating not saved: ...'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the file is locked in the Finder"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "il file è bloccato nel Finder"
+          }
+        }
+      }
+    },
+    "the file no longer exists" : {
+      "comment" : "Notice about ratings: second part of 'Rating not saved: ...'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the file no longer exists"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "il file non esiste più"
+          }
+        }
+      }
+    },
+    "The first problem is with '%1$@'. %2$@" : {
+      "comment" : "File operation notice, text: %1$@ is the name of an item, %2$@ a sentence with the reason",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first problem is with '%1$@'. %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il primo problema riguarda '%1$@'. %2$@"
+          }
+        }
+      }
+    },
+    "The item to replace is locked or contains locked items." : {
+      "comment" : "File operation notice: why the item was not copied or moved over an existing one",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The item to replace is locked or contains locked items."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'elemento da sostituire è bloccato o contiene elementi bloccati."
+          }
+        }
+      }
+    },
+    "The name is too long. It can have up to 255 characters, extension included." : {
+      "comment" : "Notice: the name of a file or folder is over the limit",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name is too long. It can have up to 255 characters, extension included."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il nome è troppo lungo. Può avere al massimo 255 caratteri, estensione compresa."
+          }
+        }
+      }
+    },
+    "The tags of %d items weren't changed." : {
+      "comment" : "File operation notice, title: more than one item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tags of %d items weren't changed."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tag di %d elementi non sono stati modificati."
+          }
+        }
+      }
+    },
+    "The tags of '%@' weren't changed." : {
+      "comment" : "File operation notice, title: one item; %@ is its name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tags of '%@' weren't changed."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tag di '%@' non sono stati modificati."
+          }
+        }
+      }
+    },
+    "Their original names couldn't be restored. Each original name is followed by the current one:" : {
+      "comment" : "Notice, text: followed by a list of pairs of names",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their original names couldn't be restored. Each original name is followed by the current one:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile ripristinare i nomi originali. Dopo ogni nome originale c'è quello attuale:"
+          }
+        }
+      }
+    },
+    "There isn't enough space on the disk." : {
+      "comment" : "File operation notice: why the item was not copied or moved",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There isn't enough space on the disk."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sul disco non c'è abbastanza spazio."
+          }
+        }
+      }
+    },
     "This app is now the default for all specified file types." : {
       "comment" : "此应用现在是所有指定文件类型的默认应用程序。",
       "localizations" : {
@@ -7426,6 +8174,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ora Nami è l'app predefinita per tutti i tipi di file indicati."
+          }
+        }
+      }
+    },
+    "this kind of item isn't supported" : {
+      "comment" : "Notice about ratings: second part of 'Rating not saved: ...'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "this kind of item isn't supported"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "questo tipo di elemento non è supportato"
+          }
+        }
+      }
+    },
+    "Three fingers always change image. On a zoomed image, two fingers move it." : {
+      "comment" : "Actions settings: note under the checkbox above",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Three fingers always change image. On a zoomed image, two fingers move it."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con tre dita cambi sempre immagine. Se l'immagine è ingrandita, con due dita la sposti."
           }
         }
       }
@@ -7498,6 +8280,40 @@
         }
       }
     },
+    "Trackpad:" : {
+      "comment" : "Actions settings: label of the trackpad option",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad:"
+          }
+        }
+      }
+    },
+    "Type a name." : {
+      "comment" : "Notice: the name of a file or folder is empty",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a name."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi un nome."
+          }
+        }
+      }
+    },
     "Undo" : {
       "comment" : "撤销",
       "localizations" : {
@@ -7511,6 +8327,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annulla"
+          }
+        }
+      }
+    },
+    "Unlock the extension" : {
+      "comment" : "Rename dialog: tooltip of the padlock next to the extension; the extension becomes a field",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock the extension"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sblocca l'estensione"
           }
         }
       }
@@ -7583,6 +8416,23 @@
         }
       }
     },
+    "Use %@ to rename" : {
+      "comment" : "Actions settings, checkbox under the Return key; %@ is the name of an app",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use %@ to rename"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa %@ per rinominare"
+          }
+        }
+      }
+    },
     "Use Full Path" : {
       "comment" : "使用完整路径",
       "localizations" : {
@@ -7630,23 +8480,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usa il lettore video interno"
-          }
-        }
-      }
-    },
-    "Use Name Mangler to rename" : {
-      "comment" : "Actions settings: checkbox; with more than one item selected, Rename hands the items to Name Mangler",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use Name Mangler to rename"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usa Name Mangler per rinominare"
           }
         }
       }
@@ -7771,18 +8604,18 @@
       }
     },
     "video-play-info" : {
-      "comment" : "对于视频播放的说明...",
+      "comment" : "Only the first paragraph changes: frame by frame is Option and an arrow, and Shift+Space is new",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In the player interface, pressing the left mouse button pauses playback, and right-click dragging adjusts the video playback progress. The keyboard left and right arrow keys can fast forward and rewind, and holding the Cmd key allows for frame-by-frame navigation.\n\nmacOS natively supports video formats such as \"mp4\", \"mov\", \"m2ts\", \"ts\", \"mpeg\", \"mpg\", \"m4v\", and \"vob\". Other formats still require an external player for playback.\n\nFor HEVC-encoded videos, macOS’s built-in decoder only recognizes codec tags of hvc1 and does not recognize tags of hev1. You can use FFmpeg to perform a lossless conversion: ffmpeg -i input.mp4 -c copy -movflags +faststart -tag:v hvc1 output.mp4.\n\nPress Cmd+Shift+V to \"Auto Play Visible Videos,\" meaning in thumbnail view, it will loop videos within the visible area. Pressing the shortcut again or switching folders will exit this mode."
+            "value" : "In the player interface, pressing the left mouse button pauses playback, and right-click dragging adjusts the video playback progress. The keyboard left and right arrow keys can fast forward and rewind, and holding the Opt key allows for frame-by-frame navigation. Shift+Space goes back to the thumbnails.\n\nmacOS natively supports video formats such as \"mp4\", \"mov\", \"m2ts\", \"ts\", \"mpeg\", \"mpg\", \"m4v\", and \"vob\". Other formats still require an external player for playback.\n\nFor HEVC-encoded videos, macOS's built-in decoder only recognizes codec tags of hvc1 and does not recognize tags of hev1. You can use FFmpeg to perform a lossless conversion: ffmpeg -i input.mp4 -c copy -movflags +faststart -tag:v hvc1 output.mp4.\n\nPress Cmd+Shift+V to \"Auto Play Visible Videos,\" meaning in thumbnail view, it will loop videos within the visible area. Pressing the shortcut again or switching folders will exit this mode."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nel lettore, un clic con il tasto sinistro mette in pausa, e trascinando con il tasto destro ti sposti nella riproduzione. Le frecce sinistra e destra della tastiera mandano indietro e avanti; tenendo premuto Cmd si va un fotogramma alla volta.\n\nmacOS riproduce da sé alcuni formati video (es. mp4, mov, m2ts, ts, mpeg, mpg, m4v, vob): per gli altri serve un lettore esterno.\n\nPer i video HEVC, il decodificatore di macOS riconosce solo il tag hvc1, non hev1. Con FFmpeg puoi convertirli senza perdita di qualità: ffmpeg -i input.mp4 -c copy -movflags +faststart -tag:v hvc1 output.mp4\n\nPremi Cmd+Shift+V per 'Riproduci automaticamente i video visibili': nella vista delle miniature, i video visibili si ripetono di continuo. Per uscire, premi di nuovo la scorciatoia o cambia cartella."
+            "value" : "Nel lettore, un clic con il tasto sinistro mette in pausa, e trascinando con il tasto destro ti sposti nella riproduzione. Le frecce sinistra e destra della tastiera mandano indietro e avanti; tenendo premuto Opt si va un fotogramma alla volta. Shift+Spazio torna alle miniature.\n\nmacOS riproduce da sé alcuni formati video (es. mp4, mov, m2ts, ts, mpeg, mpg, m4v, vob): per gli altri serve un lettore esterno.\n\nPer i video HEVC, il decodificatore di macOS riconosce solo il tag hvc1, non hev1. Con FFmpeg puoi convertirli senza perdita di qualità: ffmpeg -i input.mp4 -c copy -movflags +faststart -tag:v hvc1 output.mp4\n\nPremi Cmd+Shift+V per 'Riproduci automaticamente i video visibili': nella vista delle miniature, i video visibili si ripetono di continuo. Per uscire, premi di nuovo la scorciatoia o cambia cartella."
           }
         }
       }
@@ -8212,19 +9045,19 @@
         }
       }
     },
-    "With more than one item selected, 'Rename' opens them in Name Mangler." : {
-      "comment" : "Actions settings: note under the Name Mangler checkbox",
+    "With more than one item selected, 'Rename' opens them in %@." : {
+      "comment" : "Actions settings, note under the checkbox; %@ is the name of an app",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With more than one item selected, 'Rename' opens them in Name Mangler."
+            "value" : "With more than one item selected, 'Rename' opens them in %@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con più elementi selezionati, 'Rinomina' li apre in Name Mangler."
+            "value" : "Con più elementi selezionati, 'Rinomina' li apre in %@."
           }
         }
       }
@@ -8276,6 +9109,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vuoi davvero aprire %d finestre?"
+          }
+        }
+      }
+    },
+    "you don't have permission for the folder" : {
+      "comment" : "Notice about ratings: second part of 'Rating not saved: ...'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "you don't have permission for the folder"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "non hai i permessi per la cartella"
+          }
+        }
+      }
+    },
+    "You don't have permission for this item or its folder." : {
+      "comment" : "File operation notice: why the item was not changed",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don't have permission for this item or its folder."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non hai i permessi per questo elemento o per la sua cartella."
           }
         }
       }

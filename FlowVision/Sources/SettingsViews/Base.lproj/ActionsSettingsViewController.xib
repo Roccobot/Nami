@@ -206,8 +206,8 @@ Down-Right: Close the tab/window.</string>
                                 <rect key="frame" x="132" y="240" width="320" height="56"/>
                                 <textFieldCell key="cell" selectable="YES" id="Ple-dV-Ujq">
                                     <font key="font" metaFont="message" size="11"/>
-                                    <string key="title">In thumbnail view: W/S/A/D/E correspond to right-click gestures up/down/left/right/up-right.
-In image view: W/S zoom in/zoom out, Z zoom to 100%, X zoom to fit, A/D previous/next image.</string>
+                                    <string key="title">In thumbnail view: W/S/A/D/E correspond to right-click gestures up/down/left/right/up-right. Cmd + ↑ goes up one folder, Cmd + ↓ opens the selected item, Cmd + ←/→ go back and forward.
+In image view: W/S zoom in/zoom out, Z zoom to 100%, X zoom to fit, A/D previous/next image. Cmd + ↑/← go to the first image, Cmd + ↓/→ to the last, Shift + Space goes back to the thumbnails.</string>
                                     <color key="textColor" name="systemGrayColor" catalog="System" colorSpace="catalog"/>
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>

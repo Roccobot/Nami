@@ -11,16 +11,18 @@ import sys
 from pathlib import Path
 
 
-def dump(data):
-    # Xcode writes two-space indentation, ' : ' between key and value and a final newline.
-    return json.dumps(data, indent=2, ensure_ascii=False, separators=(',', ' : ')) + '\n'
+def dump(data, end='\n'):
+    # Xcode writes two-space indentation and ' : ' between key and value; some catalogs end without
+    # a newline, and each one keeps its own ending.
+    return json.dumps(data, indent=2, ensure_ascii=False, separators=(',', ' : ')) + end
 
 
 def main():
     catalog, entries = Path(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text())
     original = catalog.read_text()
     data = json.loads(original)
-    if dump(data) != original:
+    end = original[len(original.rstrip('\n')):]
+    if dump(data, end) != original:
         sys.exit(f'{catalog}: the format would change; not touching it')
     strings = data['strings']
     for key, value in entries.items():
@@ -42,7 +44,7 @@ def main():
                 locs[lang] = {'stringUnit': {'state': 'translated', 'value': text}}
         entry['localizations'] = dict(sorted(locs.items()))
         strings[key] = dict(sorted(entry.items()))
-    catalog.write_text(dump(data))
+    catalog.write_text(dump(data, end))
     print(f'{catalog}: {len(entries)} entries written')
 
 
