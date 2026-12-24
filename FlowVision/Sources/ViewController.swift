@@ -1760,6 +1760,8 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
 //                                }
                                 
                                 if image != nil {
+                                    // Nami: read the transparency here, off the main thread (TransparencyChecker.swift)
+                                    if !getThumbFailed { _ = image?.transparencyFacts }
                                     // 注意：可能上面的下一轮执行完毕后才执行后面的代码
                                     // Note: Code below may execute after next round above completes
                                     DispatchQueue.main.async { [weak self] in

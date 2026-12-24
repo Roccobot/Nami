@@ -28,6 +28,8 @@ class CustomCollectionViewItem: NSCollectionViewItem {
     var finderTagDotsView: NSView?
     var ratingStarsView: NSView?
     var aliasBadgeView: NSImageView?
+    // Nami: the checkerboard behind a transparent thumbnail (TransparencyBoards.swift)
+    var transparencyBoard: CheckerboardView?
     private var mouseDownLocation: NSPoint? = nil
     
     private var lastClickTime: TimeInterval = 0
@@ -850,6 +852,7 @@ class CustomCollectionViewItem: NSCollectionViewItem {
             videoView.layer?.addSublayer(overlay)
             videoView.needsDisplay = true
         }
+        updateTransparencyBoard()
     }
 
     func deselectedColor(){
@@ -930,6 +933,7 @@ class CustomCollectionViewItem: NSCollectionViewItem {
             }
         }
         videoView.needsDisplay = true
+        updateTransparencyBoard()
     }
     
     func setCustomFrameSize(){

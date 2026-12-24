@@ -200,6 +200,12 @@ class CustomThumbImageView: BorderedImageView {
 
 class CustomLargeImageView: IntegerImageView {
     var isMirroredH: Bool = false
+    // Nami: called after the image or its visibility changes (TransparencyBoards.swift)
+    var onContentChange: (() -> Void)?
+
+    override var isHidden: Bool {
+        didSet { onContentChange?() }
+    }
     
     override var image: NSImage? {
         get { return super.image }
@@ -209,6 +215,7 @@ class CustomLargeImageView: IntegerImageView {
             } else {
                 super.image = newValue
             }
+            onContentChange?()
         }
     }
     

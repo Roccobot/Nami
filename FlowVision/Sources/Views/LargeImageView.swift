@@ -48,6 +48,8 @@ class LargeImageView: NSView {
     var exifTextView: ExifTextView!
     // Nami: the Scandaglio overlay (I and the info button) in place of the EXIF text
     var scandaglioPanel: ScandaglioPanel?
+    // Nami: the checkerboard behind transparent images (TransparencyBoards.swift)
+    let transparencyBoard = CheckerboardView(tileSide: 12, opacity: 0.3)
     var ratioView: InfoView!
     var infoView: InfoView!
     var unsupportedVideoOverlay: NSView!
@@ -117,6 +119,7 @@ class LargeImageView: NSView {
         imageView.wantsLayer = true
         imageView.animates=true
         self.addSubview(imageView)
+        installTransparencyBoard()
 
         videoControlsView = VideoPlayerControlsView(frame: .zero)
         videoControlsView.largeImageView = self
@@ -555,6 +558,7 @@ class LargeImageView: NSView {
         // Center large image when window size changes
         // Nami: a fitted image is fitted again instead (LargeImageFit.swift)
         imageView.frame = fittedFrameAfterResize(from: oldSize) ?? CGRect(x: newX, y: newY, width: imageViewSize.width, height: imageViewSize.height)
+        placeTransparencyBoard()
         
         // 同步编辑画布位置
         // Sync editing canvas position
@@ -1297,13 +1301,19 @@ class LargeImageView: NSView {
             // 保存对黑色覆盖视图的引用
             // Save reference to black overlay view
             self.blackOverlayView = blackOverlayView
+            refreshTransparencyBoard()
         }
     }
 
     func disableBlackBg() {
+        guard blackOverlayView != nil else { return }
         blackOverlayView?.removeFromSuperview()
         blackOverlayView = nil
+        refreshTransparencyBoard()
     }
+
+    /// Nami: whether the black background is on, instead of the translucent one
+    var isBlackBgShown: Bool { blackOverlayView != nil }
     
     func enableBlackBgForVideo() {
         videoView?.frame = bounds
