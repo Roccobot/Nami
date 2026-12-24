@@ -2,7 +2,7 @@ import Foundation
 import ImageIO
 import CoreGraphics
 import Accelerate
-import CWebP
+import libwebp
 import CJXL
 
 /// Frames ready for an external encoder (WebP, JPEG XL): pixels without premultiplication,

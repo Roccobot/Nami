@@ -7,7 +7,7 @@ import PackageDescription
 let strictSettings: [SwiftSetting] = []
 
 // Third-party code copied as it is: its warnings are not fixed here, so they are silenced
-// only for the two external libraries. The Swift code of the module has no warnings.
+// only for the library in Vendor. The Swift code of the module has no warnings.
 // Note: unsafeFlags are fine for root packages or local (path) dependencies, which is how Nami uses it.
 let quietVendor: [CSetting] = [.unsafeFlags(["-w"])]
 let quietVendorCXX: [CXXSetting] = [.unsafeFlags(["-w"])]
@@ -22,15 +22,13 @@ let package = Package(
         // Optional: a small demo app that shows the window on its own.
         .executable(name: "NamiConvertDemo", targets: ["NamiConvertDemo"])
     ],
+    dependencies: [
+        // libwebp (Google, BSD-3-Clause) as a Swift package: still and animated WebP encoding.
+        // Nami links this same package through SDWebImageWebPCoder, and one program holds one copy
+        // of a C library: a second one here would give duplicate symbols.
+        .package(url: "https://github.com/SDWebImage/libwebp-Xcode.git", exact: "1.6.0")
+    ],
     targets: [
-        // libwebp 1.6.0 (Google, BSD-3-Clause): still and animated WebP encoding. Sources in Vendor/CWebP.
-        .target(
-            name: "CWebP",
-            path: "Vendor/CWebP",
-            exclude: ["licenses"],
-            publicHeadersPath: "include",
-            cSettings: [.headerSearchPath("."), .define("WEBP_USE_THREAD")] + quietVendor
-        ),
         // libjxl 0.13.0 (BSD-3-Clause) with highway (Apache-2.0), brotli (MIT) and skcms (BSD-3-Clause).
         // Sources in Vendor/CJXL; only the library, without tools or tests.
         .target(
@@ -56,7 +54,7 @@ let package = Package(
         ),
         .target(
             name: "NamiConvertCore",
-            dependencies: ["CWebP", "CJXL"],
+            dependencies: ["CJXL", .product(name: "libwebp", package: "libwebp-Xcode")],
             resources: [.process("Resources")],
             swiftSettings: strictSettings
         ),

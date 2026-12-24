@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""Copies into Vendor/ only the sources of libwebp and libjxl that the package needs.
+"""Copies into Vendor/ only the sources of libjxl that the package needs.
 
-Usage: python3 -I Tools/vendor_libs.py <libwebp folder> <libjxl folder with its submodules> <Vendor>
+Usage: python3 -I Tools/vendor_libs.py <libjxl folder with its submodules> <Vendor>
 
 Only .c, .cc and .h files are copied (plus the licenses), so SwiftPM builds exactly the
-sources of the official libraries, with no unhandled files.
+sources of the official library, with no unhandled files. libwebp is not copied: it is a
+package dependency (see Package.swift).
 """
 import os
 import re
 import shutil
 import sys
 
-webp_src, jxl_src, vendor = (os.path.abspath(p) for p in sys.argv[1:4])
+jxl_src, vendor = (os.path.abspath(p) for p in sys.argv[1:3])
 
 
 def copy(src, dst):
@@ -35,22 +36,6 @@ def is_test(rel):
     name = os.path.basename(rel)
     return bool(re.search(r"(_test|_gbench|_fuzzer|test_utils|_testonly|test_image)\.(cc|h)$", name)) or "/test" in "/" + rel
 
-
-# ---------------------------------------------------------------- libwebp
-w = os.path.join(vendor, "CWebP")
-shutil.rmtree(w, ignore_errors=True)
-for d in ["dec", "demux", "dsp", "enc", "mux", "utils", "webp"]:
-    copy_tree(os.path.join(webp_src, "src", d), os.path.join(w, "src", d), (".c", ".h"))
-copy_tree(os.path.join(webp_src, "sharpyuv"), os.path.join(w, "sharpyuv"), (".c", ".h"))
-os.makedirs(os.path.join(w, "licenses"), exist_ok=True)
-for f in ["COPYING", "PATENTS", "AUTHORS"]:
-    copy(os.path.join(webp_src, f), os.path.join(w, "licenses", f))
-# Public headers for Swift: only the C API for encoding, muxing and decoding.
-inc = os.path.join(w, "include")
-os.makedirs(inc, exist_ok=True)
-with open(os.path.join(inc, "CWebP.h"), "w") as fh:
-    fh.write('#include "../src/webp/types.h"\n#include "../src/webp/encode.h"\n#include "../src/webp/decode.h"\n'
-             '#include "../src/webp/mux_types.h"\n#include "../src/webp/mux.h"\n#include "../src/webp/demux.h"\n')
 
 # ---------------------------------------------------------------- libjxl
 j = os.path.join(vendor, "CJXL")
@@ -123,7 +108,7 @@ copy(os.path.join(sk, "LICENSE"), os.path.join(lic, "skcms-LICENSE"))
 # The repository of Nami accepts no em or en dash in any line it adds. The few that the libraries
 # have are in comments, and become a hyphen: the code is the one of the official sources.
 DASHES = (chr(0x2013), chr(0x2014))
-for base in (w, j):
+for base in (j,):
     for root, _, files in os.walk(base):
         for f in files:
             if not f.endswith((".c", ".cc", ".h")):

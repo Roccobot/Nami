@@ -14,9 +14,9 @@ Il modulo di **Nami per macOS** che converte le immagini in lotto: prende una se
 | `Sources/NamiConvertDemo/` | Una piccola app che apre la finestra da sola, per le prove; un'app che usa il modulo non la collega |
 | `Tests/NamiConvertCoreTests/` | Le prove del motore, su immagini generate al momento |
 | `Tests/NamiConvertUITests/` | Le prove dei testi e della logica della finestra che non vogliono lo schermo |
-| `Vendor/CWebP`, `Vendor/CJXL` | I sorgenti di libwebp e di libjxl (con Highway, Brotli e skcms), con le loro licenze |
+| `Vendor/CJXL` | I sorgenti di libjxl (con Highway, Brotli e skcms), con le loro licenze |
 | `Tools/make_strings.py` | Genera i file dei testi della finestra, in inglese e in italiano |
-| `Tools/vendor_libs.py` | Aggiorna i sorgenti in `Vendor/` |
+| `Tools/vendor_libs.py` | Aggiorna i sorgenti di libjxl in `Vendor/` |
 | `Makefile` | `make`, `make test`, `make demo` |
 | `CREDITS.md` | Crediti, versioni e licenze delle librerie |
 
@@ -26,9 +26,9 @@ I prodotti sono tre: le librerie `NamiConvertCore` e `NamiConvertUI`, e l'esegui
 
 - macOS 12 o successivo, su un Mac con Apple Silicon: gli stessi di Nami.
 - Xcode con Swift 5.9 o successivo. Il pacchetto si compila in modalità Swift 5, con C++17 per libjxl.
-- Nessuna dipendenza da scaricare: tutto è nella cartella.
+- Una sola dipendenza esterna: libwebp, dal pacchetto `libwebp-Xcode`, a una versione fissata in `Package.swift`. È lo stesso pacchetto che Nami collega già per leggere i WebP, e un programma contiene una sola copia di una libreria C: per questo libwebp non è fra i sorgenti del modulo. libjxl è nella cartella.
 - Nessuno stato globale: ogni cosa passa da `NamiConverter` e da `Recipe`.
-- Il pacchetto si collega **come cartella locale**. Le due librerie in `Vendor/` hanno l'opzione `-w`, che toglie gli avvisi del loro codice originale, e SwiftPM la accetta solo per un pacchetto radice o locale.
+- Il pacchetto si collega **come cartella locale**. I sorgenti in `Vendor/` hanno l'opzione `-w`, che toglie gli avvisi del loro codice originale, e SwiftPM la accetta solo per un pacchetto radice o locale.
 
 ## 🧩 Il motore: `NamiConvertCore`
 
@@ -169,7 +169,7 @@ Sono tutti in `recipe.output` (`OutputSettings`).
 
 ## 🖼️ I formati d'uscita
 
-WebP e JPEG XL li scrivono libwebp e libjxl, che sono nel pacchetto; gli altri li scrive ImageIO, e `isWritable` lo chiede a ImageIO ogni volta, perché dipende dalla versione di macOS.
+WebP e JPEG XL li scrivono libwebp e libjxl; gli altri li scrive ImageIO, e `isWritable` lo chiede a ImageIO ogni volta, perché dipende dalla versione di macOS.
 
 | Formato | Estensione | Di serie | Più fotogrammi | Trasparenza | 16 bit | Scala di grigi |
 |---|---|---|---|---|---|---|
@@ -292,9 +292,9 @@ swift test --filter SafetyTests # una classe
 
 - **Swift 5 e SwiftUI**, come Nami; il controller AppKit avvolge la vista SwiftUI.
 - **ImageIO per tutto quello che Apple scrive**; libwebp e libjxl solo per WebP e JPEG XL, che macOS legge ma non scrive.
-- **I sorgenti delle librerie sono nel pacchetto**: nessuno scaricamento e nessun binario già compilato, con le versioni fissate.
+- **Le librerie si compilano dai sorgenti, a versioni fissate**: nessun binario già compilato. libjxl è nel pacchetto, libwebp è il pacchetto che Nami collega già.
 - **Niente si perde senza una scelta esplicita**: di serie i file esistenti si rinominano, metadati e profilo colore restano, WebP e JPEG XL sono senza perdita, gli originali non si sostituiscono.
-- **Avvisi**: nessuno nel codice Swift; tolti con `-w` solo nel codice C e C++ di terze parti, copiato com'è.
+- **Avvisi**: nessuno nel codice Swift; tolti con `-w` solo nel codice C e C++ di terze parti in `Vendor/`.
 
 ## ⚠️ I limiti
 
@@ -308,4 +308,4 @@ swift test --filter SafetyTests # una classe
 
 ## 📚 Librerie e licenze
 
-NamiConvert è sotto **GPL-3.0-or-later**. Le librerie che contiene, con versioni, licenze e autori, sono in [`CREDITS.md`](CREDITS.md); i testi delle licenze sono in `Vendor/CWebP/licenses` e `Vendor/CJXL/licenses`.
+NamiConvert è sotto **GPL-3.0-or-later**. Le librerie che contiene, con versioni, licenze e autori, sono in [`CREDITS.md`](CREDITS.md); i testi delle licenze di libjxl e delle sue librerie sono in `Vendor/CJXL/licenses`, quello di libwebp è nel suo pacchetto.
