@@ -97,6 +97,19 @@ extension ViewController {
         return SafeFiles.asListed(SafeFiles.exists(sibling) ? sibling : current)
     }
 
+    /// Where the file shown large is in the list of `folder` just read again, and whether it comes
+    /// before every other image and video; nil when it is no longer there.
+    func positionOfLargeImage(in folder: String) -> (offset: Int, isFirst: Bool)? {
+        guard !largeImageView.isHidden else { return nil }
+        let path = largeImageView.file.path
+        fileDB.lock()
+        defer { fileDB.unlock() }
+        guard fileDB.curFolder == folder,
+              let found = fileDB.db[SortKeyDir(folder)]?.files.enumerated().first(where: { $0.element.1.path == path }) else { return nil }
+        let file = found.element.1
+        return (found.offset, (globalVar.useInternalPlayer ? file.idInImageAndVideo : file.idInImage) == 0)
+    }
+
     /// The refresh of scheduledRefresh, for a change in the folder made by Nami or by others.
     func refreshKeepingSelection() {
         let isWaiting = !publicVar.filesForLocateAfterChange.isEmpty
