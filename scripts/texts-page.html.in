@@ -1,0 +1,272 @@
+<title>Testi di Nami</title>
+<meta name="claude:search" content="Revisione dei testi italiani dell'interfaccia di Nami per macOS. Ogni testo è accanto all'originale inglese e al punto dell'app in cui compare: si corregge, si approva o si annota, e la pagina salva da sola. Elenco con ricerca, zone dell'app e avanzamento.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600&family=JetBrains+Mono:wght@500&family=Roboto:wght@400;500;600&display=swap">
+<style>
+/* Layout: the parts of the app on the left with what is left to see in each, the texts of one part
+   on the right as a two-column proof sheet: English original, Italian field. Tokens from the house
+   design system (design/tokens.json). */
+:root {
+  --fondo: #fcfbf8; --superficie: #fffefc; --scheda: #f3f1ee; --alta: #edece8;
+  --testo: #1a1c1b; --testo-2: #5b6360; --contorno: #79817d; --linea: #dad9d5;
+  --accento: #43b59e; --su-accento: #00382f; --testo-accento: #0b6b5b;
+  --corretto: #9a5800; --errore: #b3261e;
+  --titoli: Archivo, "Helvetica Neue", Arial, sans-serif;
+  --corpo: Roboto, system-ui, sans-serif;
+  --codice: "JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --fondo: #151b1a; --superficie: #1e2523; --scheda: #283130; --alta: #333b39;
+    --testo: #e4e9e7; --testo-2: #a9b3b0; --contorno: #8a9490; --linea: #3c4442;
+    --accento: #00727b; --su-accento: #ffffff; --testo-accento: #4fd9be;
+    --corretto: #f0b060; --errore: #f2b8b5;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --fondo: #151b1a; --superficie: #1e2523; --scheda: #283130; --alta: #333b39;
+  --testo: #e4e9e7; --testo-2: #a9b3b0; --contorno: #8a9490; --linea: #3c4442;
+  --accento: #00727b; --su-accento: #ffffff; --testo-accento: #4fd9be;
+  --corretto: #f0b060; --errore: #f2b8b5;
+}
+* { box-sizing: border-box; }
+body { background: var(--fondo); color: var(--testo); font: 400 15px/22px var(--corpo); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--fondo); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--testo-accento); outline-offset: 2px; }
+.testata, .corpo { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.testata { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--fondo); border-bottom: 1px solid var(--linea); padding-block: 14px 12px; }
+.riga-titolo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+h1 { margin: 0; font: 500 26px/32px var(--titoli); letter-spacing: -.02em; }
+.salvato { margin-left: auto; color: var(--testo-2); font-size: 13px; }
+.salvato.avviso { color: var(--errore); font-weight: 500; }
+.avanzamento { display: flex; align-items: center; gap: 12px; margin-block: 8px 12px; font-size: 13px; color: var(--testo-2); font-variant-numeric: tabular-nums; }
+.binario { flex: 1; max-width: 420px; height: 6px; border-radius: 3px; background: var(--alta); overflow: hidden; display: flex; }
+.binario span { height: 100%; }
+#barra-ok { background: var(--accento); } #barra-corretti { background: var(--corretto); }
+.comandi { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.campo { height: 40px; border: 1px solid var(--contorno); border-radius: 8px; background: var(--superficie); padding-inline: 12px; }
+#cerca { flex: 1 1 220px; min-width: 0; max-width: 360px; }
+#zona { display: none; flex: 1 1 180px; min-width: 0; }
+.filtri { display: flex; border: 1px solid var(--contorno); border-radius: 8px; overflow: hidden; }
+.filtri button { height: 38px; padding-inline: 12px; border: 0; border-left: 1px solid var(--linea); background: var(--superficie); cursor: pointer; font-size: 14px; white-space: nowrap; }
+.filtri button:first-child { border-left: 0; }
+.filtri button[aria-pressed="true"] { background: var(--accento); color: var(--su-accento); font-weight: 500; }
+.filtri button:focus-visible { outline-offset: -3px; }
+.numero { font-variant-numeric: tabular-nums; opacity: .8; margin-left: 4px; }
+.corpo { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 32px; max-width: 1320px; padding-block: 20px 80px; }
+.zone { position: sticky; top: calc(160px + env(safe-area-inset-top, 0px)); align-self: start; max-height: calc(100vh - 190px); overflow-y: auto; display: grid; gap: 2px; }
+.zone button { display: flex; justify-content: space-between; gap: 12px; text-align: left; border: 0; border-radius: 8px; padding: 7px 10px; background: none; cursor: pointer; font-size: 14px; line-height: 20px; }
+.zone button:hover { background: var(--scheda); }
+.zone button[aria-current="true"] { background: var(--alta); font-weight: 500; }
+.zone .resta { color: var(--testo-2); font-variant-numeric: tabular-nums; font-weight: 400; }
+.zone .fatta { color: var(--testo-accento); }
+.capo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 8px; }
+h2 { margin: 0; font: 600 20px/26px var(--titoli); }
+.tasto { min-height: 36px; border: 1px solid var(--contorno); border-radius: 999px; background: none; padding: 6px 14px; font-size: 14px; line-height: 20px; cursor: pointer; }
+.tasto:hover { background: var(--scheda); }
+.tasto[aria-pressed="true"], .tasto.pieno { background: var(--accento); border-color: var(--accento); color: var(--su-accento); font-weight: 500; }
+.tasto:disabled { opacity: .38; cursor: default; }
+.sotto { margin: 20px 0 0; font: 600 12px/16px var(--titoli); letter-spacing: .06em; color: var(--testo-2); }
+.voce { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 8px 24px; padding-block: 16px; border-bottom: 1px solid var(--linea); content-visibility: auto; contain-intrinsic-size: auto 110px; }
+.inglese { white-space: pre-wrap; overflow-wrap: anywhere; }
+.segno { font: 500 13px/20px var(--codice); background: var(--alta); border-radius: 4px; padding: 1px 4px; }
+.altrove { margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--testo-2); }
+textarea { display: block; width: 100%; resize: vertical; field-sizing: content; min-height: 40px; border: 1px solid var(--contorno); border-radius: 8px; background: var(--superficie); padding: 8px 11px; line-height: 22px; }
+.corretta .italiano { border-color: var(--corretto); box-shadow: inset 3px 0 0 var(--corretto); }
+.approvata .italiano { border-color: var(--testo-accento); }
+.nota { margin-top: 8px; border-style: dashed; font-size: 14px; }
+.azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.stato { margin-left: auto; font-size: 13px; color: var(--testo-2); }
+.corretta .stato { color: var(--corretto); } .approvata .stato { color: var(--testo-accento); }
+.guasto { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: var(--errore); }
+.vuoto { padding-block: 48px; color: var(--testo-2); max-width: 52ch; }
+.conferma { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+@media (max-width: 860px) {
+  .corpo { grid-template-columns: minmax(0, 1fr); padding-top: 12px; }
+  .zone { display: none; } #zona { display: block; }
+  .voce { grid-template-columns: minmax(0, 1fr); }
+  .testata { position: static; }
+  .filtri { width: 100%; } .filtri button { flex: 1; padding-inline: 4px; }
+  #cerca { max-width: none; }
+  .tasto { min-height: 44px; }
+}
+</style>
+<header class="testata">
+  <div class="riga-titolo"><h1>Testi di Nami</h1><span id="versione" class="altrove"></span><span id="salvato" class="salvato" role="status">Carico le tue correzioni...</span></div>
+  <div class="avanzamento"><div class="binario" aria-hidden="true"><span id="barra-ok"></span><span id="barra-corretti"></span></div><span id="conto"></span></div>
+  <div class="comandi">
+    <input id="cerca" class="campo" type="search" placeholder="Cerca in italiano o in inglese" aria-label="Cerca un testo">
+    <select id="zona" class="campo" aria-label="Zona dell'app"></select>
+    <div class="filtri" id="filtri" role="group" aria-label="Quali testi vedere"></div>
+    <button id="copia" class="tasto" type="button">Copia le correzioni</button>
+  </div>
+</header>
+<main class="corpo"><nav class="zone" id="zone" aria-label="Zone dell'app"></nav><section id="elenco" aria-live="off"></section></main>
+<script type="application/json" id="dati">__DATA__</script>
+<script>
+'use strict';
+const data = JSON.parse(document.getElementById('dati').textContent);
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+const PLACEHOLDER = /%(?:\d+\$)?(?:\.\d+)?(?:l{0,2}[dufx]|@|%)/g;
+const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const items = data.areas.flatMap(a => a.items.map(i => Object.assign(i, { area: a.name })));
+const byKey = new Map(items.flatMap(i => i.keys.map(k => [k, i])));
+for (const i of items) { i.text = i.it; i.note = ''; i.ok = false; i.find = plain(i.en + '\n' + i.it + '\n' + i.where); }
+
+const FILTERS = [['tutti', 'Tutti'], ['vedere', 'Da vedere'], ['approvati', 'Approvati'], ['corretti', 'Corretti'], ['note', 'Con nota']];
+const view = { area: data.areas[0].name, filter: 'tutti', query: '' };
+const status = i => i.text !== i.it ? 'corretti' : i.ok ? 'approvati' : 'vedere';
+const matches = (i, f) => f === 'tutti' || (f === 'note' ? !!i.note : status(i) === f);
+const visible = () => {
+  const q = plain(view.query.trim());
+  return items.filter(i => (q ? i.find.includes(q) || plain(i.text).includes(q) : i.area === view.area) && matches(i, view.filter));
+};
+
+/* ---- Store: one document per text, written only when it changes ---- */
+let store = null;
+const writing = new Map();
+function say(text, warn) { const s = $('salvato'); s.textContent = text; s.classList.toggle('avviso', !!warn); }
+function remember(i, delay = 0) {
+  clearTimeout(i.timer);
+  i.dirty = true;
+  i.timer = setTimeout(() => write(i), delay);
+  if (store) say('Salvo...');
+}
+async function write(i) {
+  if (!store || writing.get(i.id)) return;
+  writing.set(i.id, true);
+  try {
+    while (i.dirty) {
+      i.dirty = false;
+      const ref = store.doc(i.doc || i.id);
+      if (i.text === i.it && !i.ok && !i.note) await ref.delete();
+      else await ref.set({ keys: i.keys, en: i.en, base: i.it, it: i.text, ok: i.ok, note: i.note, version: data.version, at: new Date().toISOString() });
+    }
+    if (!items.some(x => x.dirty)) say('Salvato');
+  } catch (e) {
+    i.dirty = true;
+    say(e && e.code === 'quota_exceeded' ? 'Spazio esaurito: copia le correzioni' : 'Non salvato: riprovo fra poco', true);
+    i.timer = setTimeout(() => write(i), 8000);
+  } finally { writing.delete(i.id); if (i.dirty && !i.timer) write(i); }
+}
+function receive(snap) {
+  const seen = new Set();
+  for (const d of snap.docs) {
+    const r = d.data(); const i = (r.keys || []).map(k => byKey.get(k)).find(Boolean);
+    if (!i) continue;
+    seen.add(i); i.doc = d.id;
+    if (i.dirty || writing.get(i.id)) continue;
+    // A revision made on an older text of the app stays a revision until the app has that text.
+    i.text = r.it === r.base ? i.it : r.it; i.ok = !!r.ok || r.it === i.it; i.note = r.note || '';
+    if (r.note && !r.ok && r.it === r.base) i.ok = false;
+    refresh(i);
+  }
+  if (!snap.metadata.fromCache) for (const i of items)
+    if (i.doc && !seen.has(i) && !i.dirty && !writing.get(i.id)) { i.doc = null; i.text = i.it; i.ok = false; i.note = ''; refresh(i); }
+  counts();
+}
+(async () => {
+  const late = setTimeout(() => say('Le correzioni salvate non arrivano: riprovo da solo', true), 10000);
+  const db = window.claude && window.claude.use ? await window.claude.use('db') : null;
+  if (!db) { clearTimeout(late); say('Qui non si può salvare: copia le correzioni prima di chiudere', true); return; }
+  store = db.collection('revisions');
+  let first = true;
+  store.onSnapshot(s => {
+    receive(s);
+    if (!s.metadata.fromCache && first) { first = false; clearTimeout(late); say('Salvato'); draw(); for (const i of items) if (i.dirty) write(i); }
+  }, () => { clearTimeout(late); store = null; say('Collegamento perso: ricarica la pagina', true); });
+})();
+
+/* ---- Page ---- */
+function missing(i) {
+  const need = (i.en.match(PLACEHOLDER) || []).sort().join(' '), has = (i.text.match(PLACEHOLDER) || []).sort().join(' ');
+  return need === has ? '' : `L'app sostituisce i segni ${need || '(nessuno)'} con un valore: nel testo devono esserci tutti, scritti così.`;
+}
+function refresh(i) {
+  const r = i.row; if (!r) return;
+  const s = status(i);
+  r.box.classList.toggle('corretta', s === 'corretti'); r.box.classList.toggle('approvata', s === 'approvati');
+  if (document.activeElement !== r.text && r.text.value !== i.text) r.text.value = i.text;
+  if (document.activeElement !== r.note && r.note.value !== i.note) r.note.value = i.note;
+  if (i.note) r.note.hidden = false;
+  r.ok.setAttribute('aria-pressed', String(s === 'approvati')); r.ok.disabled = s === 'corretti';
+  r.undo.hidden = s !== 'corretti';
+  r.state.textContent = s === 'corretti' ? 'Corretto' : s === 'approvati' ? 'Approvato' : '';
+  const m = missing(i); r.warn.textContent = m; r.warn.hidden = !m;
+}
+function row(i) {
+  const box = el('article', 'voce'), left = el('div'), right = el('div');
+  const en = el('div', 'inglese'); en.lang = 'en'; let at = 0;
+  for (const m of i.en.matchAll(PLACEHOLDER)) { en.append(i.en.slice(at, m.index), el('span', 'segno', m[0])); at = m.index + m[0].length; }
+  en.append(i.en.slice(at)); left.append(en);
+  if (view.query) left.append(el('div', 'altrove', i.area + (i.where ? ' › ' + i.where : '')));
+  if (i.also.length) left.append(el('div', 'altrove', 'Anche in: ' + i.also.join(', ')));
+  const text = el('textarea', 'italiano'); text.id = 't-' + i.id; text.rows = 1; text.value = i.text; text.lang = 'it'; text.setAttribute('aria-label', 'Testo italiano per: ' + i.en);
+  const warn = el('p', 'guasto'); const note = el('textarea', 'nota'); note.id = 'n-' + i.id; note.rows = 1; note.value = i.note; note.hidden = !i.note; note.placeholder = "Nota: un dubbio, o una correzione all'inglese"; note.setAttribute('aria-label', 'Nota');
+  const act = el('div', 'azioni'), ok = el('button', 'tasto', 'Va bene'), undo = el('button', 'tasto', 'Ripristina'), add = el('button', 'tasto', 'Nota'), state = el('span', 'stato');
+  for (const b of [ok, undo, add]) b.type = 'button';
+  act.append(ok, undo, add, state); right.append(text, warn, act, note); box.append(left, right);
+  i.row = { box, text, note, ok, undo, state, warn };
+  text.addEventListener('input', () => { i.text = text.value; refresh(i); counts(); remember(i, 700); });
+  text.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); if (status(i) === 'vedere') { i.ok = true; refresh(i); counts(); remember(i); } const all = [...document.querySelectorAll('.italiano')]; const n = all[all.indexOf(text) + 1]; if (n) { n.focus(); n.scrollIntoView({ block: 'center' }); } } });
+  note.addEventListener('input', () => { i.note = note.value; counts(); remember(i, 700); });
+  ok.addEventListener('click', () => { i.ok = !i.ok; refresh(i); counts(); remember(i); });
+  undo.addEventListener('click', () => { i.text = i.it; i.ok = false; text.value = i.it; refresh(i); counts(); remember(i); });
+  add.addEventListener('click', () => { note.hidden = !!(!note.hidden && !note.value); if (!note.hidden) note.focus(); });
+  refresh(i);
+  return box;
+}
+function draw() {
+  for (const i of items) i.row = null;
+  const list = $('elenco'), shown = visible(); list.replaceChildren();
+  const head = el('div', 'capo'); head.append(el('h2', '', view.query ? `Ricerca: ${shown.length} testi` : view.area));
+  const open = shown.filter(i => status(i) === 'vedere');
+  if (open.length) {
+    const all = el('button', 'tasto', open.length === 1 ? 'Approva il testo da vedere' : `Approva i ${open.length} da vedere`); all.type = 'button'; all.id = 'approva-tutti';
+    all.addEventListener('click', () => {
+      const ask = el('div', 'conferma'), yes = el('button', 'tasto pieno', 'Approva'), no = el('button', 'tasto', 'Annulla');
+      yes.type = no.type = 'button'; ask.append(el('span', '', `Vuoi approvare ${open.length} testi così come sono?`), yes, no); all.replaceWith(ask); yes.focus();
+      no.addEventListener('click', () => ask.replaceWith(all));
+      yes.addEventListener('click', () => { open.forEach((i, n) => { i.ok = true; refresh(i); remember(i, n * 60); }); counts(); ask.remove(); });
+    });
+    head.append(all);
+  }
+  list.append(head);
+  if (!shown.length) list.append(el('p', 'vuoto', view.query ? 'Nessun testo contiene quello che cerchi. Prova con una parola più breve, in italiano o in inglese.' : 'Nessun testo di questa zona corrisponde al filtro scelto.'));
+  let where = null;
+  for (const i of shown) {
+    if (!view.query && i.where !== where) { where = i.where; if (where) list.append(el('h3', 'sotto', where)); }
+    list.append(row(i));
+  }
+  counts();
+}
+function counts() {
+  const n = { tutti: items.length, vedere: 0, approvati: 0, corretti: 0, note: 0 }, left = new Map(data.areas.map(a => [a.name, 0]));
+  for (const i of items) { const s = status(i); n[s]++; if (i.note) n.note++; if (s === 'vedere') left.set(i.area, left.get(i.area) + 1); }
+  $('conto').textContent = `${n.approvati + n.corretti} di ${n.tutti} visti, ${n.corretti} corretti`;
+  $('barra-ok').style.width = 100 * n.approvati / n.tutti + '%'; $('barra-corretti').style.width = 100 * n.corretti / n.tutti + '%';
+  for (const b of $('filtri').children) { b.setAttribute('aria-pressed', String(b.dataset.f === view.filter)); b.lastChild.textContent = n[b.dataset.f]; }
+  for (const b of $('zone').children) { const l = left.get(b.dataset.a), r = b.lastChild; b.setAttribute('aria-current', String(!view.query && b.dataset.a === view.area)); r.textContent = l || '✓'; r.className = l ? 'resta' : 'resta fatta'; r.title = l ? `${l} da vedere` : 'Visti tutti'; }
+  for (const o of $('zona').options) { const l = left.get(o.value); o.textContent = l ? `${o.value} (${l})` : `${o.value} ✓`; }
+  $('copia').disabled = !(n.corretti + n.note);
+}
+$('versione').textContent = `versione ${data.version}`;
+for (const [f, t] of FILTERS) { const b = el('button', '', t); b.type = 'button'; b.dataset.f = f; b.append(el('span', 'numero')); b.addEventListener('click', () => { view.filter = f; draw(); }); $('filtri').append(b); }
+for (const a of data.areas) {
+  const go = () => { view.area = a.name; view.query = $('cerca').value = ''; $('zona').value = a.name; draw(); scrollTo(0, 0); };
+  const b = el('button'); b.type = 'button'; b.dataset.a = a.name; b.append(el('span', '', a.name), el('span', 'resta')); b.addEventListener('click', go); $('zone').append(b);
+  const o = el('option', '', a.name); o.value = a.name; $('zona').append(o);
+}
+$('zona').addEventListener('change', e => { view.area = e.target.value; view.query = $('cerca').value = ''; draw(); });
+let typing; $('cerca').addEventListener('input', e => { clearTimeout(typing); typing = setTimeout(() => { view.query = e.target.value; draw(); }, 180); });
+$('copia').addEventListener('click', async () => {
+  const lines = items.filter(i => status(i) === 'corretti' || i.note).map(i => `en: ${i.en}\nprima: ${i.it}\nora: ${i.text}` + (i.note ? `\nnota: ${i.note}` : ''));
+  try { await navigator.clipboard.writeText(lines.join('\n\n')); $('copia').textContent = `Copiate: ${lines.length}`; } catch { $('copia').textContent = 'Copia non riuscita'; }
+  setTimeout(() => { $('copia').textContent = 'Copia le correzioni'; }, 2500);
+});
+draw();
+</script>

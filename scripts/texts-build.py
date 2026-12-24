@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Build the page where the owner revises every interface text of Nami.
+
+Usage: scripts/texts-build.py <output.html>
+
+Reads all the string catalogs, joins the texts that are identical in both languages, says where each
+one appears (menu path, settings pane or part of the app) and writes scripts/texts-page.html.in with
+that data inside. The page is published as a private artifact and keeps the revisions in its own
+store; scripts/texts-apply.py brings them back into the catalogs.
+"""
+import collections
+import hashlib
+import json
+import re
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+APP = ROOT / 'FlowVision'
+STORYBOARD = APP / 'Resources/Base.lproj/Main.storyboard'
+CATALOGS = {
+    'Localizable': APP / 'Resources/Localizable.xcstrings',
+    'InfoPlist': APP / 'Resources/InfoPlist.xcstrings',
+    'Main': APP / 'Resources/mul.lproj/Main.xcstrings',
+    **{name: APP / f'Sources/SettingsViews/mul.lproj/{name}SettingsViewController.xcstrings'
+       for name in ('General', 'Actions', 'Tagging', 'Custom', 'Advanced', 'Demo')},
+}
+PANES = {'General': 'Generale', 'Actions': 'Azioni', 'Tagging': 'Tag', 'Custom': 'Vista',
+         'Advanced': 'Avanzate', 'Demo': 'Demo', 'About': 'Info'}
+# Part of the app where the texts of a source file appear: first match wins.
+PARTS = [
+    (r'^(?:NameMangler|Rename)', 'Impostazioni › Azioni'),
+    (r'^WindowOptions', 'Impostazioni › Generale'),
+    (r'^WindowController', 'Barra degli strumenti'),
+    (r'^(?:Scandaglio|FileInfoWindow)', 'Informazioni sul file'),
+    (r'^ImageProcess', 'Dati EXIF e dei video'),
+    (r'^ImageStatusBar', "Barra sotto l'immagine"),
+    (r'^(?:LargeImage|VideoP|AutoScroll|RightMouse)', 'Immagine grande'),
+    (r'^ImageEditing', "Annotazioni sull'immagine"),
+    (r'^(?:FileOperation|ExternalOpen)', 'Operazioni sui file'),
+    (r'^(?:CustomCollection|SelectionPill)', 'Griglia delle miniature'),
+    (r'^(?:CustomOutline|Favorites)', 'Cartelle e preferiti'),
+    (r'^(?:CustomProfile|LayoutProfile)', 'Profili e aspetto'),
+    (r'^(?:FileSystem|Search)', 'Ricerca, filtri e ordinamento'),
+    (r'^(?:Tagging|FinderTag)', 'Tag'),
+    (r'^(?:SplitPane|PaneContainer|WindowManagement)', 'Finestre e schede'),
+]
+OTHER = 'Avvisi e altri testi'
+
+
+def text_of(entry, lang):
+    unit = entry.get('localizations', {}).get(lang, {}).get('stringUnit')
+    return unit['value'] if unit else None
+
+
+def menu_paths():
+    """ObjectID -> titles of the menus above it, from the storyboard; None for what never appears.
+
+    Never appearing means hidden in the storyboard, itself or a menu above it, with no outlet that
+    could show it at run time.
+    """
+    root = ET.parse(STORYBOARD).getroot()
+    parent = {child: node for node in root.iter() for child in node}
+    outlets = {outlet.get('destination') for outlet in root.iter('outlet')}
+    paths = {}
+    for node in root.iter():
+        if not node.get('id'):
+            continue
+        path, above = [], node
+        never = node.get('hidden') == 'YES' and node.get('id') not in outlets
+        while above in parent:
+            above = parent[above]
+            if above.tag == 'menuItem' and above.get('title'):
+                path.append(above.get('title'))
+                never = never or (above.get('hidden') == 'YES' and above.get('id') not in outlets)
+        paths[node.get('id')] = None if never else path[::-1]
+    return paths
+
+
+def main():
+    out = Path(sys.argv[1])
+    catalogs = {name: json.loads(path.read_text())['strings'] for name, path in CATALOGS.items() if path.exists()}
+    sources = {p.name: p.read_text() for p in sorted((APP / 'Sources').rglob('*.swift'))}
+    italian_menu = {text_of(v, 'en'): text_of(v, 'it') for v in catalogs['Main'].values()}
+    paths = menu_paths()
+
+    def place(table, key):
+        if table == 'InfoPlist':
+            return 'Richieste di macOS', ''
+        if table == 'Main':
+            path = [italian_menu.get(t, t) for t in paths.get(key.split('.')[0], [])]
+            if not path:
+                return 'Barra dei menu', ''
+            return f'Menu {path[0]}', ' › '.join(path[1:])
+        if table in PANES:
+            return f'Impostazioni › {PANES[table]}', ''
+        literal = json.dumps(key, ensure_ascii=False)
+        for name, text in sources.items():
+            if literal in text:
+                pane = re.match(r'(\w+)SettingsViewController', name)
+                if pane:
+                    return f'Impostazioni › {PANES.get(pane[1], pane[1])}', ''
+                return next((part for pattern, part in PARTS if re.match(pattern, name)), OTHER), ''
+        return OTHER, ''
+
+    groups, hidden = collections.OrderedDict(), []
+    for table, strings in catalogs.items():
+        for key in sorted(strings):
+            english, italian = text_of(strings[key], 'en'), text_of(strings[key], 'it')
+            if not english or not italian or not re.search(r'[^\W\d_]', english + italian):
+                continue
+            if table == 'Main' and paths.get(key.split('.')[0], []) is None:
+                hidden.append(english)
+                continue
+            group = groups.setdefault((english, italian), {'en': english, 'it': italian, 'keys': [], 'places': []})
+            group['keys'].append(f'{table}|{key}')
+            where = place(table, key)
+            if where not in group['places']:
+                group['places'].append(where)
+    areas = collections.defaultdict(list)
+    for group in groups.values():
+        group['id'] = hashlib.sha1(group['keys'][0].encode()).hexdigest()[:16]
+        area, detail = group['places'][0]
+        others = sorted({a + (f' › {d}' if d else '') for a, d in group.pop('places')[1:]})
+        group['where'] = detail
+        group['also'] = others
+        areas[area].append(group)
+
+    def order(area):
+        rank = ('Menu', 'Barra dei menu', 'Barra', 'Griglia', 'Cartelle', 'Ricerca', 'Immagine', 'Annotazioni',
+                'Informazioni', 'Operazioni', 'Impostazioni')
+        return (next((i for i, r in enumerate(rank) if area.startswith(r)), len(rank)), area)
+
+    data = {
+        'version': re.search(r'MARKETING_VERSION = ([\d.]+)', (ROOT / 'FlowVision.xcodeproj/project.pbxproj').read_text())[1],
+        'areas': [{'name': a, 'items': sorted(areas[a], key=lambda g: (g['where'], g['it'].lower()))}
+                  for a in sorted(areas, key=order)],
+    }
+    page = (ROOT / 'scripts/texts-page.html.in').read_text()
+    blob = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page.replace('__DATA__', blob))
+    print(f"{sum(len(a['items']) for a in data['areas'])} texts, {sum(len(g['keys']) for g in groups.values())} keys, "
+          f"{len(hidden)} left out because their menus never appear")
+    for area in data['areas']:
+        print(f"{len(area['items']):5}  {area['name']}")
+
+
+if __name__ == '__main__':
+    main()

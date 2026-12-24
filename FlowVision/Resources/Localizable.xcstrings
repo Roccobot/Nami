@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%1$@ of %2$@" : {
+      "comment" : "Pill over the grid: selected items of all the items shown",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ di %2$@"
+          }
+        }
+      }
+    },
     "%d bit/channel" : {
       "comment" : "Color mode: bits per channel, such as 8 bit/channel",
       "localizations" : {
@@ -4535,7 +4552,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vuoi aprire %d schede insieme?"
+            "value" : "Vuoi davvero aprire %d schede?"
           }
         }
       }
@@ -8258,7 +8275,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vuoi aprire %d finestre insieme?"
+            "value" : "Vuoi davvero aprire %d finestre?"
           }
         }
       }
