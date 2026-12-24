@@ -1030,14 +1030,15 @@ extension ViewController {
         // Select changed files after paste or move
         if !publicVar.filesForLocateAfterChange.isEmpty {
             let elapsed = Double(DispatchTime.now().uptimeNanoseconds - publicVar.filesForLocateAfterChangeTime.uptimeNanoseconds) / 1_000_000_000
-            if elapsed > elapsedThreshold {
+            // Nami: a kept selection waits longer, and gives way to a different choice made meanwhile
+            let isKept = isKeepingSelection
+            let targetPathSet = Set(publicVar.filesForLocateAfterChange.map(Self.selectionKey))
+            if elapsed > (isKept ? KeptSelection.seconds : elapsedThreshold)
+                || (isKept && !getSelectedURLs().allSatisfy { targetPathSet.contains(Self.selectionKey($0.absoluteString)) }) {
                 publicVar.filesForLocateAfterChange.removeAll()
                 return
             }
             
-            let targetPathSet = Set(publicVar.filesForLocateAfterChange.map {
-                $0.hasSuffix("/") ? String($0.dropLast()) : $0
-            })
             var matchedIndexPaths = [IndexPath]()
             
             fileDB.lock()
@@ -1046,7 +1047,7 @@ extension ViewController {
                     for indexPath in checkRange {
                         guard indexPath.item < curItemCount else { continue }
                         if let element = files.elementSafe(atOffset: indexPath.item) {
-                            let normalizedPath = element.0.path.hasSuffix("/") ? String(element.0.path.dropLast()) : element.0.path
+                            let normalizedPath = Self.selectionKey(element.0.path)
                             if targetPathSet.contains(normalizedPath) {
                                 matchedIndexPaths.append(indexPath)
                             }
@@ -1055,7 +1056,7 @@ extension ViewController {
                 } else {
                     for (offset, element) in files.enumerated() {
                         guard offset < curItemCount else { continue }
-                        let normalizedPath = element.0.path.hasSuffix("/") ? String(element.0.path.dropLast()) : element.0.path
+                        let normalizedPath = Self.selectionKey(element.0.path)
                         if targetPathSet.contains(normalizedPath) {
                             matchedIndexPaths.append(IndexPath(item: offset, section: 0))
                         }
@@ -1069,7 +1070,7 @@ extension ViewController {
                 collectionView.delegate?.collectionView?(collectionView, shouldSelectItemsAt: Set(matchedIndexPaths))
                 collectionView.selectItems(at: Set(matchedIndexPaths), scrollPosition: [])
                 collectionView.delegate?.collectionView?(collectionView, didSelectItemsAt: Set(matchedIndexPaths))
-                if isFirstMatch {
+                if isFirstMatch && (!isKept || publicVar.keptSelection.scrolls) {
                     collectionView.scrollToItems(at: [matchedIndexPaths[0]], scrollPosition: .nearestHorizontalEdge)
                     setLoadThumbPriority(ifNeedVisable: true)
                 }

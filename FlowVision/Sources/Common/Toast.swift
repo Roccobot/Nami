@@ -13,14 +13,14 @@ import Cocoa
 final class Toast {
     static let shared = Toast()
 
-    static let visibleSeconds = 1.8
+    nonisolated static let visibleSeconds = 1.8
 
     private weak var current: NSView?
     private var hideWork: DispatchWorkItem?
 
     /// Shows `text` with the SF Symbol `symbol` in the key window (or the main one), replacing a
     /// toast that is still on screen.
-    func show(_ text: String, symbol: String) {
+    func show(_ text: String, symbol: String, seconds: Double = visibleSeconds) {
         guard let window = NSApp.keyWindow ?? NSApp.mainWindow ?? NSApp.windows.first(where: { $0.isVisible }),
               let host = window.contentView else { return }
         current?.removeFromSuperview()
@@ -52,7 +52,7 @@ final class Toast {
             })
         }
         hideWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.visibleSeconds, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
     }
 
     private static func makeCapsule(text: String, symbol: String) -> NSView {

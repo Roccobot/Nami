@@ -255,35 +255,47 @@ enum FinderTagHelper {
         return values.tagNames ?? []
     }
 
-    static private func writeTags(_ tags: [String], to url: URL) {
-        try? (url as NSURL).setResourceValue(tags, forKey: .tagNamesKey)
+    static private func writeTags(_ tags: [String], to url: URL) throws {
+        try (url as NSURL).setResourceValue(tags, forKey: .tagNamesKey)
     }
 
-    /// returns `true` if the tag was added, `false` if removed
-    @discardableResult
-    static func toggleTag(_ tagName: String, on urls: [URL]) -> Bool {
+    /// Nami: writes the tags of each file and updates the index with the ones that took them;
+    /// returns the others.
+    private static func writeTags(to urls: [URL], _ tags: (URL) -> [String]) -> [FileFailure] {
+        var written: [URL] = []
+        var failures: [FileFailure] = []
+        for url in urls {
+            do {
+                try writeTags(tags(url), to: url)
+                written.append(url)
+            } catch {
+                log("Failed to write the tags of \(url.path): \(error)", level: .error)
+                failures.append(FileFailure(url, error))
+            }
+        }
+        // Update EnhancedIndex
+        EnhancedIndex.updateFiles(written)
+        return failures
+    }
+
+    /// `added` is `true` if the tag was added, `false` if removed
+    static func toggleTag(_ tagName: String, on urls: [URL]) -> (added: Bool, failures: [FileFailure]) {
         let allHaveTag = urls.allSatisfy { readTags(from: $0).contains(tagName) }
         let adding = !allHaveTag
-        for url in urls {
+        let failures = writeTags(to: urls) { url in
             var tags = readTags(from: url)
             if adding {
                 if !tags.contains(tagName) { tags.append(tagName) }
             } else {
                 tags.removeAll { $0 == tagName }
             }
-            writeTags(tags, to: url)
+            return tags
         }
-        // Update EnhancedIndex
-        EnhancedIndex.updateFiles(urls)
-        return adding
+        return (adding, failures)
     }
 
-    static func removeAllTags(from urls: [URL]) {
-        for url in urls {
-            writeTags([], to: url)
-        }
-        // Update EnhancedIndex
-        EnhancedIndex.updateFiles(urls)
+    static func removeAllTags(from urls: [URL]) -> [FileFailure] {
+        writeTags(to: urls) { _ in [] }
     }
 }
 

@@ -107,9 +107,11 @@ extension ViewController {
         let response = alert.runModal()
         
         if response == .alertFirstButtonReturn {
-            let folderName = inputTextField.stringValue
+            let folderName = FileNameRules.onDisk(inputTextField.stringValue)
             
-            if !folderName.isEmpty {
+            if let problem = FileNameRules.problem(in: folderName) {
+                showAlert(message: message(for: problem))
+            } else {
                 fileDB.lock()
                 let curFolder = fileDB.curFolder
                 fileDB.unlock()
@@ -140,6 +142,7 @@ extension ViewController {
                     } catch {
                         log("Failed to create folder: \(error)", level: .error)
                         // Create folder failed
+                        showFailures([FileFailure(newFolderURL, error)], of: .create)
                     }
                 }
             }
@@ -175,9 +178,11 @@ extension ViewController {
         let response = alert.runModal()
         
         if response == .alertFirstButtonReturn {
-            var fileName = inputTextField.stringValue
+            var fileName = FileNameRules.onDisk(inputTextField.stringValue)
             
-            if !fileName.isEmpty {
+            if let problem = FileNameRules.problem(in: fileName) {
+                showAlert(message: message(for: problem))
+            } else {
                 // 如果用户没有输入扩展名，则加.txt后缀
                 // If user didn't enter extension, add .txt suffix
                 if !fileName.contains(".") {
@@ -216,6 +221,7 @@ extension ViewController {
                         return (true,newFileURL)
                     } catch {
                         log("Failed to create text file: \(error)", level: .error)
+                        showFailures([FileFailure(newFileURL, error)], of: .create)
                     }
                 }
             }
@@ -379,12 +385,12 @@ extension ViewController {
         }
     }
 
-    private func removeReplacementTarget(_ target: URL, source: URL, state: FileOperationState) throws {
+    // Nami: the new item is copied or moved next to the old one, which goes away only at the end (SafeFiles.swift)
+    private func replaceItem(at target: URL, with source: URL, moving: Bool, state: FileOperationState) throws {
         if isSameFileSystemItem(source, target) || isDestination(source, sameAsOrInside: target) {
-            showAlert(message: NSLocalizedString("cannot-replace-source", comment: "不能替换源项目或包含它的文件夹。") + "\n" + target.path)
-            throw CocoaError(.fileWriteFileExists)
+            throw SafeFiles.Refusal.containsSource
         }
-        try state.removeItem(at: target)
+        try state.replaceItem(at: target, with: source, moving: moving)
     }
 
     func handlePaste(targetURL: URL? = nil, pasteboard: NSPasteboard = NSPasteboard.general) {
@@ -459,23 +465,6 @@ extension ViewController {
             }
         }
 
-        // 记录操作到日志
-        // Record operation to log
-        var sourceFiles = items.compactMap { item -> String? in
-            guard let fileURL = resolvePasteboardFileURL(from: item) else { return nil }
-            return fileURL.lastPathComponent
-        }
-        
-        let sourceFilesStr: String
-        if sourceFiles.count > 3 {
-            sourceFilesStr = sourceFiles[0...2].joined(separator: ", ") + "..."
-        } else {
-            sourceFilesStr = sourceFiles.joined(separator: ", ")
-        }
-        
-        let operationLog = "[Paste] \(sourceFilesStr) -> \(destinationURL.lastPathComponent)"
-        globalVar.operationLogs.append(operationLog)
-        
         // 在文件操作期间抑制文件系统监控触发的刷新，操作完成后主动刷新
         // Suppress FS watcher refreshes during file operations, refresh explicitly after completion
         publicVar.isInFileOperation = true
@@ -486,7 +475,11 @@ extension ViewController {
         defer {
             sharedMergeState.updateIndex()
             publicVar.isInFileOperation = false
-            if !successfulDestURLs.isEmpty {
+            // Nami: the log and the notice tell what really happened, before the refresh, whose
+            // timer waits for the notice to close
+            recordOperation("Paste", successfulDestURLs, to: destinationURL)
+            showFailures(sharedMergeState.failures, of: .copy)
+            if sharedMergeState.hasChanges {
                 triggerFinderSound()
                 publicVar.filesForLocateAfterChange = successfulDestURLs
                 publicVar.filesForLocateAfterChangeTime = .now()
@@ -521,7 +514,7 @@ extension ViewController {
         for item in items {
             guard let fileURL = resolvePasteboardFileURL(from: item) else { continue }
             guard FileManager.default.fileExists(atPath: fileURL.path) else {
-                log("Failed to paste \(fileURL): source does not exist", level: .error)
+                sharedMergeState.fail(fileURL, CocoaError(.fileNoSuchFile))
                 continue
             }
             var destURL = destinationURL.appendingPathComponent(fileURL.lastPathComponent)
@@ -548,12 +541,11 @@ extension ViewController {
                 
                 if shouldReplaceAll {
                     do {
-                        try removeReplacementTarget(destURL, source: fileURL, state: sharedMergeState)
-                        try sharedMergeState.copyItem(at: fileURL, to: destURL)
+                        try replaceItem(at: destURL, with: fileURL, moving: false, state: sharedMergeState)
                         successfulDestURLs.append(destURL.absoluteString)
                         publicVar.fileChangedCount += 1
                     } catch {
-                        log("Failed to paste \(fileURL): \(error)", level: .error)
+                        sharedMergeState.fail(fileURL, error)
                     }
                 } else if shouldMergeAll && bothAreFolders {
                     if mergeFolderByCopy(from: fileURL, to: destURL, state: sharedMergeState) {
@@ -572,33 +564,31 @@ extension ViewController {
                         successfulDestURLs.append(destURL.absoluteString)
                         publicVar.fileChangedCount += 1
                     } catch {
-                        log("Failed to paste \(fileURL): \(error)", level: .error)
+                        sharedMergeState.fail(fileURL, error)
                     }
                 } else {
                     let userChoice = showReplaceDialog(for: destURL, sourceURL: fileURL, isSingle: items.count == 1, isMove: false)
                     guard userChoice == .cancel || userChoice == .skipAll || FileManager.default.fileExists(atPath: fileURL.path) else {
-                        log("Failed to paste \(fileURL): source does not exist", level: .error)
+                        sharedMergeState.fail(fileURL, CocoaError(.fileNoSuchFile))
                         continue
                     }
                     switch userChoice {
                     case .replace:
                         do {
-                            try removeReplacementTarget(destURL, source: fileURL, state: sharedMergeState)
-                            try sharedMergeState.copyItem(at: fileURL, to: destURL)
+                            try replaceItem(at: destURL, with: fileURL, moving: false, state: sharedMergeState)
                             successfulDestURLs.append(destURL.absoluteString)
                             publicVar.fileChangedCount += 1
                         } catch {
-                            log("Failed to paste \(fileURL): \(error)", level: .error)
+                            sharedMergeState.fail(fileURL, error)
                         }
                     case .replaceAll:
                         shouldReplaceAll = true
                         do {
-                            try removeReplacementTarget(destURL, source: fileURL, state: sharedMergeState)
-                            try sharedMergeState.copyItem(at: fileURL, to: destURL)
+                            try replaceItem(at: destURL, with: fileURL, moving: false, state: sharedMergeState)
                             successfulDestURLs.append(destURL.absoluteString)
                             publicVar.fileChangedCount += 1
                         } catch {
-                            log("Failed to paste \(fileURL): \(error)", level: .error)
+                            sharedMergeState.fail(fileURL, error)
                         }
                     case .merge:
                         if mergeFolderByCopy(from: fileURL, to: destURL, state: sharedMergeState) {
@@ -624,7 +614,7 @@ extension ViewController {
                             successfulDestURLs.append(destURL.absoluteString)
                             publicVar.fileChangedCount += 1
                         } catch {
-                            log("Failed to paste \(fileURL): \(error)", level: .error)
+                            sharedMergeState.fail(fileURL, error)
                         }
                     case .autoRenameAll:
                         shouldAutoRenameAll = true
@@ -634,7 +624,7 @@ extension ViewController {
                             successfulDestURLs.append(destURL.absoluteString)
                             publicVar.fileChangedCount += 1
                         } catch {
-                            log("Failed to paste \(fileURL): \(error)", level: .error)
+                            sharedMergeState.fail(fileURL, error)
                         }
                     case .skip:
                         continue
@@ -651,7 +641,7 @@ extension ViewController {
                     successfulDestURLs.append(destURL.absoluteString)
                     publicVar.fileChangedCount += 1
                 } catch {
-                    log("Failed to paste \(fileURL): \(error)", level: .error)
+                    sharedMergeState.fail(fileURL, error)
                 }
             }
         }
@@ -748,23 +738,6 @@ extension ViewController {
             }
         }
         
-        // 记录操作到日志
-        // Record operation to log
-        var sourceFiles = items.compactMap { item -> String? in
-            guard let fileURL = resolvePasteboardFileURL(from: item) else { return nil }
-            return fileURL.lastPathComponent
-        }
-        
-        let sourceFilesStr: String
-        if sourceFiles.count > 3 {
-            sourceFilesStr = sourceFiles[0...2].joined(separator: ", ") + "..."
-        } else {
-            sourceFilesStr = sourceFiles.joined(separator: ", ")
-        }
-        
-        let operationLog = "[Move] \(sourceFilesStr) -> \(destinationURL.lastPathComponent)"
-        globalVar.operationLogs.append(operationLog)
-        
         // 在文件操作期间抑制文件系统监控触发的刷新，操作完成后主动刷新
         // Suppress FS watcher refreshes during file operations, refresh explicitly after completion
         publicVar.isInFileOperation = true
@@ -775,7 +748,11 @@ extension ViewController {
         defer {
             sharedMergeState.updateIndex()
             publicVar.isInFileOperation = false
-            if !successfulDestURLs.isEmpty {
+            // Nami: the log and the notice tell what really happened, before the refresh, whose
+            // timer waits for the notice to close
+            recordOperation("Move", successfulDestURLs, to: destinationURL)
+            showFailures(sharedMergeState.failures, of: .move)
+            if sharedMergeState.hasChanges {
                 triggerFinderSound()
                 publicVar.filesForLocateAfterChange = successfulDestURLs
                 publicVar.filesForLocateAfterChangeTime = .now()
@@ -804,7 +781,7 @@ extension ViewController {
         for item in items {
             guard let fileURL = resolvePasteboardFileURL(from: item) else { continue }
             guard FileManager.default.fileExists(atPath: fileURL.path) else {
-                log("Failed to move \(fileURL): source does not exist", level: .error)
+                sharedMergeState.fail(fileURL, CocoaError(.fileNoSuchFile))
                 continue
             }
             var destURL = destinationURL.appendingPathComponent(fileURL.lastPathComponent)
@@ -831,12 +808,11 @@ extension ViewController {
                 
                 if shouldReplaceAll {
                     do {
-                        try removeReplacementTarget(destURL, source: fileURL, state: sharedMergeState)
-                        try sharedMergeState.moveItem(at: fileURL, to: destURL)
+                        try replaceItem(at: destURL, with: fileURL, moving: true, state: sharedMergeState)
                         successfulDestURLs.append(destURL.absoluteString)
                         publicVar.fileChangedCount += 1
                     } catch {
-                        log("Failed to move \(fileURL): \(error)", level: .error)
+                        sharedMergeState.fail(fileURL, error)
                     }
                 } else if shouldMergeAll && bothAreFolders {
                     if mergeFolderByMove(from: fileURL, to: destURL, state: sharedMergeState) {
@@ -855,33 +831,31 @@ extension ViewController {
                         successfulDestURLs.append(destURL.absoluteString)
                         publicVar.fileChangedCount += 1
                     } catch {
-                        log("Failed to move \(fileURL): \(error)", level: .error)
+                        sharedMergeState.fail(fileURL, error)
                     }
                 } else {
                     let userChoice = showReplaceDialog(for: destURL, sourceURL: fileURL, isSingle: items.count == 1, isMove: true)
                     guard userChoice == .cancel || userChoice == .skipAll || FileManager.default.fileExists(atPath: fileURL.path) else {
-                        log("Failed to move \(fileURL): source does not exist", level: .error)
+                        sharedMergeState.fail(fileURL, CocoaError(.fileNoSuchFile))
                         continue
                     }
                     switch userChoice {
                     case .replace:
                         do {
-                            try removeReplacementTarget(destURL, source: fileURL, state: sharedMergeState)
-                            try sharedMergeState.moveItem(at: fileURL, to: destURL)
+                            try replaceItem(at: destURL, with: fileURL, moving: true, state: sharedMergeState)
                             successfulDestURLs.append(destURL.absoluteString)
                             publicVar.fileChangedCount += 1
                         } catch {
-                            log("Failed to move \(fileURL): \(error)", level: .error)
+                            sharedMergeState.fail(fileURL, error)
                         }
                     case .replaceAll:
                         shouldReplaceAll = true
                         do {
-                            try removeReplacementTarget(destURL, source: fileURL, state: sharedMergeState)
-                            try sharedMergeState.moveItem(at: fileURL, to: destURL)
+                            try replaceItem(at: destURL, with: fileURL, moving: true, state: sharedMergeState)
                             successfulDestURLs.append(destURL.absoluteString)
                             publicVar.fileChangedCount += 1
                         } catch {
-                            log("Failed to move \(fileURL): \(error)", level: .error)
+                            sharedMergeState.fail(fileURL, error)
                         }
                     case .merge:
                         if mergeFolderByMove(from: fileURL, to: destURL, state: sharedMergeState) {
@@ -907,7 +881,7 @@ extension ViewController {
                             successfulDestURLs.append(destURL.absoluteString)
                             publicVar.fileChangedCount += 1
                         } catch {
-                            log("Failed to move \(fileURL): \(error)", level: .error)
+                            sharedMergeState.fail(fileURL, error)
                         }
                     case .autoRenameAll:
                         shouldAutoRenameAll = true
@@ -917,7 +891,7 @@ extension ViewController {
                             successfulDestURLs.append(destURL.absoluteString)
                             publicVar.fileChangedCount += 1
                         } catch {
-                            log("Failed to move \(fileURL): \(error)", level: .error)
+                            sharedMergeState.fail(fileURL, error)
                         }
                     case .skip:
                         continue
@@ -934,7 +908,7 @@ extension ViewController {
                     successfulDestURLs.append(destURL.absoluteString)
                     publicVar.fileChangedCount += 1
                 } catch {
-                    log("Failed to move \(fileURL): \(error)", level: .error)
+                    sharedMergeState.fail(fileURL, error)
                 }
             }
         }
@@ -1001,28 +975,20 @@ extension ViewController {
                 }
             }
             
-            // 记录操作到日志
-            // Record operation to log
-            var sourceFiles = urlsToDelete.map { url -> String in
-                return url.lastPathComponent
-            }
-            
-            let sourceFilesStr: String
-            if sourceFiles.count > 3 {
-                sourceFilesStr = sourceFiles[0...2].joined(separator: ", ") + "..."
-            } else {
-                sourceFilesStr = sourceFiles.joined(separator: ", ")
-            }
-            
-            let operationLog = "[Delete] \(sourceFilesStr)"
-            globalVar.operationLogs.append(operationLog)
-            
             if !urlsToDelete.isEmpty {
+                // Nami: what did not work, by item or for all of them
+                var errors: [URL: Error] = [:]
+                var commonError: Error?
                 // 永久删除
                 // Permanently delete
                 if isShiftPressed {
                     for url in urlsToDelete {
-                        try? fileManager.removeItem(at: url)
+                        do {
+                            try fileManager.removeItem(at: url)
+                        } catch {
+                            log("Failed to delete \(url.path): \(error)", level: .error)
+                            errors[url] = error
+                        }
                     }
                 // 删除到回收站
                 // Delete to trash
@@ -1053,38 +1019,27 @@ extension ViewController {
                         scriptObject.executeAndReturnError(&error)
                         if let error = error, let errorCode = error[NSAppleScript.errorNumber] as? Int, errorCode == -1743 {
                             // AppleScript 无权限，回退到 NSWorkspace.shared.recycle
-                            NSWorkspace.shared.recycle(urlsToDelete, completionHandler: { (newURLs, error) in
+                            NSWorkspace.shared.recycle(urlsToDelete, completionHandler: { [weak self] (newURLs, error) in
                                 if let error = error {
                                     log("Failed to delete: \(error)", level: .error)
                                 } else {
                                     log("File moved to trash")
                                 }
+                                DispatchQueue.main.async {
+                                    self?.finishDelete(of: urlsToDelete, errors: [:], commonError: error, curFolder: curFolder)
+                                }
                             })
+                            return true
                         } else if let error = error {
                             log("Failed to delete: \(error)", level: .error)
+                            commonError = finderError(error)
                         } else {
                             log("File moved to trash")
                         }
                     }
                 }
                 
-                EnhancedIndex.handleFilesDeleted(urlsToDelete.map { $0.path })
-
-                // 文件更改计数
-                // File change count
-                publicVar.fileChangedCount += 1
-
-                // 手动刷新
-                // Manually refresh
-                var ifRefresh = true
-                if publicVar.isRecursiveMode || curFolder.hasPrefix("file:///VirtualFinderTagsFolder") {
-                    fileDB.lock()
-                    ifRefresh = fileDB.db[SortKeyDir(fileDB.curFolder)]?.files.count ?? 0 <= RESET_VIEW_FILE_NUM_THRESHOLD
-                    fileDB.unlock()
-                }
-                if ifRefresh {
-                    scheduledRefresh()
-                }
+                finishDelete(of: urlsToDelete, errors: errors, commonError: commonError, curFolder: curFolder)
                 
             } else {
                 log("File to delete does not exist")
@@ -1098,6 +1053,43 @@ extension ViewController {
         }
     }
     
+    // Nami: the index and the log follow the items that are gone, and the notice tells the others
+    private func finishDelete(of urls: [URL], errors: [URL: Error], commonError: Error?, curFolder: String) {
+        let left = urls.filter { SafeFiles.exists($0) }
+        let stillThere = Set(left)
+        let gone = urls.filter { !stillThere.contains($0) }
+        EnhancedIndex.handleFilesDeleted(gone.map { $0.path })
+        recordOperation("Delete", gone.map { $0.absoluteString })
+
+        // 文件更改计数
+        // File change count
+        publicVar.fileChangedCount += 1
+        publicVar.isInFileOperation = false
+
+        // The person said no to a question of the Finder: nothing to tell
+        if !(commonError is CancellationError) {
+            showFailures(left.map { FileFailure($0, errors[$0] ?? commonError ?? CocoaError(.fileWriteUnknown)) }, of: .delete)
+        }
+
+        // 手动刷新
+        // Manually refresh
+        var ifRefresh = true
+        if publicVar.isRecursiveMode || curFolder.hasPrefix("file:///VirtualFinderTagsFolder") {
+            fileDB.lock()
+            ifRefresh = fileDB.db[SortKeyDir(fileDB.curFolder)]?.files.count ?? 0 <= RESET_VIEW_FILE_NUM_THRESHOLD
+            fileDB.unlock()
+        }
+        if ifRefresh {
+            scheduledRefresh()
+        }
+    }
+
+    /// What the Finder answered to the AppleScript that moves items to the trash.
+    private func finderError(_ error: NSDictionary) -> Error {
+        if error[NSAppleScript.errorNumber] as? Int == -128 { return CancellationError() }
+        return SafeFiles.Refusal.message(error[NSAppleScript.errorMessage] as? String ?? error.description)
+    }
+
     enum ReplaceDialogUserChoice {
         case replace
         case replaceAll
@@ -1186,20 +1178,58 @@ extension ViewController {
         var shouldAutoRenameAll = false
         var cancelled = false
 
+        // Nami: the items that did not succeed, told once at the end of the operation
+        private(set) var failures: [FileFailure] = []
+
         private var copies: [(sourcePath: String, destPath: String)] = []
         private var moves: [(oldPath: String, newPath: String)] = []
         private var deletedPaths = Set<String>()
 
+        var hasChanges: Bool { !copies.isEmpty || !moves.isEmpty }
+
+        func fail(_ url: URL, _ error: Error) {
+            log("File operation failed on \(url.path): \(error)", level: .error)
+            failures.append(FileFailure(url, error))
+        }
+
         func copyItem(at source: URL, to dest: URL) throws {
-            try FileManager.default.copyItem(at: source, to: dest)
+            try SafeFiles.copy(source, to: dest)
             copies.append((source.path, dest.path))
             deletedPaths.remove(dest.path)
         }
 
         func moveItem(at source: URL, to dest: URL) throws {
-            try FileManager.default.moveItem(at: source, to: dest)
+            try record(SafeFiles.move(source, to: dest), source, dest)
+        }
+
+        func renameItem(at source: URL, to dest: URL) throws {
+            try SafeFiles.renameItem(source, to: dest)
             moves.append((source.path, dest.path))
+        }
+
+        func replaceItem(at target: URL, with source: URL, moving: Bool) throws {
+            let replacedPath = target.resolvingActualFilePath().path
+            let result = try SafeFiles.replace(target, with: source, moving: moving)
+            // The old item can differ from the new one in the case of its name
+            deletedPaths.insert(replacedPath)
+            if moving {
+                try record(result, source, target)
+            } else {
+                copies.append((source.path, target.path))
+                deletedPaths.remove(target.path)
+            }
+        }
+
+        /// A move to another disk that leaves the source there is a copy, and a failure to tell.
+        private func record(_ result: SafeFiles.MoveResult, _ source: URL, _ dest: URL) throws {
             deletedPaths.remove(dest.path)
+            switch result {
+            case .moved:
+                moves.append((source.path, dest.path))
+            case .sourceLeft(let error):
+                copies.append((source.path, dest.path))
+                throw error
+            }
         }
 
         func removeItem(at url: URL) throws {
@@ -1230,12 +1260,16 @@ extension ViewController {
                 try state.copyItem(at: sourceURL, to: destURL)
                 return true
             } catch {
-                log("Merge copy failed (create dest): \(error)", level: .error)
+                state.fail(sourceURL, error)
                 return false
             }
         }
         
-        guard let contents = try? fm.contentsOfDirectory(at: sourceURL, includingPropertiesForKeys: [.isDirectoryKey], options: []) else {
+        let contents: [URL]
+        do {
+            contents = try fm.contentsOfDirectory(at: sourceURL, includingPropertiesForKeys: [.isDirectoryKey], options: [])
+        } catch {
+            state.fail(sourceURL, error)
             return false
         }
         
@@ -1258,8 +1292,7 @@ extension ViewController {
             } else if destExists {
                 if itemURL.lastPathComponent == ".DS_Store" {
                     do {
-                        try removeReplacementTarget(destItemURL, source: itemURL, state: state)
-                        try state.copyItem(at: itemURL, to: destItemURL)
+                        try replaceItem(at: destItemURL, with: itemURL, moving: false, state: state)
                     } catch {
                         log("Merge copy failed (.DS_Store): \(error)", level: .error)
                     }
@@ -1267,10 +1300,9 @@ extension ViewController {
                 }
                 if state.shouldReplaceAll {
                     do {
-                        try removeReplacementTarget(destItemURL, source: itemURL, state: state)
-                        try state.copyItem(at: itemURL, to: destItemURL)
+                        try replaceItem(at: destItemURL, with: itemURL, moving: false, state: state)
                     } catch {
-                        log("Merge copy failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
+                        state.fail(itemURL, error)
                         allSuccess = false
                     }
                 } else if state.shouldSkipAll {
@@ -1280,7 +1312,7 @@ extension ViewController {
                     do {
                         try state.copyItem(at: itemURL, to: destItemURL)
                     } catch {
-                        log("Merge copy failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
+                        state.fail(itemURL, error)
                         allSuccess = false
                     }
                 } else {
@@ -1288,19 +1320,17 @@ extension ViewController {
                     switch choice {
                     case .replace:
                         do {
-                            try removeReplacementTarget(destItemURL, source: itemURL, state: state)
-                            try state.copyItem(at: itemURL, to: destItemURL)
+                            try replaceItem(at: destItemURL, with: itemURL, moving: false, state: state)
                         } catch {
-                            log("Merge copy failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
+                            state.fail(itemURL, error)
                             allSuccess = false
                         }
                     case .replaceAll:
                         state.shouldReplaceAll = true
                         do {
-                            try removeReplacementTarget(destItemURL, source: itemURL, state: state)
-                            try state.copyItem(at: itemURL, to: destItemURL)
+                            try replaceItem(at: destItemURL, with: itemURL, moving: false, state: state)
                         } catch {
-                            log("Merge copy failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
+                            state.fail(itemURL, error)
                             allSuccess = false
                         }
                     case .merge, .mergeAll:
@@ -1310,10 +1340,9 @@ extension ViewController {
                             }
                         } else {
                             do {
-                                try removeReplacementTarget(destItemURL, source: itemURL, state: state)
-                                try state.copyItem(at: itemURL, to: destItemURL)
+                                try replaceItem(at: destItemURL, with: itemURL, moving: false, state: state)
                             } catch {
-                                log("Merge copy failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
+                                state.fail(itemURL, error)
                                 allSuccess = false
                             }
                         }
@@ -1322,7 +1351,7 @@ extension ViewController {
                         do {
                             try state.copyItem(at: itemURL, to: destItemURL)
                         } catch {
-                            log("Merge copy failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
+                            state.fail(itemURL, error)
                             allSuccess = false
                         }
                     case .autoRenameAll:
@@ -1331,7 +1360,7 @@ extension ViewController {
                         do {
                             try state.copyItem(at: itemURL, to: destItemURL)
                         } catch {
-                            log("Merge copy failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
+                            state.fail(itemURL, error)
                             allSuccess = false
                         }
                     case .skip:
@@ -1348,7 +1377,7 @@ extension ViewController {
                 do {
                     try state.copyItem(at: itemURL, to: destItemURL)
                 } catch {
-                    log("Merge copy failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
+                    state.fail(itemURL, error)
                     allSuccess = false
                 }
             }
@@ -1370,12 +1399,16 @@ extension ViewController {
                 try state.moveItem(at: sourceURL, to: destURL)
                 return true
             } catch {
-                log("Merge move failed (create dest): \(error)", level: .error)
+                state.fail(sourceURL, error)
                 return false
             }
         }
         
-        guard let contents = try? fm.contentsOfDirectory(at: sourceURL, includingPropertiesForKeys: [.isDirectoryKey], options: []) else {
+        let contents: [URL]
+        do {
+            contents = try fm.contentsOfDirectory(at: sourceURL, includingPropertiesForKeys: [.isDirectoryKey], options: [])
+        } catch {
+            state.fail(sourceURL, error)
             return false
         }
         
@@ -1398,8 +1431,7 @@ extension ViewController {
             } else if destExists {
                 if itemURL.lastPathComponent == ".DS_Store" {
                     do {
-                        try removeReplacementTarget(destItemURL, source: itemURL, state: state)
-                        try state.moveItem(at: itemURL, to: destItemURL)
+                        try replaceItem(at: destItemURL, with: itemURL, moving: true, state: state)
                     } catch {
                         log("Merge move failed (.DS_Store): \(error)", level: .error)
                     }
@@ -1407,10 +1439,9 @@ extension ViewController {
                 }
                 if state.shouldReplaceAll {
                     do {
-                        try removeReplacementTarget(destItemURL, source: itemURL, state: state)
-                        try state.moveItem(at: itemURL, to: destItemURL)
+                        try replaceItem(at: destItemURL, with: itemURL, moving: true, state: state)
                     } catch {
-                        log("Merge move failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
+                        state.fail(itemURL, error)
                         allSuccess = false
                     }
                 } else if state.shouldSkipAll {
@@ -1420,7 +1451,7 @@ extension ViewController {
                     do {
                         try state.moveItem(at: itemURL, to: destItemURL)
                     } catch {
-                        log("Merge move failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
+                        state.fail(itemURL, error)
                         allSuccess = false
                     }
                 } else {
@@ -1428,19 +1459,17 @@ extension ViewController {
                     switch choice {
                     case .replace:
                         do {
-                            try removeReplacementTarget(destItemURL, source: itemURL, state: state)
-                            try state.moveItem(at: itemURL, to: destItemURL)
+                            try replaceItem(at: destItemURL, with: itemURL, moving: true, state: state)
                         } catch {
-                            log("Merge move failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
+                            state.fail(itemURL, error)
                             allSuccess = false
                         }
                     case .replaceAll:
                         state.shouldReplaceAll = true
                         do {
-                            try removeReplacementTarget(destItemURL, source: itemURL, state: state)
-                            try state.moveItem(at: itemURL, to: destItemURL)
+                            try replaceItem(at: destItemURL, with: itemURL, moving: true, state: state)
                         } catch {
-                            log("Merge move failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
+                            state.fail(itemURL, error)
                             allSuccess = false
                         }
                     case .merge, .mergeAll:
@@ -1450,10 +1479,9 @@ extension ViewController {
                             }
                         } else {
                             do {
-                                try removeReplacementTarget(destItemURL, source: itemURL, state: state)
-                                try state.moveItem(at: itemURL, to: destItemURL)
+                                try replaceItem(at: destItemURL, with: itemURL, moving: true, state: state)
                             } catch {
-                                log("Merge move failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
+                                state.fail(itemURL, error)
                                 allSuccess = false
                             }
                         }
@@ -1462,7 +1490,7 @@ extension ViewController {
                         do {
                             try state.moveItem(at: itemURL, to: destItemURL)
                         } catch {
-                            log("Merge move failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
+                            state.fail(itemURL, error)
                             allSuccess = false
                         }
                     case .autoRenameAll:
@@ -1471,7 +1499,7 @@ extension ViewController {
                         do {
                             try state.moveItem(at: itemURL, to: destItemURL)
                         } catch {
-                            log("Merge move failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
+                            state.fail(itemURL, error)
                             allSuccess = false
                         }
                     case .skip:
@@ -1488,7 +1516,7 @@ extension ViewController {
                 do {
                     try state.moveItem(at: itemURL, to: destItemURL)
                 } catch {
-                    log("Merge move failed (\(itemURL.lastPathComponent)): \(error)", level: .error)
+                    state.fail(itemURL, error)
                     allSuccess = false
                 }
             }
@@ -1506,223 +1534,143 @@ extension ViewController {
     func handleRename(urls: [URL]) -> Bool {
         if urls.isEmpty { return false }
         // Nami: with the Actions setting on, a multiple selection goes to Name Mangler
-        if NameMangler.renameIfEnabled(urls) { return false }
+        if NameMangler.renameIfEnabled(urls) {
+            followRenamesFromOutside(urls)
+            return false
+        }
 
         fileDB.lock()
         let curFolder = fileDB.curFolder
         fileDB.unlock()
         
-        // 创建一个警告对话框
-        // Create an alert dialog
-        let alert = NSAlert()
-        alert.messageText = NSLocalizedString("Rename", comment: "重命名")
-        alert.informativeText = NSLocalizedString("New name for", comment: "请输入新的名称用于") + " \(urls[0].lastPathComponent):"
-        alert.alertStyle = .informational
-        alert.addButton(withTitle: NSLocalizedString("OK", comment: "确定"))
-        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "取消"))
-        // 设置系统通知图标
-        // Set system notification icon
-        alert.icon = NSImage(named: NSImage.infoName)
+        var isDirectory: ObjCBool = false
+        FileManager.default.fileExists(atPath: urls[0].path, isDirectory: &isDirectory)
+        let dialog = RenameDialog(original: urls[0].lastPathComponent,
+                                  subject: urls.count > 1 ? .batch : isDirectory.boolValue ? .folder : .file)
         
-        // 添加一个文本输入框到警告对话框中
-        // Add a text input field to the alert dialog
-        let inputTextField = NSTextField(frame: NSRect(x: 0, y: 0, width: 200, height: 24))
-        inputTextField.stringValue = urls[0].lastPathComponent
-        if let textFieldCell = inputTextField.cell as? NSTextFieldCell {
-            textFieldCell.usesSingleLineMode = true
-            textFieldCell.wraps = false
-            textFieldCell.isScrollable = true
+        // 用磁盘上的实际路径判断目标是否会在临时重命名阶段腾出。
+        lazy var sourcePaths = Set(urls.map { SafeFiles.canonicalPath($0) })
+        func hasRenameConflict(_ target: URL) -> Bool {
+            SafeFiles.exists(target) && !sourcePaths.contains(SafeFiles.canonicalPath(target))
         }
-        alert.accessoryView = inputTextField
         
-        // 显示对话框
-        // Show dialog
-        DispatchQueue.main.async {
-            // 判断是否是文件夹
-            // Check if it's a folder
-            var isDirectory: ObjCBool = false
-            FileManager.default.fileExists(atPath: urls[0].path, isDirectory: &isDirectory)
+        // Nami: a name that can't be used is told and the dialog comes back with what was typed;
+        // no file is touched before every new name is known and valid
+        var steps: [SafeFiles.RenameStep] = []
+        while true {
+            guard dialog.run() else { return false }
+            let newBaseName = dialog.newName
+            var problem = FileNameRules.problem(in: newBaseName)
+            steps = []
             
-            alert.window.makeFirstResponder(inputTextField)
-            if isDirectory.boolValue {
-                // 如果是文件夹，选中全部内容
-                // If it's a folder, select all content
-                inputTextField.selectText(nil)
-            } else {
-                // 如果是文件，选中文件名不包含扩展名的部分
-                // If it's a file, select the filename part without extension
-                let fileName = urls[0].deletingPathExtension().lastPathComponent
-                inputTextField.currentEditor()?.selectedRange = NSRange(location: 0, length: fileName.utf16.count)
+            if problem == nil && urls.count == 1 {
+                // 单个重命名
+                // Single rename
+                let newUrl = urls[0].deletingLastPathComponent().appendingPathComponent(newBaseName)
+                if urls[0].path == newUrl.path {
+                    // 名称完全未变，无需操作
+                    // Name unchanged, nothing to do
+                    return false
+                }
+                if hasRenameConflict(newUrl) {
+                    showAlert(message: NSLocalizedString("renaming-conflict", comment: "该名称的文件已存在，请选择其他名称。"))
+                    continue
+                }
+                steps.append(SafeFiles.RenameStep(from: urls[0], to: newUrl))
             }
+            
+            // 批量重命名
+            // Batch rename
+            var nameIndex = 1
+            for originalUrl in urls where problem == nil && urls.count > 1 {
+                var newUrl: URL
+                var collision = false
+                repeat {
+                    // 如果有扩展名，在扩展名前添加序号
+                    // If there's an extension, add index before extension
+                    let newName: String
+                    if let ext = originalUrl.pathExtension.isEmpty ? nil : originalUrl.pathExtension {
+                        let nameWithoutExt = (newBaseName as NSString).deletingPathExtension
+                        newName = "\(nameWithoutExt)_\(nameIndex).\(ext)"
+                    } else {
+                        newName = "\(newBaseName)_\(nameIndex)"
+                    }
+                    problem = FileNameRules.problem(in: newName)
+                    newUrl = originalUrl.deletingLastPathComponent().appendingPathComponent(newName)
+                    nameIndex += 1
+                    
+                    collision = problem == nil && hasRenameConflict(newUrl)
+                    if collision {
+                        let alert = NSAlert()
+                        alert.messageText = NSLocalizedString("File Already Exists", comment: "文件已存在")
+                        alert.informativeText = NSLocalizedString("file-exists-continue-batch-rename", comment: "批量重命名的序号与已有文件重名，是否继续?")
+                        alert.alertStyle = .warning
+                        alert.addButton(withTitle: NSLocalizedString("Continue", comment: "继续"))
+                        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "取消"))
+                        
+                        if alert.runModal() == .alertSecondButtonReturn {
+                            return false
+                        }
+                    }
+                } while collision
+                steps.append(SafeFiles.RenameStep(from: originalUrl, to: newUrl))
+            }
+            
+            guard let problem = problem else { break }
+            showAlert(message: message(for: problem))
         }
-        let response = alert.runModal()
-
+        
         // 在文件操作期间抑制文件系统监控触发的刷新，操作完成后主动刷新
         // Suppress FS watcher refreshes during file operations, refresh explicitly after completion
         publicVar.isInFileOperation = true
-        defer {
-            publicVar.isInFileOperation = false
+        // Replay every rename in order, the undone ones included, so overlapping paths keep their tags.
+        let state = FileOperationState()
+        let report = SafeFiles.rename(steps) { try state.renameItem(at: $0, to: $1) }
+        state.updateIndex()
+        // 文件更改计数
+        // File change count
+        publicVar.fileChangedCount += 1
+        publicVar.isInFileOperation = false
+        
+        if let error = report.error {
+            log("Failed to rename: \(error)", level: .error)
+            let failure = FileFailure(report.failed ?? urls[0], error)
+            if report.stranded.isEmpty {
+                showFailures([failure], of: .rename, count: urls.count)
+            } else {
+                showStranded(report.stranded, reason: failure.reason)
+            }
+        } else {
+            recordOperation("Rename", steps.map { $0.from.absoluteString }, to: steps.count == 1 ? steps[0].to : URL(fileURLWithPath: "/" + dialog.newName))
+        }
+
+        // 手动刷新
+        // Manually refresh
+        var ifRefresh = true
+        if publicVar.isRecursiveMode || curFolder.hasPrefix("file:///VirtualFinderTagsFolder") {
+            fileDB.lock()
+            ifRefresh = fileDB.db[SortKeyDir(fileDB.curFolder)]?.files.count ?? 0 <= RESET_VIEW_FILE_NUM_THRESHOLD
+            fileDB.unlock()
+            
+        }
+        if ifRefresh {
+            // Nami: the renamed items stay selected and visible (KeepSelection.swift)
+            keepSelection(afterRenaming: report.error == nil ? steps : [])
+            scheduledRefresh()
         }
         
-        // 根据用户的选择处理结果
-        // Process result based on user's choice
-        // OK按钮
-        // OK button
-        if response == .alertFirstButtonReturn {
-            let newBaseName = inputTextField.stringValue
-            
-            if newBaseName != "" {
-
-                // 记录操作到日志
-                // Log operation to log
-                let sourceFiles = urls.map { url -> String in
-                    return url.lastPathComponent
-                }
-                
-                let sourceFilesStr: String
-                if sourceFiles.count > 3 {
-                    sourceFilesStr = sourceFiles[0...2].joined(separator: ", ") + "..."
-                } else {
-                    sourceFilesStr = sourceFiles.joined(separator: ", ")
-                }
-                
-                let operationLog = "[Rename] \(sourceFilesStr) -> \(newBaseName)"
-                globalVar.operationLogs.append(operationLog)
-
-                var allSuccess = true
-                
-                // 第一步：生成最终目标名字列表
-                // Step 1: Generate final target name list
-                var finalNames: [(originalUrl: URL, finalUrl: URL)] = []
-                var nameIndex = 1
-
-                // 用磁盘上的实际路径判断目标是否会在临时重命名阶段腾出。
-                lazy var sourcePaths = Set(urls.map { $0.resolvingActualFilePath().path })
-                func hasRenameConflict(_ target: URL) -> Bool {
-                    FileManager.default.fileExists(atPath: target.path) &&
-                        !sourcePaths.contains(target.resolvingActualFilePath().path)
-                }
-                
-                for originalUrl in urls {
-                    var newName = newBaseName
-                    // 批量重命名
-                    // Batch rename
-                    if urls.count > 1 {
-                        var newUrl: URL
-                        var collision = false
-                        repeat {
-                            // 如果有扩展名，在扩展名前添加序号
-                            // If there's an extension, add index before extension
-                            if let ext = originalUrl.pathExtension.isEmpty ? nil : originalUrl.pathExtension {
-                                let nameWithoutExt = (newBaseName as NSString).deletingPathExtension
-                                newName = "\(nameWithoutExt)_\(nameIndex).\(ext)"
-                            } else {
-                                newName = "\(newBaseName)_\(nameIndex)"
-                            }
-                            newUrl = originalUrl.deletingLastPathComponent().appendingPathComponent(newName)
-                            nameIndex += 1
-                            
-                            if hasRenameConflict(newUrl) {
-                                collision = true
-                                
-                                let alert = NSAlert()
-                                alert.messageText = NSLocalizedString("File Already Exists", comment: "文件已存在")
-                                alert.informativeText = NSLocalizedString("file-exists-continue-batch-rename", comment: "批量重命名的序号与已有文件重名，是否继续?")
-                                alert.alertStyle = .warning
-                                alert.addButton(withTitle: NSLocalizedString("Continue", comment: "继续"))
-                                alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "取消"))
-                                
-                                if alert.runModal() == .alertSecondButtonReturn {
-                                    return false
-                                }
-                            }else{
-                                collision = false
-                            }
-                        } while collision
-                    }else{
-                        // 单个重命名
-                        // Single rename
-                        let newUrl = originalUrl.deletingLastPathComponent().appendingPathComponent(newName)
-                        if originalUrl.path == newUrl.path {
-                            // 名称完全未变，无需操作
-                            // Name unchanged, nothing to do
-                            return false
-                        }
-                        if hasRenameConflict(newUrl) {
-                            showAlert(message: NSLocalizedString("renaming-conflict", comment: "该名称的文件已存在，请选择其他名称。"))
-                            allSuccess = false
-                            return false
-                        }
-                    }
-                    
-                    let finalUrl = originalUrl.deletingLastPathComponent().appendingPathComponent(newName)
-                    finalNames.append((originalUrl: originalUrl, finalUrl: finalUrl))
-                }
-                
-                // 第二步：将所有文件改成临时文件名
-                // Step 2: Rename all files to temporary names
-                // Replay both rename phases in order so overlapping paths keep their tags.
-                let state = FileOperationState()
-                var tempNames: [(tempUrl: URL, finalUrl: URL, originalUrl: URL)] = []
-                for item in finalNames {
-                    let tempName = "temp_rename_\(UUID().uuidString)"
-                    let tempUrl = item.originalUrl.deletingLastPathComponent().appendingPathComponent(tempName)
-                    
-                    do {
-                        try state.moveItem(at: item.originalUrl, to: tempUrl)
-                        tempNames.append((tempUrl: tempUrl, finalUrl: item.finalUrl, originalUrl: item.originalUrl))
-                    } catch {
-                        // 如果临时重命名失败，回滚之前的临时重命名
-                        // If temporary rename fails, rollback previous temporary renames
-                        for prevTemp in tempNames {
-                            try? state.moveItem(at: prevTemp.tempUrl, to: prevTemp.originalUrl)
-                        }
-                        log("Failed to create temp name: \(error)", level: .error)
-                        allSuccess = false
-                        break
-                    }
-                }
-                
-                // 第三步：将临时文件名改成最终文件名
-                // Step 3: Rename temporary files to final names
-                if allSuccess {
-                    for item in tempNames {
-                        do {
-                            // 文件更改计数
-                            // File change count
-                            publicVar.fileChangedCount += 1
-                            
-                            try state.moveItem(at: item.tempUrl, to: item.finalUrl)
-                            log("File renamed to \(item.finalUrl.lastPathComponent)")
-                        } catch {
-                            log("Failed to rename file: \(error)", level: .error)
-                            allSuccess = false
-                            // 这里不需要回滚，因为用户可以通过临时文件找回
-                            // No need to rollback here, as user can recover through temporary files
-                            break
-                        }
-                    }
-                }
-                
-                state.updateIndex()
-
-                // 手动刷新
-                // Manually refresh
-                var ifRefresh = true
-                if publicVar.isRecursiveMode || curFolder.hasPrefix("file:///VirtualFinderTagsFolder") {
-                    fileDB.lock()
-                    ifRefresh = fileDB.db[SortKeyDir(fileDB.curFolder)]?.files.count ?? 0 <= RESET_VIEW_FILE_NUM_THRESHOLD
-                    fileDB.unlock()
-                    
-                }
-                if ifRefresh {
-                    scheduledRefresh()
-                }
-                
-                return allSuccess
-            }
+        return report.error == nil
+    }
+    
+    private func message(for problem: FileNameRules.Problem) -> String {
+        switch problem {
+        case .empty:
+            return NSLocalizedString("Type a name.", comment: "Notice: the name of a file or folder is empty")
+        case .reserved:
+            return NSLocalizedString("A name can't be '.' or '..'.", comment: "Notice: macOS keeps these two names for itself")
+        case .tooLong:
+            return NSLocalizedString("The name is too long. It can have up to 255 characters, extension included.", comment: "Notice: the name of a file or folder is over the limit")
         }
-        return false
     }
     
     func applyCutItemsDimEffect() {

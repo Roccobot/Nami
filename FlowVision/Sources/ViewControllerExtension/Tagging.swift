@@ -20,10 +20,11 @@ extension ViewController {
 
     func handleToggleFinderTag(_ tagName: String, urls: [URL]) {
         guard !urls.isEmpty else { return }
-        let added = FinderTagHelper.toggleTag(tagName, on: urls)
+        let (added, failures) = FinderTagHelper.toggleTag(tagName, on: urls)
         refreshFinderTagsForVisibleItems(urls: urls)
+        showFailures(failures, of: .tag)
 
-        if let tag = FinderTag.byName(tagName) {
+        if failures.count < urls.count, let tag = FinderTag.byName(tagName) {
             let action = added ? NSLocalizedString("Add", comment: "添加") : NSLocalizedString("Remove", comment: "移除")
             coreAreaView.showInfo("\(action) \(tag.name)", timeOut: 0.8, cannotBeCleard: false)
         }
@@ -36,8 +37,9 @@ extension ViewController {
 
     func handleRemoveAllFinderTags(urls: [URL]) {
         guard !urls.isEmpty else { return }
-        FinderTagHelper.removeAllTags(from: urls)
+        let failures = FinderTagHelper.removeAllTags(from: urls)
         refreshFinderTagsForVisibleItems(urls: urls)
+        showFailures(failures, of: .tag)
     }
 
     func refreshFinderTagsForVisibleItems(urls: [URL]) {
@@ -191,13 +193,17 @@ extension ViewController {
         guard publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder else { return }
         let urls: [URL] = publicVar.selectedUrls()
         var successUrls: [URL] = []
+        var failedUrls: [URL] = []
         publicVar.isInFileOperation = true
         for url in urls {
             if writeRating(inputURL: url, outputURL: url, rating: rating) {
                 successUrls.append(url)
+            } else {
+                failedUrls.append(url)
             }
         }
         publicVar.isInFileOperation = false
+        showRatingFailures(failedUrls)
         if !successUrls.isEmpty {
             refreshRatingForVisibleItems(urls: successUrls, rating: rating)
         }

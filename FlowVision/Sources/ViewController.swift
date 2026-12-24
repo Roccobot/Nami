@@ -176,6 +176,8 @@ class PublicVar{
     var folderStepForLocateTime: DispatchTime = .now()
     var filesForLocateAfterChange = [String]()
     var filesForLocateAfterChangeTime: DispatchTime = .now()
+    // Nami: the selection across a refresh of the folder (KeepSelection.swift)
+    var keptSelection = KeptSelection()
     var isInFileOperation = false
     var isLeftMouseDown: Bool = false
     var isRightMouseDown: Bool = false
@@ -2317,7 +2319,8 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
             folderMonitorTimer?.invalidate()
             folderMonitorTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: false) { [weak self] _ in
                 self?.dirURLCache.removeAll()
-                self?.refreshAll(needStopAutoScroll: false, needLoadThumbPriority: true)
+                // Nami: refreshAll, with the selection kept (KeepSelection.swift)
+                self?.refreshKeepingSelection()
             }
         }
     }
