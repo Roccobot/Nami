@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node worker-test.mjs && node supabase-sql-test.mjs && node supabase-test.mjs && node supabase-preflight-test.mjs && node feedback-transfer-test.mjs"
+    "test": "node test.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.3",
-    "wrangler": "4.172.0"
+    "wrangler": "4.176.1"
   }
 }

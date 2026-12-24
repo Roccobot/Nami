@@ -4,6 +4,9 @@
 // imports, because the Worker cannot load feedback-transfer.mjs, which needs node:crypto.
 // Author: Rocco Casadei, a.k.a. Roccobot
 export const versionPattern=/^\d+\.\d+(?:\.\d+)?$/;
+// Whether the product never used SlimVer, as `semver_only` in feedback_profiles.py: a version of two
+// numbers is then SemVer with the patch left out (1.1 is 1.1.0, before 1.2.0).
+export const semverOnly=true;
 export const testIdPattern=new RegExp('^(?:'+versionPattern.source.slice(1,-1)+')-\\d+$');
 // Rounds this scheme accepts and refuses, for the shared tests (feedback-transfer-test.mjs,
 // worker-test.mjs); the first refused one is the invalid round they send.
