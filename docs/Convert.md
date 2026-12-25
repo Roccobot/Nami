@@ -131,7 +131,10 @@ di lingua e il riavvio, `Batch conversion`, senza testi misti.
   attraverso `SDWebImageWebPCoder`, e nell'app ce n'è una copia sola. La versione che il modulo
   chiede è in `Package.swift` del modulo, quella del progetto in `Package.resolved`: devono
   coincidere, e si controlla quando si aggiorna `SDWebImageWebPCoder`.
-- Gli altri formati sono letti e scritti con ImageIO di macOS.
+- JPEG, PNG, AVIF e HEIC hanno due voci nel menu dei formati: quella di Apple, più veloce, scritta
+  con ImageIO, e quella di una libreria, con più opzioni: jpegli, libpng, libavif con libaom,
+  libheif con x265. Il modulo contiene le librerie in copia, in `Vendor`.
+- Gli altri formati sono scritti con ImageIO di macOS, che legge tutti gli originali.
 - Le licenze sono nella scheda Info delle impostazioni (`AboutSettingsViewController.swift`) e in
   `Packages/NamiConvert/CREDITS.md`.
 

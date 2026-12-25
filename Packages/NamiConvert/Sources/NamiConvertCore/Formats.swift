@@ -3,22 +3,42 @@ import ImageIO
 import UniformTypeIdentifiers
 
 /// Format of the output files.
+///
+/// Where macOS writes a format by itself there are two entries: the one of Apple, faster, and the one of
+/// a library, with more options. They make the same kind of file.
 public enum OutputFormat: String, Codable, CaseIterable, Sendable {
     /// Same format as the original when it can be written; otherwise JPEG.
     case sameAsSource
     case jpeg
+    case jpegli
     case png
+    case libpng
     case webp
     case avif
+    case libavif
     case heic
+    case libheif
     case tiff
     case jpegXL
     case gif
 
-    /// Name of the format as it is written everywhere. Empty for `sameAsSource`.
-    public var displayName: String {
+    /// The entry of Apple for a format that a library writes too; the format itself for the others.
+    public var appleTwin: OutputFormat {
         switch self {
-        case .sameAsSource: return ""
+        case .jpegli: return .jpeg
+        case .libpng: return .png
+        case .libavif: return .avif
+        case .libheif: return .heic
+        default: return self
+        }
+    }
+
+    /// The file is written by a library of the module, not by ImageIO.
+    var isWrittenByLibrary: Bool { self == .webp || self == .jpegXL || appleTwin != self }
+
+    /// Name of the kind of file, whoever writes it.
+    var fileKind: String {
+        switch appleTwin {
         case .jpeg: return "JPEG"
         case .png: return "PNG"
         case .webp: return "WebP"
@@ -27,6 +47,16 @@ public enum OutputFormat: String, Codable, CaseIterable, Sendable {
         case .tiff: return "TIFF"
         case .jpegXL: return "JPEG XL"
         case .gif: return "GIF"
+        default: return ""
+        }
+    }
+
+    /// Name of the format as it is written everywhere, with who writes it where there is a choice.
+    public var displayName: String {
+        switch self {
+        case .jpeg, .png, .avif, .heic: return "\(fileKind) (Apple)"
+        case .jpegli, .libpng, .libavif, .libheif: return "\(fileKind) (\(rawValue))"
+        default: return fileKind
         }
     }
 
@@ -34,11 +64,11 @@ public enum OutputFormat: String, Codable, CaseIterable, Sendable {
     public var typeIdentifier: String? {
         switch self {
         case .sameAsSource: return nil
-        case .jpeg: return "public.jpeg"
-        case .png: return "public.png"
+        case .jpeg, .jpegli: return "public.jpeg"
+        case .png, .libpng: return "public.png"
         case .webp: return "org.webmproject.webp"
-        case .avif: return "public.avif"
-        case .heic: return "public.heic"
+        case .avif, .libavif: return "public.avif"
+        case .heic, .libheif: return "public.heic"
         case .tiff: return "public.tiff"
         case .jpegXL: return "public.jpeg-xl"
         case .gif: return "com.compuserve.gif"
@@ -48,7 +78,7 @@ public enum OutputFormat: String, Codable, CaseIterable, Sendable {
     /// Types of an original that `sameAsSource` writes with this format.
     var sourceTypeIdentifiers: [String] {
         switch self {
-        case .heic: return ["public.heic", "public.heif"]
+        case .heic, .libheif: return ["public.heic", "public.heif"]
         default: return typeIdentifier.map { [$0] } ?? []
         }
     }
@@ -57,11 +87,11 @@ public enum OutputFormat: String, Codable, CaseIterable, Sendable {
     public var fileExtension: String {
         switch self {
         case .sameAsSource: return ""
-        case .jpeg: return "jpg"
-        case .png: return "png"
+        case .jpeg, .jpegli: return "jpg"
+        case .png, .libpng: return "png"
         case .webp: return "webp"
-        case .avif: return "avif"
-        case .heic: return "heic"
+        case .avif, .libavif: return "avif"
+        case .heic, .libheif: return "heic"
         case .tiff: return "tif"
         case .jpegXL: return "jxl"
         case .gif: return "gif"
@@ -72,8 +102,8 @@ public enum OutputFormat: String, Codable, CaseIterable, Sendable {
     var knownExtensions: [String] {
         switch self {
         case .sameAsSource: return []
-        case .jpeg: return ["jpg", "jpeg", "jpe", "jfif"]
-        case .heic: return ["heic", "heif"]
+        case .jpeg, .jpegli: return ["jpg", "jpeg", "jpe", "jfif"]
+        case .heic, .libheif: return ["heic", "heif"]
         case .tiff: return ["tif", "tiff"]
         default: return [fileExtension]
         }
@@ -86,7 +116,7 @@ public enum OutputFormat: String, Codable, CaseIterable, Sendable {
     }
 
     /// The format keeps transparency.
-    public var supportsAlpha: Bool { self != .jpeg && self != .sameAsSource }
+    public var supportsAlpha: Bool { appleTwin != .jpeg && self != .sameAsSource }
 
     /// The format can hold several frames or pages.
     public var supportsMultipleFrames: Bool { self == .gif || self == .tiff || self == .webp || self == .jpegXL }
@@ -97,30 +127,36 @@ public enum OutputFormat: String, Codable, CaseIterable, Sendable {
     var keepsOrientation: Bool { self != .gif && self != .avif }
 
     /// The format is written in grayscale when the image is gray. The others are written as RGB:
-    /// libwebp and libjxl are given RGB here, and ImageIO loses the picture of a gray HEIC or AVIF
+    /// libwebp, libjxl, libavif and libheif are given RGB here, and ImageIO loses the picture of a gray HEIC or AVIF
     /// that has transparency.
-    var writesGray: Bool { self == .jpeg || self == .png || self == .tiff || self == .gif }
+    var writesGray: Bool { [.jpeg, .png, .tiff, .gif].contains(appleTwin) }
 
-    /// The format is written with 16 bits per channel when the original has more than 8.
-    var writesSixteenBits: Bool { self == .png || self == .tiff || self == .jpegXL }
+    /// The pixels are given to the encoder with 16 bits per channel when the original has more than 8.
+    /// PNG, TIFF and JPEG XL store all of them; the others use them to round once, at the depth they write.
+    var writesSixteenBits: Bool { [.png, .tiff, .jpegXL].contains(self) || appleTwin != self }
 
     /// Longest side the format can hold, in pixels; nil when the format sets no limit that matters here.
     public var maxPixelSide: Int? {
         switch self {
         case .webp: return 16_383
         case .jpeg: return 65_535
+        case .jpegli: return 65_500
         case .gif: return 65_500
+        case .libavif, .libheif: return 65_535
         default: return nil
         }
     }
+
+    /// Most pixels the format can hold, sides rounded up to even; nil when there is no limit that matters here.
+    /// x265 stops at the largest picture of the HEVC standard, which macOS gets around with tiles.
+    public var maxPixelArea: Int? { self == .libheif ? 142_606_336 : nil }
 
     /// The format can be written on this Mac, now.
     /// ImageIO is asked every time: it depends on the macOS version.
     public var isWritable: Bool {
         guard let uti = typeIdentifier else { return true }
         switch self {
-        case .webp, .jpegXL:
-            // Apple does not write them: libwebp and libjxl, included in the package, do.
+        case _ where isWrittenByLibrary:
             return true
         default:
             let ids = (CGImageDestinationCopyTypeIdentifiers() as? [String]) ?? []
@@ -135,7 +171,8 @@ public enum OutputFormat: String, Codable, CaseIterable, Sendable {
     public static func resolved(_ format: OutputFormat, sourceType: String?) -> OutputFormat {
         guard format == .sameAsSource else { return format }
         if let src = sourceType,
-           let match = allCases.first(where: { $0.sourceTypeIdentifiers.contains(src) }), match.isWritable {
+           // The entry of Apple comes first; the one of the library is for a macOS that cannot write the format.
+           let match = allCases.first(where: { $0.sourceTypeIdentifiers.contains(src) && $0.isWritable }) {
             return match
         }
         // When the format of the original cannot be written, JPEG is used.
@@ -206,13 +243,55 @@ public struct WebPSettings: Codable, Hashable, Sendable {
     public var lossless = true
     /// Compression effort 0-6.
     public var method = 4
+    /// The kind of image, for the lossy compression. Choosing one sets its filter as well: `choose`.
+    public var preset: WebPPresetKind = .standard
+    /// Strength of the filter that hides the edges of the blocks, 0-100 (lossy).
+    public var filterStrength = 60
+    /// Sharpness that the filter leaves, 0-7: 0 is the sharpest (lossy).
+    public var filterSharpness = 0
+    /// More precise and slower conversion of the colors (lossy).
+    public var sharpYUV = false
+    /// Size to aim at, in kB; 0: the quality decides (lossy).
+    public var targetSize = 0
+    /// Largest size to aim at, in kB.
+    public static let targetSizeRange = 0...100_000
     public init() {}
-    private enum K: String, CodingKey { case quality, lossless, method }
+    private enum K: String, CodingKey { case quality, lossless, method, preset, filterStrength, filterSharpness, sharpYUV, targetSize }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: K.self)
         quality = c.value(.quality, 80); lossless = c.value(.lossless, true); method = c.value(.method, 4)
+        preset = c.value(.preset, .standard); filterStrength = c.value(.filterStrength, preset.filter.strength)
+        filterSharpness = c.value(.filterSharpness, preset.filter.sharpness); sharpYUV = c.value(.sharpYUV, false); targetSize = c.value(.targetSize, 0)
     }
-    var normalized: WebPSettings { var s = self; s.quality = clamp(quality, 0...100); s.method = clamp(method, 0...6); return s }
+    /// Takes a kind of image together with its filter, which can then be changed.
+    public mutating func choose(_ kind: WebPPresetKind) {
+        preset = kind
+        filterStrength = kind.filter.strength
+        filterSharpness = kind.filter.sharpness
+    }
+    var normalized: WebPSettings {
+        var s = self
+        s.quality = clamp(quality, 0...100); s.method = clamp(method, 0...6)
+        s.filterStrength = clamp(filterStrength, 0...100); s.filterSharpness = clamp(filterSharpness, 0...7)
+        s.targetSize = clamp(targetSize, WebPSettings.targetSizeRange)
+        return s
+    }
+}
+
+/// The kinds of image libwebp has settings for.
+public enum WebPPresetKind: String, Codable, CaseIterable, Sendable {
+    case standard, picture, photo, drawing, icon, text
+
+    /// Strength and sharpness of the filter that libwebp has for this kind of image.
+    public var filter: (strength: Int, sharpness: Int) {
+        switch self {
+        case .standard: return (60, 0)
+        case .picture: return (35, 4)
+        case .photo: return (30, 3)
+        case .drawing: return (10, 6)
+        case .icon, .text: return (0, 0)
+        }
+    }
 }
 
 public struct AVIFSettings: Codable, Hashable, Sendable {
@@ -254,11 +333,151 @@ public struct JPEGXLSettings: Codable, Hashable, Sendable {
     var normalized: JPEGXLSettings { var s = self; s.quality = clamp(quality, 0...100); s.effort = clamp(effort, 1...10); return s }
 }
 
+/// How much of the color detail is kept: 4:4:4 all of it, 4:2:2 half, 4:2:0 a quarter.
+public enum ChromaSubsampling: String, Codable, CaseIterable, Sendable {
+    case full = "444", half = "422", quarter = "420"
+}
+
+public struct JpegliSettings: Codable, Hashable, Sendable {
+    /// Quality 0-100.
+    public var quality = 85
+    public var chroma: ChromaSubsampling = .full
+    public var progressive = true
+    /// Huffman tables made for the image. A progressive JPEG always has them.
+    public var optimizeHuffman = true
+    /// More compression where the eye does not notice it.
+    public var adaptiveQuantization = true
+    /// Smoothing of the pixels before the compression, 0-100.
+    public var smoothing = 0
+    public init() {}
+    private enum K: String, CodingKey { case quality, chroma, progressive, optimizeHuffman, adaptiveQuantization, smoothing }
+    public init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: K.self)
+        quality = c.value(.quality, 85); chroma = c.value(.chroma, .full); progressive = c.value(.progressive, true)
+        optimizeHuffman = c.value(.optimizeHuffman, true); adaptiveQuantization = c.value(.adaptiveQuantization, true)
+        smoothing = c.value(.smoothing, 0)
+    }
+    var normalized: JpegliSettings {
+        var s = self; s.quality = clamp(quality, 0...100); s.smoothing = clamp(smoothing, 0...100); return s
+    }
+}
+
+/// What a PNG stores for each row of pixels, before compressing it.
+public enum PNGFilter: String, Codable, CaseIterable, Sendable {
+    /// The best one for each row.
+    case adaptive
+    case none, sub, up, average, paeth
+}
+
+public struct LibpngSettings: Codable, Hashable, Sendable {
+    /// Compression 0-9. PNG never loses anything: a higher level only takes longer.
+    public var level = 6
+    public var filter: PNGFilter = .adaptive
+    public var interlaced = false
+    public init() {}
+    private enum K: String, CodingKey { case level, filter, interlaced }
+    public init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: K.self)
+        level = c.value(.level, 6); filter = c.value(.filter, .adaptive); interlaced = c.value(.interlaced, false)
+    }
+    var normalized: LibpngSettings { var s = self; s.level = clamp(level, 0...9); return s }
+}
+
+/// Bits per channel of an AVIF.
+public enum AVIFDepth: String, Codable, CaseIterable, Sendable {
+    /// 8 for an original with 8 bits, more for the others.
+    case automatic
+    case eight = "8", ten = "10", twelve = "12"
+}
+
+public struct LibavifSettings: Codable, Hashable, Sendable {
+    /// Quality 0-100.
+    public var quality = 80
+    public var lossless = false
+    /// Lossless keeps all the color detail, whatever is chosen here.
+    public var chroma: ChromaSubsampling = .full
+    public var depth: AVIFDepth = .automatic
+    /// Speed 0-10: 10 is the fastest, 0 gives the smallest files.
+    public var speed = 6
+    public init() {}
+    private enum K: String, CodingKey { case quality, lossless, chroma, depth, speed }
+    public init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: K.self)
+        quality = c.value(.quality, 80); lossless = c.value(.lossless, false); chroma = c.value(.chroma, .full)
+        depth = c.value(.depth, .automatic); speed = c.value(.speed, 6)
+    }
+    var normalized: LibavifSettings { var s = self; s.quality = clamp(quality, 0...100); s.speed = clamp(speed, 0...10); return s }
+
+    /// Bits per channel for an image of 8 or 16. Lossless keeps those of the original, or the most an AVIF holds,
+    /// whatever is chosen in `depth`.
+    func bits(source: Int) -> Int {
+        if lossless { return source <= 8 ? 8 : 12 }
+        switch depth {
+        case .automatic: return source <= 8 ? 8 : 10
+        case .eight: return 8
+        case .ten: return 10
+        case .twelve: return 12
+        }
+    }
+}
+
+/// Bits per channel of a HEIC.
+public enum HEICDepth: String, Codable, CaseIterable, Sendable {
+    /// 8 for an original with 8 bits, 10 for the others.
+    case automatic
+    case eight = "8", ten = "10"
+}
+
+/// How long x265 looks for the best way to compress: from the fastest to the smallest files.
+public enum X265Preset: String, Codable, CaseIterable, Sendable {
+    case ultrafast, superfast, veryfast, faster, fast, medium, slow, slower, veryslow, placebo
+}
+
+/// What x265 takes care of.
+public enum X265Tune: String, Codable, CaseIterable, Sendable {
+    /// The look of the image.
+    case ssim
+    /// The difference between the pixels.
+    case psnr
+    /// The grain of film.
+    case grain
+}
+
+public struct LibheifSettings: Codable, Hashable, Sendable {
+    /// Quality 0-100. The scale is not the one of Apple: 55 weighs about as much as 80 there.
+    public var quality = 55
+    public var lossless = false
+    /// Lossless keeps all the color detail, whatever is chosen here.
+    public var chroma: ChromaSubsampling = .quarter
+    public var depth: HEICDepth = .automatic
+    public var preset: X265Preset = .slow
+    public var tune: X265Tune = .ssim
+    public init() {}
+    private enum K: String, CodingKey { case quality, lossless, chroma, depth, preset, tune }
+    public init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: K.self)
+        quality = c.value(.quality, 55); lossless = c.value(.lossless, false); chroma = c.value(.chroma, .quarter)
+        depth = c.value(.depth, .automatic); preset = c.value(.preset, .slow); tune = c.value(.tune, .ssim)
+    }
+    var normalized: LibheifSettings { var s = self; s.quality = clamp(quality, 0...100); return s }
+
+    /// Bits per channel for an image of 8 or 16. Lossless keeps those of the original, or the most x265 writes,
+    /// whatever is chosen in `depth`.
+    func bits(source: Int) -> Int {
+        if lossless { return source <= 8 ? 8 : 10 }
+        switch depth {
+        case .automatic: return source <= 8 ? 8 : 10
+        case .eight: return 8
+        case .ten: return 10
+        }
+    }
+}
+
 public enum TIFFCompression: String, Codable, CaseIterable, Sendable {
-    case none, lzw, packBits
+    case none, lzw, zip, packBits
 
     var tagValue: Int {
-        switch self { case .none: return 1; case .lzw: return 5; case .packBits: return 32773 }
+        switch self { case .none: return 1; case .lzw: return 5; case .zip: return 8; case .packBits: return 32773 }
     }
 }
 
@@ -314,9 +533,13 @@ public struct FormatSettings: Codable, Hashable, Sendable {
     public var tiff = TIFFSettings()
     public var jpegXL = JPEGXLSettings()
     public var gif = GIFSettings()
+    public var jpegli = JpegliSettings()
+    public var libpng = LibpngSettings()
+    public var libavif = LibavifSettings()
+    public var libheif = LibheifSettings()
     public init() {}
 
-    private enum K: String, CodingKey { case jpeg, png, webp, avif, heic, tiff, jpegXL, gif }
+    private enum K: String, CodingKey { case jpeg, png, webp, avif, heic, tiff, jpegXL, gif, jpegli, libpng, libavif, libheif }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: K.self)
         jpeg = c.value(.jpeg, JPEGSettings()); png = c.value(.png, PNGSettings())
@@ -324,6 +547,8 @@ public struct FormatSettings: Codable, Hashable, Sendable {
         heic = c.value(.heic, HEICSettings())
         tiff = c.value(.tiff, TIFFSettings()); jpegXL = c.value(.jpegXL, JPEGXLSettings())
         gif = c.value(.gif, GIFSettings())
+        jpegli = c.value(.jpegli, JpegliSettings()); libpng = c.value(.libpng, LibpngSettings())
+        libavif = c.value(.libavif, LibavifSettings()); libheif = c.value(.libheif, LibheifSettings())
     }
 
     /// The same settings with every value inside its range.
@@ -331,6 +556,8 @@ public struct FormatSettings: Codable, Hashable, Sendable {
         var s = self
         s.jpeg = jpeg.normalized; s.webp = webp.normalized; s.avif = avif.normalized; s.heic = heic.normalized
         s.jpegXL = jpegXL.normalized; s.gif = gif.normalized
+        s.jpegli = jpegli.normalized; s.libpng = libpng.normalized
+        s.libavif = libavif.normalized; s.libheif = libheif.normalized
         return s
     }
 
@@ -350,7 +577,7 @@ public struct FormatSettings: Codable, Hashable, Sendable {
             return [kCGImageDestinationLossyCompressionQuality: Double(heic.normalized.quality) / 100]
         case .tiff:
             return [kCGImagePropertyTIFFDictionary: [kCGImagePropertyTIFFCompression: tiff.compression.tagValue]]
-        case .webp, .jpegXL, .gif, .sameAsSource:
+        case .webp, .jpegXL, .gif, .sameAsSource, .jpegli, .libpng, .libavif, .libheif:
             return [:]
         }
     }

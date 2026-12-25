@@ -13,6 +13,8 @@ public enum NamiConvertError: Error, Equatable, LocalizedError, Sendable {
     case imageTooLarge
     /// The output format has a maximum side (name of the format, limit in pixels).
     case sideTooLong(String, Int)
+    /// The output format has a maximum number of pixels (name of the format, limit in millions).
+    case tooManyPixels(String, Int)
     case textTooLarge
     case missingFile(String)
     case invalidProfile(String)
@@ -39,6 +41,7 @@ public enum NamiConvertError: Error, Equatable, LocalizedError, Sendable {
         case .emptyResult: return t("error.emptyResult")
         case .imageTooLarge: return t("error.imageTooLarge")
         case .sideTooLong(let f, let limit): return String(format: t("error.sideTooLong"), f, n(limit))
+        case .tooManyPixels(let f, let limit): return String(format: t("error.tooManyPixels"), f, n(limit))
         case .textTooLarge: return t("error.textTooLarge")
         case .missingFile(let p): return String(format: t("error.missingFile"), p)
         case .invalidProfile(let p): return String(format: t("error.invalidProfile"), p)

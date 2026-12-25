@@ -56,6 +56,10 @@
    "en": "The text is too large to draw.",
    "it": "Il testo è troppo grande per essere disegnato."
   },
+  "error.tooManyPixels": {
+   "en": "The %1$@ format can't exceed %2$@ million pixels per image.",
+   "it": "Il formato %1$@ non può superare %2$@ milioni di pixel per immagine."
+  },
   "error.unreadableImage": {
    "en": "The file can't be read as an image.",
    "it": "Il file non si può leggere come immagine."
@@ -838,6 +842,18 @@
    "en": "Width",
    "it": "Larghezza"
   },
+  "chroma.420": {
+   "en": "Strong (4:2:0)",
+   "it": "Forte (4:2:0)"
+  },
+  "chroma.422": {
+   "en": "Medium (4:2:2)",
+   "it": "Medio (4:2:2)"
+  },
+  "chroma.444": {
+   "en": "None (4:4:4)",
+   "it": "Nessuno (4:4:4)"
+  },
   "close.continue": {
    "en": "Keep converting",
    "it": "Continua la conversione"
@@ -918,6 +934,22 @@
    "en": "No conversion",
    "it": "Nessuna conversione"
   },
+  "depth.10": {
+   "en": "10",
+   "it": "10"
+  },
+  "depth.12": {
+   "en": "12",
+   "it": "12"
+  },
+  "depth.8": {
+   "en": "8",
+   "it": "8"
+  },
+  "depth.automatic": {
+   "en": "Automatic",
+   "it": "Scelta automatica"
+  },
   "destination.folder": {
    "en": "Chosen folder",
    "it": "Cartella scelta"
@@ -939,28 +971,44 @@
    "it": "Il preset non si può aprire."
   },
   "format.avif": {
-   "en": "AVIF",
-   "it": "AVIF"
+   "en": "AVIF (Apple): faster",
+   "it": "AVIF (Apple): più veloce"
   },
   "format.gif": {
    "en": "GIF",
    "it": "GIF"
   },
   "format.heic": {
-   "en": "HEIC",
-   "it": "HEIC"
+   "en": "HEIC (Apple): faster",
+   "it": "HEIC (Apple): più veloce"
   },
   "format.jpeg": {
-   "en": "JPEG",
-   "it": "JPEG"
+   "en": "JPEG (Apple): faster",
+   "it": "JPEG (Apple): più veloce"
   },
   "format.jpegXL": {
    "en": "JPEG XL",
    "it": "JPEG XL"
   },
+  "format.jpegli": {
+   "en": "JPEG (jpegli): more options",
+   "it": "JPEG (jpegli): più opzioni"
+  },
+  "format.libavif": {
+   "en": "AVIF (libavif): more options",
+   "it": "AVIF (libavif): più opzioni"
+  },
+  "format.libheif": {
+   "en": "HEIC (libheif): more options",
+   "it": "HEIC (libheif): più opzioni"
+  },
+  "format.libpng": {
+   "en": "PNG (libpng): more options",
+   "it": "PNG (libpng): più opzioni"
+  },
   "format.png": {
-   "en": "PNG",
-   "it": "PNG"
+   "en": "PNG (Apple): faster",
+   "it": "PNG (Apple): più veloce"
   },
   "format.sameAsSource": {
    "en": "Same as the original",
@@ -1026,6 +1074,10 @@
    "en": "Status",
    "it": "Stato"
   },
+  "output.adaptiveQuantization": {
+   "en": "Adaptive quantization",
+   "it": "Quantizzazione adattiva"
+  },
   "output.allowOriginals": {
    "en": "Overwriting of originals",
    "it": "Sovrascrittura degli originali"
@@ -1042,6 +1094,10 @@
    "en": "Choose…",
    "it": "Scegli…"
   },
+  "output.chroma": {
+   "en": "Chroma subsampling",
+   "it": "Sottocampionamento del colore"
+  },
   "output.compression": {
    "en": "Compression",
    "it": "Compressione"
@@ -1054,6 +1110,10 @@
    "en": "Counter start",
    "it": "Inizio del contatore"
   },
+  "output.depth": {
+   "en": "Bits per channel",
+   "it": "Bit per canale"
+  },
   "output.destination": {
    "en": "Destination folder",
    "it": "Cartella di destinazione"
@@ -1065,6 +1125,18 @@
   "output.example": {
    "en": "Example: %@",
    "it": "Esempio: %@"
+  },
+  "output.filter": {
+   "en": "Row filter",
+   "it": "Filtro delle righe"
+  },
+  "output.filterSharpness": {
+   "en": "Filter sharpness (0 = highest)",
+   "it": "Nitidezza del filtro (0 = massima)"
+  },
+  "output.filterStrength": {
+   "en": "Deblocking filter strength",
+   "it": "Forza del filtro antiblocchi"
   },
   "output.flatten": {
    "en": "Background for formats without transparency",
@@ -1118,6 +1190,10 @@
    "en": "Compression effort",
    "it": "Sforzo di compressione"
   },
+  "output.optimizeHuffman": {
+   "en": "Huffman table optimization",
+   "it": "Ottimizzazione delle tabelle di Huffman"
+  },
   "output.pattern": {
    "en": "Name pattern",
    "it": "Schema del nome"
@@ -1125,6 +1201,10 @@
   "output.patternHelp": {
    "en": "Placeholders: {name} {ext} {folder} {width} {height} {outwidth} {outheight} {date} {taken} {make} {model} {lens} {iso} {title} {author} {copyright} {keywords} {latitude} {longitude}. ### is a counter (001).",
    "it": "Segnaposto: {name} {ext} {folder} {width} {height} {outwidth} {outheight} {date} {taken} {make} {model} {lens} {iso} {title} {author} {copyright} {keywords} {latitude} {longitude}. ### è un contatore (001)."
+  },
+  "output.pngLevel": {
+   "en": "Compression level",
+   "it": "Livello di compressione"
   },
   "output.profile": {
    "en": "Color profile",
@@ -1162,13 +1242,41 @@
    "en": "Options",
    "it": "Opzioni"
   },
+  "output.sharpYUV": {
+   "en": "Precise color conversion",
+   "it": "Conversione precisa dei colori"
+  },
+  "output.smoothing": {
+   "en": "Smoothing before compression",
+   "it": "Sfumatura prima della compressione"
+  },
+  "output.speed": {
+   "en": "Speed (10 = fastest)",
+   "it": "Velocità (10 = massima)"
+  },
   "output.subfolderName": {
    "en": "Subfolder name",
    "it": "Nome della sottocartella"
   },
+  "output.targetSize": {
+   "en": "Target size in kB (0 = set by quality)",
+   "it": "Peso di destinazione in kB (0 = decide la qualità)"
+  },
   "output.unavailable": {
    "en": "This format isn't available yet on this Mac.",
    "it": "Questo formato non è ancora disponibile su questo Mac."
+  },
+  "output.webpPreset": {
+   "en": "Image type",
+   "it": "Tipo di immagine"
+  },
+  "output.x265Preset": {
+   "en": "Compression speed",
+   "it": "Velocità di compressione"
+  },
+  "output.x265Tune": {
+   "en": "Priority",
+   "it": "Priorità"
   },
   "param.amount": {
    "en": "Amount",
@@ -1642,6 +1750,30 @@
    "en": "Vertical offset",
    "it": "Scostamento verticale"
   },
+  "pngFilter.adaptive": {
+   "en": "Best for each row",
+   "it": "Il migliore per ogni riga"
+  },
+  "pngFilter.average": {
+   "en": "Average",
+   "it": "Average"
+  },
+  "pngFilter.none": {
+   "en": "None",
+   "it": "Nessuno"
+  },
+  "pngFilter.paeth": {
+   "en": "Paeth",
+   "it": "Paeth"
+  },
+  "pngFilter.sub": {
+   "en": "Sub",
+   "it": "Sub"
+  },
+  "pngFilter.up": {
+   "en": "Up",
+   "it": "Up"
+  },
   "profile.convertToSRGB": {
    "en": "Conversion to sRGB",
    "it": "Conversione in sRGB"
@@ -1698,9 +1830,89 @@
    "en": "PackBits",
    "it": "PackBits"
   },
+  "tiff.zip": {
+   "en": "ZIP",
+   "it": "ZIP"
+  },
+  "webpPreset.drawing": {
+   "en": "Drawing",
+   "it": "Disegno"
+  },
+  "webpPreset.icon": {
+   "en": "Icon",
+   "it": "Icona"
+  },
+  "webpPreset.photo": {
+   "en": "Outdoor photo",
+   "it": "Foto in esterni"
+  },
+  "webpPreset.picture": {
+   "en": "Portrait or indoor photo",
+   "it": "Ritratto o foto in interni"
+  },
+  "webpPreset.standard": {
+   "en": "Standard",
+   "it": "Standard"
+  },
+  "webpPreset.text": {
+   "en": "Text",
+   "it": "Testo"
+  },
   "window.title": {
    "en": "Batch conversion",
    "it": "Conversione in lotto"
+  },
+  "x265Preset.fast": {
+   "en": "Fast",
+   "it": "Rapida"
+  },
+  "x265Preset.faster": {
+   "en": "Faster",
+   "it": "Più rapida"
+  },
+  "x265Preset.medium": {
+   "en": "Medium",
+   "it": "Media"
+  },
+  "x265Preset.placebo": {
+   "en": "Slowest (placebo)",
+   "it": "Minima (placebo)"
+  },
+  "x265Preset.slow": {
+   "en": "Slow",
+   "it": "Lenta"
+  },
+  "x265Preset.slower": {
+   "en": "Slower",
+   "it": "Più lenta"
+  },
+  "x265Preset.superfast": {
+   "en": "Super fast",
+   "it": "Superrapida"
+  },
+  "x265Preset.ultrafast": {
+   "en": "Ultra fast",
+   "it": "Ultrarapida"
+  },
+  "x265Preset.veryfast": {
+   "en": "Very fast",
+   "it": "Molto rapida"
+  },
+  "x265Preset.veryslow": {
+   "en": "Very slow",
+   "it": "Molto lenta"
+  },
+  "x265Tune.grain": {
+   "en": "Film grain",
+   "it": "Grana della pellicola"
+  },
+  "x265Tune.psnr": {
+   "en": "Pixel accuracy (PSNR)",
+   "it": "Fedeltà dei pixel (PSNR)"
+  },
+  "x265Tune.ssim": {
+   "en": "Look of the image (SSIM)",
+   "it": "Aspetto dell'immagine (SSIM)"
   }
  }
 }

@@ -12,6 +12,7 @@
 "error.renderFailed" = "The image couldn't be processed.";
 "error.sideTooLong" = "A %1$@ file can't exceed %2$@ pixels per side.";
 "error.textTooLarge" = "The text is too large to draw.";
+"error.tooManyPixels" = "The %1$@ format can't exceed %2$@ million pixels per image.";
 "error.unreadableImage" = "The file can't be read as an image.";
 "error.unsupportedPresetVersion" = "This preset was made by a newer version (%@).";
 "error.writeFailed" = "The converted file couldn't be written.";

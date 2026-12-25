@@ -18,7 +18,7 @@ xcodebuild -project FlowVision.xcodeproj -scheme FlowVision -configuration Relea
   -derivedDataPath "$DD" -destination 'generic/platform=macOS' \
   CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Developer ID Application" DEVELOPMENT_TEAM=J6SM3AC6V9 \
   PROVISIONING_PROFILE_SPECIFIER= OTHER_CODE_SIGN_FLAGS=--timestamp \
-  CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO clean build -quiet
+  CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO ARCHS=arm64 clean build -quiet
 APP=$DD/Build/Products/Release/Nami.app
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 trap '"$LSREGISTER" -u "$APP" || true' EXIT

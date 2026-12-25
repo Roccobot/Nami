@@ -25,7 +25,7 @@ Nami is a fork of [FlowVision](https://github.com/netdcy/FlowVision) by netdcy.
  - Support for video playback
  - Support for HDR display
  - Recursive mode
- - Batch conversion: an ordered chain of actions (resize, crop, rotate, watermark, color, metadata and more) on many images at once, saved as JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL or GIF
+ - Batch conversion: an ordered chain of actions (resize, crop, rotate, watermark, color, metadata and more) on many images at once, saved as JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL or GIF; for JPEG, PNG, AVIF and HEIC you choose between the encoder from Apple (faster) and an open-source one (more options)
 
 ## Installation and Usage
 
@@ -147,7 +147,7 @@ Nami è un visualizzatore di immagini a cascata per macOS, fork di [FlowVision](
  - Riproduzione dei video
  - Supporto agli schermi HDR
  - Modalità ricorsiva
- - Conversione in lotto: una catena ordinata di azioni (ridimensiona, ritaglia, ruota, filigrana, colore, metadati e altro) su molte immagini insieme, salvate in JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL o GIF
+ - Conversione in lotto: una catena ordinata di azioni (ridimensiona, ritaglia, ruota, filigrana, colore, metadati e altro) su molte immagini insieme, salvate in JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL o GIF; per JPEG, PNG, AVIF e HEIC scegli fra il codificatore di Apple (più veloce) e uno open source (più opzioni)
 
 ### Installazione e uso
 

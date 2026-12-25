@@ -36,6 +36,13 @@ final class AboutSettingsViewController: NSViewController, SettingsPane {
         ("Highway", "Apache-2.0"),
         ("Brotli", "MIT"),
         ("skcms", "BSD-3-Clause"),
+        ("jpegli", "BSD-3-Clause"),
+        ("libjpeg-turbo", "IJG"),
+        ("libpng", "libpng-2.0"),
+        ("libavif", "BSD-2-Clause"),
+        ("libaom", "BSD-2-Clause"),
+        ("libheif", "LGPL-3.0"),
+        ("x265", "GPL-2.0"),
         ("BTree", "MIT"),
         ("Settings", "MIT"),
     ]

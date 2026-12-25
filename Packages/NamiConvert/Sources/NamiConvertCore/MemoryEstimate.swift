@@ -119,16 +119,25 @@ enum MemoryEstimate {
         return (peak, CGSize(width: W, height: H))
     }
 
+    /// Bytes per pixel that the encoders heavier than the drawing need while they write, the frame included.
+    private static func encoderBytes(_ format: OutputFormat) -> Double {
+        switch format {
+        case .libavif, .libheif: return 44
+        case .jpegli: return 20
+        default: return 0
+        }
+    }
+
     /// Bytes for a file: the working copies of the largest size along the chain (decoded pixels,
     /// half-float tiles, the rendered frame), plus the frames of an animation after the first, which
     /// stay in memory together until the file is written.
     static func bytes(source: CGSize, dpi: Double, frames: Int, deep: Bool, steps: [ActionStep], format: OutputFormat) -> UInt64 {
         let s = sizes(source: source, dpi: dpi, steps: steps)
         let last = Double(s.final.width) * Double(s.final.height)
-        // WebP and JPEG XL take the pixels in a second buffer, without premultiplication.
-        let copies: Double = format == .webp || format == .jpegXL ? 2 : 1
+        // The libraries take the pixels in a second buffer, without premultiplication.
+        let copies: Double = format.isWrittenByLibrary ? 2 : 1
         let perFrame = last * (deep && format.writesSixteenBits ? 8 : 4) * copies
-        let total = s.peak * 16 + Double(max(frames, 1) - 1) * perFrame
+        let total = max(s.peak * 16, last * encoderBytes(format)) + Double(max(frames, 1) - 1) * perFrame
         guard total.isFinite, total >= 0 else { return .max }
         return total >= 1.8e19 ? .max : UInt64(total)
     }

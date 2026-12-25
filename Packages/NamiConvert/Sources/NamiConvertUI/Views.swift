@@ -513,7 +513,7 @@ struct OutputView: View {
                 if model.recipe.output.format == .sameAsSource {
                     // The settings of the formats in the list are the ones in use.
                     ForEach(model.formatsOfInputs, id: \.self) { f in
-                        Text(L10n.t("format.\(f.rawValue)")).font(.headline)
+                        Text(f.displayName).font(.headline)
                         FormatOptions(format: f, settings: o.formats)
                     }
                 } else {
@@ -553,24 +553,61 @@ struct FormatOptions: View {
         case .jpeg:
             quality($settings.jpeg.quality)
             Toggle(L10n.t("output.progressive"), isOn: $settings.jpeg.progressive)
+        case .jpegli:
+            quality($settings.jpegli.quality)
+            choice("output.chroma", "chroma", $settings.jpegli.chroma)
+            Toggle(L10n.t("output.progressive"), isOn: $settings.jpegli.progressive)
+            // A progressive JPEG always has optimized tables.
+            if !settings.jpegli.progressive {
+                Toggle(L10n.t("output.optimizeHuffman"), isOn: $settings.jpegli.optimizeHuffman)
+            }
+            Toggle(L10n.t("output.adaptiveQuantization"), isOn: $settings.jpegli.adaptiveQuantization)
+            intRow("output.smoothing", $settings.jpegli.smoothing, 0...100)
         case .png:
             Toggle(L10n.t("output.interlaced"), isOn: $settings.png.interlaced)
+        case .libpng:
+            intRow("output.pngLevel", $settings.libpng.level, 0...9)
+            choice("output.filter", "pngFilter", $settings.libpng.filter)
+            Toggle(L10n.t("output.interlaced"), isOn: $settings.libpng.interlaced)
         case .webp:
             Toggle(L10n.t("output.lossless"), isOn: $settings.webp.lossless)
             if !settings.webp.lossless { quality($settings.webp.quality) }
             intRow("output.method", $settings.webp.method, 0...6)
+            if !settings.webp.lossless {
+                choice("output.webpPreset", "webpPreset",
+                       Binding(get: { settings.webp.preset }, set: { settings.webp.choose($0) }))
+                intRow("output.filterStrength", $settings.webp.filterStrength, 0...100)
+                intRow("output.filterSharpness", $settings.webp.filterSharpness, 0...7)
+                Toggle(L10n.t("output.sharpYUV"), isOn: $settings.webp.sharpYUV)
+                intRow("output.targetSize", $settings.webp.targetSize, WebPSettings.targetSizeRange)
+            }
         case .avif:
             quality($settings.avif.quality)
+        case .libavif:
+            Toggle(L10n.t("output.lossless"), isOn: $settings.libavif.lossless)
+            if !settings.libavif.lossless {
+                quality($settings.libavif.quality)
+                choice("output.chroma", "chroma", $settings.libavif.chroma)
+                choice("output.depth", "depth", $settings.libavif.depth)
+            }
+            intRow("output.speed", $settings.libavif.speed, 0...10)
         case .heic:
             quality($settings.heic.quality)
+        case .libheif:
+            Toggle(L10n.t("output.lossless"), isOn: $settings.libheif.lossless)
+            if !settings.libheif.lossless {
+                quality($settings.libheif.quality)
+                choice("output.chroma", "chroma", $settings.libheif.chroma)
+                choice("output.depth", "depth", $settings.libheif.depth)
+            }
+            choice("output.x265Preset", "x265Preset", $settings.libheif.preset)
+            if !settings.libheif.lossless { choice("output.x265Tune", "x265Tune", $settings.libheif.tune) }
         case .jpegXL:
             Toggle(L10n.t("output.lossless"), isOn: $settings.jpegXL.lossless)
             if !settings.jpegXL.lossless { quality($settings.jpegXL.quality) }
             intRow("output.effort", $settings.jpegXL.effort, 1...10)
         case .tiff:
-            Picker(L10n.t("output.compression"), selection: $settings.tiff.compression) {
-                ForEach(TIFFCompression.allCases, id: \.self) { Text(L10n.t("tiff.\($0.rawValue)")).tag($0) }
-            }
+            choice("output.compression", "tiff", $settings.tiff.compression)
         case .gif:
             intRow("output.loop", $settings.gif.loopCount, GIFSettings.loopRange)
         case .sameAsSource:
@@ -579,6 +616,14 @@ struct FormatOptions: View {
     }
 
     func quality(_ v: Binding<Int>) -> some View { intRow("output.quality", v, 0...100) }
+
+    /// A menu with every value of the type; the texts are under `prefix`.
+    func choice<T: RawRepresentable & CaseIterable & Hashable>(_ key: String, _ prefix: String, _ v: Binding<T>) -> some View
+    where T.RawValue == String, T.AllCases: RandomAccessCollection {
+        Picker(L10n.t(key), selection: v) {
+            ForEach(T.allCases, id: \.self) { Text(L10n.t("\(prefix).\($0.rawValue)")).tag($0) }
+        }
+    }
 
     func intRow(_ key: String, _ v: Binding<Int>, _ r: ClosedRange<Int>) -> some View {
         NumberRow(label: L10n.t(key), range: Double(r.lowerBound)...Double(r.upperBound), step: 1, integer: true,

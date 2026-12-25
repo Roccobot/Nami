@@ -14,10 +14,13 @@ Il modulo di **Nami per macOS** che converte le immagini in lotto: prende una se
 | `Sources/NamiConvertDemo/` | Una piccola app che apre la finestra da sola, per le prove; un'app che usa il modulo non la collega |
 | `Tests/NamiConvertCoreTests/` | Le prove del motore, su immagini generate al momento |
 | `Tests/NamiConvertUITests/` | Le prove dei testi e della logica della finestra che non vogliono lo schermo |
+| `Sources/CEncoders/` | Il ponte in C fra il motore e jpegli, libpng, libavif e libheif: una funzione per formato |
 | `Vendor/CJXL` | I sorgenti di libjxl (con Highway, Brotli e skcms), con le loro licenze |
+| `Vendor/CJPEGLI`, `CPNG`, `CAVIF`, `CAOM`, `CHEIF`, `CX265`, `CX265Deep` | I sorgenti di jpegli, libpng, libavif, libaom, libheif e x265 (a 8 e a 10 bit), con le loro licenze |
 | `Tools/strings.json` | I testi della finestra e i messaggi del motore, in inglese e in italiano |
 | `Tools/make_strings.py` | Scrive i file dei testi a partire da `Tools/strings.json` |
 | `Tools/vendor_libs.py` | Aggiorna i sorgenti di libjxl in `Vendor/` |
+| `Tools/vendor_encoders.py` | Aggiorna i sorgenti degli altri codificatori in `Vendor/` |
 | `Makefile` | `make`, `make test`, `make demo` |
 | `CREDITS.md` | Crediti, versioni e licenze delle librerie |
 
@@ -26,8 +29,8 @@ I prodotti sono tre: le librerie `NamiConvertCore` e `NamiConvertUI`, e l'esegui
 ## ✅ Requisiti
 
 - macOS 12 o successivo, su un Mac con Apple Silicon: gli stessi di Nami.
-- Xcode con Swift 5.9 o successivo. Il pacchetto si compila in modalità Swift 5, con C++17 per libjxl.
-- Una sola dipendenza esterna: libwebp, dal pacchetto `libwebp-Xcode`, a una versione fissata in `Package.swift`. È lo stesso pacchetto che Nami collega già per leggere i WebP, e un programma contiene una sola copia di una libreria C: per questo libwebp non è fra i sorgenti del modulo. libjxl è nella cartella.
+- Xcode con Swift 5.9 o successivo. Il pacchetto si compila in modalità Swift 5, con C++17 per libjxl e C++20 per libheif.
+- Una sola dipendenza esterna: libwebp, dal pacchetto `libwebp-Xcode`, a una versione fissata in `Package.swift`. È lo stesso pacchetto che Nami collega già per leggere i WebP, e un programma contiene una sola copia di una libreria C: per questo libwebp non è fra i sorgenti del modulo. Le altre librerie sono nella cartella.
 - Nessuno stato globale: ogni cosa passa da `NamiConverter` e da `Recipe`.
 - Il pacchetto si collega **come cartella locale**. I sorgenti in `Vendor/` hanno l'opzione `-w`, che toglie gli avvisi del loro codice originale, e SwiftPM la accetta solo per un pacchetto radice o locale.
 
@@ -170,32 +173,49 @@ Sono tutti in `recipe.output` (`OutputSettings`).
 
 ## 🖼️ I formati d'uscita
 
-WebP e JPEG XL li scrivono libwebp e libjxl; gli altri li scrive ImageIO, e `isWritable` lo chiede a ImageIO ogni volta, perché dipende dalla versione di macOS.
+JPEG, PNG, AVIF e HEIC hanno due voci, che producono lo stesso tipo di file:
+
+- quella di Apple, scritta da ImageIO, è più veloce. `isWritable` lo chiede a ImageIO ogni volta, perché dipende dalla versione di macOS;
+- quella della libreria ha più opzioni, ed è sempre disponibile. `appleTwin` dà la voce di Apple dello stesso formato.
+
+TIFF e GIF li scrive ImageIO, WebP e JPEG XL li scrivono libwebp e libjxl.
 
 | Formato | Estensione | Di serie | Più fotogrammi | Trasparenza | 16 bit | Scala di grigi |
 |---|---|---|---|---|---|---|
-| JPEG | `.jpg` | qualità 85, non progressivo | no | no | no | sì |
-| PNG | `.png` | non interlacciato | no | sì | sì | sì |
+| JPEG (Apple), `.jpeg` | `.jpg` | qualità 85, non progressivo | no | no | no | sì |
+| JPEG (jpegli), `.jpegli` | `.jpg` | qualità 85, 4:4:4, progressivo | no | no | no | sì |
+| PNG (Apple), `.png` | `.png` | non interlacciato | no | sì | sì | sì |
+| PNG (libpng), `.libpng` | `.png` | livello 6, filtro scelto riga per riga | no | sì | sì | sì |
 | WebP | `.webp` | senza perdita; qualità 80 e metodo 4 se con perdita | sì | sì | no | no |
-| AVIF | `.avif` | qualità 95 | no | sì | no | no |
-| HEIC | `.heic` | qualità 85 | no | sì | no | no |
+| AVIF (Apple), `.avif` | `.avif` | qualità 95 | no | sì | no | no |
+| AVIF (libavif), `.libavif` | `.avif` | qualità 80, 4:4:4, velocità 6 | no | sì | 10 o 12 | no |
+| HEIC (Apple), `.heic` | `.heic` | qualità 85 | no | sì | no | no |
+| HEIC (libheif), `.libheif` | `.heic` | qualità 55, 4:2:0, preset `slow` | no | sì | 10 | no |
 | TIFF | `.tif` | LZW | sì, come pagine | sì | sì | sì |
 | JPEG XL | `.jxl` | senza perdita; qualità 80 e sforzo 7 se con perdita | sì | sì | sì | no |
 | GIF | `.gif` | ritardo di 0,1 s dove manca, ripetizione senza fine | sì | sì, a 1 bit | no | sì |
 
+- **Le opzioni in più**, tutte in `output.formats`:
+  - `jpegli`: qualità, sottocampionamento del colore (4:4:4, 4:2:2, 4:2:0), caricamento progressivo, ottimizzazione delle tabelle di Huffman, quantizzazione adattiva, sfumatura prima della compressione;
+  - `libpng`: livello di compressione da 0 a 9, filtro delle righe, interlacciatura;
+  - `libavif`: qualità o senza perdita, sottocampionamento, bit per canale (8, 10, 12), velocità da 0 a 10;
+  - `libheif`: qualità o senza perdita, sottocampionamento, bit per canale (8, 10), preset e priorità di x265. Su una sola immagine `slower` e `veryslow` danno lo stesso file;
+  - `webp`, con perdita: tipo di immagine, forza e nitidezza del filtro antiblocchi, conversione precisa dei colori, peso di destinazione (dell'immagine: i metadati si aggiungono). Il tipo di immagine imposta anche il filtro, che poi si può cambiare (`choose`);
+  - `tiff`: LZW, ZIP, PackBits o nessuna compressione.
+- **La stessa qualità non vuol dire lo stesso risultato** in due voci o in due formati: ogni codificatore ha la sua scala. Per esempio HEIC (libheif) a 55 pesa circa quanto HEIC (Apple) a 80.
 - **Metadati e profilo colore** si conservano in tutti i formati tranne il GIF, che non ha dove tenerli ed è sempre in sRGB.
-- **Senza perdita**: l'AVIF non ha questa modalità, e la sua qualità più alta è 99. In JPEG XL con perdita la qualità 100 usa la distanza più piccola della scala, 0,1.
-- **16 bit**: dove il formato li ammette si conservano quando l'originale ne ha più di 8; gli altri formati si scrivono a 8 bit.
+- **Senza perdita**: PNG, TIFF, WebP, JPEG XL, AVIF (libavif) e HEIC (libheif). Un originale a 16 bit entra in un AVIF arrotondato a 12 bit e in un HEIC arrotondato a 10, che sono i massimi dei due formati; la scelta dei bit per canale vale solo con perdita. L'AVIF di Apple non ha questa modalità, e la sua qualità più alta è 99. In JPEG XL con perdita la qualità 100 usa la distanza più piccola della scala, 0,1.
+- **16 bit**: dove il formato li ammette si conservano quando l'originale ne ha più di 8; gli altri formati si scrivono a 8 bit. AVIF (libavif) e HEIC (libheif) scelgono i bit da soli, o quelli indicati.
 - **Scala di grigi**: un'immagine grigia si scrive in grigio solo dove la tabella dice sì; negli altri formati si scrive in RGB, senza cambiarne l'aspetto. Lo stesso per una foto a colori convertita in un profilo grigio.
-- **Lato massimo**: WebP 16.383 pixel, GIF 65.500, JPEG 65.535 (`maxPixelSide`). Un'immagine più grande dà `sideTooLong`.
-- **'Come l'originale'**: l'estensione dell'originale si conserva com'è (`IMG.JPG` resta `.JPG`, `foto.jpeg` resta `.jpeg`); un `.heif` si scrive come HEIC e tiene `.heif`.
+- **Lato massimo**: WebP 16.383 pixel, GIF e JPEG (jpegli) 65.500, JPEG (Apple), AVIF (libavif) e HEIC (libheif) 65.535 (`maxPixelSide`). Un'immagine più grande dà `sideTooLong`. HEIC (libheif) ha anche un massimo di 142.606.336 pixel in tutto (`maxPixelArea`), oltre il quale dà `tooManyPixels`: HEIC (Apple) non lo ha.
+- **'Come l'originale'** usa le voci di Apple, e quella della libreria solo dove macOS non scrive il formato. L'estensione dell'originale si conserva com'è (`IMG.JPG` resta `.JPG`, `foto.jpeg` resta `.jpeg`); un `.heif` si scrive come HEIC e tiene `.heif`.
 - **Animazioni**: di un GIF, un WebP o un PNG animato si conservano fotogrammi, durate e ripetizioni (`gif.loopCount` vale solo quando l'originale non le indica), e le azioni si applicano a ogni fotogramma. I fotogrammi di misura diversa si adattano alla tela del primo: ridotti se più grandi, mai ingranditi, centrati su fondo trasparente. Le pagine di un TIFF restano immagini a sé.
 
 ### L'orientamento
 
 - Con `autoOrient` attivo (di serie) i pixel si raddrizzano all'apertura, e le azioni lavorano sull'immagine come la si vede.
-- Con `autoOrient` disattivato i pixel restano come li ha scritti la fotocamera, e l'orientamento si conserva nel file in JPEG, PNG, WebP, JPEG XL, TIFF e HEIC.
-- GIF e AVIF si raddrizzano sempre, perché non conservano l'orientamento; così anche le animazioni e i TIFF di più pagine, dove ogni pagina segue il suo orientamento.
+- Con `autoOrient` disattivato i pixel restano come li ha scritti la fotocamera, e l'orientamento si conserva nel file in JPEG, PNG, WebP, JPEG XL, TIFF, HEIC e AVIF (libavif).
+- GIF e AVIF (Apple) si raddrizzano sempre, perché non conservano l'orientamento; così anche le animazioni e i TIFF di più pagine, dove ogni pagina segue il suo orientamento.
 - **Rotazione senza perdita**: se la catena ha solo `losslessRotate` e azioni sui metadati, e il formato resta quello dell'originale, un JPEG o un TIFF non si ricomprime: cambia solo l'orientamento scritto nel file. Negli altri formati si ruotano i pixel, con lo stesso risultato a vederlo.
 
 ### I metadati
@@ -242,7 +262,7 @@ I filtri e le azioni sul colore lavorano sui colori: un'immagine opaca resta opa
 
 ## ⚙️ Come lavora il motore
 
-- **In parallelo**: i file si elaborano insieme fino a `maxConcurrentFiles`, di serie il numero dei core di prestazione. Il codificatore JPEG XL usa i core che gli altri file lasciano liberi.
+- **In parallelo**: i file si elaborano insieme fino a `maxConcurrentFiles`, di serie il numero dei core di prestazione. I codificatori di JPEG XL, AVIF (libavif) e HEIC (libheif) usano i core che gli altri file lasciano liberi.
 - **Colore**: l'elaborazione è in Core Image a 16 bit in virgola mobile, nello spazio colore dell'originale: una foto Display P3 tiene i suoi colori attraverso le azioni. Un'immagine sRGB dà lo stesso risultato pixel per pixel.
 - **Scrittura sicura**: ogni file si scrive prima in una cartella di passaggio che il sistema crea per quel disco, e arriva al suo nome solo a scrittura riuscita. Un file vuoto conta come errore. A lotto finito le cartelle di passaggio si tolgono.
   - Se la cartella di passaggio è su un altro disco, il file si copia prima accanto al suo nome, nascosto, e prende il nome a copia finita.
@@ -297,24 +317,27 @@ swift test --filter SafetyTests # una classe
 
 - Nessun file esterno: le immagini di prova si generano al momento, in cartelle temporanee.
 - Che cosa coprono: ogni azione; ogni formato d'uscita, coi suoi limiti; animazioni e TIFF di più pagine; metadati, profilo colore e orientamento formato per formato; colori Display P3 attraverso le azioni; nomi, contatore e file esistenti; la protezione degli originali; i valori estremi di ogni parametro e i preset fuori misura; i limiti di memoria; l'annullamento; i testi nelle due lingue e la lettura delle cartelle.
-- AVIF e HEIC si saltano dove macOS non li scrive.
+- Ogni opzione dei quattro formati delle librerie si prova rileggendo il file con ImageIO; senza perdita, pixel per pixel.
+- AVIF (Apple) e HEIC (Apple) si saltano dove macOS non li scrive.
 - I tempi si misurano solo con la build ottimizzata (`swift test -c release -Xswiftc -enable-testing`): senza ottimizzazione libwebp e libjxl sono decine di volte più lente.
 - `make demo` apre la finestra con qualche immagine d'esempio; `make screenshot` e `make selftest` la provano da sola, e mostrano una finestra sullo schermo.
 
 ## 🧭 Le scelte
 
 - **Swift 5 e SwiftUI**, come Nami; il controller AppKit avvolge la vista SwiftUI.
-- **ImageIO per tutto quello che Apple scrive**; libwebp e libjxl solo per WebP e JPEG XL, che macOS legge ma non scrive.
-- **Le librerie si compilano dai sorgenti, a versioni fissate**: nessun binario già compilato. libjxl è nel pacchetto, libwebp è il pacchetto che Nami collega già.
+- **ImageIO è la scelta di serie per tutto quello che Apple scrive**; una libreria dove macOS legge ma non scrive (WebP, JPEG XL) o dove dà opzioni che ImageIO non ha.
+- **jpegli senza XYB**: quello spazio colore riduce ancora il peso, ma un programma che ignora i profili mostra colori sbagliati.
+- **Le librerie si compilano dai sorgenti, a versioni fissate**: nessun binario già compilato. Sono nel pacchetto, tranne libwebp, che è il pacchetto che Nami collega già.
 - **Niente si perde senza una scelta esplicita**: di serie i file esistenti si rinominano, metadati e profilo colore restano, WebP e JPEG XL sono senza perdita, gli originali non si sostituiscono.
 - **Avvisi**: nessuno nel codice Swift; tolti con `-w` solo nel codice C e C++ di terze parti in `Vendor/`.
 
 ## ⚠️ I limiti
 
-- **JPEG e PNG**: ImageIO non lascia scegliere il sottocampionamento del colore di un JPEG né il livello di compressione di un PNG.
+- **Le voci di Apple**: ImageIO non lascia scegliere sottocampionamento, bit per canale e livello di compressione: servono le voci delle librerie.
+- **AVIF e HEIC**: si scrive un'immagine sola, senza sequenze.
 - **Mediana**: oltre 3 × 3 è una serie di passaggi 3 × 3, che approssima una mediana più grande.
 - **Gruppi di metadati**: EXIF comprende `exif`, `exifEX`, `tiff` e `aux`; IPTC comprende `photoshop`, `Iptc4xmpCore`, `Iptc4xmpExt` e `dc`; XMP è tutto il resto. Altri programmi li raggruppano in altro modo.
-- **WebP e JPEG XL**: l'EXIF si prepara con ImageIO e poi se ne correggono le misure in pixel; i campi IPTC sono nel pacchetto XMP, perché questi formati non hanno un blocco IPTC.
+- **Formati scritti da una libreria**: l'EXIF si prepara con ImageIO e poi se ne correggono le misure in pixel; tranne che nel JPEG, i campi IPTC sono nel pacchetto XMP, perché questi formati non hanno un blocco IPTC.
 - **SVG e PDF** non si convertono, e di un'icona `.icns` si converte una misura sola.
 - **Due originali che chiedono lo stesso nome**: lo prende quello che finisce per primo, e l'altro riceve `_1`. L'ordine non è quello dell'elenco; un contatore nello schema del nome, o la struttura delle cartelle, li distingue in modo stabile.
 - **La regola `.replace` vale per ogni file che ha il nome d'uscita**, anche se non è nato da una conversione: una foto della fotocamera con lo stesso nome dell'uscita è sostituita. I soli file che la regola non tocca sono quelli elencati in 'I file che esistono già'.
@@ -324,4 +347,4 @@ swift test --filter SafetyTests # una classe
 
 ## 📚 Librerie e licenze
 
-NamiConvert è sotto **GPL-3.0-or-later**. Le librerie che contiene, con versioni, licenze e autori, sono in [`CREDITS.md`](CREDITS.md); i testi delle licenze di libjxl e delle sue librerie sono in `Vendor/CJXL/licenses`, quello di libwebp è nel suo pacchetto.
+NamiConvert è sotto **GPL-3.0-or-later**. Le librerie che contiene, con versioni, licenze e autori, sono in [`CREDITS.md`](CREDITS.md); i testi delle licenze sono nella cartella `licenses` di ogni libreria in `Vendor/`, quello di libwebp è nel suo pacchetto.

@@ -12,6 +12,28 @@ let strictSettings: [SwiftSetting] = []
 let quietVendor: [CSetting] = [.unsafeFlags(["-w"])]
 let quietVendorCXX: [CXXSetting] = [.unsafeFlags(["-w"])]
 
+// The encoders with more options are compiled for speed also in a debug build: without it they take
+// minutes for a photograph. Every Mac with Apple silicon runs the instructions of the M1.
+let fast = ["-w", "-O3", "-DNDEBUG", "-mcpu=apple-m1"]
+
+/// x265 for a depth: the code is the same, and each depth has its own names.
+func x265(depth: Int, namespace: String, defines: [CXXSetting]) -> [CXXSetting] {
+    defines + [
+        .define("X265_NS", to: namespace), .define("X265_DEPTH", to: "\(depth)"), .define("X265_VERSION", to: "4.2"),
+        .define("HIGH_BIT_DEPTH", to: depth > 8 ? "1" : "0"), .define("X265_ARCH_ARM64", to: "1"), .define("MACOS", to: "1"),
+        .define("ENABLE_ASSEMBLY", to: "1"), .define("HAVE_NEON", to: "1"), .define("HAVE_NEON_DOTPROD", to: "1"),
+        .define("AARCH64_RUNTIME_CPU_DETECT", to: "1"), .define("AUTO_VECTORIZE", to: "1"), .define("PIC"),
+        .define("HAVE_INT_TYPES_H", to: "1"), .define("HAVE_STRTOK_R", to: "1"), .define("__STDC_LIMIT_MACROS", to: "1"),
+        .unsafeFlags(fast + ["-ffast-math", "-Wno-register", "-fno-exceptions", "-flax-vector-conversions=none"])
+    ]
+}
+
+/// The assembly of x265, which only reads these definitions.
+func x265Assembly(depth: Int, namespace: String) -> [CSetting] {
+    [.define("X265_NS", to: namespace), .define("BIT_DEPTH", to: "\(depth)"), .define("HIGH_BIT_DEPTH", to: depth > 8 ? "1" : "0"),
+     .define("PIC"), .unsafeFlags(["-w", "-mcpu=apple-m1"])]
+}
+
 let package = Package(
     name: "NamiConvert",
     defaultLocalization: "en",
@@ -52,9 +74,86 @@ let package = Package(
                 .define("JPEGXL_ENABLE_TRANSCODE_JPEG", to: "0")
             ] + quietVendorCXX
         ),
+        // jpegli (BSD-3-Clause), with the Highway of CJXL.
+        .target(
+            name: "CJPEGLI",
+            dependencies: ["CJXL"],
+            path: "Vendor/CJPEGLI",
+            exclude: ["licenses"],
+            publicHeadersPath: "include",
+            cxxSettings: [.headerSearchPath("."), .headerSearchPath("../CJXL/third_party/highway"), .unsafeFlags(fast)]
+        ),
+        // libpng (libpng-2.0), with the zlib of macOS.
+        .target(
+            name: "CPNG",
+            path: "Vendor/CPNG",
+            exclude: ["licenses"],
+            publicHeadersPath: "include",
+            cSettings: [.headerSearchPath("."), .unsafeFlags(fast)],
+            linkerSettings: [.linkedLibrary("z")]
+        ),
+        // libaom (BSD-2-Clause): only the encoder.
+        .target(
+            name: "CAOM",
+            path: "Vendor/CAOM",
+            exclude: ["licenses"],
+            publicHeadersPath: "include",
+            cSettings: [.headerSearchPath("."), .unsafeFlags(fast + ["-flax-vector-conversions=none"])],
+            cxxSettings: [.headerSearchPath("."), .unsafeFlags(fast)]
+        ),
+        // libavif (BSD-2-Clause), which writes through libaom.
+        .target(
+            name: "CAVIF",
+            dependencies: ["CAOM"],
+            path: "Vendor/CAVIF",
+            exclude: ["licenses"],
+            publicHeadersPath: "include",
+            cSettings: [.headerSearchPath("third_party/libyuv/include"), .define("AVIF_CODEC_AOM", to: "1"),
+                        .define("AVIF_CODEC_AOM_ENCODE", to: "1"), .unsafeFlags(fast)]
+        ),
+        // x265 (GPL-2.0-or-later), for 8 and 10 bits per channel.
+        .target(
+            name: "CX265",
+            dependencies: ["CX265Deep"],
+            path: "Vendor/CX265",
+            exclude: ["licenses"],
+            publicHeadersPath: "include",
+            cSettings: x265Assembly(depth: 8, namespace: "x265"),
+            cxxSettings: x265(depth: 8, namespace: "x265", defines: [
+                .headerSearchPath("."), .headerSearchPath("common"), .headerSearchPath("encoder"),
+                .define("EXPORT_C_API", to: "1"), .define("LINKED_10BIT", to: "1")])
+        ),
+        .target(
+            name: "CX265Deep",
+            path: "Vendor/CX265Deep",
+            publicHeadersPath: "include",
+            cSettings: x265Assembly(depth: 10, namespace: "x265_10bit"),
+            cxxSettings: x265(depth: 10, namespace: "x265_10bit", defines: [
+                .headerSearchPath("../CX265"), .headerSearchPath("../CX265/include"), .headerSearchPath("../CX265/common"),
+                .headerSearchPath("../CX265/encoder"), .define("EXPORT_C_API", to: "0")])
+        ),
+        // libheif (LGPL-3.0-or-later), which writes through x265.
+        .target(
+            name: "CHEIF",
+            dependencies: ["CX265"],
+            path: "Vendor/CHEIF",
+            exclude: ["licenses"],
+            publicHeadersPath: "include",
+            cxxSettings: [.headerSearchPath("."), .headerSearchPath("libheif"), .headerSearchPath("libheif/api"),
+                          .headerSearchPath("include/libheif"), .define("HAVE_X265", to: "1"), .define("HAVE_BIT"),
+                          .define("HAVE_UNISTD_H"), .define("IS_BIG_ENDIAN", to: "0"), .define("LIBHEIF_STATIC_BUILD"),
+                          .define("ENABLE_MULTITHREADING_SUPPORT", to: "1"), .define("ENABLE_PARALLEL_TILE_DECODING", to: "1"),
+                          .unsafeFlags(fast + ["-std=c++20"])]
+        ),
+        // One C function for each of the encoders above.
+        .target(
+            name: "CEncoders",
+            dependencies: ["CJPEGLI", "CPNG", "CAVIF", "CHEIF"],
+            cxxSettings: [.headerSearchPath("../../Vendor/CJPEGLI")]
+        ),
         .target(
             name: "NamiConvertCore",
-            dependencies: ["CJXL", .product(name: "libwebp", package: "libwebp-Xcode")],
+            dependencies: ["CJXL", "CEncoders", .product(name: "libwebp", package: "libwebp-Xcode")],
             resources: [.process("Resources")],
             swiftSettings: strictSettings
         ),

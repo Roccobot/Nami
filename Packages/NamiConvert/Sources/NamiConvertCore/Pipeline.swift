@@ -161,10 +161,11 @@ struct FileJob {
         var outputSize: CGSize
         /// Lossless path: the original is copied and only its metadata change.
         var losslessSource: CGImageSource?
-        /// For WebP and JPEG XL: frame durations, repetitions and orientation.
+        /// For the formats written by a library: frame durations, repetitions, orientation and resolution.
         var delays: [Double] = []
         var loopCount = 0
         var orientation: UInt32 = 1
+        var dpi = 0.0
     }
 
     var output: OutputSettings { recipe.output }
@@ -178,7 +179,7 @@ struct FileJob {
         }) else { return false }
         // PNG is left out: ImageIO does not change the orientation of a PNG that already has one,
         // and turning its pixels loses nothing.
-        guard let t = src.typeIdentifier, t == format.typeIdentifier, [.jpeg, .tiff].contains(format) else { return false }
+        guard let t = src.typeIdentifier, t == format.typeIdentifier, [.jpeg, .tiff].contains(format.appleTwin) else { return false }
         guard src.frameCount == 1, output.colorProfile != .remove else { return false }
         if steps.contains(where: { $0.kind == .removeMetadata && $0.bool("colorProfile") }) { return false }
         if output.colorProfile == .convertToSRGB {
@@ -236,7 +237,10 @@ struct FileJob {
                 try runner.run(recipe.actions, on: &w, file: file)
                 if n == 0 {
                     if let side = format.maxPixelSide, max(w.width, w.height) > side {
-                        throw NamiConvertError.sideTooLong(format.displayName, side)
+                        throw NamiConvertError.sideTooLong(format.fileKind, side)
+                    }
+                    if let area = format.maxPixelArea, (w.width + 1) / 2 * 2 * ((w.height + 1) / 2 * 2) > area {
+                        throw NamiConvertError.tooManyPixels(format.displayName, area / 1_000_000)
                     }
                     firstMetadata = w.metadata
                     canvas = CGSize(width: w.width, height: w.height)
@@ -280,7 +284,7 @@ struct FileJob {
             fileProps[kCGImagePropertyGIFDictionary] = [kCGImagePropertyGIFLoopCount: loops]
         }
         return Rendered(frames: frames, metadata: md, format: format, fileProperties: fileProps, imageOptions: options,
-                        outputSize: canvas, losslessSource: nil, delays: delays, loopCount: loops, orientation: orientation)
+                        outputSize: canvas, losslessSource: nil, delays: delays, loopCount: loops, orientation: orientation, dpi: dpi)
     }
 
     /// A frame of another size on the canvas of the animation: reduced when it is larger, never enlarged,
@@ -424,12 +428,15 @@ struct FileJob {
     /// Writes the result to `url`.
     func write(_ r: Rendered, to url: URL) throws {
         guard let uti = r.format.typeIdentifier else { throw NamiConvertError.writeFailed }
-        if r.format == .webp || r.format == .jpegXL {
+        if r.format.isWrittenByLibrary && r.losslessSource == nil {
             let input = EncoderInput(frames: r.frames.map(\.0), delays: r.delays, loopCount: r.loopCount,
-                                     metadata: r.metadata, orientation: r.orientation)
-            let data = r.format == .webp
-                ? try WebPEncoder.encode(input, settings: output.formats.webp)
-                : try JXLEncoder.encode(input, settings: output.formats.jpegXL, threads: encoderThreads)
+                                     metadata: r.metadata, orientation: r.orientation, dpi: r.dpi)
+            let data: Data
+            switch r.format {
+            case .webp: data = try WebPEncoder.encode(input, settings: output.formats.webp)
+            case .jpegXL: data = try JXLEncoder.encode(input, settings: output.formats.jpegXL, threads: encoderThreads)
+            default: data = try LibraryEncoder.encode(input, format: r.format, settings: output.formats, threads: encoderThreads)
+            }
             guard !data.isEmpty else { throw NamiConvertError.writeFailed }
             try data.write(to: url)
             return

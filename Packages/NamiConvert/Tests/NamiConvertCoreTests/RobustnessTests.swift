@@ -308,6 +308,8 @@ final class RobustnessTests: XCTestCase {
         }
         let plain = bytes()
         XCTAssertEqual(plain, 6_000 * 4_000 * 16)
+        // The encoders that need more memory than the drawing count for more.
+        XCTAssertGreaterThan(bytes(format: .libheif), 2 * plain)
         // The largest size along the chain counts, not the last one.
         let up = ActionStep(.resize, params: ["mode": .text("width"), "width": .number(12_000)])
         let down = ActionStep(.resize, params: ["mode": .text("width"), "width": .number(600)])
