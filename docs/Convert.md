@@ -13,20 +13,24 @@ il modulo e l'app si incontrano.
 
 **Come funziona**:
 
-- La voce `Converti le immagini…` (`Convert Images…`) è nel menu File, sopra `Stampa…`, con `⌃⌘C`.
+- La voce `Converti le immagini…` (`Convert Images…`) è nel menu File, sopra `Stampa…`, con `⌘U`.
   È sempre attiva, anche senza finestre del browser: senza una selezione la finestra si apre vuota,
   e i file si aggiungono trascinandoli o coi suoi pulsanti.
 - La stessa voce, con lo stesso nome, è nel menu contestuale della griglia, per gli elementi
   selezionati, e in quello del visualizzatore, per il file mostrato. Compare solo se fra gli
   elementi c'è una cartella o un'immagine che il modulo converte, ed è inattiva mentre un lotto è in
-  corso.
+  corso. Accanto alla voce c'è lo stesso `⌘U`. I due menu assegnano a ogni loro voce la vista che li apre: lo fanno con
+  `BatchConvert.setTarget`, che lascia alla voce di conversione il suo destinatario.
 - Dal menu File la finestra riceve la selezione della finestra del browser in primo piano,
   nell'ordine della griglia; col visualizzatore aperto riceve il file mostrato.
 - Di una cartella entrano le immagini, comprese quelle delle sottocartelle. Quello che il modulo non
   converte (video, SVG, PDF, icone `.ico`) resta fuori dall'elenco, e la finestra dice quanti
   elementi ha escluso.
+- Un alias del Finder vale per il file o la cartella a cui punta, come nel browser di Nami
+  (`resolvingAliases`): nell'elenco entra l'originale, col suo nome e la sua cartella. Un alias che
+  non si legge senza scaricarlo da iCloud, senza montare un disco o senza una domanda resta com'è.
 
-**Collaudo**: con due foto, un video e un SVG selezionati nella griglia, `⌃⌘C` apre la finestra con
+**Collaudo**: con due foto, un video e un SVG selezionati nella griglia, `⌘U` apre la finestra con
 le due foto nell'elenco e la nota che due elementi sono esclusi; il clic destro su un video da solo
 non mostra la voce; con tutte le finestre del browser chiuse la voce del menu File apre la finestra
 vuota.
@@ -41,13 +45,14 @@ modulo, `NamiConvertWindowController.swift`.
 - Nami ha una sola finestra di conversione. Richiamata dal menu o da un menu contestuale, torna in
   primo piano, anche dal Dock, e riceve gli elementi scelti in quel momento.
 - Se l'elenco mostra un lotto finito, la selezione nuova lo sostituisce; altrimenti si aggiunge.
+  Una selezione senza niente da convertire lascia nell'elenco il lotto finito e i suoi esiti.
   Mentre un lotto è in corso l'elenco non cambia.
 - La finestra non diventa mai una scheda delle finestre del browser, qualunque sia la preferenza di
   macOS sulle schede.
 - Per `Esci da Nami quando chiudi l'ultima finestra` conta come una finestra dell'app: Nami resta
   aperta finché è sullo schermo, e si chiude con lei se è l'ultima.
 
-**Collaudo**: a lotto finito, una selezione diversa e di nuovo `⌃⌘C` mostrano nella stessa finestra
+**Collaudo**: a lotto finito, una selezione diversa e di nuovo `⌘U` mostrano nella stessa finestra
 solo i file nuovi; con la finestra di conversione aperta, chiudere l'ultima finestra del browser
 lascia Nami aperta; chiudere poi la finestra di conversione chiude Nami, se l'impostazione è attiva.
 
@@ -60,18 +65,24 @@ lascia Nami aperta; chiudere poi la finestra di conversione chiude Nami, se l'im
 - La catena di azioni e le impostazioni di uscita in uso quando la finestra si chiude, o quando Nami
   si chiude, restano nelle preferenze dell'app, nello stesso formato dei preset del modulo. La
   finestra successiva si apre con quelle e con l'elenco vuoto.
+- Due scelte non passano alla finestra successiva, perché possono far sparire dei file: con
+  `File esistenti` su `Sostituzione` la finestra successiva torna alla regola di serie del modulo, e
+  `Sovrascrittura degli originali` torna disattivata. Una scelta fatta per una cartella non agisce
+  così su un'altra giorni dopo. Un preset salvato su file le conserva: aprirlo è una scelta.
 - Una ricetta salvata che non si legge più è ignorata: la finestra parte dalle impostazioni di serie
   del modulo.
 
 **Collaudo**: scelto il formato WebP e aggiunta un'azione, chiudere la finestra e riaprirla la
 mostra con lo stesso formato, la stessa azione e nessun file nell'elenco; lo stesso dopo l'uscita e
-il riavvio di Nami.
+il riavvio di Nami. Con `File esistenti` su `Sostituzione`, la finestra riaperta mostra `Nuovo nome
+con un numero`.
 
 ## Chiusura e uscita con un lotto in corso
 
-**Nel codice**: `BatchConvert.swift` (`windowClosed`, `shouldTerminate`), `AppDelegate.swift`
-(`applicationShouldTerminate`) e, nel modulo, `NamiConvertWindowController.swift`
-(`windowShouldClose`) e `ConversionModel.swift` (`stop`).
+**Nel codice**: `BatchConvert.swift` (`windowClosed`, `shouldTerminate`, `quitsAtOnce`),
+`AppDelegate.swift` (`applicationShouldTerminate`), `Common/Relaunch.swift` (`start`) e, nel
+modulo, `NamiConvertWindowController.swift` (`windowShouldClose`) e `ConversionModel.swift`
+(`stop`).
 
 **Come funziona**:
 
@@ -84,9 +95,12 @@ il riavvio di Nami.
   Nami?`, con `Continua la conversione` come risposta di serie. Dopo `Interrompi ed esci` l'app
   aspetta i file in corso, poi si chiude.
 - Una domanda del modulo su un file che esiste già, ancora sullo schermo al momento
-  dell'interruzione, è chiusa come se la risposta fosse di saltare quel file.
+  dell'interruzione, è chiusa come se la risposta fosse di saltare quel file; una domanda che
+  arriva dopo l'interruzione non è mostrata, e il suo file è saltato.
 - Il riavvio che Nami propone dopo il cambio di lingua passa dalla stessa domanda: con `Continua la
-  conversione` il riavvio è annullato e la lingua cambia al prossimo avvio.
+  conversione` il riavvio è annullato e la lingua cambia al prossimo avvio; con `Interrompi ed
+  esci` Nami si riavvia quando i file in corso sono completati. Il riavvio si prepara solo allora,
+  perché il programma che riapre Nami aspetta la sua chiusura per un tempo limitato.
 
 **Collaudo**: con un lotto di molte foto grandi in corso, `⌘Q` mostra la domanda; `Continua la
 conversione` lascia tutto com'è; `Interrompi ed esci` chiude Nami dopo qualche istante, e nella
@@ -125,7 +139,8 @@ di lingua e il riavvio, `Batch conversion`, senza testi misti.
 - Il modulo ha le sue prove, per il motore e per la finestra: `swift test` in
   `Packages/NamiConvert`.
 - Dentro Nami, `Tests/InAppChecks.swift` (`conversion`) controlla la voce di menu e la sua
-  scorciatoia, le voci dei menu contestuali, l'elenco e gli elementi esclusi, la lingua dei testi
-  del modulo, due lotti veri riletti da ImageIO, la selezione nuova dopo un lotto finito e la
-  ricetta che resta per la finestra successiva. Si lancia con `Tests/run_in_app_checks.py`, che non
+  scorciatoia, le voci dei menu contestuali e il loro destinatario, gli alias, l'elenco e gli
+  elementi esclusi, la lingua dei testi del modulo, due lotti veri riletti da ImageIO, la selezione
+  nuova dopo un lotto finito, l'uscita che aspetta i file in corso e la ricetta che resta per la
+  finestra successiva. Si lancia con `Tests/run_in_app_checks.py`, che non
   mostra finestre.

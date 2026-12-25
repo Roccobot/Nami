@@ -151,10 +151,11 @@ public struct OutputSettings: Codable, Hashable, Sendable {
         return s
     }
 
-    /// A subfolder name is one path component: separators become a hyphen, and a name that would
-    /// point to the folder itself or to its parent is dropped.
+    /// A subfolder name is one path component, cleaned like a file name: separators become a hyphen
+    /// and control characters are dropped (the system calls would read a path up to the first of
+    /// them). A name that would point to the folder itself or to its parent is dropped.
     static func folderName(_ raw: String) -> String {
-        let name = String(raw.map { "/:".contains($0) ? "-" : $0 }).trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = FileNamer.cleaned(raw).trimmingCharacters(in: .whitespacesAndNewlines)
         return name == "." || name == ".." ? "" : name
     }
 }

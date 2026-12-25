@@ -108,7 +108,7 @@
   },
   "action.bitDepth": {
    "en": "Change bit depth",
-   "it": "Converti la profondità"
+   "it": "Cambia la profondità di bit"
   },
   "action.blackWhitePoints": {
    "en": "Set black and white points",
@@ -364,7 +364,7 @@
   },
   "actions.enabled": {
    "en": "Active",
-   "it": "Attiva"
+   "it": "Attivata"
   },
   "actions.moveDown": {
    "en": "Move down",
@@ -839,8 +839,8 @@
    "it": "Larghezza"
   },
   "close.continue": {
-   "en": "Continue",
-   "it": "Continua"
+   "en": "Keep converting",
+   "it": "Continua la conversione"
   },
   "close.detail": {
    "en": "The files in progress will be finished. The others won't be converted.",
@@ -1107,8 +1107,8 @@
    "it": "Dati XMP"
   },
   "output.loop": {
-   "en": "Repetitions (0 = endless)",
-   "it": "Ripetizioni (0 = infinite)"
+   "en": "Repetitions if the original doesn't say (0 = endless)",
+   "it": "Ripetizioni se l'originale non le indica (0 = infinite)"
   },
   "output.lossless": {
    "en": "Lossless compression",

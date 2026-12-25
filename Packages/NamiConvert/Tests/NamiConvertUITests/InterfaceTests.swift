@@ -159,7 +159,77 @@ final class InterfaceTests: XCTestCase {
         XCTAssertEqual(model.inputs.count, 2)
     }
 
+    func testAStoppedScanAddsNothing() {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("NamiConvertTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        for name in ["one.jpg", "two.png"] { touch(dir.appendingPathComponent(name)) }
+        let model = ConversionModel()
+        let stopped = expectation(description: "stopped")
+        model.add([dir]) { stopped.fulfill() }
+        model.stopScan()
+        wait(for: [stopped], timeout: 10)
+        XCTAssertFalse(model.isScanning)
+        XCTAssertEqual(model.inputs.count, 0)
+        // The list takes files again.
+        let again = expectation(description: "again")
+        model.add([dir]) { again.fulfill() }
+        wait(for: [again], timeout: 10)
+        XCTAssertEqual(model.inputs.count, 2)
+        // With the format of the originals, the settings shown are the ones of the formats in the list.
+        XCTAssertEqual(model.formatsOfInputs, [.jpeg, .png])
+    }
+
+    // MARK: Numbers written by hand
+
+    func testANumberIsReadTheWayItIsWritten() {
+        let it = Locale(identifier: "it_IT"), en = Locale(identifier: "en_US")
+        func read(_ text: String, _ locale: Locale, _ range: ClosedRange<Double> = 0...99_999, integer: Bool = false) -> Double? {
+            NumberField.number(text, in: range, integer: integer, locale: locale)
+        }
+        XCTAssertEqual(read("800", it), 800)
+        XCTAssertEqual(read("0,5", it), 0.5)
+        XCTAssertEqual(read("0.5", it), 0.5)
+        XCTAssertEqual(read("2.5", it), 2.5)
+        XCTAssertEqual(read("1.920", it), 1_920)
+        XCTAssertEqual(read("1.920,5", it), 1_920.5)
+        XCTAssertEqual(read("1,920", en), 1_920)
+        XCTAssertEqual(read("0,5", en), 0.5)
+        XCTAssertEqual(read(" 12 000 ", it), 12_000)
+        XCTAssertEqual(read("-30", it, -100...100), -30)
+        XCTAssertEqual(read("500", it, 0...100), 100)
+        XCTAssertEqual(read("2,6", it, integer: true), 3)
+        for text in ["", "-", "abc", "1,2,3", "nan", "inf"] { XCTAssertNil(read(text, it), text) }
+        // What the field shows is read back as the same number.
+        for value in [0, 0.125, 72, 1_920, 99_999] {
+            for locale in [it, en] { XCTAssertEqual(read(NumberField.text(value, integer: false, locale: locale), locale), value) }
+        }
+    }
+
     // MARK: Example of the name
+
+    func testExampleNameUsesTheContentOfTheFirstFile() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("NamiConvertTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let url = dir.appendingPathComponent("photo.png")
+        let ctx = try XCTUnwrap(CGContext(data: nil, width: 40, height: 30, bitsPerComponent: 8, bytesPerRow: 0,
+                                          space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+        let dest = try XCTUnwrap(CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil))
+        CGImageDestinationAddImage(dest, try XCTUnwrap(ctx.makeImage()), nil)
+        XCTAssertTrue(CGImageDestinationFinalize(dest))
+        let model = ConversionModel()
+        let added = expectation(description: "added")
+        model.add([url]) { added.fulfill() }
+        wait(for: [added], timeout: 10)
+        model.recipe.output.format = .jpeg
+        model.recipe.output.filenamePattern = "{name}_{width}x{height}"
+        let read = expectation(description: "read")
+        func poll() {
+            if model.exampleName == "photo_40x30.jpg" { read.fulfill() } else { DispatchQueue.main.asyncAfter(deadline: .now() + 0.02, execute: poll) }
+        }
+        poll()
+        wait(for: [read], timeout: 10)
+    }
 
     func testExampleNameFollowsTheFormat() {
         let model = ConversionModel()

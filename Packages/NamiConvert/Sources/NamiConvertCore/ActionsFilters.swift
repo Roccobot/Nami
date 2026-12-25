@@ -64,7 +64,9 @@ extension ActionRunner {
 
         case .addNoise:
             let k = CGFloat(step.number("amount") / 100)
-            guard var noise = CIFilter(name: "CIRandomGenerator")?.outputImage else { return }
+            guard let random = CIFilter(name: "CIRandomGenerator")?.outputImage else { return }
+            // The generator gives a random alpha too: made opaque, each channel is an even value from 0 to 1.
+            var noise = random.settingAlphaOne(in: img.extent)
             if step.bool("monochrome") {
                 let v = CIVector(x: 1, y: 0, z: 0, w: 0)
                 noise = noise.applyingFilter("CIColorMatrix", parameters: ["inputRVector": v, "inputGVector": v, "inputBVector": v])
@@ -77,15 +79,19 @@ extension ActionRunner {
                 "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 0),
                 "inputBiasVector": CIVector(x: 0.5 - k / 4, y: 0.5 - k / 4, z: 0.5 - k / 4, w: 1)
             ]).cropped(to: img.extent)
-            w.image = kit.inEncoding(img, space: w.editingSpace) {
-                $0.applyingFilter("CILinearLightBlendMode", parameters: [kCIInputBackgroundImageKey: $0, kCIInputImageKey: noise])
-            }.cropped(to: img.extent)
+            w.image = kit.onColors(img) { colors in
+                kit.inEncoding(colors, space: w.editingSpace) {
+                    $0.applyingFilter("CILinearLightBlendMode", parameters: [kCIInputBackgroundImageKey: $0, kCIInputImageKey: noise])
+                }
+            }
 
         case .emboss:
             let k = CGFloat(step.number("strength") / 50)
             let weights = CIVector(values: [-k, -k, 0, -k, 1, k, 0, k, k], count: 9)
-            w.image = kit.filterKeepingExtent(img) {
-                $0.applyingFilter("CIConvolution3X3", parameters: [kCIInputWeightsKey: weights, kCIInputBiasKey: 0])
+            w.image = kit.onColors(img) { colors in
+                kit.filterKeepingExtent(colors) {
+                    $0.applyingFilter("CIConvolutionRGB3X3", parameters: [kCIInputWeightsKey: weights, kCIInputBiasKey: 0])
+                }
             }
 
         case .edgeDetect:
@@ -106,10 +112,13 @@ extension ActionRunner {
             let sum = values.reduce(0, +)
             if step.bool("normalize"), sum != 0 { values = values.map { $0 / sum } }
             let vec = CIVector(values: values.map { CGFloat($0) }, count: n)
-            let name = n == 25 ? "CIConvolution5X5" : "CIConvolution3X3"
+            let name = n == 25 ? "CIConvolutionRGB5X5" : "CIConvolutionRGB3X3"
             let bias = step.number("bias")
-            w.image = kit.filterKeepingExtent(img) {
-                $0.applyingFilter(name, parameters: [kCIInputWeightsKey: vec, kCIInputBiasKey: bias])
+            // The weights and the bias are for the colors: on the alpha they would make the image transparent.
+            w.image = kit.onColors(img) { colors in
+                kit.filterKeepingExtent(colors) {
+                    $0.applyingFilter(name, parameters: [kCIInputWeightsKey: vec, kCIInputBiasKey: bias])
+                }
             }
 
         default:
@@ -145,12 +154,10 @@ extension ActionRunner {
             mark = kit.normalized(mark)
             let mw = mark.extent.width, mh = mark.extent.height
             let opacity = CGFloat(step.number("opacity") / 100)
+            // The matrix works on colors not multiplied by their alpha: scaling the alpha alone fades
+            // the mark, scaling the colors too would also darken it.
             func faded(_ m: CIImage) -> CIImage {
-                m.applyingFilter("CIColorMatrix", parameters: [
-                    "inputRVector": CIVector(x: opacity, y: 0, z: 0, w: 0),
-                    "inputGVector": CIVector(x: 0, y: opacity, z: 0, w: 0),
-                    "inputBVector": CIVector(x: 0, y: 0, z: opacity, w: 0),
-                    "inputAVector": CIVector(x: 0, y: 0, z: 0, w: opacity)])
+                m.applyingFilter("CIColorMatrix", parameters: ["inputAVector": CIVector(x: 0, y: 0, z: 0, w: opacity)])
             }
             switch step.text("sizing") {
             case "tile":
@@ -162,6 +169,9 @@ extension ActionRunner {
                 return
             case "stretch":
                 mark = kit.resize(mark, width: safeInt(canvas.width), height: safeInt(canvas.height), filter: .lanczos, linearLight: true)
+                // It covers the whole image: the position and the offsets have nothing to move.
+                w.image = faded(mark).composited(over: img).cropped(to: img.extent)
+                return
             case "relative":
                 let ref: CGFloat
                 switch step.text("reference") {

@@ -1296,7 +1296,8 @@ class CustomCollectionViewItem: NSCollectionViewItem {
                 let actionItemRefresh = menu.addItem(withTitle: NSLocalizedString("Refresh", comment: "刷新"), action: #selector(actRefresh), keyEquivalent: "r")
                 actionItemRefresh.keyEquivalentModifierMask = [.command]
                 
-                menu.items.forEach { $0.target = self }
+                // Nami: the conversion item keeps its own target (BatchConvert.swift)
+                BatchConvert.setTarget(self, forItemsOf: menu)
                 NSMenu.popUpContextMenu(menu, with: event, for: self.view)
             }
         }

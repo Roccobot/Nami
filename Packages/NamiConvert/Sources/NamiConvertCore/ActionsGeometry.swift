@@ -34,7 +34,7 @@ public enum ResizeMath {
             }
             h = w
         }
-        if followOrientation, mode == "fit" || mode == "longestSide", w > 0, h > 0 {
+        if followOrientation, mode == "fit", w > 0, h > 0 {
             if (H > W) != (h > w) && w != h { swap(&w, &h) }
         }
         var outW: Int, outH: Int
@@ -70,8 +70,9 @@ public enum ResizeMath {
         default:
             return nil
         }
-        guard outW > 0, outH > 0 else { return nil }
-        return CGSize(width: outW, height: outH)
+        // A side that rounds to nothing is one pixel: a very thin image is resized all the same.
+        guard outW >= 0, outH >= 0, outW + outH > 0 else { return nil }
+        return CGSize(width: max(outW, 1), height: max(outH, 1))
     }
 
     /// The 'reduction only / enlargement only' rule.
@@ -127,6 +128,15 @@ enum OrientationMath {
         return table.first(where: { $0.value == m })?.key ?? 1
     }
 
+    /// The orientation that undoes this one: the two quarter turns undo each other, the others undo themselves.
+    static func inverse(_ o: CGImagePropertyOrientation) -> CGImagePropertyOrientation {
+        switch o {
+        case .right: return .left
+        case .left: return .right
+        default: return o
+        }
+    }
+
     static func code(forTransform t: String) -> UInt32 {
         switch t {
         case "rotate90": return 6
@@ -159,6 +169,8 @@ extension ActionRunner {
             if step.text("method") == "edges" {
                 let t = CGFloat(step.int("top")), b = CGFloat(step.int("bottom"))
                 let l = CGFloat(step.int("left")), r = CGFloat(step.int("right"))
+                // Cuts that meet leave nothing: a rectangle of negative size would be read backwards.
+                guard W - l - r >= 1, H - t - b >= 1 else { throw NamiConvertError.emptyResult }
                 rectTop = CGRect(x: l, y: t, width: W - l - r, height: H - t - b)
             } else {
                 let cw = CGFloat(step.int("width")), ch = CGFloat(step.int("height"))
@@ -273,7 +285,14 @@ extension ActionRunner {
         case .losslessRotate:
             // Outside the lossless path (see Pipeline), the pixels are rotated.
             let code = OrientationMath.code(forTransform: step.text("transform"))
-            if let o = CGImagePropertyOrientation(rawValue: code) { w.image = kit.normalized(img.oriented(o)) }
+            guard let turn = CGImagePropertyOrientation(rawValue: code) else { break }
+            // The turn is the one the person sees. With an orientation still in the tag, the pixels
+            // are turned as shown, then put back as the tag expects them.
+            var turned = img
+            if w.orientation != .up { turned = turned.oriented(w.orientation) }
+            turned = turned.oriented(turn)
+            if w.orientation != .up { turned = turned.oriented(OrientationMath.inverse(w.orientation)) }
+            w.image = kit.normalized(turned)
 
         case .addBorder:
             let b = CGFloat(step.int("width"))

@@ -118,6 +118,20 @@ public struct ActionStep: Codable, Hashable, Identifiable, Sendable {
         isEnabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
         let stored = try c.decodeIfPresent([String: ParamValue].self, forKey: .params) ?? [:]
         params = kind.defaultParams.merging(stored) { _, new in new }
+        repair()
+    }
+
+    /// Writes every value back the way the actions read it: what an editor shows is what the engine uses.
+    private mutating func repair() {
+        for spec in kind.paramSpecs {
+            switch spec.kind {
+            case .integer: params[spec.key] = .number(number(spec.key).rounded())
+            case .decimal: params[spec.key] = .number(number(spec.key))
+            case .toggle: params[spec.key] = .bool(bool(spec.key))
+            case .choice, .text, .file: params[spec.key] = .text(text(spec.key))
+            case .color: params[spec.key] = .color(color(spec.key))
+            }
+        }
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -182,6 +196,12 @@ public struct Recipe: Codable, Hashable, Sendable {
         guard version <= Recipe.currentVersion else { throw NamiConvertError.unsupportedPresetVersion(version) }
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
         actions = try c.decodeIfPresent([ActionStep].self, forKey: .actions) ?? []
+        // A preset written by hand can repeat an identifier: an editor finds the actions by it.
+        var known = Set<UUID>()
+        for i in actions.indices where !known.insert(actions[i].id).inserted {
+            actions[i].id = UUID()
+            known.insert(actions[i].id)
+        }
         output = try c.decodeIfPresent(OutputSettings.self, forKey: .output) ?? OutputSettings()
     }
 

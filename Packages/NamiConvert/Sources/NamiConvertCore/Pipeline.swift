@@ -115,7 +115,17 @@ struct SourceImage {
             throw NamiConvertError.unreadableImage
         }
         var image = CIImage(cgImage: cg)
+        // A page of a TIFF has an orientation and a resolution of its own. The frames of an
+        // animation follow the first one, unless they say otherwise.
+        let own = i == primaryIndex ? properties : frameProperties(i)
         var orient = orientation
+        if let o = (own[kCGImagePropertyOrientation] as? NSNumber)?.uint32Value {
+            orient = CGImagePropertyOrientation(rawValue: o) ?? .up
+        } else if typeIdentifier == "public.tiff" {
+            orient = .up
+        }
+        var resolution = dpi
+        if let d = (own[kCGImagePropertyDPIWidth] as? NSNumber)?.doubleValue, d.isFinite, d >= 1, d <= 100_000 { resolution = d }
         if output.autoOrient && orient != .up {
             image = image.oriented(orient)
             orient = .up
@@ -126,7 +136,7 @@ struct SourceImage {
         MetadataBlocks.apply(output.metadata, to: md)
         let cs = cg.colorSpace ?? ColorSpaces.sRGB
         return WorkingImage(image: image, metadata: md, sourceColorSpace: cs, orientation: orient,
-                            dpi: dpi, bitsPerComponent: cg.bitsPerComponent > 8 ? 16 : 8, sourceSize: displaySize)
+                            dpi: resolution, bitsPerComponent: cg.bitsPerComponent > 8 ? 16 : 8, sourceSize: displaySize)
     }
 }
 
@@ -340,23 +350,29 @@ struct FileJob {
 
     /// How a frame becomes pixels: color space, depth and kind of pixel.
     func plan(for w: WorkingImage, format: OutputFormat) -> RenderPlan {
+        let strip = (w.stripProfile || output.colorProfile == .remove) && w.outputColorSpace == nil
         var target: CGColorSpace
         if let cs = w.outputColorSpace {
             target = cs
+        } else if strip {
+            // A file without a profile is read as sRGB: the colors are converted to it. A gray image stays gray.
+            target = w.sourceColorSpace.model == .monochrome ? ColorSpaces.gray : ColorSpaces.sRGB
         } else {
-            switch output.colorProfile {
-            case .convertToSRGB, .remove: target = ColorSpaces.sRGB
-            case .keep: target = w.sourceColorSpace
-            }
+            target = output.colorProfile == .convertToSRGB ? ColorSpaces.sRGB : w.sourceColorSpace
         }
         // The pixels are written as RGB or gray, in a space that can be rendered to.
         if !(target.model == .rgb || target.model == .monochrome) || !target.supportsOutput { target = ColorSpaces.sRGB }
         var gray = target.model == .monochrome
-        if gray && !format.writesGray { target = ColorSpaces.sRGB; gray = false }
+        var lightOnly = false
+        if gray && !format.writesGray {
+            // The gray asked with a profile is kept in a format written as RGB.
+            lightOnly = w.outputColorSpace?.model == .monochrome
+            target = ColorSpaces.sRGB
+            gray = false
+        }
         let deep = w.bitsPerComponent > 8 && format.writesSixteenBits
-        let strip = (w.stripProfile || output.colorProfile == .remove) && w.outputColorSpace == nil
         let label = strip ? (gray ? CGColorSpaceCreateDeviceGray() : CGColorSpaceCreateDeviceRGB()) : target
-        return RenderPlan(space: target, label: label, deep: deep, gray: gray, intent: w.renderingIntent)
+        return RenderPlan(space: target, label: label, deep: deep, gray: gray, intent: w.renderingIntent, lightOnly: lightOnly)
     }
 
     /// Renders the working image into a buffer of the module. Transparency is looked for in the pixels,
@@ -364,6 +380,12 @@ struct FileJob {
     func renderRaw(_ w: WorkingImage, format: OutputFormat, plan: RenderPlan) throws -> RawFrame {
         var image = kit.normalized(w.image)
         let rect = image.extent
+        if plan.lightOnly {
+            // The light of each color, with the weights of Rec. 709 on linear values.
+            let light = CIVector(x: 0.2126, y: 0.7152, z: 0.0722, w: 0)
+            image = image.applyingFilter("CIColorMatrix", parameters: ["inputRVector": light, "inputGVector": light, "inputBVector": light])
+                .cropped(to: rect)
+        }
         let flattened = !format.supportsAlpha
         if flattened {
             // The ground of a format without transparency is opaque, whatever alpha the color has.
@@ -418,8 +440,9 @@ struct FileJob {
             guard let dest = CGImageDestinationCreateWithURL(url as CFURL, uti as CFString, 1, nil) else { throw NamiConvertError.writeFailed }
             let opts: [CFString: Any] = [kCGImageDestinationMetadata: r.metadata, kCGImageDestinationMergeMetadata: false]
             var err: Unmanaged<CFError>?
-            if CGImageDestinationCopyImageSource(dest, src, opts as CFDictionary, &err) { return }
-            throw NamiConvertError.writeFailed
+            guard CGImageDestinationCopyImageSource(dest, src, opts as CFDictionary, &err) else { throw NamiConvertError.writeFailed }
+            try Self.checkWritten(url)
+            return
         }
         guard !r.frames.isEmpty,
               let dest = CGImageDestinationCreateWithURL(url as CFURL, uti as CFString, r.frames.count, nil) else {
@@ -436,6 +459,11 @@ struct FileJob {
             }
         }
         guard CGImageDestinationFinalize(dest) else { throw NamiConvertError.writeFailed }
+        try Self.checkWritten(url)
+    }
+
+    /// An empty file counts as an error, whatever wrote it.
+    private static func checkWritten(_ url: URL) throws {
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
         if size == 0 { throw NamiConvertError.writeFailed }
     }

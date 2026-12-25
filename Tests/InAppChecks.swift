@@ -239,11 +239,11 @@ enum InAppChecks {
 
         let item = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items).first { $0.action == #selector(BatchConvert.convertSelection(_:)) }
         check(item?.title == BatchConvert.menuTitle, "File > Convert Images... is in the menu", item?.title ?? "no item")
-        check(item?.keyEquivalent == "c" && item?.keyEquivalentModifierMask == [.control, .command], "File > Convert Images... has Control-Command-C",
+        check(item?.keyEquivalent == "u" && item?.keyEquivalentModifierMask == [.command], "File > Convert Images... has Command-U",
               "\(item?.keyEquivalent ?? "no key") with modifiers \(item?.keyEquivalentModifierMask.rawValue ?? 0)")
         // AppKit leaves a second item with the keys of another without any: the keys are of this item alone.
-        let sameKeys = BatchConvert.everyItem(of: NSApp.mainMenu).filter { $0.keyEquivalent == "c" && $0.keyEquivalentModifierMask == [.control, .command] }
-        check(sameKeys.count == 1, "no other item of the menus has Control-Command-C", sameKeys.map(\.title).joined(separator: ", "))
+        let sameKeys = BatchConvert.everyItem(of: NSApp.mainMenu).filter { $0.keyEquivalent == "u" && $0.keyEquivalentModifierMask == [.command] }
+        check(sameKeys.count == 1, "no other item of the menus has Command-U", sameKeys.map(\.title).joined(separator: ", "))
         let below = item.flatMap { found in found.menu.flatMap { $0.item(at: $0.index(of: found) + 1) } }
         check(below?.action == #selector(AppDelegate.filePrint(_:)), "File > Convert Images... is right above Print", below?.title ?? "nothing below")
 
@@ -256,8 +256,30 @@ enum InAppChecks {
         check(BatchConvert.shared.contextMenuItem(for: selected.filter { !$0.lastPathComponent.hasPrefix("Photo") }) == nil,
               "the context menu has no conversion for a video and an SVG")
 
-        BatchConvert.shared.show(adding: selected)
-        guard let controller = controllers().first else { return check(false, "the conversion window opens") }
+        // A Finder alias stands for what it points to, as in the browser.
+        let aliases = folder.deletingLastPathComponent().appendingPathComponent("aliases")
+        try? FileManager.default.createDirectory(at: aliases, withIntermediateDirectories: true)
+        let toPhoto = aliases.appendingPathComponent("A photo"), toFolder = aliases.appendingPathComponent("A folder")
+        for (alias, target) in [(toPhoto, selected[2]), (toFolder, folder)] {
+            if let data = try? target.bookmarkData(options: .suitableForBookmarkFile) { try? URL.writeBookmarkData(data, to: alias) }
+        }
+        let pointed = BatchConvert.resolvingAliases([toPhoto, toFolder, selected[0]])
+        check(pointed.map(\.lastPathComponent) == ["Photo 1.jpg", folder.lastPathComponent, "Clip.mp4"] && pointed[1].hasDirectoryPath,
+              "an alias stands for the photo or the folder it points to", pointed.map(\.path).joined(separator: ", "))
+        check(BatchConvert.shared.contextMenuItem(for: [toPhoto]) != nil && BatchConvert.shared.contextMenuItem(for: [toFolder]) != nil,
+              "the context menu offers the conversion for an alias of a photo and of a folder")
+
+        // The browser and the viewer give the items of their context menu a target of their own:
+        // the conversion item keeps its own, and its action opens the window on the selection.
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        if let convert = BatchConvert.shared.contextMenuItem(for: selected) { menu.addItem(convert) }
+        menu.addItem(withTitle: "Another item", action: nil, keyEquivalent: "")
+        BatchConvert.setTarget(pane, forItemsOf: menu)
+        check(menu.items.count == 2 && menu.items[0].target === BatchConvert.shared && menu.items[1].target === pane,
+              "the conversion item of a context menu keeps its target")
+        if menu.items.count == 2 { menu.performActionForItem(at: 0) }
+        guard let controller = controllers().first else { return check(false, "the conversion item of a context menu opens the conversion window") }
         let model = controller.model
         await wait(10) { !model.isScanning && model.inputs.count == 2 }
         check(model.inputs.map(\.url.lastPathComponent) == ["Photo 1.jpg", "Photo 2.jpg"] && model.ignoredCount == 2,
@@ -277,6 +299,24 @@ enum InAppChecks {
         check(!title.isEmpty && title != "window.title" && title == texts?.localizedString(forKey: "window.title", value: nil, table: nil),
               "the conversion window has its title", title)
 
+        // A number being typed is in the recipe before the field is left: Convert finds it.
+        let resize = ActionStep(.resize)
+        model.recipe.actions = [resize]
+        model.selectStep(resize.id)
+        model.tab = .actions
+        func fields(_ view: NSView?) -> [NSTextField] { (view as? NSTextField).map { [$0] } ?? (view?.subviews ?? []).flatMap(fields) }
+        func widthField() -> NSTextField? { fields(controller.window?.contentView).first { $0.isEditable && $0.stringValue == "1920" } }
+        await wait(5) { widthField() != nil }
+        if let field = widthField(), controller.window?.makeFirstResponder(field) == true, let editor = field.currentEditor() as? NSTextView {
+            editor.selectAll(nil)
+            editor.insertText("800", replacementRange: editor.selectedRange())
+            await wait(3) { model.recipe.actions.first?.number("width") == 800 }
+        }
+        check(model.recipe.actions.first?.number("width") == 800, "a width being typed is already in the recipe",
+              "\(model.recipe.actions.first?.number("width") ?? -1), \(fields(controller.window?.contentView).filter(\.isEditable).map(\.stringValue))")
+        controller.window?.makeFirstResponder(nil)
+        model.recipe.actions = []
+
         // WebP goes through the libwebp Nami already links, JPEG XL through the libjxl of the module.
         let output = folder.deletingLastPathComponent().appendingPathComponent("converted")
         for (format, type) in [(OutputFormat.webp, UTType.webP.identifier), (.jpegXL, "public.jpeg-xl")] {
@@ -293,12 +333,33 @@ enum InAppChecks {
                   "the \(format.rawValue) files are read back as such", read.map { CGImageSourceGetType($0) as String? ?? "unknown" }.joined(separator: ", "))
         }
 
+        // A selection with nothing to convert leaves the files of the batch and their results.
+        BatchConvert.shared.show(adding: selected.filter { !$0.lastPathComponent.hasPrefix("Photo") })
+        check(model.inputs.count == 2 && model.summary?.converted == 2 && model.ignoredCount == 2,
+              "a video and an SVG leave the results of the batch that has ended", "\(model.inputs.count) files, \(model.ignoredCount) left out")
+
         // New files after a batch that has ended replace its list.
         BatchConvert.shared.show(adding: selected.filter { $0.lastPathComponent == "Photo 2.jpg" })
         await wait(10) { !model.isScanning && model.inputs.count == 1 }
         check(model.inputs.map(\.url.lastPathComponent) == ["Photo 2.jpg"] && controllers().count == 1, "asked again, the same window takes the new selection alone",
               "\(model.inputs.map(\.url.lastPathComponent)), \(controllers().count) windows")
 
+        // A quit that has something to prepare first, as the restart after a change of language,
+        // goes on when the files in progress are finished. A batch already being stopped is not
+        // asked about, so no question appears here.
+        final class Count { var value = 0 }
+        let quits = Count()
+        check(BatchConvert.shared.quitsAtOnce(orAfterBatch: { quits.value += 1 }) && quits.value == 0, "with no batch running Nami can quit at once")
+        model.start(askingConflicts: false)
+        model.stop()
+        let waits = !BatchConvert.shared.quitsAtOnce(orAfterBatch: { quits.value += 1 })
+        check(waits && quits.value == 0, "with a batch being stopped the quit waits for the files in progress", "\(quits.value) calls")
+        await wait(60) { quits.value == 1 }
+        check(quits.value == 1 && !model.isRunning, "the quit goes on once the files in progress are finished", "\(quits.value) calls")
+
+        // The two choices that can make files disappear do not pass to the next window.
+        model.recipe.output.conflictPolicy = .replace
+        model.recipe.output.allowOverwritingOriginals = true
         controller.window?.close()
         await wait(0.3)
         let saved = UserDefaults.standard.data(forKey: BatchConvert.recipeKey).flatMap { try? Recipe(jsonData: $0) }
@@ -308,6 +369,9 @@ enum InAppChecks {
         let next = controllers().first
         check(next != nil && next !== controller && next?.model.recipe.output.format == .jpegXL && next?.model.inputs.isEmpty == true,
               "the next conversion window opens with that recipe and an empty list")
+        check(next?.model.recipe.output.conflictPolicy == .rename && next?.model.recipe.output.allowOverwritingOriginals == false,
+              "the next conversion window replaces no file until it is told to",
+              "\(String(describing: next?.model.recipe.output.conflictPolicy)), originals \(String(describing: next?.model.recipe.output.allowOverwritingOriginals))")
         next?.window?.close()
         await wait(0.3)
         check(controllers().isEmpty && !BatchConvert.shared.isWindowOpen && !pane.view.window!.isMiniaturized, "the conversion window closes and Nami stays open")

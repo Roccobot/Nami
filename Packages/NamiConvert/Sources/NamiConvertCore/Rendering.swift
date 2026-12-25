@@ -14,6 +14,8 @@ struct RenderPlan {
     var deep: Bool
     var gray: Bool
     var intent: CGColorRenderingIntent
+    /// A gray picture was asked of a format written as RGB: the colors are reduced to their light.
+    var lightOnly = false
 }
 
 /// Pixels of a rendered frame in memory owned by the module: rows without padding, premultiplied alpha,

@@ -52,6 +52,14 @@ public struct InputItem: Identifiable, Hashable {
     }
 }
 
+/// A request to stop, set on one thread and read on another.
+final class StopFlag {
+    private let lock = NSLock()
+    private var value = false
+    var isSet: Bool { lock.lock(); defer { lock.unlock() }; return value }
+    func set() { lock.lock(); value = true; lock.unlock() }
+}
+
 /// State of the window. It only uses the public API of NamiConvertCore.
 public final class ConversionModel: ObservableObject {
     public enum Tab: Hashable { case input, actions, output }
@@ -79,6 +87,10 @@ public final class ConversionModel: ObservableObject {
     private var handle: ConversionHandle?
     private let scanQueue = DispatchQueue(label: "NamiConvert.scan", qos: .userInitiated)
     private var scansInFlight = 0
+    private var scanStop = StopFlag()
+    /// The first file of the list as its name is made from, for the example of the Output tab.
+    @Published private var exampleFile: FileContext?
+    private var exampleRequest: URL?
     private var pendingEvents: [ConversionEvent] = []
     private var flushScheduled = false
     /// The question about a file that exists, while it is on screen: the alert and its answer.
@@ -98,10 +110,17 @@ public final class ConversionModel: ObservableObject {
         guard !urls.isEmpty else { completion?(); return }
         scansInFlight += 1
         isScanning = true
+        let stop = scanStop
         scanQueue.async { [weak self] in
-            let found = Self.scan(urls)
+            let found = Self.scan(urls, stop: stop)
             DispatchQueue.main.async {
                 guard let self = self else { return }
+                guard !stop.isSet else {
+                    self.scansInFlight -= 1
+                    self.isScanning = self.scansInFlight > 0
+                    completion?()
+                    return
+                }
                 var known = Set(self.inputs.map(\.url))
                 let fresh = found.images.filter { known.insert($0).inserted }
                 if !fresh.isEmpty {
@@ -116,6 +135,13 @@ public final class ConversionModel: ObservableObject {
         }
     }
 
+    /// Stops reading files and folders: what was being read does not enter the list.
+    public func stopScan() {
+        guard isScanning else { return }
+        scanStop.set()
+        scanStop = StopFlag()
+    }
+
     struct ScanResult {
         var images: [URL] = []
         var ignored = 0
@@ -124,10 +150,11 @@ public final class ConversionModel: ObservableObject {
     /// A folder becomes the list of the images it contains, subfolders included. Hidden files and the
     /// content of packages (an app, a photo library) are left out; the other files that are not
     /// images the module converts are counted.
-    static func scan(_ urls: [URL]) -> ScanResult {
+    static func scan(_ urls: [URL], stop: StopFlag? = nil) -> ScanResult {
         var result = ScanResult()
         let fm = FileManager.default
         for url in urls {
+            if stop?.isSet == true { return result }
             var isDir: ObjCBool = false
             guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else { result.ignored += 1; continue }
             guard isDir.boolValue else {
@@ -140,6 +167,7 @@ public final class ConversionModel: ObservableObject {
             let files = fm.enumerator(at: url, includingPropertiesForKeys: [.isRegularFileKey],
                                       options: [.skipsHiddenFiles, .skipsPackageDescendants])
             while let file = files?.nextObject() as? URL {
+                if stop?.isSet == true { return result }
                 guard (try? file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true else { continue }
                 if isConvertibleImage(file) { found.append(file.standardizedFileURL) } else { result.ignored += 1 }
             }
@@ -158,6 +186,7 @@ public final class ConversionModel: ObservableObject {
     }
 
     func removeSelectedInputs() {
+        guard !isRunning, !isScanning, !selectedInputs.isEmpty else { return }
         inputs.removeAll { selectedInputs.contains($0.url) }
         selectedInputs.removeAll()
         ignoredCount = 0
@@ -239,7 +268,7 @@ public final class ConversionModel: ObservableObject {
         panel.nameFieldStringValue = (recipe.name.isEmpty ? "NamiConvert" : recipe.name) + ".json"
         present(panel) { [weak self] in
             guard let self = self, let url = panel.url else { return }
-            if self.recipe.name.isEmpty { self.recipe.name = url.deletingPathExtension().lastPathComponent }
+            self.recipe.name = url.deletingPathExtension().lastPathComponent
             do { try self.recipe.save(to: url) } catch { self.present(NSAlert(error: error)) { _ in } }
         }
     }
@@ -251,6 +280,7 @@ public final class ConversionModel: ObservableObject {
             guard let self = self, let url = panel.url else { return }
             do {
                 self.recipe = try Recipe(contentsOf: url)
+                self.recipe.name = url.deletingPathExtension().lastPathComponent
                 self.selectedStep = self.recipe.actions.first?.id
             } catch {
                 let a = NSAlert()
@@ -266,15 +296,23 @@ public final class ConversionModel: ObservableObject {
     /// Shows a panel attached to the window, so that the rest of the app stays in use.
     private func present(_ panel: NSSavePanel, then: @escaping () -> Void) {
         let done: (NSApplication.ModalResponse) -> Void = { if $0 == .OK { then() } }
-        if let window = window, window.isVisible {
+        if let window = windowForSheet() {
             panel.beginSheetModal(for: window, completionHandler: done)
         } else {
             panel.begin(completionHandler: done)
         }
     }
 
+    /// The window on screen. In the Dock it comes back first: a question shown on its own would
+    /// stop the whole app until its answer.
+    private func windowForSheet() -> NSWindow? {
+        guard let window = window else { return nil }
+        if window.isMiniaturized { window.deminiaturize(nil) }
+        return window.isVisible ? window : nil
+    }
+
     private func present(_ alert: NSAlert, then: @escaping (NSApplication.ModalResponse) -> Void) {
-        if let window = window, window.isVisible {
+        if let window = windowForSheet() {
             alert.beginSheetModal(for: window, completionHandler: then)
         } else {
             then(alert.runModal())
@@ -296,6 +334,8 @@ public final class ConversionModel: ObservableObject {
             present(a) { _ in }
             return
         }
+        // The Output tab says that this Mac can't write the format.
+        guard output.format.isWritable else { tab = .output; return }
         // The confirmation comes only when an original can really be replaced without a question.
         guard converter.mayReplaceOriginals(inputs.map(\.url), recipe: recipe) else {
             start(askingConflicts: true)
@@ -317,7 +357,10 @@ public final class ConversionModel: ObservableObject {
     /// the files that exist are skipped.
     public func start(askingConflicts: Bool) {
         guard canStart else { return }
-        for i in inputs.indices { inputs[i].status = .waiting; inputs[i].output = nil }
+        // On a copy: every change of the published list updates the window.
+        var items = inputs
+        for i in items.indices { items[i].status = .waiting; items[i].output = nil }
+        inputs = items
         isRunning = true; isStopping = false; completed = 0; total = inputs.count; summary = nil
         pendingEvents.removeAll()
         let urls = inputs.map(\.url)
@@ -393,6 +436,8 @@ public final class ConversionModel: ObservableObject {
     }
 
     private func askConflict(_ question: ConflictQuestion, reply: @escaping (ConflictDecision) -> Void) {
+        // A question that arrives while the batch is being stopped is not shown: its file is skipped.
+        guard isRunning, !isStopping else { return reply(ConflictDecision(.skip)) }
         let a = NSAlert()
         a.messageText = L10n.f("conflict.question", question.existing.lastPathComponent)
         a.informativeText = question.replacesSource
@@ -446,10 +491,35 @@ public final class ConversionModel: ObservableObject {
         })
     }
 
-    /// The name the first file of the list would get, with made-up sizes: the real one is known after the work.
+    /// What the pattern of the name takes from inside the original, and not from its name.
+    private static let namesFromContent = ["{width", "{height", "{taken", "{make", "{model", "{lens", "{iso", "{title",
+                                           "{author", "{copyright", "{keywords", "{latitude", "{longitude"]
+
+    /// Reads the first file of the list away from the main thread, once, when the name needs its content.
+    private func readExample(_ url: URL) {
+        guard exampleRequest != url, Self.namesFromContent.contains(where: recipe.output.filenamePattern.contains) else { return }
+        exampleRequest = url
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let file = FileContext(reading: url)
+            DispatchQueue.main.async {
+                guard let self = self, self.exampleRequest == url else { return }
+                self.exampleFile = file
+            }
+        }
+    }
+
+    /// The formats a batch that keeps the format of the originals writes, in the order of the menu.
+    var formatsOfInputs: [OutputFormat] {
+        let extensions = Set(inputs.map { $0.url.pathExtension.lowercased() })
+        let formats = Set(extensions.map { OutputFormat.resolved(.sameAsSource, sourceType: UTType(filenameExtension: $0)?.identifier) })
+        return OutputFormat.allCases.filter(formats.contains)
+    }
+
+    /// The name the first file of the list would get, with a made-up final size: the real one is known after the work.
     var exampleName: String {
         let url = inputs.first?.url ?? URL(fileURLWithPath: "/Users/me/Pictures/IMG_0001.HEIC")
-        let ctx = FileContext(url: url, index: 0, sourceSize: CGSize(width: 4032, height: 3024))
+        if !inputs.isEmpty { readExample(url) }
+        let ctx = exampleFile.flatMap { $0.url == url ? $0 : nil } ?? FileContext(url: url, index: 0, sourceSize: CGSize(width: 4032, height: 3024))
         let format = OutputFormat.resolved(recipe.output.format, sourceType: UTType(filenameExtension: url.pathExtension)?.identifier)
         // A file that keeps the format of its original keeps its extension as well.
         let ext = recipe.output.format == .sameAsSource ? format.fileExtension(keeping: url.pathExtension) : format.fileExtension

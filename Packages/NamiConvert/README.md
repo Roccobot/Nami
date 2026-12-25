@@ -97,8 +97,8 @@ let handle = converter.convert(urls, recipe: recipe) { event in
 
 ```swift
 let summary = await converter.run(urls, recipe: recipe, conflictHandler: { question in
-    // question.existing è il file già presente, question.source l'originale in conversione,
-    // question.replacesSource dice se il file presente è quell'originale.
+    // question.existing è il file già presente, col nome che ha sul disco; question.source è
+    // l'originale in conversione; question.replacesSource dice se il file presente è quell'originale.
     ConflictDecision(.rename, applyToAll: true)
 })
 ```
@@ -154,15 +154,15 @@ Sono tutti in `recipe.output` (`OutputSettings`).
 | `format` | vedi 'I formati d'uscita' | `.jpeg` | `.sameAsSource` tiene il formato dell'originale se quel Mac lo scrive, altrimenti JPEG. |
 | `destination` | `.folder`, `.subfolder`, `.sourceFolder` | `.folder` | |
 | `folderPath` | un percorso, anche con `~` | `~/Desktop/NamiConvert` | Per `.folder`. La cartella si crea se manca. |
-| `subfolderName` | un nome | `NamiConvert` | Per `.subfolder`: una sottocartella accanto a ogni originale. |
+| `subfolderName` | un nome | `NamiConvert` | Per `.subfolder`: una sottocartella accanto a ogni originale. Il nome si ripulisce come quello di un file; vuoto, `.` o `..` valgono la cartella dell'originale. |
 | `keepFolderStructure` | sì, no | no | Con `.folder` ricrea le sottocartelle a partire dalla cartella comune agli originali. |
 | `filenamePattern` | uno schema | `{name}` | Vedi 'I nomi dei file'. L'estensione è quella del formato. |
 | `letterCase` | `unchanged`, `allLowercase`, `allUppercase`, `nameLowercase`, `nameUppercase`, `extensionLowercase`, `extensionUppercase`, `capitalizeWords` | `unchanged` | |
 | `counterStart` | un intero in `OutputSettings.counterRange` | 1 | Il primo valore del contatore `#`. |
 | `conflictPolicy` | `.rename`, `.skip`, `.replace`, `.ask` | `.rename` | Vedi 'I file che esistono già'. |
-| `allowOverwritingOriginals` | sì, no | no | Senza, un'uscita che coincide col suo originale prende un altro nome. |
-| `metadata` | `keepEXIF`, `keepIPTC`, `keepXMP`, `removeGPS` | tutto conservato | `removeGPS` toglie solo la posizione. |
-| `colorProfile` | `.keep`, `.convertToSRGB`, `.remove` | `.keep` | `.keep` conserva lo spazio colore dell'originale (Display P3, Adobe RGB...). |
+| `allowOverwritingOriginals` | sì, no | no | Senza, un'uscita che coincide col suo originale prende un altro nome. Conta solo con le regole `.replace` e `.ask`. |
+| `metadata` | `keepEXIF`, `keepIPTC`, `keepXMP`, `removeGPS` | tutto conservato | `removeGPS` toglie dove è stata scattata la foto: vedi 'I metadati'. |
+| `colorProfile` | `.keep`, `.convertToSRGB`, `.remove` | `.keep` | `.keep` conserva lo spazio colore dell'originale (Display P3, Adobe RGB...). `.remove` converte i colori in sRGB e non scrive il profilo. |
 | `autoOrient` | sì, no | sì | Vedi 'L'orientamento'. |
 | `keepFileDates` | sì, no | no | Copia le date di creazione e di modifica dell'originale. |
 | `keepAnimation` | sì, no | sì | Conserva fotogrammi e pagine dove il formato li ammette. |
@@ -184,19 +184,25 @@ WebP e JPEG XL li scrivono libwebp e libjxl; gli altri li scrive ImageIO, e `isW
 | GIF | `.gif` | ritardo di 0,1 s dove manca, ripetizione senza fine | sì | sì, a 1 bit | no | sì |
 
 - **Metadati e profilo colore** si conservano in tutti i formati tranne il GIF, che non ha dove tenerli ed è sempre in sRGB.
-- **Senza perdita**: l'AVIF non ha questa modalità, e la sua qualità più alta è 99.
+- **Senza perdita**: l'AVIF non ha questa modalità, e la sua qualità più alta è 99. In JPEG XL con perdita la qualità 100 usa la distanza più piccola della scala, 0,1.
 - **16 bit**: dove il formato li ammette si conservano quando l'originale ne ha più di 8; gli altri formati si scrivono a 8 bit.
-- **Scala di grigi**: un'immagine grigia si scrive in grigio solo dove la tabella dice sì; negli altri formati si scrive in RGB, senza cambiarne l'aspetto.
+- **Scala di grigi**: un'immagine grigia si scrive in grigio solo dove la tabella dice sì; negli altri formati si scrive in RGB, senza cambiarne l'aspetto. Lo stesso per una foto a colori convertita in un profilo grigio.
 - **Lato massimo**: WebP 16.383 pixel, GIF 65.500, JPEG 65.535 (`maxPixelSide`). Un'immagine più grande dà `sideTooLong`.
 - **'Come l'originale'**: l'estensione dell'originale si conserva com'è (`IMG.JPG` resta `.JPG`, `foto.jpeg` resta `.jpeg`); un `.heif` si scrive come HEIC e tiene `.heif`.
-- **Animazioni**: di un GIF, un WebP o un PNG animato si conservano fotogrammi, durate e ripetizioni, e le azioni si applicano a ogni fotogramma. I fotogrammi di misura diversa si adattano alla tela del primo: ridotti se più grandi, mai ingranditi, centrati su fondo trasparente. Le pagine di un TIFF restano immagini a sé.
+- **Animazioni**: di un GIF, un WebP o un PNG animato si conservano fotogrammi, durate e ripetizioni (`gif.loopCount` vale solo quando l'originale non le indica), e le azioni si applicano a ogni fotogramma. I fotogrammi di misura diversa si adattano alla tela del primo: ridotti se più grandi, mai ingranditi, centrati su fondo trasparente. Le pagine di un TIFF restano immagini a sé.
 
 ### L'orientamento
 
 - Con `autoOrient` attivo (di serie) i pixel si raddrizzano all'apertura, e le azioni lavorano sull'immagine come la si vede.
 - Con `autoOrient` disattivato i pixel restano come li ha scritti la fotocamera, e l'orientamento si conserva nel file in JPEG, PNG, WebP, JPEG XL, TIFF e HEIC.
-- GIF e AVIF si raddrizzano sempre, perché non conservano l'orientamento; così anche le animazioni e i TIFF di più pagine.
-- **Rotazione senza perdita**: se la catena ha solo `losslessRotate` e azioni sui metadati, e il formato resta quello dell'originale, un JPEG o un TIFF non si ricomprime: cambia solo l'orientamento scritto nel file. Negli altri formati si ruotano i pixel.
+- GIF e AVIF si raddrizzano sempre, perché non conservano l'orientamento; così anche le animazioni e i TIFF di più pagine, dove ogni pagina segue il suo orientamento.
+- **Rotazione senza perdita**: se la catena ha solo `losslessRotate` e azioni sui metadati, e il formato resta quello dell'originale, un JPEG o un TIFF non si ricomprime: cambia solo l'orientamento scritto nel file. Negli altri formati si ruotano i pixel, con lo stesso risultato a vederlo.
+
+### I metadati
+
+- **`removeGPS`** (impostazione e azione) toglie le coordinate GPS dell'EXIF, i nomi di luogo dell'IPTC (città, provincia, nazione, luogo) e, nei tag di qualunque produttore, i valori che si chiamano GPS, latitudine o longitudine.
+- **`removeMetadata` con `colorProfile`** converte i colori in sRGB, perché un file senza profilo è letto come sRGB. Fra le azioni sul profilo vale l'ultima della catena.
+- **`shiftDate`** sposta le date di scatto, di digitalizzazione e di modifica sull'ora che mostrano: il fuso orario scritto accanto alla data resta com'è.
 
 ## 🏷️ I nomi dei file
 
@@ -232,11 +238,15 @@ Le chiavi (`kind`) sono quelle dei preset JSON. Parametri, intervalli, scelte e 
 
 Un profilo colore dato da file (`convertProfile`, `assignProfile`) deve essere RGB o grigio e adatto alla scrittura; altrimenti il file dà `invalidProfile`.
 
+I filtri e le azioni sul colore lavorano sui colori: un'immagine opaca resta opaca, e le zone trasparenti restano trasparenti.
+
 ## ⚙️ Come lavora il motore
 
 - **In parallelo**: i file si elaborano insieme fino a `maxConcurrentFiles`, di serie il numero dei core di prestazione. Il codificatore JPEG XL usa i core che gli altri file lasciano liberi.
 - **Colore**: l'elaborazione è in Core Image a 16 bit in virgola mobile, nello spazio colore dell'originale: una foto Display P3 tiene i suoi colori attraverso le azioni. Un'immagine sRGB dà lo stesso risultato pixel per pixel.
 - **Scrittura sicura**: ogni file si scrive prima in una cartella di passaggio che il sistema crea per quel disco, e arriva al suo nome solo a scrittura riuscita. Un file vuoto conta come errore. A lotto finito le cartelle di passaggio si tolgono.
+  - Se la cartella di passaggio è su un altro disco, il file si copia prima accanto al suo nome, nascosto, e prende il nome a copia finita.
+  - Se una sostituzione si ferma a metà e il sistema ha spostato altrove il file che c'era, quel file torna al suo nome; dove non può tornare resta dov'è, e la sua cartella di passaggio non si toglie.
 - **Nomi**: valgono le regole di 'I file che esistono già'.
 
 ### 🧠 Memoria e limiti
@@ -263,8 +273,10 @@ controller.showWindow(nil)
 - Chi apre la finestra tiene un riferimento al controller finché è aperta. `controller.model.recipe` è la ricetta com'è al momento, `controller.isConverting` dice se un lotto è in corso.
 - Tre schede: **Ingresso** (la lista dei file, col trascinamento e l'aggiunta di file e cartelle), **Azioni** (la catena, ordinabile, con l'editor dei parametri), **Uscita** (formato, cartella, nomi, file esistenti, metadati).
 - In basso: il menu dei preset, l'avanzamento, e `Converti` (`⌘↩`) o `Interrompi`.
-- Le cartelle si leggono fuori dal thread principale, sottocartelle comprese; i file nascosti e il contenuto dei pacchetti (un'app, una libreria di foto) restano fuori, e la lista dice quanti elementi non sono immagini convertibili.
-- Domande e pannelli sono attaccati alla finestra. Nelle domande la risposta che non perde niente è quella di serie.
+- Un numero digitato entra nella ricetta a ogni tasto, dentro l'intervallo del suo parametro: `Converti` e i preset lo trovano anche se il campo è ancora in uso.
+- Col formato `Come l'originale` la scheda Uscita mostra le impostazioni dei formati che sono nell'elenco.
+- Le cartelle si leggono fuori dal thread principale, sottocartelle comprese, e la lettura si può interrompere; i file nascosti e il contenuto dei pacchetti (un'app, una libreria di foto) restano fuori, e la lista dice quanti elementi non sono immagini convertibili.
+- Domande e pannelli sono attaccati alla finestra, che per una domanda torna sullo schermo anche dal Dock. Nelle domande la risposta che non perde niente è quella di serie.
 - La conferma sugli originali appare solo quando il lotto potrebbe sostituirli (`mayReplaceOriginals`).
 - Chiudere la finestra durante una conversione chiede conferma; la finestra ricorda posizione e misura.
 - Da macOS 26 lo sfondo è `NSGlassEffectView`; prima è `NSVisualEffectView`.
@@ -304,6 +316,9 @@ swift test --filter SafetyTests # una classe
 - **Gruppi di metadati**: EXIF comprende `exif`, `exifEX`, `tiff` e `aux`; IPTC comprende `photoshop`, `Iptc4xmpCore`, `Iptc4xmpExt` e `dc`; XMP è tutto il resto. Altri programmi li raggruppano in altro modo.
 - **WebP e JPEG XL**: l'EXIF si prepara con ImageIO e poi se ne correggono le misure in pixel; i campi IPTC sono nel pacchetto XMP, perché questi formati non hanno un blocco IPTC.
 - **SVG e PDF** non si convertono, e di un'icona `.icns` si converte una misura sola.
+- **Due originali che chiedono lo stesso nome**: lo prende quello che finisce per primo, e l'altro riceve `_1`. L'ordine non è quello dell'elenco; un contatore nello schema del nome, o la struttura delle cartelle, li distingue in modo stabile.
+- **La regola `.replace` vale per ogni file che ha il nome d'uscita**, anche se non è nato da una conversione: una foto della fotocamera con lo stesso nome dell'uscita è sostituita. I soli file che la regola non tocca sono quelli elencati in 'I file che esistono già'.
+- **Dopo una chiusura forzata durante un lotto** può restare una cartella di passaggio del sistema, che macOS toglie da sé, oppure un file nascosto `.namiconvert-...` nella cartella di destinazione, dove il sistema non dà una cartella di passaggio.
 - **Provato su un solo sistema**: macOS 27 su Apple Silicon. Su macOS da 12 a 26 non sono verificati l'elenco dei formati di ImageIO, AVIF, HEIC e l'aspetto senza Liquid Glass.
 - **La destinazione di serie è sulla Scrivania**: la prima volta macOS può chiedere il permesso di accedervi.
 

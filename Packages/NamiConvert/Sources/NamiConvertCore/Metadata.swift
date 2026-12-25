@@ -31,7 +31,23 @@ enum MetadataBlocks {
             return !exifPrefixes.contains(pre) && !iptcPrefixes.contains(pre) && pre != "iio"
         }
     }
-    static func removeGPS(_ md: CGMutableImageMetadata) { remove(md) { $0.hasPrefix("exif:GPS") } }
+    /// The place names of IPTC: city, state, country, and the place inside the city.
+    static var placePaths: [String] { [
+        "photoshop:City", "photoshop:State", "photoshop:Country", "Iptc4xmpCore:Location", "Iptc4xmpCore:CountryCode",
+        "Iptc4xmpExt:LocationCreated", "Iptc4xmpExt:LocationShown"
+    ] }
+
+    /// Removes where the picture was taken: the GPS tags of EXIF, the place names of IPTC and, in the
+    /// tags of any maker and at any depth, whatever is named as a GPS value, a latitude or a longitude.
+    static func removeGPS(_ md: CGMutableImageMetadata) {
+        var paths = placePaths
+        CGImageMetadataEnumerateTagsUsingBlock(md, nil, [kCGImageMetadataEnumerateRecursively: true] as CFDictionary) { path, tag in
+            let name = (CGImageMetadataTagCopyName(tag) as String? ?? "").lowercased()
+            if name.hasPrefix("gps") || name.contains("latitude") || name.contains("longitude") { paths.append(path as String) }
+            return true
+        }
+        for p in paths { CGImageMetadataRemoveTagWithPath(md, nil, p as CFString) }
+    }
 
     /// Applies the output settings to the metadata.
     static func apply(_ policy: MetadataPolicy, to md: CGMutableImageMetadata) {
@@ -89,6 +105,64 @@ enum MetadataBlocks {
         (kCGImagePropertyExifDictionary, kCGImagePropertyExifDateTimeDigitized),
         (kCGImagePropertyTIFFDictionary, kCGImagePropertyTIFFDateTime)
     ] }
+
+    /// The dates XMP and IPTC keep next to those of EXIF.
+    static var datePaths: [String] { ["xmp:CreateDate", "xmp:ModifyDate", "photoshop:DateCreated"] }
+
+    /// A date as EXIF and XMP write it, read as the time on the clock it shows: a time zone at the
+    /// end says where that clock is, and does not move it.
+    struct WrittenDate {
+        /// The time on the clock, kept as if it were UTC.
+        var clock: Date
+        var dateSeparator: String
+        /// `T` or a space; nil for a date alone.
+        var timeSeparator: String?
+        var hasSeconds: Bool
+        /// The fraction of a second and the time zone, as written.
+        var fraction: String
+        var zone: String
+
+        private static let form = try! NSRegularExpression(
+            pattern: #"^(\d{4})([:-])(\d{2})[:-](\d{2})(?:([T ])(\d{2}):(\d{2})(?::(\d{2})(\.\d+)?)?)?(Z|[+-]\d{2}(?::?\d{2})?)?$"#)
+        private static var calendar: Calendar {
+            var c = Calendar(identifier: .gregorian)
+            c.timeZone = TimeZone(secondsFromGMT: 0)!
+            return c
+        }
+
+        init?(_ s: String) {
+            guard let m = Self.form.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) else { return nil }
+            func part(_ i: Int) -> String? { Range(m.range(at: i), in: s).map { String(s[$0]) } }
+            func number(_ i: Int) -> Int { part(i).flatMap { Int($0) } ?? 0 }
+            var c = DateComponents()
+            c.year = number(1); c.month = number(3); c.day = number(4)
+            c.hour = number(6); c.minute = number(7); c.second = number(8)
+            guard (1...12).contains(number(3)), (1...31).contains(number(4)), number(6) < 24, number(7) < 60, number(8) < 60,
+                  let date = Self.calendar.date(from: c) else { return nil }
+            clock = date
+            dateSeparator = part(2) ?? ":"
+            timeSeparator = part(5)
+            hasSeconds = part(8) != nil
+            fraction = part(9) ?? ""
+            zone = part(10) ?? ""
+        }
+
+        /// The date moved by `delta` seconds, in the form it was written in.
+        func text(movedBy delta: TimeInterval) -> String {
+            let c = Self.calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: clock.addingTimeInterval(delta))
+            func two(_ v: Int?) -> String { String(format: "%02d", v ?? 0) }
+            var out = String(format: "%04d", c.year ?? 0) + dateSeparator + two(c.month) + dateSeparator + two(c.day)
+            if let t = timeSeparator {
+                out += t + two(c.hour) + ":" + two(c.minute)
+                if hasSeconds { out += ":" + two(c.second) + fraction }
+            }
+            return out + zone
+        }
+    }
+
+    /// A date in one of the forms EXIF and XMP use, moved by `delta` seconds on the clock it shows.
+    /// Nil for a text that is not such a date.
+    static func shifted(_ s: String, by delta: TimeInterval) -> String? { WrittenDate(s)?.text(movedBy: delta) }
 }
 
 extension ActionRunner {
@@ -99,7 +173,11 @@ extension ActionRunner {
             if step.bool("exif") { MetadataBlocks.removeEXIF(md) }
             if step.bool("iptc") { MetadataBlocks.removeIPTC(md) }
             if step.bool("xmp") { MetadataBlocks.removeXMP(md) }
-            if step.bool("colorProfile") { w.stripProfile = true }
+            if step.bool("colorProfile") {
+                // The last of the steps on the profile wins: a conversion asked before is dropped.
+                w.stripProfile = true
+                w.outputColorSpace = nil
+            }
 
         case .removeGPS:
             MetadataBlocks.removeGPS(md)
@@ -136,10 +214,18 @@ extension ActionRunner {
             let delta = TimeInterval(step.int("days")) * 86_400 + TimeInterval(step.int("hours")) * 3_600
                 + TimeInterval(step.int("minutes")) * 60 + TimeInterval(step.int("seconds"))
             guard delta != 0 else { return }
-            for (dict, key) in MetadataBlocks.dateTags {
-                if let s = MetadataBlocks.string(md, dict: dict, key: key), let d = MetadataBlocks.parseDate(s) {
-                    MetadataBlocks.set(md, dict: dict, key: key, MetadataBlocks.exifString(d.addingTimeInterval(delta)) as CFString)
-                }
+            // Every date is read before any is written: two names can stand for one tag.
+            let exif = MetadataBlocks.dateTags.map { MetadataBlocks.string(md, dict: $0.0, key: $0.1).flatMap { MetadataBlocks.WrittenDate($0) } }
+            let others = MetadataBlocks.datePaths.map { path in
+                (CGImageMetadataCopyStringValueWithPath(md, nil, path as CFString) as String?).flatMap { MetadataBlocks.WrittenDate($0) }
+            }
+            for ((dict, key), date) in zip(MetadataBlocks.dateTags, exif) {
+                guard let date = date else { continue }
+                MetadataBlocks.set(md, dict: dict, key: key, MetadataBlocks.exifString(date.clock.addingTimeInterval(delta)) as CFString)
+            }
+            for (path, date) in zip(MetadataBlocks.datePaths, others) {
+                guard let date = date else { continue }
+                CGImageMetadataSetValueWithPath(md, nil, path as CFString, date.text(movedBy: delta) as CFString)
             }
 
         case .setResolution:

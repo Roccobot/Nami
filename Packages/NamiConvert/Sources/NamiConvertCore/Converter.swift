@@ -454,10 +454,14 @@ actor OutputRegistry {
     /// Folders where the files are written before they move to their destination, one per destination.
     private var staging: [FolderKey: URL] = [:]
     private var withoutStaging = Set<FolderKey>()
+    /// Staging folders that hold a file the batch did not write (see `putBack`): they are not removed.
+    private var spared = Set<FolderKey>()
 
     init(inputs: [URL], policy: ConflictPolicy, allowOriginals: Bool, handler: ConflictHandler?) {
         originals = Set(inputs.compactMap { FileIdentity.following($0.path) })
-        self.policy = policy; self.allowOriginals = allowOriginals; self.handler = handler
+        self.policy = policy; self.handler = handler
+        // Only a rule that can replace a file makes use of the option.
+        self.allowOriginals = allowOriginals && (policy == .replace || policy == .ask)
     }
 
     // MARK: Names
@@ -489,8 +493,7 @@ actor OutputRegistry {
         guard policy == .skip else { return false }
         switch state(wanted, key: NameKey(wanted), source: FileIdentity.following(source.path)) {
         case .existing: return true
-        case .ownOriginal: return allowOriginals
-        case .free, .taken: return false
+        case .ownOriginal, .free, .taken: return false
         }
     }
 
@@ -520,7 +523,7 @@ actor OutputRegistry {
                         action = all
                     } else if let handler = handler {
                         if Task.isCancelled { return nil }
-                        let question = ConflictQuestion(existing: wanted, source: source, replacesSource: isSource)
+                        let question = ConflictQuestion(existing: Self.asOnDisk(wanted), source: source, replacesSource: isSource)
                         decided = await ask(question, handler)
                         // The answer took time: the name is looked at again before it is used.
                         continue
@@ -622,7 +625,13 @@ actor OutputRegistry {
                         replaces = false
                         continue
                     }
-                    let done = try FileManager.default.replaceItemAt(claim.url, withItemAt: temp) ?? claim.url
+                    let done: URL
+                    do {
+                        done = try FileManager.default.replaceItemAt(claim.url, withItemAt: temp) ?? claim.url
+                    } catch {
+                        if let parked = Self.putBack(after: error, to: claim.url) { spared.insert(FolderKey(parked.deletingLastPathComponent())) }
+                        throw error
+                    }
                     respell(done, as: claim.url)
                     record(claim.url)
                     return claim.url
@@ -641,7 +650,7 @@ actor OutputRegistry {
                     if exists(claim.url) {
                         claim = renamed(claim)
                     } else {
-                        try FileManager.default.moveItem(at: temp, to: claim.url)
+                        try Self.move(temp, toFree: claim.url, fromAnotherDisk: code == EXDEV)
                         record(claim.url)
                         return claim.url
                     }
@@ -653,6 +662,47 @@ actor OutputRegistry {
             promised.remove(claim.key)
             throw error
         }
+    }
+
+    /// The file at a name with the spelling the disk has for it: `IMG.JPG` for `IMG.jpg` where letter
+    /// case is ignored. A question names the file the person sees in the folder.
+    static func asOnDisk(_ url: URL) -> URL {
+        guard let name = try? url.resourceValues(forKeys: [.nameKey]).name else { return url }
+        return url.deletingLastPathComponent().appendingPathComponent(name)
+    }
+
+    /// The key under which a failed `replaceItemAt` names the place of the file it moved away
+    /// (NSFileManager.h documents the string; Foundation exports no constant for it).
+    static let originalLocationKey = "NSFileOriginalItemLocationKey"
+
+    /// A replacement that fails halfway can leave the file that was at the name somewhere else, and
+    /// the error says where. The file goes back to its name when that is free. Returns the place of
+    /// a file that could not go back, so that it is left there.
+    static func putBack(after error: Error, to url: URL) -> URL? {
+        guard let parked = (error as NSError).userInfo[originalLocationKey] as? URL,
+              parked.standardizedFileURL != url.standardizedFileURL else { return nil }
+        var s = stat()
+        guard lstat(parked.path, &s) == 0 else { return nil }
+        if renamex_np(parked.path, url.path, UInt32(RENAME_EXCL)) == 0 { return nil }
+        // A disk without an exclusive move: the plain one, and only to a name that is free.
+        if errno != EEXIST, lstat(url.path, &s) != 0, rename(parked.path, url.path) == 0 { return nil }
+        return parked
+    }
+
+    /// Moves a finished file to a free name where an exclusive move is not possible. From another
+    /// disk the move is a copy: the file is copied next to its name first, hidden, so that the name
+    /// only ever gets a whole file.
+    static func move(_ temp: URL, toFree url: URL, fromAnotherDisk: Bool) throws {
+        guard fromAnotherDisk else { return try FileManager.default.moveItem(at: temp, to: url) }
+        let near = url.deletingLastPathComponent().appendingPathComponent(".namiconvert-\(UUID().uuidString)")
+        do {
+            try FileManager.default.copyItem(at: temp, to: near)
+            try FileManager.default.moveItem(at: near, to: url)
+        } catch {
+            try? FileManager.default.removeItem(at: near)
+            throw error
+        }
+        try? FileManager.default.removeItem(at: temp)
     }
 
     /// A replaced file keeps the spelling of the name it had (`IMG.JPG`): it gets the one that was asked
@@ -675,7 +725,7 @@ actor OutputRegistry {
 
     /// Removes the staging folders. Called when the batch is over.
     func finish() {
-        for folder in staging.values { try? FileManager.default.removeItem(at: folder) }
+        for folder in staging.values where !spared.contains(FolderKey(folder)) { try? FileManager.default.removeItem(at: folder) }
         staging.removeAll()
     }
 }

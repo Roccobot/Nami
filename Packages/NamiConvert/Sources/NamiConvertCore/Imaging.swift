@@ -130,6 +130,16 @@ final class ImageToolkit {
         return apply(image.clampedToExtent()).cropped(to: e)
     }
 
+    /// Runs an operation on the colors of an image and leaves its transparency as it is: the
+    /// operation gets the colors opaque, and the alpha of the image is put back on its result.
+    func onColors(_ image: CIImage, _ op: (CIImage) -> CIImage) -> CIImage {
+        let rect = image.extent
+        let opaque = image.applyingFilter("CIColorMatrix", parameters: [
+            "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 0), "inputBiasVector": CIVector(x: 0, y: 0, z: 0, w: 1)])
+        return op(opaque).cropped(to: rect).applyingFilter("CIBlendWithAlphaMask", parameters: [
+            kCIInputBackgroundImageKey: CIImage.empty(), kCIInputMaskImageKey: image]).cropped(to: rect)
+    }
+
     func solid(_ color: RGBAColor, _ rect: CGRect) -> CIImage {
         CIImage(color: ciColor(color)).cropped(to: rect)
     }

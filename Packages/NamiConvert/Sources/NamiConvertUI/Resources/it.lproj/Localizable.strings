@@ -7,7 +7,7 @@
 "action.autoLevels" = "Correggi i livelli in automatico";
 "action.autoOrient" = "Raddrizza secondo l'EXIF";
 "action.autoWhiteBalance" = "Bilancia il bianco in automatico";
-"action.bitDepth" = "Converti la profondità";
+"action.bitDepth" = "Cambia la profondità di bit";
 "action.blackWhitePoints" = "Imposta punto nero e punto bianco";
 "action.blurredFrame" = "Aggiungi una cornice sfocata";
 "action.boxBlur" = "Sfoca (media)";
@@ -71,7 +71,7 @@
 "actions.add" = "Aggiungi un'azione";
 "actions.choose" = "Scegli…";
 "actions.empty" = "Nessuna azione: la conversione cambia solo il formato dei file.";
-"actions.enabled" = "Attiva";
+"actions.enabled" = "Attivata";
 "actions.moveDown" = "Sposta giù";
 "actions.moveUp" = "Sposta su";
 "actions.noParams" = "Questa azione non ha impostazioni.";
@@ -190,7 +190,7 @@
 "choice.transparent" = "Trasparente";
 "choice.vertical" = "Verticale";
 "choice.width" = "Larghezza";
-"close.continue" = "Continua";
+"close.continue" = "Continua la conversione";
 "close.detail" = "I file in corso saranno completati. Gli altri non saranno convertiti.";
 "close.question" = "Vuoi interrompere la conversione?";
 "close.stop" = "Interrompi";
@@ -257,7 +257,7 @@
 "output.keepIPTC" = "Dati IPTC";
 "output.keepStructure" = "Struttura delle cartelle originale";
 "output.keepXMP" = "Dati XMP";
-"output.loop" = "Ripetizioni (0 = infinite)";
+"output.loop" = "Ripetizioni se l'originale non le indica (0 = infinite)";
 "output.lossless" = "Compressione senza perdita";
 "output.method" = "Sforzo di compressione";
 "output.pattern" = "Schema del nome";

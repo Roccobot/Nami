@@ -135,12 +135,13 @@ public enum ActionKind: String, Codable, CaseIterable, Sendable {
         case .resize:
             return [
                 P("mode", .choice(["fit", "fill", "longestSide", "shortestSide", "megapixels", "width", "height"]), .text("fit")),
-                P("unit", .choice(["pixels", "percent", "inches", "centimeters", "millimeters"]), .text("pixels")),
+                P("unit", .choice(["pixels", "percent", "inches", "centimeters", "millimeters"]), .text("pixels"),
+                  when: ("mode", ["fit", "fill", "longestSide", "shortestSide", "width", "height"])),
                 P("width", .decimal(0...99_999, step: 1), .number(1920), when: ("mode", ["fit", "fill", "longestSide", "shortestSide", "width"])),
                 P("height", .decimal(0...99_999, step: 1), .number(1080), when: ("mode", ["fit", "fill", "height"])),
                 P("megapixels", .decimal(0.1...1_000, step: 0.1), .number(2), when: ("mode", ["megapixels"])),
                 P("keepRatio", .toggle, .bool(true), when: ("mode", ["fit", "fill"])),
-                P("followOrientation", .toggle, .bool(false), when: ("mode", ["fit", "longestSide"])),
+                P("followOrientation", .toggle, .bool(false), when: ("mode", ["fit"])),
                 P("scaling", .choice(["always", "reduceOnly", "enlargeOnly"]), .text("always")),
                 P("filter", .choice(["lanczos", "bicubic", "bilinear", "nearest"]), .text("lanczos")),
                 P("linearLight", .toggle, .bool(false))
@@ -320,7 +321,7 @@ public enum ActionKind: String, Codable, CaseIterable, Sendable {
         case .shadowsHighlights:
             return [
                 P("shadows", .integer(-100...100), .number(30)),
-                P("highlights", .integer(-100...100), .number(0))
+                P("highlights", .integer(0...100), .number(0))
             ]
         case .posterize:
             return [P("levels", .integer(2...256), .number(8))]
@@ -398,9 +399,9 @@ public enum ActionKind: String, Codable, CaseIterable, Sendable {
             return [
                 P("path", .file, .text("")),
                 P("opacity", .integer(1...100), .number(50)),
-                P("anchor", .choice(anchors), .text("bottomRight")),
-                P("offsetX", offset, .number(-16)),
-                P("offsetY", offset, .number(-16)),
+                P("anchor", .choice(anchors), .text("bottomRight"), when: ("sizing", ["relative", "original"])),
+                P("offsetX", offset, .number(-16), when: ("sizing", ["relative", "original"])),
+                P("offsetY", offset, .number(-16), when: ("sizing", ["relative", "original"])),
                 P("sizing", .choice(["relative", "original", "tile", "stretch"]), .text("relative")),
                 P("percent", .integer(1...100), .number(20), when: ("sizing", ["relative"])),
                 P("reference", .choice(["longestSide", "shortestSide", "width", "height"]), .text("longestSide"), when: ("sizing", ["relative"]))

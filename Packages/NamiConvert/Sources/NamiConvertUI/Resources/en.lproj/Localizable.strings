@@ -190,7 +190,7 @@
 "choice.transparent" = "Transparent";
 "choice.vertical" = "Vertical";
 "choice.width" = "Width";
-"close.continue" = "Continue";
+"close.continue" = "Keep converting";
 "close.detail" = "The files in progress will be finished. The others won't be converted.";
 "close.question" = "Stop the conversion?";
 "close.stop" = "Stop";
@@ -257,7 +257,7 @@
 "output.keepIPTC" = "IPTC data";
 "output.keepStructure" = "Original folder structure";
 "output.keepXMP" = "XMP data";
-"output.loop" = "Repetitions (0 = endless)";
+"output.loop" = "Repetitions if the original doesn't say (0 = endless)";
 "output.lossless" = "Lossless compression";
 "output.method" = "Compression effort";
 "output.pattern" = "Name pattern";

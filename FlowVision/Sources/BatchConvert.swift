@@ -2,7 +2,7 @@
 //  BatchConvert.swift
 //  Nami
 //
-//  File > Convert Images... (Control-Command-C) and the same item of the context menus: the
+//  File > Convert Images... (Command-U) and the same item of the context menus: the
 //  window of NamiConvert (Packages/NamiConvert), which converts images in batches through an
 //  ordered chain of actions. Nami has one such window: asked again, it comes to the front and
 //  takes the files selected then. The chain and the output settings in use when the window
@@ -39,20 +39,20 @@ final class BatchConvert: NSObject {
         NSLocalizedString("Convert Images…", comment: "File menu and context menus: opens the batch conversion window on the selected files")
     }
 
-    /// Control-Command-C, in the family of the keys of the other items Nami adds to the menus.
-    static let menuKey = "c"
-    static let menuKeyModifiers: NSEvent.ModifierFlags = [.control, .command]
+    /// Command-U.
+    static let menuKey = "u"
+    static let menuKeyModifiers: NSEvent.ModifierFlags = [.command]
 
     // MARK: - Menus
 
-    /// File > Convert Images... (Control-Command-C), right above Print. The item targets this
+    /// File > Convert Images... (Command-U), right above Print. The item targets this
     /// object, which leaves it always enabled: AppDelegate disables its own items when no
     /// browser window is main, and the window also opens empty, to take files dragged onto it.
     func installMenuItem() {
         let items = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items) ?? []
         guard let printItem = items.first(where: { $0.action == #selector(AppDelegate.filePrint(_:)) }),
               let menu = printItem.menu else { return }
-        // The storyboard still has the Format menu of the Xcode template, hidden, where Copy Ruler
+        // The storyboard still has the Format menu of the Xcode template, hidden, where Underline
         // has these keys: AppKit leaves a second item with the keys of another without any.
         for other in Self.everyItem(of: NSApp.mainMenu) where other.keyEquivalent == Self.menuKey && other.keyEquivalentModifierMask == Self.menuKeyModifiers {
             other.keyEquivalent = ""
@@ -72,12 +72,38 @@ final class BatchConvert: NSObject {
     /// folder or an image the converter takes. It is dimmed while a batch is running, when the
     /// list of the window can't change.
     func contextMenuItem(for urls: [URL]) -> NSMenuItem? {
-        guard urls.contains(where: { $0.hasDirectoryPath || isConvertibleImage($0) }) else { return nil }
-        let item = NSMenuItem(title: Self.menuTitle, action: #selector(convertRepresentedFiles(_:)), keyEquivalent: "")
+        let urls = Self.resolvingAliases(urls)
+        guard Self.hasSomethingToConvert(urls) else { return nil }
+        let item = NSMenuItem(title: Self.menuTitle, action: #selector(convertRepresentedFiles(_:)), keyEquivalent: Self.menuKey)
+        item.keyEquivalentModifierMask = Self.menuKeyModifiers
         item.target = self
         item.representedObject = urls
         item.isEnabled = !isConverting
         return item
+    }
+
+    /// Gives the items of a context menu their target, as the browser and the viewer do once
+    /// their menu is built, and leaves the conversion item its own.
+    static func setTarget(_ target: AnyObject, forItemsOf menu: NSMenu) {
+        for item in menu.items where item.target !== shared { item.target = target }
+    }
+
+    /// One of these is a folder or an image the converter takes.
+    private static func hasSomethingToConvert(_ urls: [URL]) -> Bool {
+        urls.contains { $0.hasDirectoryPath || isConvertibleImage($0) }
+    }
+
+    /// A Finder alias stands for the file or the folder it points to, as in the browser of Nami.
+    /// It stays as it is when it can't be read without downloading it from iCloud, mounting a
+    /// disk or asking the person. Symbolic links are left to the converter.
+    static func resolvingAliases(_ urls: [URL]) -> [URL] {
+        urls.map { url in
+            guard let values = try? url.resourceValues(forKeys: [.isAliasFileKey, .isSymbolicLinkKey]),
+                  values.isAliasFile == true, values.isSymbolicLink != true,
+                  ICloudScanContext.fileContentAvailable(at: url),
+                  let target = try? URL(resolvingAliasFileAt: url, options: [.withoutUI, .withoutMounting]) else { return url }
+            return target
+        }
     }
 
     /// The selection of the browser window in front, or the file its viewer shows.
@@ -93,14 +119,16 @@ final class BatchConvert: NSObject {
 
     /// Opens the window on these files and folders, or brings it to the front and adds them to
     /// its list. The files of a batch that has ended leave the list first: what the person
-    /// selects now is what the next batch converts. While a batch is running the list stays as
-    /// it is.
+    /// selects now is what the next batch converts. They stay, with their results, when the
+    /// selection has nothing to convert. While a batch is running the list stays as it is.
     func show(adding urls: [URL] = []) {
         let controller = self.controller ?? makeController()
         isWindowOpen = true
         batchEnd = nil
         let model = controller.model
-        if !urls.isEmpty && !model.isRunning {
+        let urls = Self.resolvingAliases(urls)
+        let keepsResults = model.summary != nil && !Self.hasSomethingToConvert(urls)
+        if !urls.isEmpty && !model.isRunning && !keepsResults {
             if model.summary != nil { model.removeAllInputs() }
             model.tab = .input
             model.add(urls)
@@ -146,9 +174,14 @@ final class BatchConvert: NSObject {
 
     // MARK: - Last recipe
 
+    /// The recipe the last window left, without the two choices that can make files disappear:
+    /// replacing the files that exist and writing over the originals are chosen anew in every
+    /// window, so that a choice made for one folder never acts on another days later.
     private static func savedRecipe() -> Recipe {
         guard let data = UserDefaults.standard.data(forKey: recipeKey),
-              let recipe = try? Recipe(jsonData: data) else { return Recipe() }
+              var recipe = try? Recipe(jsonData: data) else { return Recipe() }
+        if recipe.output.conflictPolicy == .replace { recipe.output.conflictPolicy = OutputSettings().conflictPolicy }
+        recipe.output.allowOverwritingOriginals = false
         return recipe
     }
 
@@ -165,21 +198,45 @@ final class BatchConvert: NSObject {
     /// the files in progress are finished, then Nami quits: a file is never left half written.
     func shouldTerminate() -> NSApplication.TerminateReply {
         guard let controller = controller, controller.isConverting else { return .terminateNow }
-        if !controller.model.isStopping {
-            let alert = NSAlert()
-            alert.messageText = NSLocalizedString("Stop the conversion and quit Nami?", comment: "Question when Nami is asked to quit while a batch conversion is running")
-            alert.informativeText = NSLocalizedString("The files in progress will be finished. The others won't be converted.", comment: "Detail of the question asked when Nami quits while a batch conversion is running")
-            // The answer that changes nothing is the default one.
-            alert.addButton(withTitle: NSLocalizedString("Keep Converting", comment: "Button: Nami stays open and the batch conversion goes on"))
-            alert.addButton(withTitle: NSLocalizedString("Stop and Quit", comment: "Button: stops the batch conversion, then quits Nami"))
-            guard alert.runModal() == .alertSecondButtonReturn else { return .terminateCancel }
-            // The batch may have ended while the question was on screen.
-            guard controller.isConverting else { return .terminateNow }
-            controller.model.stop()
-        }
-        quitAfterBatch = controller.model.$isRunning.filter { !$0 }.first().sink { _ in
-            DispatchQueue.main.async { NSApp.reply(toApplicationShouldTerminate: true) }
-        }
+        guard confirmStop(of: controller) else { return .terminateCancel }
+        guard controller.isConverting else { return .terminateNow }
+        whenBatchEnds(controller) { NSApp.reply(toApplicationShouldTerminate: true) }
         return .terminateLater
+    }
+
+    /// For a quit that has something to prepare first (Relaunch.swift): true when Nami can quit
+    /// now. With a batch running it asks, as for any quit; after a yes it calls `then` once the
+    /// files in progress are finished. It returns false then, and when the person keeps converting.
+    func quitsAtOnce(orAfterBatch then: @escaping () -> Void) -> Bool {
+        guard let controller = controller, controller.isConverting else { return true }
+        guard confirmStop(of: controller) else { return false }
+        guard controller.isConverting else { return true }
+        whenBatchEnds(controller, then)
+        return false
+    }
+
+    /// Asks whether to stop the batch and quit, and stops it after a yes. False when the person
+    /// keeps converting. A batch that is already being stopped has had its answer.
+    private func confirmStop(of controller: NamiConvertWindowController) -> Bool {
+        guard !controller.model.isStopping else { return true }
+        let alert = NSAlert()
+        alert.messageText = NSLocalizedString("Stop the conversion and quit Nami?", comment: "Question when Nami is asked to quit while a batch conversion is running")
+        alert.informativeText = NSLocalizedString("The files in progress will be finished. The others won't be converted.", comment: "Detail of the question asked when Nami quits while a batch conversion is running")
+        // The answer that changes nothing is the default one.
+        alert.addButton(withTitle: NSLocalizedString("Keep Converting", comment: "Button: Nami stays open and the batch conversion goes on"))
+        alert.addButton(withTitle: NSLocalizedString("Stop and Quit", comment: "Button: stops the batch conversion, then quits Nami"))
+        guard alert.runModal() == .alertSecondButtonReturn else { return false }
+        // The batch may have ended while the question was on screen: stop() then does nothing.
+        controller.model.stop()
+        return true
+    }
+
+    /// Calls `then` once the files in progress are finished. One wait at a time: a new one
+    /// replaces the one before.
+    private func whenBatchEnds(_ controller: NamiConvertWindowController, _ then: @escaping () -> Void) {
+        quitAfterBatch = controller.model.$isRunning.filter { !$0 }.first().sink { _ in
+            // The new value is published before the model takes it.
+            DispatchQueue.main.async(execute: then)
+        }
     }
 }

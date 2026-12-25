@@ -16,6 +16,14 @@ public struct FileContext {
         self.url = url; self.index = index; self.sourceSize = sourceSize; self.batchDate = batchDate; self.metadata = nil
     }
 
+    /// The context of a real file: its size and its metadata are read from the disk. nil when it is not
+    /// an image, or when reading it would download it from iCloud.
+    public init?(reading url: URL, index: Int = 0, batchDate: Date = Date()) {
+        var s = stat()
+        guard stat(url.path, &s) == 0, s.st_flags & UInt32(SF_DATALESS) == 0, let src = try? SourceImage(url: url) else { return nil }
+        self.init(url: url, index: index, sourceSize: src.displaySize, metadata: src.metadata, batchDate: batchDate)
+    }
+
     init(url: URL, index: Int, sourceSize: CGSize, metadata: CGImageMetadata?, batchDate: Date) {
         self.url = url; self.index = index; self.sourceSize = sourceSize; self.metadata = metadata; self.batchDate = batchDate
     }

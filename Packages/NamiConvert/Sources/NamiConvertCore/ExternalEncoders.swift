@@ -320,7 +320,9 @@ enum JXLEncoder {
         if settings.lossless {
             try check(JxlEncoderSetFrameLossless(fs, JXL_TRUE))
         } else {
-            try check(JxlEncoderSetFrameDistance(fs, JxlEncoderDistanceFromQuality(Float(settings.quality))))
+            // Full quality gives distance 0, which libjxl takes as lossless and refuses here: the
+            // smallest distance of the scale is used.
+            try check(JxlEncoderSetFrameDistance(fs, max(JxlEncoderDistanceFromQuality(Float(settings.quality)), 0.1)))
         }
 
         var format = JxlPixelFormat(num_channels: alpha ? 4 : 3, data_type: bits > 8 ? JXL_TYPE_UINT16 : JXL_TYPE_UINT8,

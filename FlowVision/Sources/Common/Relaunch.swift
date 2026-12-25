@@ -31,6 +31,9 @@ enum Relaunch {
         """
 
     static func start() {
+        // With a batch conversion running Nami asks first, and after a yes finishes the files in
+        // progress: the helper starts when they are done, or its wait could end before Nami quits.
+        guard BatchConvert.shared.quitsAtOnce(orAfterBatch: { start() }) else { return }
         saveTabs()
         let helper = Process()
         helper.executableURL = URL(fileURLWithPath: "/bin/sh")

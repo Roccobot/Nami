@@ -47,6 +47,18 @@ final class SafetyTests: XCTestCase {
         XCTAssertEqual(names(dir), ["IMG.JPG", "IMG_1.jpg"])
     }
 
+    func testTheOptionOnOriginalsCountsOnlyWhereAFileCanBeReplaced() async throws {
+        for policy in [ConflictPolicy.skip, .rename] {
+            let dir = Fixture.tempDir()
+            let input = jpeg(dir, "a.jpg")
+            let before = try Data(contentsOf: input)
+            let s = await convert([input], inPlace(policy: policy, allowOriginals: true))
+            XCTAssertEqual(s.converted, 1, "\(policy)")
+            XCTAssertEqual(try Data(contentsOf: input), before, "\(policy)")
+            XCTAssertEqual(names(dir), ["a.jpg", "a_1.jpg"], "\(policy)")
+        }
+    }
+
     func testOriginalReachedThroughALinkIsKept() async throws {
         let dir = Fixture.tempDir()
         let real = dir.appendingPathComponent("real", isDirectory: true)
@@ -294,5 +306,78 @@ final class SafetyTests: XCTestCase {
             XCTAssertEqual((attrs[.creationDate] as? Date)?.timeIntervalSince1970 ?? 0, created.timeIntervalSince1970, accuracy: 1)
             XCTAssertEqual((attrs[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0, modified.timeIntervalSince1970, accuracy: 1)
         }
+    }
+
+    // MARK: Edge cases
+
+    func testASubfolderNameIsOneCleanPathComponent() async throws {
+        // The system calls read a path up to its first NUL: `..` followed by one would be the folder above.
+        XCTAssertEqual(OutputSettings.folderName("..\u{0}x"), "..x")
+        XCTAssertEqual(OutputSettings.folderName("..\u{0}"), "")
+        XCTAssertEqual(OutputSettings.folderName(" a\\b\u{1B}c\nd "), "a-bc d")
+        let top = Fixture.tempDir()
+        let dir = top.appendingPathComponent("photos", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let input = Fixture.png(in: dir)
+        for name in ["..\u{0}", "..\u{0}x"] {
+            var o = OutputSettings()
+            o.destination = .subfolder
+            o.subfolderName = name
+            let s = await convert([input], Recipe(name: "test", actions: [], output: o))
+            XCTAssertEqual(s.converted, 1, "\(s.results.map(\.status))")
+        }
+        XCTAssertEqual(names(top), ["photos"], "a file was written above the folder of the original")
+        XCTAssertEqual(names(dir), ["..x", "sample.jpg", "sample.png"])
+    }
+
+    func testAQuestionNamesTheFileAsTheDiskSpellsIt() async throws {
+        let dir = Fixture.tempDir()
+        let input = Fixture.png(in: dir, name: "img")
+        try Data("old".utf8).write(to: dir.appendingPathComponent("IMG.JPG"))
+        var r = recipe([], format: .jpeg, folder: dir)
+        r.output.conflictPolicy = .ask
+        let log = QuestionLog()
+        _ = await convert([input], r) { q in
+            await log.enter(q)
+            await log.leave()
+            return ConflictDecision(.skip)
+        }
+        let asked = await log.questions.map(\.existing.lastPathComponent)
+        // Where the disk tells letter case apart nothing is at the name, and nothing is asked.
+        XCTAssertTrue(asked == ["IMG.JPG"] || asked.isEmpty, "\(asked)")
+    }
+
+    func testAFileLeftElsewhereByAFailedReplacementGoesBackToItsName() throws {
+        let dir = Fixture.tempDir()
+        let name = dir.appendingPathComponent("a.jpg"), parked = dir.appendingPathComponent("parked")
+        func failure() -> NSError { NSError(domain: NSCocoaErrorDomain, code: NSFileWriteUnknownError, userInfo: [OutputRegistry.originalLocationKey: parked]) }
+        try Data("original".utf8).write(to: parked)
+        XCTAssertNil(OutputRegistry.putBack(after: failure(), to: name))
+        XCTAssertEqual(names(dir), ["a.jpg"])
+        XCTAssertEqual(try String(contentsOf: name, encoding: .utf8), "original")
+        // With something at the name, both files stay where they are.
+        try Data("original".utf8).write(to: parked)
+        try Data("new".utf8).write(to: name)
+        XCTAssertEqual(OutputRegistry.putBack(after: failure(), to: name), parked)
+        XCTAssertEqual(try String(contentsOf: name, encoding: .utf8), "new")
+        XCTAssertEqual(try String(contentsOf: parked, encoding: .utf8), "original")
+        // An error that names no place changes nothing.
+        XCTAssertNil(OutputRegistry.putBack(after: NSError(domain: NSCocoaErrorDomain, code: NSFileWriteUnknownError), to: name))
+        XCTAssertEqual(names(dir), ["a.jpg", "parked"])
+    }
+
+    func testAFileFromAnotherDiskReachesItsNameWhole() throws {
+        let dir = Fixture.tempDir(), staging = Fixture.tempDir()
+        let temp = staging.appendingPathComponent("temp.jpg"), target = dir.appendingPathComponent("a.jpg")
+        try Data("whole".utf8).write(to: temp)
+        try OutputRegistry.move(temp, toFree: target, fromAnotherDisk: true)
+        XCTAssertEqual(names(dir), ["a.jpg"], "the hidden copy is gone")
+        XCTAssertEqual(names(staging), [])
+        XCTAssertEqual(try String(contentsOf: target, encoding: .utf8), "whole")
+        // A name taken in the meantime is not written over, and nothing is left next to it.
+        try Data("other".utf8).write(to: temp)
+        XCTAssertThrowsError(try OutputRegistry.move(temp, toFree: target, fromAnotherDisk: true))
+        XCTAssertEqual(names(dir), ["a.jpg"])
+        XCTAssertEqual(try String(contentsOf: target, encoding: .utf8), "whole")
     }
 }

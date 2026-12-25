@@ -179,6 +179,7 @@ extension ActionRunner {
             }
             w.sourceColorSpace = target
             w.outputColorSpace = target
+            w.stripProfile = false
 
         default:
             break

@@ -68,7 +68,7 @@ Download the latest version from the [website](https://roccobot.github.io/Nami/)
  - ⌘↑ or ⌘← / ⌘↓ or ⌘→ in the image view: first / last image
  - ⌥← / ⌥→ in a video: one frame back / forward
  - ⇧Space in the image view: back to the thumbnails
- - ⌃⌘C: `Convert Images…`, the batch conversion of the selected files
+ - ⌘U: `Convert Images…`, the batch conversion of the selected files
 
 ## Build
 
@@ -198,7 +198,7 @@ Scarica l'ultima versione dalla [pagina di download](https://roccobot.github.io/
  - ⌘↑ o ⌘←, ⌘↓ o ⌘→ nel visualizzatore: prima e ultima immagine
  - ⌥← e ⌥→ in un video: un fotogramma indietro o avanti
  - ⇧Spazio nel visualizzatore: ritorno alle miniature
- - ⌃⌘C: `Converti le immagini…`, la conversione in lotto degli elementi selezionati
+ - ⌘U: `Converti le immagini…`, la conversione in lotto degli elementi selezionati
 
 ### Build
 
