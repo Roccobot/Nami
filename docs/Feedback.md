@@ -1,8 +1,8 @@
 # Feedback Nami
 
-Versione **1.5.0**: conversione in lotto con `⌘U`, otto formati di uscita, catena di azioni, nomi con data e contatore, preset.
+Versione **1.5.0**: conversione in lotto con `⌘U`, otto formati di uscita, quattro dei quali in due versioni, catena di azioni, nomi con data e contatore, preset.
 [il DF](https://nami-feedback.roccobot-b90.workers.dev/feedback).
-Commit prodotto su `main`: `e5eb3eb` (1.5.0), sopra `bbf9d46` (1.4.0).
+Commit prodotto su `main`: `70f14cf` (1.5.0), sopra `bbf9d46` (1.4.0).
 
 La [guida di manutenzione](Feedback-maintenance.md) spiega come prendere in carico il giro.
 Prosegue il giro **1.4.0**.
@@ -63,9 +63,9 @@ Con le dodici foto della cartella Foto nell'elenco, nella scheda Uscita imposta 
 
 Nella scheda Azioni aggiungi, in quest'ordine, Ridimensiona (Geometria), Converti in scala di grigi (Colore) e Aggiungi un testo (Sovrapposizioni). **1.** In Ridimensiona scrivi 800 in Larghezza e 800 in Altezza e premi subito Converti, senza uscire dal campo: le foto hanno il lato lungo di 800 pixel, sono in grigio e hanno il loro nome in basso a destra. **2.** Togli la spunta a Converti in scala di grigi e riconverti: tornano a colori. **3.** Le frecce Sposta su e Sposta giù cambiano l'ordine, e lo cambi anche trascinando. **4.** In Ridimensiona scegli la modalità Lato lungo: il campo si chiama Lato lungo. **5.** Ripristina i valori riporta i numeri di partenza. Ti chiedo soprattutto se l'elenco si capisce, e se manca un'azione che usi in XnConvert.
 
-## 6. I formati di uscita
+## 6. I formati di uscita, in due versioni
 
-Con due foto nell'elenco e nessuna azione, converti una volta per formato: JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL, GIF. **1.** Ogni formato mostra solo le sue impostazioni. **2.** I file si aprono tutti in Nami. **3.** Con Come l'originale ogni file tiene formato ed estensione, e sotto ci sono le impostazioni dei formati presenti nell'elenco. **4.** WebP senza perdita è il più lento: su foto grandi e ricche di dettagli chiede diversi secondi per file.
+Con due foto nell'elenco e nessuna azione, apri il menu Formato nella scheda Uscita. **1.** JPEG, PNG, AVIF e HEIC ci sono due volte: AVIF (Apple): più veloce e AVIF (libavif): più opzioni, e così gli altri, con jpegli, libpng e libheif. **2.** Converti le due foto con ogni coppia: i file si aprono tutti in Nami, coi colori giusti, e la versione Apple finisce prima. **3.** Nelle versioni con più opzioni ci sono le impostazioni che cerchi: per esempio Sottocampionamento del colore, Bit per canale, Velocità di compressione, e Compressione senza perdita per AVIF e HEIC. Dimmi se ne manca una che usi in XnConvert. **4.** La stessa Qualità non pesa uguale nelle due versioni, perché ogni codificatore ha la sua scala: HEIC (libheif) parte da 55, che pesa circa quanto l'80 di HEIC (Apple). **5.** Prova anche WebP, TIFF, JPEG XL e GIF: ogni formato mostra solo le sue impostazioni. **6.** Con Come l'originale ogni file tiene formato ed estensione, e sotto ci sono le impostazioni dei formati presenti nell'elenco.
 
 ## 7. Nomi dei file e sottocartelle
 
