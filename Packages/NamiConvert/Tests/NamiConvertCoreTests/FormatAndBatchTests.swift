@@ -268,6 +268,40 @@ final class BatchBehaviourTests: XCTestCase {
         XCTAssertLessThan(s.converted, 12)
     }
 
+    /// A file that waits for memory has not started, and one that has started is finished.
+    func testStoppedBatchFinishesTheFilesThatStarted() async {
+        let dir = Fixture.tempDir()
+        let urls = (0..<8).map { Fixture.png(in: dir, name: "g\($0)", width: 1600, height: 1200) }
+        let steps = (0..<6).map { _ in ActionStep(.gaussianBlur, params: ["radius": .number(20)]) }
+        // The budget holds one file: the others wait for it.
+        let converter = NamiConverter(options: .init(maxConcurrentFiles: 4, memoryBudget: 1))
+        let events = EventLog()
+        let task = Task { await converter.run(urls, recipe: recipe(steps, folder: dir.appendingPathComponent("out")), onEvent: { events.add($0) }) }
+        events.onStart = { task.cancel() }
+        let s = await task.value
+        XCTAssertTrue(s.cancelled)
+        XCTAssertFalse(events.started.isEmpty)
+        XCTAssertLessThan(events.started.count, 4)
+        XCTAssertEqual(Set(s.results.filter { $0.status == .converted }.map(\.index)), events.started)
+    }
+
+    private final class EventLog: @unchecked Sendable {
+        private let lock = NSLock()
+        private var indices: Set<Int> = []
+        private var start: (() -> Void)?
+        var started: Set<Int> { lock.withLock { indices } }
+        /// Called when a file starts, also for one that has started already.
+        var onStart: (() -> Void)? {
+            get { lock.withLock { start } }
+            set { lock.withLock { start = newValue }; if !started.isEmpty { newValue?() } }
+        }
+        func add(_ event: ConversionEvent) {
+            guard case .fileStarted(let index, _) = event else { return }
+            lock.withLock { _ = indices.insert(index) }
+            onStart?()
+        }
+    }
+
     func testEventsReportEachFile() async {
         let dir = Fixture.tempDir()
         let urls = (0..<3).map { Fixture.png(in: dir, name: "e\($0)") }

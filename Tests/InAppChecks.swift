@@ -19,6 +19,9 @@ enum InAppChecks {
     static let folder = URL(fileURLWithPath: environment["NAMI_CHECKS_FOLDER"] ?? "/tmp/none")
     private static let samples = URL(fileURLWithPath: environment["NAMI_CHECKS_SAMPLES"] ?? "/tmp/none")
     private static let report = URL(fileURLWithPath: environment["NAMI_CHECKS_REPORT"] ?? "/tmp/none.txt")
+    /// Set by the option --window of run_in_app_checks.py: the folder for the pictures of the
+    /// conversion window. Only the conversion window is checked then.
+    private static let pictures = environment["NAMI_CHECKS_WINDOW"].map { URL(fileURLWithPath: $0) }
     private static let start = Date()
     private static var checks = 0, failures = 0
 
@@ -204,14 +207,18 @@ enum InAppChecks {
                 await wait(1.5)
                 check(names(pane) == ["Clip.mp4", "Drawing.svg"] + (1...3).map { "Large \($0).jpg" } + (1...6).map { "Photo \($0).jpg" },
                       "every sample is listed, sorted by name", names(pane).joined(separator: ", "))
-                await conversion(pane)
-                await photo(pane)
-                await savedAgain(pane)
-                await stillLoading(pane)
-                await video(pane)
-                await vector(pane)
-                await deleted(pane)
-                await onlyOne(pane)
+                if let pictures = pictures {
+                    await conversionWindow(pane, picturesIn: pictures)
+                } else {
+                    await conversion(pane)
+                    await photo(pane)
+                    await savedAgain(pane)
+                    await stillLoading(pane)
+                    await video(pane)
+                    await vector(pane)
+                    await deleted(pane)
+                    await onlyOne(pane)
+                }
             } else {
                 check(false, "the window opens")
             }
@@ -376,6 +383,137 @@ enum InAppChecks {
         await wait(0.3)
         check(controllers().isEmpty && !BatchConvert.shared.isWindowOpen && !pane.view.window!.isMiniaturized, "the conversion window closes and Nami stays open")
         pane.collectionView.deselectAll(nil)
+    }
+
+    // MARK: Conversion window, on request
+
+    /// A picture of a view, on the background of a window.
+    private static func save(_ view: NSView?, as name: String, in directory: URL) {
+        guard let view = view else { return check(false, "picture \(name)") }
+        view.layoutSubtreeIfNeeded()
+        guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return check(false, "picture \(name)") }
+        view.cacheDisplay(in: view.bounds, to: rep)
+        let image = NSImage(size: view.bounds.size, flipped: false) { rect in
+            view.effectiveAppearance.performAsCurrentDrawingAppearance {
+                NSColor.windowBackgroundColor.setFill()
+                rect.fill()
+            }
+            rep.draw(in: rect)
+            return true
+        }
+        let png = image.tiffRepresentation.flatMap(NSBitmapImageRep.init(data:))?.representation(using: .png, properties: [:])
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        check((try? png?.write(to: directory.appendingPathComponent(name + ".png"))) != nil, "picture \(name)")
+    }
+
+    /// Answers the modal question that `ask` shows, by the title of a button. The texts of the
+    /// question are noted. It is on screen for an instant.
+    private static func answering<T>(_ button: String, _ ask: () -> T) -> T {
+        let timer = Timer(timeInterval: 0.05, repeats: true) { _ in
+            guard let window = NSApp.modalWindow else { return }
+            window.alphaValue = 0
+            press(button, in: window)
+        }
+        RunLoop.main.add(timer, forMode: .modalPanel)
+        defer { timer.invalidate() }
+        return ask()
+    }
+
+    private static func press(_ title: String, in window: NSWindow) {
+        func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(views) }
+        let all = window.contentView.map(views) ?? []
+        let texts = all.compactMap { ($0 as? NSTextField)?.stringValue }.filter { !$0.isEmpty }
+        let buttons = all.compactMap { $0 as? NSButton }.filter { !$0.title.isEmpty }
+        note("        question: \(texts.joined(separator: " / ")) [\(buttons.map(\.title).joined(separator: ", "))]")
+        buttons.first { $0.title == title }?.performClick(nil)
+    }
+
+    /// The questions asked while a batch is running, and pictures of the window and of the About tab.
+    private static func conversionWindow(_ pane: ViewController, picturesIn directory: URL) async {
+        let kept = UserDefaults.standard.data(forKey: BatchConvert.recipeKey)
+        defer { UserDefaults.standard.set(kept, forKey: BatchConvert.recipeKey) }
+        var recipe = Recipe(actions: [
+            ActionStep(.resize, params: ["mode": .text("longestSide"), "width": .number(9000)]),
+            ActionStep(.grayscale), ActionStep(.text), ActionStep(.watermark)
+        ])
+        recipe.output.format = .webp
+        recipe.output.folderPath = folder.deletingLastPathComponent().appendingPathComponent("converted").path
+        UserDefaults.standard.set(try? recipe.jsonData(), forKey: BatchConvert.recipeKey)
+        let photos = names(pane).filter { $0.hasPrefix("Photo") || $0.hasPrefix("Large") }.map { folder.appendingPathComponent($0) }
+        func openWindow() async -> NamiConvertWindowController? {
+            BatchConvert.shared.show(adding: photos)
+            let found = NSApp.windows.filter(\.isVisible).compactMap { $0.windowController as? NamiConvertWindowController }.first
+            await wait(10) { found?.model.isScanning == false && found?.model.inputs.isEmpty == false }
+            return found
+        }
+        guard let controller = await openWindow() else { return check(false, "the conversion window opens") }
+        let model = controller.model, content = controller.window?.contentView
+        // Drawn outside the screen, the colors of the two themes mix: the light one is asked for. The
+        // window is tall, so that nothing is left below the fold.
+        controller.window?.appearance = NSAppearance(named: .aqua)
+        if let window = controller.window {
+            window.setFrame(NSRect(x: 0, y: 0, width: window.frame.width, height: 1300), display: true)
+        }
+
+        await wait(1)
+        save(content, as: "1 input", in: directory)
+        model.tab = .actions
+        for (i, step) in model.recipe.actions.enumerated() {
+            model.selectStep(step.id)
+            await wait(0.6)
+            save(content, as: "2 actions \(i + 1) \(step.kind.rawValue)", in: directory)
+        }
+        model.tab = .output
+        for format in OutputFormat.allCases {
+            model.recipe.output.format = format
+            await wait(0.4)
+            save(content, as: "3 output \(format.rawValue)", in: directory)
+        }
+        let about = AboutSettingsViewController()
+        about.view.layoutSubtreeIfNeeded()
+        about.view.setFrameSize(about.preferredContentSize == .zero ? about.view.fittingSize : about.preferredContentSize)
+        let aboutWindow = NSWindow(contentViewController: about)
+        aboutWindow.appearance = NSAppearance(named: .aqua)
+        save(about.view, as: "4 about", in: directory)
+
+        // A batch long enough to be asked about: the watermark has no file, so it goes.
+        model.recipe.actions.removeLast()
+        model.recipe.output.format = .webp
+        model.tab = .input
+        let stopAndQuit = NSLocalizedString("Stop and Quit", comment: ""), keep = NSLocalizedString("Keep Converting", comment: "")
+        model.start(askingConflicts: false)
+        await wait(1.5)
+        save(content, as: "5 running", in: directory)
+        let reply = answering(keep) { BatchConvert.shared.shouldTerminate() }
+        check(reply == .terminateCancel && model.isRunning && !model.isStopping, "Quit, then Keep Converting: the batch goes on")
+
+        let texts = Bundle.main.url(forResource: "NamiConvert_NamiConvertUI", withExtension: "bundle").flatMap { Bundle(url: $0) }
+        func text(_ key: String) -> String { texts?.localizedString(forKey: key, value: nil, table: nil) ?? key }
+        controller.window?.performClose(nil)
+        await wait(3) { controller.window?.attachedSheet != nil }
+        if let sheet = controller.window?.attachedSheet { press(text("close.continue"), in: sheet) }
+        await wait(3) { controller.window?.attachedSheet == nil }
+        check(model.isRunning && !model.isStopping && BatchConvert.shared.isWindowOpen, "close, then continue: the batch goes on")
+        controller.window?.performClose(nil)
+        await wait(3) { controller.window?.attachedSheet != nil }
+        if let sheet = controller.window?.attachedSheet { press(text("close.stop"), in: sheet) }
+        await wait(3) { !BatchConvert.shared.isWindowOpen }
+        check(!BatchConvert.shared.isWindowOpen, "close, then stop: the window closes")
+        await wait(60) { !model.isRunning }
+        check(!model.isRunning && model.summary?.cancelled == true && (model.summary?.converted ?? 0) > 0, "the files in progress are finished", "\(String(describing: model.summary?.converted)) converted")
+
+        // The restart after a change of language asks the same question.
+        guard let again = await openWindow() else { return check(false, "the conversion window opens again") }
+        again.model.start(askingConflicts: false)
+        await wait(0.5)
+        var restarted = false
+        let atOnce = answering(stopAndQuit) { BatchConvert.shared.quitsAtOnce(orAfterBatch: { restarted = true }) }
+        check(!atOnce && !restarted && again.model.isStopping, "a restart, then Stop and Quit: it waits for the files in progress")
+        await wait(60) { restarted }
+        check(restarted && !again.model.isRunning, "the restart goes on after them")
+        save(again.window?.contentView, as: "6 stopped", in: directory)
+        again.window?.close()
+        await wait(0.3)
     }
 
     private static func photo(_ pane: ViewController) async {

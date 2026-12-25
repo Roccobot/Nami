@@ -10,11 +10,10 @@ final class ActionRunner {
 
     init(kit: ImageToolkit, namer: FileNamer) { self.kit = kit; self.namer = namer }
 
-    func run(_ steps: [ActionStep], on w: inout WorkingImage, file: FileContext, isCancelled: () -> Bool) throws {
+    func run(_ steps: [ActionStep], on w: inout WorkingImage, file: FileContext) throws {
         // Core Image is lazy: the size is checked before anything is decoded, and again after every step.
         try kit.limits.check(width: w.image.extent.width, height: w.image.extent.height)
         for step in steps where step.isEnabled {
-            if isCancelled() { throw NamiConvertError.cancelled }
             let before = w.image.extent
             if try extra(step, &w, file: file) {
                 // handled
@@ -190,7 +189,7 @@ struct FileJob {
         return true
     }
 
-    func process(_ src: SourceImage, file: FileContext, isCancelled: () -> Bool) throws -> Rendered {
+    func process(_ src: SourceImage, file: FileContext) throws -> Rendered {
         let format = OutputFormat.resolved(output.format, sourceType: src.typeIdentifier)
         guard format.isWritable, format.typeIdentifier != nil else {
             throw NamiConvertError.formatNotAvailable(format.displayName)
@@ -232,10 +231,9 @@ struct FileJob {
         var orientation: UInt32 = 1
         var frameBytes: UInt64 = 0
         for (n, i) in indices.enumerated() {
-            if isCancelled() { throw NamiConvertError.cancelled }
             try autoreleasepool {
                 var w = try src.working(frame: i, output: settings)
-                try runner.run(recipe.actions, on: &w, file: file, isCancelled: isCancelled)
+                try runner.run(recipe.actions, on: &w, file: file)
                 if n == 0 {
                     if let side = format.maxPixelSide, max(w.width, w.height) > side {
                         throw NamiConvertError.sideTooLong(format.displayName, side)

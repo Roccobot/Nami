@@ -224,7 +224,6 @@ public final class NamiConverter: @unchecked Sendable {
         }
         let cancelled = FileStatus.skipped(NamiConvertError.cancelled.localizedDescription)
         if Task.isCancelled { return result(cancelled) }
-        onEvent?(.fileStarted(index: index, url: url))
 
         let output = recipe.output
         let src: SourceImage
@@ -258,6 +257,9 @@ public final class NamiConverter: @unchecked Sendable {
         if Task.isCancelled {
             outcome = result(cancelled)
         } else {
+            // Only now does the work begin. From here a file is finished even when the batch is stopped:
+            // a file that was only waiting for memory has not started.
+            onEvent?(.fileStarted(index: index, url: url))
             do {
                 let (target, bytes) = try await convert(src, file: file, recipe: recipe, dir: dir, name: name, threads: threads, registry: registry)
                 if let target = target {
@@ -266,8 +268,6 @@ public final class NamiConverter: @unchecked Sendable {
                     let reason: NamiConvertError = Task.isCancelled ? .cancelled : .outputExists
                     outcome = result(.skipped(reason.localizedDescription))
                 }
-            } catch let e as NamiConvertError where e == .cancelled {
-                outcome = result(cancelled)
             } catch {
                 outcome = result(.failed(error.localizedDescription))
             }
@@ -284,7 +284,7 @@ public final class NamiConverter: @unchecked Sendable {
         // The dates are read before anything is written: the output may take the place of the original.
         let dates = output.keepFileDates ? Self.dates(of: url) : [:]
         let job = FileJob(kit: kit, recipe: recipe, encoderThreads: threads)
-        let rendered = try autoreleasepool { try job.process(src, file: file, isCancelled: { Task.isCancelled }) }
+        let rendered = try autoreleasepool { try job.process(src, file: file) }
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         guard let claim = await registry.claim(dir.appendingPathComponent(name(rendered.outputSize)), source: url) else {
             return (nil, 0)

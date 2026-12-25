@@ -10,8 +10,14 @@ and nothing is clicked; it draws its own samples and quits by itself.
 
 About a minute and a half, plus the first build. The copy signs and stores its preferences as
 NamiDbg, the Debug app of scripts/debug-build.sh, which must be closed.
+
+  --window <folder>    checks the conversion window alone, in depth: pictures of every tab and format
+                       in the folder, and the questions asked while a batch is running (they are on
+                       screen for an instant)
+  --language en|it     the language of the copy, otherwise the one Nami has on this Mac
 """
 from pathlib import Path
+import argparse
 import shutil
 import subprocess
 import sys
@@ -24,6 +30,11 @@ app = copy / 'build/DerivedData/Build/Products/Debug/NamiDbg.app'
 beside = ('BTree', 'Settings', 'ffmpeg-kit-build')  # the project looks for them next to the clone
 lock = root.parent / 'roccobot.github.io/.memo/scripts/buildlock.sh'  # one heavy build at a time, on Roccobot's Mac
 limit = 150  # seconds
+
+options = argparse.ArgumentParser()
+options.add_argument('--window', type=Path)
+options.add_argument('--language', choices=('en', 'it'))
+options = options.parse_args()
 
 # What the copy changes, as (text of the app, text of the copy): a text not found once stops the run.
 edits = {
@@ -94,7 +105,10 @@ with tempfile.TemporaryDirectory(prefix='nami-in-app-') as directory:
     directory = Path(directory).resolve()
     report = directory / 'report.txt'
     values = {'FOLDER': directory / 'folder', 'SAMPLES': directory / 'samples', 'REPORT': report}
-    subprocess.run(['open', '-g', '-n', '-a', app, *(part for name, value in values.items() for part in ('--env', f'NAMI_CHECKS_{name}={value}'))], check=True)
+    if options.window:
+        values['WINDOW'] = options.window.resolve()
+    language = ['--args', '-AppleLanguages', f'({options.language})'] if options.language else []
+    subprocess.run(['open', '-g', '-n', '-a', app, *(part for name, value in values.items() for part in ('--env', f'NAMI_CHECKS_{name}={value}')), *language], check=True)
     end, text = time.time() + limit, ''
     while time.time() < end and 'done: ' not in text:
         time.sleep(0.5)

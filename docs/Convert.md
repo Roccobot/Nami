@@ -87,7 +87,8 @@ modulo, `NamiConvertWindowController.swift` (`windowShouldClose`) e `ConversionM
 **Come funziona**:
 
 - Un file non resta mai scritto a metà: quando un lotto è interrotto, i file in corso sono
-  completati e gli altri non sono convertiti.
+  completati e gli altri non sono convertiti. Un file è `In conversione` solo da quando il
+  suo lavoro comincia: quelli che aspettano la memoria restano `In attesa`, e non partono.
 - Chiudere la finestra durante un lotto fa chiedere al modulo se interromperlo. Dopo il sì la
   finestra si chiude e Nami aspetta i file in corso; riaperta nel frattempo, la finestra mostra
   quel lotto.
@@ -144,3 +145,7 @@ di lingua e il riavvio, `Batch conversion`, senza testi misti.
   nuova dopo un lotto finito, l'uscita che aspetta i file in corso e la ricetta che resta per la
   finestra successiva. Si lancia con `Tests/run_in_app_checks.py`, che non
   mostra finestre.
+- Con `--window <cartella>` lo stesso script controlla solo la finestra di conversione, a fondo:
+  salva nella cartella le immagini di ogni scheda e di ogni formato, e risponde alle domande su
+  chiusura, uscita e riavvio mentre un lotto è in corso (appaiono per un istante). Con
+  `--language en` o `--language it` la copia di prova parte in quella lingua.
