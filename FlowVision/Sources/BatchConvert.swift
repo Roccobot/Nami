@@ -26,8 +26,15 @@ final class BatchConvert: NSObject {
     /// everything Nami converts. Vector files are drawn the way the viewer draws them.
     private lazy var converter = NamiConverter(options: .init(vectorRasterizer: BatchConvert.drawVector))
 
-    /// Opens the settings of Nami on the tab of the converter. Set by the settings window.
+    /// Opens the settings of Nami on the pane of the converter. Set at launch.
     var openConverterSettings: (() -> Void)?
+
+    /// The general settings and the profiles of the converter. The general settings that the
+    /// last window kept in its recipe, when they had no place of their own, pass to it once.
+    var store: ConverterStore {
+        ConverterStore.shared.adoptGeneral(of: Self.savedRecipe().output)
+        return .shared
+    }
     private var controller: NamiConvertWindowController?
     /// The window is on screen or in the Dock. A window closed while its batch is being stopped
     /// keeps its controller until the files in progress are finished.
@@ -143,13 +150,10 @@ final class BatchConvert: NSObject {
 
     private func makeController() -> NamiConvertWindowController {
         let recipe = Self.savedRecipe()
-        // A recipe left by a version that kept the general settings in the window gives them to the store, once.
-        ConverterStore.shared.adoptGeneral(of: recipe.output)
+        _ = store
         let controller = NamiConvertWindowController(urls: [], recipe: recipe, converter: converter)
         controller.onClose = { [weak self] in self?.windowClosed() }
-        if openConverterSettings != nil {
-            controller.model.onOpenSettings = { [weak self] in self?.openConverterSettings?() }
-        }
+        controller.model.onOpenSettings = { [weak self] in self?.openConverterSettings?() }
         self.controller = controller
         return controller
     }

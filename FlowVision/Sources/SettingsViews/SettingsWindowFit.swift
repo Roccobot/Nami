@@ -258,6 +258,9 @@ extension NSViewController {
         scroll.hasVerticalScroller = true
         scroll.autohidesScrollers = true
         scroll.verticalScrollElasticity = .none
+        // The scroll view becomes the view of the pane before it gets the old one: the other
+        // way round the controller would stay the next responder of both, in a chain with no end
+        view = scroll
         scroll.documentView = pane
         pane.translatesAutoresizingMaskIntoConstraints = false
         scroll.translatesAutoresizingMaskIntoConstraints = false
@@ -272,7 +275,6 @@ extension NSViewController {
             pane.widthAnchor.constraint(equalTo: scroll.widthAnchor),
             filled
         ])
-        view = scroll
     }
 }
 

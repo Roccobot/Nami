@@ -138,3 +138,49 @@ mostra la cartella iniziale.
 **Collaudo**: con due o più schede e un'immagine aperta, portare il puntatore in cima e poi
 allontanarlo, in finestra e a tutto schermo: testata e schede compaiono e spariscono nello stesso
 momento e l'immagine non si muove. Poi scegliere una scheda col clic e una con `⌃⇥`.
+
+## La finestra delle impostazioni
+
+**Nel codice**: `SettingsViews/SettingsWindowFit.swift`; l'elenco delle schede è in `AppDelegate.swift`
+(`settingsWindowController`).
+
+**Come funziona**:
+
+- La finestra si apre larga 680 punti, al centro dello schermo della finestra da cui è chiesta, e
+  si allarga a mano fra 510 e 780 punti. La larghezza scelta resta per le aperture successive.
+- È alta quanto la scheda mostrata e mai più dello schermo: dove lo schermo è più basso, la scheda
+  scorre. Trascinando il bordo in basso si può tenerla più bassa, finché non si cambia scheda.
+- Una scheda nuova è un `NSViewController` che adotta `SettingsPane`, col suo identificatore in
+  `Common/Enum.swift` e una riga nell'elenco di `AppDelegate.swift`: per scorrere e seguire la
+  larghezza non deve fare altro.
+- La scheda `Conversione file` (`ConverterSettingsViewController.swift`) mostra la vista del modulo
+  di conversione, descritta in [`Convert.md`](Convert.md).
+
+**Collaudo**: aprire le impostazioni da una finestra su ogni schermo collegato: la finestra è al
+centro di quello schermo; su uno schermo basso le schede lunghe scorrono e nessun pulsante resta
+fuori; allargata a mano, si riapre con la stessa larghezza.
+
+## Il file delle impostazioni
+
+**Nel codice**: `Common/SettingsFile.swift` (che cosa entra nel file, scrittura, lettura e
+controlli) e `SettingsViews/SettingsTransfer.swift` (pulsanti, pannelli e avvisi).
+
+**Come funziona**:
+
+- In Impostazioni, scheda `Avanzate`, `Esporta impostazioni…` scrive tutte le opzioni di Nami in un
+  solo file JSON con estensione `.nami`, col valore in uso anche per quelle mai cambiate.
+  `Importa impostazioni…` le sostituisce con quelle di un file, dopo una conferma, e propone il
+  riavvio.
+- Restano fuori le cose che valgono solo per quel Mac: cartelle e file recenti, posizioni delle
+  finestre, schede da riaprire, i parametri dell'ultima conversione.
+- Un percorso dentro la cartella Inizio è scritto a partire da `~`, e chi importa lo ritrova nella
+  propria.
+- L'importazione riporta al valore di serie un'opzione che il file non contiene, e non scrive mai
+  una chiave che non sia fra le opzioni di Nami, qualunque cosa contenga il file.
+- La parte `converter` del file contiene le impostazioni generali e i profili della finestra di
+  conversione: un profilo importato prende il posto di quello con lo stesso nome, gli altri restano.
+- Una preferenza nuova nel codice va dichiarata in `SettingsFile.swift`, fra le opzioni o fra le
+  cose che non lo sono: `Tests/run_settings_file_checks.py` si ferma finché manca.
+
+**Collaudo**: esportare, cambiare alcune opzioni e un profilo di conversione, importare il file:
+dopo il riavvio tutto è come all'esportazione. Un file che non è di Nami è rifiutato con la ragione.

@@ -58,6 +58,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         CustomSettingsViewController(),
         ActionsSettingsViewController(),
         TaggingSettingsViewController(),
+        // Nami: Settings > File Conversion, the settings and the profiles of the conversion window
+        ConverterSettingsViewController(),
         AdvancedSettingsViewController(),
         // Nami: Settings > Info, last as in Aomidori for macOS (AboutSettingsViewController.swift)
         AboutSettingsViewController()
@@ -283,6 +285,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         installLanguageMenuItem()
         // Nami: File > Convert Images... (BatchConvert.swift)
         BatchConvert.shared.installMenuItem()
+        // Nami: the Settings button of the conversion window opens the pane of the converter
+        BatchConvert.shared.openConverterSettings = { [weak self] in self?.settingsWindowController.open(pane: .converter) }
         Updater.shared.start()
 
         // Nami: after a restart, the tabs it was showing (Relaunch.swift)

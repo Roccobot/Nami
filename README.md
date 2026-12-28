@@ -25,7 +25,7 @@ Nami is a fork of [FlowVision](https://github.com/netdcy/FlowVision) by netdcy.
  - Support for video playback
  - Support for HDR display
  - Recursive mode
- - Batch conversion: an ordered chain of actions (resize, crop, rotate, watermark, color, metadata and more) on many images at once, saved as JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL or GIF; for JPEG, PNG, AVIF and HEIC you choose between the encoder from Apple (faster) and an open-source one (more options)
+ - File conversion: resizing and an ordered chain of actions (crop, rotate, watermark, color, metadata and more) on many images at once, SVG included, saved as JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL or GIF; profiles keep the parameters you reuse; for JPEG, PNG, AVIF and HEIC you choose between the encoder from Apple (faster) and an open-source one (more options)
 
 ## Installation and Usage
 
@@ -51,7 +51,7 @@ Download the latest version from the [website](https://roccobot.github.io/Nami/)
  - Long press the right mouse button to fit the image to the view
 ### On a Trackpad:
  - Two fingers move a zoomed image; three fingers go to the previous/next image
- - In Settings, under Actions, two fingers can change image too, when the whole image is in view
+ - Two fingers change image too, when the whole image is in view, where macOS keeps the three-finger swipe for itself; the option is in Settings, under Actions
  - For the three-finger swipe, macOS must leave it to apps: System Settings, Trackpad, More Gestures, 'Swipe between pages' set to 'Swipe with Three Fingers'
 ### Right-Click Gestures:
  - Right/Left: Switch to the next/previous folder with images/videos (logically equivalent to the next folder when sorting all folders on the disk)
@@ -68,7 +68,7 @@ Download the latest version from the [website](https://roccobot.github.io/Nami/)
  - ⌘↑ or ⌘← / ⌘↓ or ⌘→ in the image view: first / last image
  - ⌥← / ⌥→ in a video: one frame back / forward
  - ⇧Space in the image view: back to the thumbnails
- - ⌘U: `Convert Images…`, the batch conversion of the selected files
+ - ⌘U: `Convert Images…`, the `File conversion` window with the selected files
 
 ## Build
 
@@ -82,7 +82,7 @@ Xcode 26 or later: the code uses the macOS 26 SDK.
  - https://github.com/attaswift/BTree, commit `407fda7`
  - https://github.com/sindresorhus/Settings, commit `f414757`
 
-The batch conversion module is in this repository, in `Packages/NamiConvert`: a Swift package with its own manual and tests, which Xcode builds with the app.
+The file conversion module is in this repository, in `Packages/NamiConvert`: a Swift package with its own manual and tests, which Xcode builds with the app.
 
 ### Steps
 
@@ -147,7 +147,7 @@ Nami è un visualizzatore di immagini a cascata per macOS, fork di [FlowVision](
  - Riproduzione dei video
  - Supporto agli schermi HDR
  - Modalità ricorsiva
- - Conversione in lotto: una catena ordinata di azioni (ridimensiona, ritaglia, ruota, filigrana, colore, metadati e altro) su molte immagini insieme, salvate in JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL o GIF; per JPEG, PNG, AVIF e HEIC scegli fra il codificatore di Apple (più veloce) e uno open source (più opzioni)
+ - Conversione file: ridimensionamento e una catena ordinata di azioni (ritaglia, ruota, filigrana, colore, metadati e altro) su molte immagini insieme, SVG compresi, salvate in JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL o GIF; i profili conservano i parametri che riusi; per JPEG, PNG, AVIF e HEIC scegli fra il codificatore di Apple (più veloce) e uno open source (più opzioni)
 
 ### Installazione e uso
 
@@ -177,7 +177,7 @@ Scarica l'ultima versione dalla [pagina di download](https://roccobot.github.io/
 #### Col trackpad
 
  - Due dita spostano un'immagine ingrandita, tre dita passano alla precedente o alla successiva
- - Nelle impostazioni, scheda Azioni, anche due dita possono cambiare immagine, quando si vede per intero
+ - Anche due dita cambiano immagine, quando si vede per intero, dove macOS tiene per sé il gesto con tre dita; l'opzione è nelle impostazioni, scheda Azioni
  - Per le tre dita, macOS deve lasciare il gesto alle app: Impostazioni di Sistema, Trackpad, Altre azioni, 'Scorri tra le pagine' impostato su 'Scorri con tre dita'
 
 #### Gesti col tasto destro
@@ -198,7 +198,7 @@ Scarica l'ultima versione dalla [pagina di download](https://roccobot.github.io/
  - ⌘↑ o ⌘←, ⌘↓ o ⌘→ nel visualizzatore: prima e ultima immagine
  - ⌥← e ⌥→ in un video: un fotogramma indietro o avanti
  - ⇧Spazio nel visualizzatore: ritorno alle miniature
- - ⌘U: `Converti le immagini…`, la conversione in lotto degli elementi selezionati
+ - ⌘U: `Converti le immagini…`, la finestra `Conversione file` con gli elementi selezionati
 
 ### Build
 
@@ -212,7 +212,7 @@ Xcode 26 o successivo: il codice usa l'SDK di macOS 26.
  - https://github.com/attaswift/BTree, commit `407fda7`
  - https://github.com/sindresorhus/Settings, commit `f414757`
 
-Il modulo della conversione in lotto è in questo repository, in `Packages/NamiConvert`: un pacchetto Swift col suo manuale e le sue prove, che Xcode compila insieme all'app.
+Il modulo della conversione file è in questo repository, in `Packages/NamiConvert`: un pacchetto Swift col suo manuale e le sue prove, che Xcode compila insieme all'app.
 
 #### Passi
 

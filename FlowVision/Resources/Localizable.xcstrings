@@ -3078,6 +3078,23 @@
         }
       }
     },
+    "File Conversion" : {
+      "comment" : "Settings: title of the pane with the general settings and the profiles of the conversion window",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File Conversion"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversione file"
+          }
+        }
+      }
+    },
     "File Info" : {
       "comment" : "文件信息",
       "localizations" : {

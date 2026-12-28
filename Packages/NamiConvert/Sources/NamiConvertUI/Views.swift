@@ -33,10 +33,21 @@ struct ProminentButton: ViewModifier {
 }
 
 struct GroupedForm: ViewModifier {
+    /// False where the form is part of a page that scrolls already: the form is then as tall
+    /// as its rows and has the background of the page.
+    var scrolls = true
+
     func body(content: Content) -> some View {
-        if #available(macOS 13.0, *) { content.formStyle(.grouped) } else {
+        if #available(macOS 13.0, *) {
+            if scrolls { content.formStyle(.grouped) } else {
+                content.formStyle(.grouped).scrollDisabled(true).scrollContentBackground(.hidden)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } else if scrolls {
             // The form scrolls on its own only in the grouped style.
             ScrollView { content.padding().frame(maxWidth: .infinity, alignment: .leading) }
+        } else {
+            content.padding().frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

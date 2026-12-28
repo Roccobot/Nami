@@ -6,6 +6,7 @@
 //
 
 import Cocoa
+import NamiConvertUI
 
 extension InAppChecks {
     /// Set by the option --pictures of run_in_app_checks.py: the folder for the pictures.
@@ -266,6 +267,18 @@ extension InAppChecks {
             }
         }
         check(window.styleMask.contains(.resizable), "settings: the window can be resized")
+        // From the deepest view of every pane the responders end, on show or not
+        func ends(_ start: NSResponder) -> Bool {
+            var seen = Set<ObjectIdentifier>(), next: NSResponder? = start
+            while let responder = next {
+                guard seen.insert(ObjectIdentifier(responder)).inserted else { return false }
+                next = responder.nextResponder
+            }
+            return true
+        }
+        let looping = (NSApp.delegate as? AppDelegate)?.settingsWindowController.window?.contentViewController?.children
+            .filter { pane in !(every(pane.view).last.map(ends) ?? true) }.map { String(describing: type(of: $0)) } ?? ["no panes"]
+        check(looping.isEmpty, "settings: the responder chain of every pane has an end", "\(looping)")
 
         func show(_ item: NSToolbarItem) {
             if let action = item.action { NSApp.sendAction(action, to: item.target, from: item) }
@@ -395,7 +408,12 @@ extension InAppChecks {
               "settings file: paths in the home folder are written with ~")
         check(!["lastFolder", "windowFrame", "NSWindow Frame", "hasNormalExit", "NamiConvert.lastRecipe", "settingsWindowWidth"].contains { text.contains("\"\($0)") },
               "settings file: what belongs to this Mac is not in the file")
-        check(SettingsTransfer.converterPayload() != nil || !text.contains("\"converter\""), "settings file: no converter part while the converter has none")
+        let converter = ((try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any])?["converter"] as? [String: Any]
+        check(converter?["general"] is [String: Any] && converter?["profiles"] is [Any] && converter?.count == 2,
+              "settings file: the converter part has the general settings and the profiles", "\(converter?.keys.sorted() ?? [])")
+        // A general setting of the converter changed after the export
+        let store = BatchConvert.shared.store, autoOrient = store.general.autoOrient
+        store.general.autoOrient.toggle()
 
         // Other values, a setting less, a profile more
         defaults.set(false, forKey: "loopBrowsing")
@@ -422,6 +440,7 @@ extension InAppChecks {
         let untouched = exported.keys.filter { !isSetting($0) && !SettingsFile.same(after[$0], exported[$0]) }
         check(untouched.isEmpty, "settings file: what is not a setting stays as it is", "\(untouched)")
         check((after["videoVolume"] as? Float) == Float(0.8), "settings file: a volume comes back as Nami reads it", "\(String(describing: after["videoVolume"]))")
+        check(store.general.autoOrient == autoOrient, "settings file: the general settings of the converter come back with the import")
         check(SettingsTransfer.apply(contents) == 0, "settings file: the same file again changes nothing")
 
         // Files that are refused, with the reason on show

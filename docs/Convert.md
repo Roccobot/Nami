@@ -1,8 +1,9 @@
-# Conversione in lotto
+# Conversione file
 
-Come Nami per macOS usa NamiConvert, il modulo che converte le immagini in lotto con una catena
-ordinata di azioni. Il modulo vive in `Packages/NamiConvert` ed è autonomo: formati, azioni,
-sicurezza dei file e interfaccia di programmazione sono nel suo manuale,
+Come Nami per macOS usa NamiConvert, il modulo che converte le immagini in lotto: un
+ridimensionamento, una catena ordinata di azioni e il formato di destinazione. Il modulo vive in
+`Packages/NamiConvert` ed è autonomo: formati, azioni, profili, sicurezza dei file e interfaccia di
+programmazione sono nel suo manuale,
 [`Packages/NamiConvert/README.md`](../Packages/NamiConvert/README.md). Qui c'è solo il punto in cui
 il modulo e l'app si incontrano.
 
@@ -23,17 +24,17 @@ il modulo e l'app si incontrano.
   `BatchConvert.setTarget`, che lascia alla voce di conversione il suo destinatario.
 - Dal menu File la finestra riceve la selezione della finestra del browser in primo piano,
   nell'ordine della griglia; col visualizzatore aperto riceve il file mostrato.
-- Di una cartella entrano le immagini, comprese quelle delle sottocartelle. Quello che il modulo non
-  converte (video, SVG, PDF, icone `.ico`) resta fuori dall'elenco, e la finestra dice quanti
-  elementi ha escluso.
+- Di una cartella entrano le immagini, comprese quelle delle sottocartelle, e i file SVG. Quello che
+  il modulo non converte (video, PDF, icone `.ico`, SVG compressi `.svgz`) resta fuori dall'elenco,
+  e la finestra dice quanti elementi ha escluso.
 - Un alias del Finder vale per il file o la cartella a cui punta, come nel browser di Nami
   (`resolvingAliases`): nell'elenco entra l'originale, col suo nome e la sua cartella. Un alias che
   non si legge senza scaricarlo da iCloud, senza montare un disco o senza una domanda resta com'è.
 
 **Collaudo**: con due foto, un video e un SVG selezionati nella griglia, `⌘U` apre la finestra con
-le due foto nell'elenco e la nota che due elementi sono esclusi; il clic destro su un video da solo
-non mostra la voce; con tutte le finestre del browser chiuse la voce del menu File apre la finestra
-vuota.
+le due foto e l'SVG nell'elenco e la nota che un elemento è escluso; il clic destro su un video da
+solo non mostra la voce, su un SVG sì; con tutte le finestre del browser chiuse la voce del menu
+File apre la finestra vuota.
 
 ## Una finestra sola
 
@@ -44,6 +45,10 @@ modulo, `NamiConvertWindowController.swift`.
 
 - Nami ha una sola finestra di conversione. Richiamata dal menu o da un menu contestuale, torna in
   primo piano, anche dal Dock, e riceve gli elementi scelti in quel momento.
+- La finestra si apre grande quanto lo schermo in uso, barra dei menu e Dock esclusi, e non ricorda
+  misure né posizione: lo decide il modulo.
+- Gli elementi nuovi si vedono nella scheda `Origine`, che la finestra mostra ogni volta che ne
+  riceve.
 - Se l'elenco mostra un lotto finito, la selezione nuova lo sostituisce; altrimenti si aggiunge.
   Una selezione senza niente da convertire lascia nell'elenco il lotto finito e i suoi esiti.
   Mentre un lotto è in corso l'elenco non cambia.
@@ -53,29 +58,78 @@ modulo, `NamiConvertWindowController.swift`.
   aperta finché è sullo schermo, e si chiude con lei se è l'ultima.
 
 **Collaudo**: a lotto finito, una selezione diversa e di nuovo `⌘U` mostrano nella stessa finestra
-solo i file nuovi; con la finestra di conversione aperta, chiudere l'ultima finestra del browser
+solo i file nuovi, nella scheda `Origine`; con la finestra di conversione aperta, chiudere l'ultima finestra del browser
 lascia Nami aperta; chiudere poi la finestra di conversione chiude Nami, se l'impostazione è attiva.
 
-## L'ultima ricetta
+## I parametri dell'ultima finestra
 
 **Nel codice**: `BatchConvert.swift` (`saveRecipe`, `savedRecipe`).
 
 **Come funziona**:
 
-- La catena di azioni e le impostazioni di uscita in uso quando la finestra si chiude, o quando Nami
-  si chiude, restano nelle preferenze dell'app, nello stesso formato dei preset del modulo. La
-  finestra successiva si apre con quelle e con l'elenco vuoto.
+- I parametri in uso quando la finestra si chiude, o quando Nami si chiude, restano nelle preferenze
+  dell'app, nello stesso formato delle ricette del modulo: destinazione, nomi dei file, formato,
+  ridimensionamento e azioni, ognuno col suo interruttore. La finestra successiva si apre con quelli
+  e con l'elenco vuoto.
 - Due scelte non passano alla finestra successiva, perché possono far sparire dei file: con
   `File esistenti` su `Sostituzione` la finestra successiva torna alla regola di serie del modulo, e
   `Sovrascrittura degli originali` torna disattivata. Una scelta fatta per una cartella non agisce
-  così su un'altra giorni dopo. Un preset salvato su file le conserva: aprirlo è una scelta.
-- Una ricetta salvata che non si legge più è ignorata: la finestra parte dalle impostazioni di serie
-  del modulo.
+  così su un'altra giorni dopo. Nemmeno un profilo le conserva.
+- Una ricetta salvata che non si legge più è ignorata: la finestra parte dai valori di serie del
+  modulo.
 
-**Collaudo**: scelto il formato WebP e aggiunta un'azione, chiudere la finestra e riaprirla la
-mostra con lo stesso formato, la stessa azione e nessun file nell'elenco; lo stesso dopo l'uscita e
-il riavvio di Nami. Con `File esistenti` su `Sostituzione`, la finestra riaperta mostra `Nuovo nome
-con un numero`.
+**Collaudo**: scelto il formato WebP, attivato `Ridimensiona` e aggiunta un'azione, chiudere la
+finestra e riaprirla la mostra con lo stesso formato, lo stesso ridimensionamento, la stessa azione
+e nessun file nell'elenco; lo stesso dopo l'uscita e il riavvio di Nami. Con `File esistenti` su
+`Sostituzione`, la finestra riaperta mostra `Nuovo nome con un numero`.
+
+## Impostazioni generali e profili
+
+**Nel codice**: `BatchConvert.swift` (`makeController`, `openConverterSettings`); nel modulo
+`ConverterStore.swift`, `ConverterSettingsView.swift` e `Profiles.swift`. La scheda delle
+impostazioni e il file delle impostazioni di Nami sono descritti in
+[`Windows-and-keys.md`](Windows-and-keys.md).
+
+**Come funziona**:
+
+- Metadati, profilo colore, orientamento, date dei file, animazioni e colore di fondo valgono per
+  ogni conversione, qualunque sia il profilo: sono le impostazioni generali del convertitore, e si
+  cambiano nella scheda `Conversione file` (`File Conversion`) delle impostazioni di Nami. La scheda
+  mostra la vista del modulo, `ConverterSettingsView`.
+- Il pulsante `Impostazioni` della finestra di conversione apre le impostazioni di Nami su quella
+  scheda.
+- Le impostazioni generali restano nelle preferenze dell'app; i profili sono file nella cartella
+  `NamiConvert/Profiles` dentro la cartella di Nami in Application Support. Li gestisce il modulo
+  (`ConverterStore.shared`), che ne dà due di serie, non modificabili.
+- Una ricetta salvata che contiene ancora delle impostazioni generali le passa al modulo, se quelle
+  del modulo non sono mai state salvate (`adoptGeneral`).
+- Il file delle impostazioni di Nami (`.nami`) contiene, nella chiave `converter`, le impostazioni
+  generali e i profili della persona, coi percorsi scritti a partire da `~`. I parametri dell'ultima
+  finestra e il profilo scelto restano fuori, e così le preferenze che il modulo tiene per sé (le
+  chiavi `NamiConvert.`), che non sono esportate una seconda volta.
+
+**Collaudo**: il pulsante `Impostazioni` della finestra di conversione apre le impostazioni di Nami
+sulla scheda `Conversione file`; un'impostazione cambiata lì vale per il lotto successivo senza
+riaprire la finestra; un profilo salvato compare nel menu `Profilo` anche dopo il riavvio; un file
+`.nami` esportato e importato su un altro utente del Mac ricrea impostazioni e profili.
+
+## I file SVG
+
+**Nel codice**: `BatchConvert.swift` (`drawVector`); `Common/SVGRenderer.swift` per il disegno.
+
+**Come funziona**:
+
+- Un SVG è convertito come un'immagine: prima di tutto è disegnato in sRGB, col lato lungo di 2048
+  px e con la sua trasparenza, poi passa dal ridimensionamento, dalle azioni e dal formato.
+- In Nami lo disegna lo stesso motore del visualizzatore, che apre anche i file che AppKit rifiuta;
+  quando quel motore non dà un'immagine, il modulo riprova con AppKit.
+- Un disegno che dopo un minuto non è pronto è abbandonato, e quel file risulta non convertito: il
+  lotto prosegue con gli altri.
+- Lo stesso vale per un SVG scelto come filigrana o come maschera di un'azione.
+
+**Collaudo**: un SVG con parti trasparenti, convertito in PNG senza ridimensionamento, dà un file
+col lato lungo di 2048 px e le stesse parti trasparenti; convertito in JPEG, le parti trasparenti
+prendono il colore di fondo delle impostazioni generali.
 
 ## Chiusura e uscita con un lotto in corso
 
@@ -114,14 +168,15 @@ cartella di destinazione ogni file presente si apre per intero.
 
 **Come funziona**:
 
-- I testi della finestra e i messaggi del motore sono nei pacchetti di risorse del modulo, in
-  inglese e in italiano come quelli di Nami, e seguono la lingua in cui Nami è avviata, compreso lo
-  scambio di `Vista › English or macOS Language`.
+- I testi della finestra, quelli della scheda delle impostazioni e i messaggi del motore sono nei
+  pacchetti di risorse del modulo, in inglese e in italiano come quelli di Nami, e seguono la lingua
+  in cui Nami è avviata, compreso lo scambio di `Vista › English or macOS Language`. La fonte è
+  `Tools/strings.json` del modulo.
 - I testi che Nami aggiunge di suo (la voce di menu e la domanda all'uscita) sono nel catalogo
   dell'app, `Localizable.xcstrings`.
 
-**Collaudo**: con Nami in italiano la finestra si intitola `Conversione in lotto`; dopo lo scambio
-di lingua e il riavvio, `Batch conversion`, senza testi misti.
+**Collaudo**: con Nami in italiano la finestra si intitola `Conversione file`; dopo lo scambio di
+lingua e il riavvio, `File conversion`, senza testi misti.
 
 ## Librerie
 
@@ -144,11 +199,12 @@ di lingua e il riavvio, `Batch conversion`, senza testi misti.
   `Packages/NamiConvert`.
 - Dentro Nami, `Tests/InAppChecks.swift` (`conversion`) controlla la voce di menu e la sua
   scorciatoia, le voci dei menu contestuali e il loro destinatario, gli alias, l'elenco e gli
-  elementi esclusi, la lingua dei testi del modulo, due lotti veri riletti da ImageIO, la selezione
-  nuova dopo un lotto finito, l'uscita che aspetta i file in corso e la ricetta che resta per la
-  finestra successiva. Si lancia con `Tests/run_in_app_checks.py`, che non
-  mostra finestre.
+  elementi esclusi, la finestra grande quanto lo schermo, la lingua dei testi del modulo, due lotti
+  veri riletti da ImageIO con un SVG disegnato a 2048 px, la selezione nuova dopo un lotto finito,
+  l'uscita che aspetta i file in corso e i parametri che restano per la finestra successiva. Si
+  lancia con `Tests/run_in_app_checks.py`, che non mostra finestre.
 - Con `--window <cartella>` lo stesso script controlla solo la finestra di conversione, a fondo:
-  salva nella cartella le immagini di ogni scheda e di ogni formato, e risponde alle domande su
-  chiusura, uscita e riavvio mentre un lotto è in corso (appaiono per un istante). Con
-  `--language en` o `--language it` la copia di prova parte in quella lingua.
+  salva nella cartella le immagini delle due schede, dei pannelli `Azioni` e `Ridimensiona` e dei
+  parametri di ogni formato, e risponde alle domande su chiusura, uscita e riavvio mentre un lotto è
+  in corso (appaiono per un istante). Con `--language en` o `--language it` la copia di prova parte
+  in quella lingua.

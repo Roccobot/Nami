@@ -18,15 +18,16 @@ enum SettingsTransfer {
 
     // MARK: The conversion window
 
-    /// The part of the file that belongs to the conversion window, its settings and its
-    /// profiles, as a dictionary that JSON can hold. Nil while it has none: the file then has
-    /// no `converter` entry.
+    /// The part of the file that belongs to the conversion window, its general settings and
+    /// the profiles of the person, as a dictionary that JSON can hold. A file without a
+    /// `converter` entry leaves them as they are.
     static func converterPayload() -> [String: Any]? {
-        nil
+        BatchConvert.shared.store.exportPayload()
     }
 
     /// Gives the conversion window its part of an imported file, as `converterPayload` made it.
     static func applyConverterPayload(_ payload: [String: Any]) {
+        BatchConvert.shared.store.applyPayload(payload)
     }
 
     // MARK: The settings

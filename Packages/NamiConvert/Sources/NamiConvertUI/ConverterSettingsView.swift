@@ -6,8 +6,14 @@ import NamiConvertCore
 /// hosts the module, or the sheet of the window of the converter.
 public struct ConverterSettingsView: View {
     @ObservedObject var store: ConverterStore
+    let scrolls: Bool
 
-    public init(store: ConverterStore = .shared) { self.store = store }
+    /// `scrolls` is false where the app that hosts the view scrolls it with the rest of a page:
+    /// the view is then as tall as its rows.
+    public init(store: ConverterStore = .shared, scrolls: Bool = true) {
+        self.store = store
+        self.scrolls = scrolls
+    }
 
     var panels: ProfilePanels { .inFrontWindow(store: store) }
 
@@ -51,6 +57,6 @@ public struct ConverterSettingsView: View {
                 }
             }
         }
-        .modifier(GroupedForm())
+        .modifier(GroupedForm(scrolls: scrolls))
     }
 }
