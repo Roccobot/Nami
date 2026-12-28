@@ -4761,6 +4761,23 @@
         }
       }
     },
+    "Nami can't show this file." : {
+      "comment" : "Preview panel opened from the Finder: the SVG file can't be read or drawn",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nami can't show this file."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nami non riesce a mostrare questo file."
+          }
+        }
+      }
+    },
     "Nami settings" : {
       "comment" : "Settings > Advanced > Export settings: the name proposed for the file, without extension",
       "localizations" : {

@@ -5,3 +5,8 @@
 // LocalDev.xcconfig is gitignored and won't affect other collaborators.
 
 #include? "LocalDev.xcconfig"
+
+// The key of the Finder service 'Preview in Nami', pressed with Shift and Command (NSServices in
+// Info.plist). The Debug app has a key of its own: two services never share one.
+NAMI_PREVIEW_KEY = V
+NAMI_PREVIEW_KEY[config=Debug] = J

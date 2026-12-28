@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		F70368E82BF609F300155F36 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F70368E72BF609F300155F36 /* Localizable.xcstrings */; };
 		7991B4300D32F9C9BEA08369 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 02E92D1D914828FCBEFEA91E /* InfoPlist.xcstrings */; };
+		A94671F643EA3474931C056A /* ServicesMenu.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 770D8F669B9B7DEAF20B998D /* ServicesMenu.xcstrings */; };
 		F70F9FC12BAFE7B300C50CDD /* Common.swift in Sources */ = {isa = PBXBuildFile; fileRef = F70F9FC02BAFE7B300C50CDD /* Common.swift */; };
 		F70F9FC32BAFE85D00C50CDD /* CustomCollectionViewManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F70F9FC22BAFE85D00C50CDD /* CustomCollectionViewManager.swift */; };
 		F71DCEB92BD425D6006E5B1E /* CustomOutlineViewManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F71DCEB82BD425D6006E5B1E /* CustomOutlineViewManager.swift */; };
@@ -89,6 +90,7 @@
 		F78FAB0D2C0EE94D00FE66CC /* CustomImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F78FAB0C2C0EE94D00FE66CC /* CustomImageView.swift */; };
 		2A336C97774D3324ABDF143D /* SVGCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D88DDDA917A5C44030507DE4 /* SVGCanvasView.swift */; };
 		0D5884B94AD651C794DCF7AD /* TransparencyBoards.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4584099A6800CEB2D501A28 /* TransparencyBoards.swift */; };
+		11F4E495A59C765394B88FA2 /* FinderPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9233D21256C5368DAA15F039 /* FinderPreview.swift */; };
 		46B414A9AEE7E343A0E175C0 /* TransparencyChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD28FFD9D7B1DE59552D25B6 /* TransparencyChecker.swift */; };
 		F79465E62C36ABB20080A52D /* ffmpegkit.xcframework in CopyFiles */ = {isa = PBXBuildFile; fileRef = F754F3CB2C10393700A25D12 /* ffmpegkit.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		F79465E72C36ABB20080A52D /* libavcodec.xcframework in CopyFiles */ = {isa = PBXBuildFile; fileRef = F754F3C92C10393700A25D12 /* libavcodec.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -166,6 +168,7 @@
 		E00E13C3056A4910B242187C /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		F70368E72BF609F300155F36 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		02E92D1D914828FCBEFEA91E /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		770D8F669B9B7DEAF20B998D /* ServicesMenu.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = ServicesMenu.xcstrings; sourceTree = "<group>"; };
 		F70F9FC02BAFE7B300C50CDD /* Common.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Common.swift; sourceTree = "<group>"; };
 		F70F9FC22BAFE85D00C50CDD /* CustomCollectionViewManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomCollectionViewManager.swift; sourceTree = "<group>"; };
 		F71DCEB82BD425D6006E5B1E /* CustomOutlineViewManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomOutlineViewManager.swift; sourceTree = "<group>"; };
@@ -258,6 +261,7 @@
 		F78FAB0C2C0EE94D00FE66CC /* CustomImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomImageView.swift; sourceTree = "<group>"; };
 		D88DDDA917A5C44030507DE4 /* SVGCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGCanvasView.swift; sourceTree = "<group>"; };
 		B4584099A6800CEB2D501A28 /* TransparencyBoards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransparencyBoards.swift; sourceTree = "<group>"; };
+		9233D21256C5368DAA15F039 /* FinderPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderPreview.swift; sourceTree = "<group>"; };
 		DD28FFD9D7B1DE59552D25B6 /* TransparencyChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransparencyChecker.swift; sourceTree = "<group>"; };
 		F795AC6D2C196B80004B487F /* CustomSplitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomSplitView.swift; sourceTree = "<group>"; };
 		F7A075502BA1D716009C47A6 /* NamiDbg.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NamiDbg.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -353,6 +357,7 @@
 				F78FAB0C2C0EE94D00FE66CC /* CustomImageView.swift */,
 				D88DDDA917A5C44030507DE4 /* SVGCanvasView.swift */,
 				B4584099A6800CEB2D501A28 /* TransparencyBoards.swift */,
+				9233D21256C5368DAA15F039 /* FinderPreview.swift */,
 				DD28FFD9D7B1DE59552D25B6 /* TransparencyChecker.swift */,
 				F73865D62C37BB2900837FE4 /* CustomOutlineView.swift */,
 				F71DCEB82BD425D6006E5B1E /* CustomOutlineViewManager.swift */,
@@ -386,6 +391,7 @@
 				AA00000100000000000000A1 /* AppIcon.icon */,
 				F70368E72BF609F300155F36 /* Localizable.xcstrings */,
 				02E92D1D914828FCBEFEA91E /* InfoPlist.xcstrings */,
+				770D8F669B9B7DEAF20B998D /* ServicesMenu.xcstrings */,
 				F7E65E342C09C7F100ACC4C0 /* icon.png */,
 				F7A075592BA1D717009C47A6 /* Main.storyboard */,
 			);
@@ -595,6 +601,7 @@
 				F72B1E742F713D570056B19F /* TaggingSettingsViewController.xib in Resources */,
 				F70368E82BF609F300155F36 /* Localizable.xcstrings in Resources */,
 				7991B4300D32F9C9BEA08369 /* InfoPlist.xcstrings in Resources */,
+				A94671F643EA3474931C056A /* ServicesMenu.xcstrings in Resources */,
 				F7A0755B2BA1D717009C47A6 /* Main.storyboard in Resources */,
 				F72B1E6E2F7139FA0056B19F /* DemoSettingsViewController.xib in Resources */,
 				F74636442C4FFA340086E920 /* AdvancedSettingsViewController.xib in Resources */,
@@ -623,6 +630,7 @@
 				F78FAB0D2C0EE94D00FE66CC /* CustomImageView.swift in Sources */,
 				2A336C97774D3324ABDF143D /* SVGCanvasView.swift in Sources */,
 				0D5884B94AD651C794DCF7AD /* TransparencyBoards.swift in Sources */,
+				11F4E495A59C765394B88FA2 /* FinderPreview.swift in Sources */,
 				46B414A9AEE7E343A0E175C0 /* TransparencyChecker.swift in Sources */,
 				F76E2EFE2C3B765C0031B0B4 /* Log.swift in Sources */,
 				F7C2DEBC2C4E6BEC003DF765 /* GeneralSettingsViewController.swift in Sources */,

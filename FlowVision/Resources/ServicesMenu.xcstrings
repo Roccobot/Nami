@@ -1,0 +1,40 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Preview in Nami" : {
+      "comment" : "Finder context menu and Services menu: opens the selected SVG files in Nami's preview panel",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview in Nami"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteprima in Nami"
+          }
+        }
+      }
+    },
+    "Preview in NamiDbg" : {
+      "comment" : "The same service in the Debug app, which has a name of its own",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview in NamiDbg"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteprima in NamiDbg"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

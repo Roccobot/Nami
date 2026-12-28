@@ -289,6 +289,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         BatchConvert.shared.openConverterSettings = { [weak self] in self?.settingsWindowController.open(pane: .converter) }
         Updater.shared.start()
 
+        // Nami: the Finder service 'Preview in Nami'; started for it, Nami shows the preview alone (FinderPreview.swift)
+        NSApp.servicesProvider = FinderPreview.shared
+        if FinderPreview.shared.holdsLaunch(openAsUsual: { [weak self] in _ = self?.createNewWindow() }) { return }
+
         // Nami: after a restart, the tabs it was showing (Relaunch.swift)
         if !reopenTabsAfterRelaunch() && windowControllers.count == 0 {
             _ = createNewWindow()
