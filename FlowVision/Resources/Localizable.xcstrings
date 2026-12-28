@@ -392,6 +392,23 @@
         }
       }
     },
+    "A newer version of Nami made it. Update Nami and try again." : {
+      "comment" : "Settings > Advanced > Import settings: why a file can't be imported",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A newer version of Nami made it. Update Nami and try again."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È stato creato da una versione più recente di Nami. Aggiorna Nami e riprova."
+          }
+        }
+      }
+    },
     "A-B Loop" : {
       "comment" : "（视频）A-B循环",
       "localizations" : {
@@ -2976,6 +2993,23 @@
         }
       }
     },
+    "Export settings…" : {
+      "comment" : "Settings > Advanced: button; saves every setting of Nami in one file",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export settings…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esporta impostazioni…"
+          }
+        }
+      }
+    },
     "Extension" : {
       "comment" : "Rename dialog: accessibility label of the field with the file extension",
       "localizations" : {
@@ -3758,6 +3792,57 @@
         }
       }
     },
+    "Import" : {
+      "comment" : "Settings > Advanced > Import settings: button that confirms",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importa"
+          }
+        }
+      }
+    },
+    "Import settings…" : {
+      "comment" : "Settings > Advanced: button; replaces the settings of Nami with those of a file",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import settings…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importa impostazioni…"
+          }
+        }
+      }
+    },
+    "Import the settings from '%@'?" : {
+      "comment" : "Settings > Advanced > Import settings: question before importing; %@ is the name of the file",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import the settings from '%@'?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuoi importare le impostazioni da '%@'?"
+          }
+        }
+      }
+    },
     "Include Folders" : {
       "comment" : "包含文件夹",
       "localizations" : {
@@ -3924,6 +4009,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Percorso relativo non valido"
+          }
+        }
+      }
+    },
+    "It isn't a Nami settings file." : {
+      "comment" : "Settings > Advanced > Import settings: why a file can't be imported",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It isn't a Nami settings file."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è un file di impostazioni di Nami."
           }
         }
       }
@@ -4638,6 +4740,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name Mangler non rilevato"
+          }
+        }
+      }
+    },
+    "Nami settings" : {
+      "comment" : "Settings > Advanced > Export settings: the name proposed for the file, without extension",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nami settings"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni di Nami"
           }
         }
       }
@@ -6206,6 +6325,23 @@
         }
       }
     },
+    "Restart Nami to use them." : {
+      "comment" : "Settings > Advanced > Import settings: under the title of the alert after importing",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart Nami to use them."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riavvia Nami per usarle."
+          }
+        }
+      }
+    },
     "Restart the app" : {
       "comment" : "Language change notice: first button",
       "localizations" : {
@@ -6593,6 +6729,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Imposta velocità di scorrimento"
+          }
+        }
+      }
+    },
+    "Settings file:" : {
+      "comment" : "Settings > Advanced: label of the buttons Export settings and Import settings",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings file:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File delle impostazioni:"
+          }
+        }
+      }
+    },
+    "Settings imported" : {
+      "comment" : "Settings > Advanced > Import settings: title of the alert after importing",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings imported"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni importate"
           }
         }
       }
@@ -8076,6 +8246,23 @@
         }
       }
     },
+    "The file holds every option of Nami, except what belongs to this Mac, like recent files and window positions. Paths in your home folder adapt to the Mac that imports the file." : {
+      "comment" : "Settings > Advanced: note under the buttons Export settings and Import settings",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file holds every option of Nami, except what belongs to this Mac, like recent files and window positions. Paths in your home folder adapt to the Mac that imports the file."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il file contiene tutte le opzioni di Nami, tranne ciò che riguarda solo questo Mac, come i file recenti e la posizione delle finestre. I percorsi nella cartella Inizio si adattano al Mac su cui importi il file."
+          }
+        }
+      }
+    },
     "the file is locked in the Finder" : {
       "comment" : "Notice about ratings: second part of 'Rating not saved: ...'",
       "localizations" : {
@@ -8178,6 +8365,40 @@
         }
       }
     },
+    "The settings are already those of the file" : {
+      "comment" : "Settings > Advanced > Import settings: alert when the file changes nothing",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The settings are already those of the file"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le impostazioni sono già quelle del file"
+          }
+        }
+      }
+    },
+    "The settings can't be exported" : {
+      "comment" : "Settings > Advanced > Export settings: title of the alert when the file can't be written",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The settings can't be exported"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le impostazioni non si possono esportare"
+          }
+        }
+      }
+    },
     "The tags of %d items weren't changed." : {
       "comment" : "File operation notice, title: more than one item",
       "localizations" : {
@@ -8208,6 +8429,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I tag di '%@' non sono stati modificati."
+          }
+        }
+      }
+    },
+    "The value of '%@' isn't valid." : {
+      "comment" : "Settings > Advanced > Import settings: why a file can't be imported; %@ is the name of a setting in the file",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The value of '%@' isn't valid."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il valore di '%@' non è valido."
           }
         }
       }
@@ -8246,6 +8484,23 @@
         }
       }
     },
+    "They replace all the settings of Nami on this Mac. To keep the current ones, export them first." : {
+      "comment" : "Settings > Advanced > Import settings: under the question before importing",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They replace all the settings of Nami on this Mac. To keep the current ones, export them first."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sostituiscono tutte le impostazioni di Nami su questo Mac. Per conservare quelle attuali, prima esportale."
+          }
+        }
+      }
+    },
     "This app is now the default for all specified file types." : {
       "comment" : "此应用现在是所有指定文件类型的默认应用程序。",
       "localizations" : {
@@ -8259,6 +8514,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ora Nami è l'app predefinita per tutti i tipi di file indicati."
+          }
+        }
+      }
+    },
+    "This file can't be imported" : {
+      "comment" : "Settings > Advanced > Import settings: title of the alert when the file is refused",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file can't be imported"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo file non si può importare"
           }
         }
       }

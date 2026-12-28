@@ -17,6 +17,8 @@ extension InAppChecks {
         trackpad()
         await checkerboards(pane)
         viewIcons(pane)
+        settingsWindow()
+        settingsFile()
     }
 
     // MARK: Tools
@@ -238,6 +240,210 @@ extension InAppChecks {
                 check((try? pixels.representation(using: .png, properties: [:])?.write(to: file)) != nil, "picture \(file.lastPathComponent)")
             }
         }
+    }
+
+    // MARK: Settings window
+
+    /// The settings window on two screens smaller than the real one: as wide as it should be, as
+    /// tall as the pane or as the screen, in the middle, with a pane that scrolls only where the
+    /// screen is lower than it. Nobody sees the window, and nothing clicks: the panes change as
+    /// they do after a click on the toolbar.
+    private static func settingsWindow() {
+        guard let controller = (NSApp.delegate as? AppDelegate)?.settingsWindowController,
+              let window = controller.window, let fit = controller.fit, let toolbar = window.toolbar
+        else { return check(false, "settings: the window is there") }
+        window.alphaValue = 0
+        window.ignoresMouseEvents = true
+        let key = SettingsWindowFit.widthKey, kept = UserDefaults.standard.object(forKey: key)
+        UserDefaults.standard.removeObject(forKey: key)
+        defer {
+            fit.screenArea = nil
+            window.orderOut(nil)
+            if let kept = kept {
+                UserDefaults.standard.set(kept, forKey: key)
+            } else {
+                UserDefaults.standard.removeObject(forKey: key)
+            }
+        }
+        check(window.styleMask.contains(.resizable), "settings: the window can be resized")
+
+        func show(_ item: NSToolbarItem) {
+            if let action = item.action { NSApp.sendAction(action, to: item.target, from: item) }
+        }
+        func page() -> (scroll: NSScrollView, pane: NSView)? {
+            guard let scroll = window.contentView?.subviews.last as? NSScrollView, let pane = scroll.documentView else { return nil }
+            return (scroll, pane)
+        }
+        func bars() -> CGFloat { window.frame.height - (window.contentView?.frame.height ?? 0) }
+
+        // The visible part of a small laptop screen and of a full HD monitor, without menu bar and Dock
+        let real = (NSScreen.main ?? NSScreen.screens[0]).visibleFrame
+        let screens: [(name: String, size: NSSize)] = [("1280x720", NSSize(width: 1280, height: 640)), ("1920x1080", NSSize(width: 1920, height: 1000))]
+        var paneHeights: [String: [Int]] = [:]
+        for screen in screens where screen.size.width <= real.width && screen.size.height <= real.height {
+            let area = NSRect(origin: real.origin, size: screen.size)
+            fit.screenArea = area
+            var report: [String] = [], inPlace = true, sized = true, scrolls = true, grids = true, fromTop = true
+            for item in toolbar.items {
+                show(item)
+                fit.place(inTheMiddleOf: nil)
+                guard let (scroll, pane) = page() else { inPlace = false; continue }
+                let frame = window.frame, name = item.itemIdentifier.rawValue
+                let whole = SettingsWindowFit.height(of: scroll, wide: frame.width)
+                let tallest = area.height - bars()
+                inPlace = inPlace && area.contains(frame) && abs(frame.midX - area.midX) <= 1 && abs(frame.midY - area.midY) <= 1
+                sized = sized && frame.width == SettingsWindowFit.defaultWidth && abs(scroll.frame.height - min(whole, tallest)) <= 1
+                // The pane scrolls exactly where the screen is lower than it
+                let hidden = pane.frame.height - scroll.contentView.bounds.height
+                scrolls = scrolls && (whole > tallest ? hidden > 1 : abs(hidden) <= 1)
+                fromTop = fromTop && abs(scroll.contentView.bounds.minY) <= 0.5
+                for grid in pane.subviews.compactMap({ $0 as? NSGridView }) {
+                    grids = grids && abs(grid.frame.width - (frame.width - 60)) <= 1
+                }
+                report.append("\(name) \(Int(frame.width))x\(Int(frame.height)), pane \(Int(whole))\(whole > tallest ? ", scrolls" : "")")
+                paneHeights[name, default: []].append(Int(whole))
+                picture(window.contentView, "settings-\(screen.name)-\(name)", themes: name.lowercased().contains("general") ? [.aqua, .darkAqua] : [.aqua])
+            }
+            let details = report.joined(separator: "; ")
+            check(inPlace, "settings, screen \(screen.name): every pane opens in the middle, inside the screen", details)
+            check(sized, "settings, screen \(screen.name): default width, height of the pane or of the screen")
+            check(scrolls, "settings, screen \(screen.name): a pane scrolls only where the screen is lower than it")
+            check(grids, "settings, screen \(screen.name): the grid of a pane follows the width of the window")
+            check(fromTop, "settings, screen \(screen.name): every pane begins from its top")
+        }
+        // The first time a pane is shown its notes have already wrapped for the width of the window
+        let unsettled = paneHeights.filter { Set($0.value).count > 1 }
+        check(unsettled.isEmpty, "settings: a pane is as tall the first time as later", "\(unsettled)")
+
+        // The width: what is chosen, within the two limits; a narrower window has taller panes
+        guard let first = toolbar.items.first else { return }
+        fit.screenArea = NSRect(origin: real.origin, size: NSSize(width: min(real.width, 1920), height: min(real.height, 1000)))
+        show(first)
+        var heights: [CGFloat: CGFloat] = [:]
+        for (chosen, expected) in [(SettingsWindowFit.narrowestWidth, SettingsWindowFit.narrowestWidth), (3000, SettingsWindowFit.widestWidth), (400, SettingsWindowFit.narrowestWidth)] {
+            UserDefaults.standard.set(Double(chosen), forKey: key)
+            fit.place(inTheMiddleOf: nil)
+            heights[window.frame.width] = page().map { SettingsWindowFit.height(of: $0.scroll, wide: window.frame.width) }
+            check(window.frame.width == expected, "settings: a width of \(Int(chosen)) gives \(Int(expected))", "\(window.frame.width)")
+        }
+        let narrow = heights[SettingsWindowFit.narrowestWidth] ?? 0, wide = heights[SettingsWindowFit.widestWidth] ?? 0
+        check(narrow > 0 && wide > 0 && wide <= narrow, "settings: a wider window has a pane that is not taller", "\(Int(narrow)) at \(Int(SettingsWindowFit.narrowestWidth)), \(Int(wide)) at \(Int(SettingsWindowFit.widestWidth))")
+        picture(window.contentView, "settings-narrowest-general", themes: [.aqua])
+
+        // A drag of the bottom right corner: the width is kept, and so is a height lower than the pane
+        UserDefaults.standard.removeObject(forKey: key)
+        fit.place(inTheMiddleOf: nil)
+        let before = window.frame
+        NotificationCenter.default.post(name: NSWindow.willStartLiveResizeNotification, object: window)
+        window.setFrame(NSRect(x: before.minX, y: before.minY + 120, width: 600, height: before.height - 120), display: false)
+        NotificationCenter.default.post(name: NSWindow.didEndLiveResizeNotification, object: window)
+        let dragged = window.frame
+        check(UserDefaults.standard.double(forKey: key) == 600 && dragged.width == 600 && abs(dragged.height - (before.height - 120)) <= 1,
+              "settings: a size given by hand stays", "\(dragged.size) from \(before.size)")
+        if toolbar.items.count > 1 {
+            show(toolbar.items[1])
+            let whole = page().map { SettingsWindowFit.height(of: $0.scroll, wide: 600) } ?? 0
+            let tallest = (fit.screenArea?.height ?? 0) - bars()
+            check(window.frame.width == 600 && abs((window.contentView?.frame.height ?? 0) - min(whole, tallest)) <= 1,
+                  "settings: another pane has its own height at the width chosen", "\(window.frame.size), pane \(Int(whole))")
+        }
+        show(first)
+    }
+
+    // MARK: Settings file
+
+    /// Export, change, import and compare, on the preferences of this copy of the app, which
+    /// are put back as they were at the end. Then a file that is refused, and the two buttons.
+    private static func settingsFile() {
+        guard let domain = Bundle.main.bundleIdentifier else { return }
+        let defaults = UserDefaults.standard, home = NSHomeDirectory()
+        func stored() -> [String: Any] { defaults.persistentDomain(forName: domain) ?? [:] }
+        func isSetting(_ key: String) -> Bool { SettingsFile.kind(of: key) != nil }
+        let before = stored()
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("nami-settings-\(UUID().uuidString)", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer {
+            SettingsFile.apply(before.filter { isSetting($0.key) }, current: stored(),
+                               set: { defaults.set($1, forKey: $0) }, remove: { defaults.removeObject(forKey: $0) })
+            try? FileManager.default.removeItem(at: folder)
+        }
+
+        // Settings of every kind with values of their own, some inside the home folder
+        let pictures = home + "/Pictures/Nami check"
+        defaults.set(true, forKey: "loopBrowsing")
+        defaults.set(6.5, forKey: "scrollSensitivity")
+        defaults.set(Float(0.8), forKey: "videoVolume")
+        defaults.set(pictures + "/Renamer.app", forKey: "renameAppPath")
+        defaults.set(URL(fileURLWithPath: pictures, isDirectory: true).absoluteString, forKey: "homeFolder")
+        defaults.set([home + "/Movies", "/Volumes/Elsewhere"], forKey: "thumbnailExcludeList")
+        defaults.set([["name": "Check", "colorIndex": 3]], forKey: "customLabels")
+        defaults.set(Data(#"{"dict":{"isShowThumbnailTag":"true"},"checkOnly":512}"#.utf8), forKey: "CustomStyle_v2_NamiCheck")
+        let exported = stored()
+
+        let file = folder.appendingPathComponent("Check.nami")
+        do {
+            try SettingsTransfer.export(to: file)
+        } catch {
+            return check(false, "settings file: exported", "\(error)")
+        }
+        let text = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+        let written = ((try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any])?["settings"] as? [String: Any] ?? [:]
+        let options = ["loopBrowsing", "memUseLimit", "thumbThreadNum", "openLastFolder", "useInternalPlayer", "isShowHiddenFile", "createTabsOnTheFly", "newWindowSize"]
+        check(options.allSatisfy { written[$0] != nil } && written.count >= 55,
+              "settings file: options never changed are in the file too, with the value at work", "\(written.count) settings")
+        check(!text.contains(home + "/") && text.contains("~/Pictures/Nami check/Renamer.app") && text.contains("file://~/Pictures/Nami%20check/"),
+              "settings file: paths in the home folder are written with ~")
+        check(!["lastFolder", "windowFrame", "NSWindow Frame", "hasNormalExit", "NamiConvert.lastRecipe", "settingsWindowWidth"].contains { text.contains("\"\($0)") },
+              "settings file: what belongs to this Mac is not in the file")
+        check(SettingsTransfer.converterPayload() != nil || !text.contains("\"converter\""), "settings file: no converter part while the converter has none")
+
+        // Other values, a setting less, a profile more
+        defaults.set(false, forKey: "loopBrowsing")
+        defaults.set(1234, forKey: "memUseLimit")
+        defaults.set(Float(0.25), forKey: "videoVolume")
+        defaults.set(["/elsewhere"], forKey: "thumbnailExcludeList")
+        defaults.removeObject(forKey: "homeFolder")
+        defaults.removeObject(forKey: "customLabels")
+        defaults.removeObject(forKey: "CustomStyle_v2_NamiCheck")
+        defaults.set(Data("{}".utf8), forKey: "CustomStyle_v2_NamiOther")
+
+        guard let contents = try? SettingsTransfer.read(file) else { return check(false, "settings file: read back") }
+        let changed = SettingsTransfer.apply(contents)
+        let after = stored(), inUse = SettingsTransfer.inUse()
+        let different = exported.keys.filter { isSetting($0) && !SettingsFile.same(after[$0], exported[$0]) }
+        check(different.isEmpty && changed >= 8, "settings file: after the import every setting is as it was exported", "changed \(changed), different: \(different)")
+        let extra = after.keys.filter { key in
+            isSetting(key) && exported[key] == nil && !(contents.settings[key].map { SettingsFile.same($0, after[key]) } ?? false)
+        }
+        check(extra.isEmpty && after["CustomStyle_v2_NamiOther"] == nil, "settings file: a setting the file does not have is gone", "\(extra)")
+        check(contents.settings.allSatisfy { key, value in
+            SettingsFile.same(after[key], value) || (after[key] == nil && SettingsFile.same(inUse[key], value))
+        }, "settings file: every entry of the file is at work")
+        let untouched = exported.keys.filter { !isSetting($0) && !SettingsFile.same(after[$0], exported[$0]) }
+        check(untouched.isEmpty, "settings file: what is not a setting stays as it is", "\(untouched)")
+        check((after["videoVolume"] as? Float) == Float(0.8), "settings file: a volume comes back as Nami reads it", "\(String(describing: after["videoVolume"]))")
+        check(SettingsTransfer.apply(contents) == 0, "settings file: the same file again changes nothing")
+
+        // Files that are refused, with the reason on show
+        let wrong = folder.appendingPathComponent("Wrong.nami")
+        for (name, content) in [("not JSON", "hello"), ("a newer layout", #"{"format":"nami-settings","version":99,"settings":{}}"#),
+                                ("a wrong value", #"{"format":"nami-settings","version":1,"settings":{"loopBrowsing":"yes"}}"#)] {
+            try? Data(content.utf8).write(to: wrong)
+            var reason = ""
+            do { _ = try SettingsTransfer.read(wrong) } catch { reason = SettingsTransfer.reason(for: error) }
+            check(!reason.isEmpty, "settings file: \(name) is refused", reason)
+        }
+
+        // The two buttons, last in Settings > Advanced
+        guard let controller = (NSApp.delegate as? AppDelegate)?.settingsWindowController, let window = controller.window,
+              let item = window.toolbar?.items.first(where: { $0.itemIdentifier.rawValue.lowercased().contains("advanced") }), let action = item.action
+        else { return check(false, "settings file: the Advanced pane is there") }
+        NSApp.sendAction(action, to: item.target, from: item)
+        controller.fit?.place(inTheMiddleOf: nil)
+        let buttons = every(window.contentView).compactMap { $0 as? NSButton }.filter { $0.action == #selector(AdvancedSettingsViewController.exportSettings(_:)) || $0.action == #selector(AdvancedSettingsViewController.importSettings(_:)) }
+        check(buttons.count == 2 && buttons.allSatisfy { $0.title.hasSuffix("…") && $0.frame.width > 60 }, "settings file: the two buttons are in Settings > Advanced", "\(buttons.map(\.title))")
+        picture(window.contentView, "settings-advanced-transfer")
+        window.orderOut(nil)
     }
 
     // MARK: Checkerboard

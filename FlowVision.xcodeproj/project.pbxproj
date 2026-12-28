@@ -38,6 +38,7 @@
 		B87F0B228700FCF083D2E43B /* NameMangler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 928F7BAC4A51F0E7DC61C437 /* NameMangler.swift */; };
 		37C764DE09EC3AE02CCDB82F /* WindowOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C6A16FA8C18BC6FCDDE682 /* WindowOptions.swift */; };
 		E17740B6F53C7BB9EB0B2DE3 /* SettingsWindowFit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 857ECEB00D89C0653709CCE7 /* SettingsWindowFit.swift */; };
+		33ADC07A4D12DF1E1DDB94E8 /* SettingsTransfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C533674FF9FB74F43B473CE /* SettingsTransfer.swift */; };
 		F74636562C523EFF0086E920 /* ActionsSettingsViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = F74636582C523EFF0086E920 /* ActionsSettingsViewController.xib */; };
 		F74D554E2F0E459C00C9AB85 /* WindowManagement.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74D554D2F0E459600C9AB85 /* WindowManagement.swift */; };
 		F74D55502F0E467900C9AB85 /* DirTree.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74D554F2F0E467400C9AB85 /* DirTree.swift */; };
@@ -123,6 +124,7 @@
 		F7FED5F32F7D0B1100E35164 /* Tagging.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7FED5F22F7D0B0E00E35164 /* Tagging.swift */; };
 		406EF4857FD7F841C108A723 /* Toast.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4D60BFE552D8F29E487C435 /* Toast.swift */; };
 		66EAA8E541361F466AA437B6 /* SafeFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D4AF3B7753DC68E1360DB02 /* SafeFiles.swift */; };
+		FF891A60D9CC5E8AA2B76C1B /* SettingsFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 928E4C0B10AF5D1BA3932867 /* SettingsFile.swift */; };
 		C539B680A1BD7AFDEDE1565B /* ImageFacts.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6A23053AAA835DB8031FF02 /* ImageFacts.swift */; };
 		3A6153CB5DE252DF3936ED27 /* LargeImagePan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34CB7702C0239F531A028F51 /* LargeImagePan.swift */; };
 		3E555872A8D380B75438F785 /* LanguageSwitch.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAFDBF1F2C28010552B2E02B /* LanguageSwitch.swift */; };
@@ -196,6 +198,7 @@
 		928F7BAC4A51F0E7DC61C437 /* NameMangler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NameMangler.swift; sourceTree = "<group>"; };
 		A3C6A16FA8C18BC6FCDDE682 /* WindowOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowOptions.swift; sourceTree = "<group>"; };
 		857ECEB00D89C0653709CCE7 /* SettingsWindowFit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowFit.swift; sourceTree = "<group>"; };
+		8C533674FF9FB74F43B473CE /* SettingsTransfer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTransfer.swift; sourceTree = "<group>"; };
 		F74636572C523EFF0086E920 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/ActionsSettingsViewController.xib; sourceTree = "<group>"; };
 		F74636592C523EFF0086E920 /* mul */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = mul; path = mul.lproj/ActionsSettingsViewController.xcstrings; sourceTree = "<group>"; };
 		F74D554D2F0E459600C9AB85 /* WindowManagement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowManagement.swift; sourceTree = "<group>"; };
@@ -282,6 +285,7 @@
 		F7FED5F22F7D0B0E00E35164 /* Tagging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tagging.swift; sourceTree = "<group>"; };
 		B4D60BFE552D8F29E487C435 /* Toast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Toast.swift; sourceTree = "<group>"; };
 		0D4AF3B7753DC68E1360DB02 /* SafeFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafeFiles.swift; sourceTree = "<group>"; };
+		928E4C0B10AF5D1BA3932867 /* SettingsFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsFile.swift; sourceTree = "<group>"; };
 		F6A23053AAA835DB8031FF02 /* ImageFacts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageFacts.swift; sourceTree = "<group>"; };
 		34CB7702C0239F531A028F51 /* LargeImagePan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargeImagePan.swift; sourceTree = "<group>"; };
 		AAFDBF1F2C28010552B2E02B /* LanguageSwitch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSwitch.swift; sourceTree = "<group>"; };
@@ -322,6 +326,7 @@
 				F76E2EFD2C3B765C0031B0B4 /* Log.swift */,
 				B4D60BFE552D8F29E487C435 /* Toast.swift */,
 				0D4AF3B7753DC68E1360DB02 /* SafeFiles.swift */,
+				928E4C0B10AF5D1BA3932867 /* SettingsFile.swift */,
 				F6A23053AAA835DB8031FF02 /* ImageFacts.swift */,
 				34CB7702C0239F531A028F51 /* LargeImagePan.swift */,
 				AAFDBF1F2C28010552B2E02B /* LanguageSwitch.swift */,
@@ -491,6 +496,7 @@
 				928F7BAC4A51F0E7DC61C437 /* NameMangler.swift */,
 				A3C6A16FA8C18BC6FCDDE682 /* WindowOptions.swift */,
 				857ECEB00D89C0653709CCE7 /* SettingsWindowFit.swift */,
+				8C533674FF9FB74F43B473CE /* SettingsTransfer.swift */,
 				313ED9923469A0F66FC62C27 /* AboutSettingsViewController.swift */,
 				F72B1E732F713D570056B19F /* TaggingSettingsViewController.xib */,
 				F72B1E752F713DA80056B19F /* TaggingSettingsViewController.swift */,
@@ -602,6 +608,7 @@
 			files = (
 				406EF4857FD7F841C108A723 /* Toast.swift in Sources */,
 				66EAA8E541361F466AA437B6 /* SafeFiles.swift in Sources */,
+				FF891A60D9CC5E8AA2B76C1B /* SettingsFile.swift in Sources */,
 				C539B680A1BD7AFDEDE1565B /* ImageFacts.swift in Sources */,
 				3A6153CB5DE252DF3936ED27 /* LargeImagePan.swift in Sources */,
 				3E555872A8D380B75438F785 /* LanguageSwitch.swift in Sources */,
@@ -683,6 +690,7 @@
 				B87F0B228700FCF083D2E43B /* NameMangler.swift in Sources */,
 				37C764DE09EC3AE02CCDB82F /* WindowOptions.swift in Sources */,
 				E17740B6F53C7BB9EB0B2DE3 /* SettingsWindowFit.swift in Sources */,
+				33ADC07A4D12DF1E1DDB94E8 /* SettingsTransfer.swift in Sources */,
 				62E40CA989F3610BE962FAFC /* AboutSettingsViewController.swift in Sources */,
 				F73865E22C37C0A300837FE4 /* Enum.swift in Sources */,
 				F73865E02C37C06C00837FE4 /* DataModel.swift in Sources */,

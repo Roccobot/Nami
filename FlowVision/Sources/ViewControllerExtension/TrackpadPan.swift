@@ -109,7 +109,8 @@ extension ActionsSettingsViewController {
         let note = NSTextField(wrappingLabelWithString: NSLocalizedString("Three fingers change image if 'Swipe between pages' in macOS includes three fingers; where it doesn't, this option is on until you turn it off. On a zoomed image, two fingers move it.", comment: "Actions settings: note under the checkbox Swipe with two fingers to change image"))
         note.font = .systemFont(ofSize: 11)
         note.textColor = .systemGray
-        note.preferredMaxLayoutWidth = 300
+        // As the notes of the xib: it wraps in the width of its column, which follows the window
+        note.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         let stack = NSStackView(views: [checkbox, note])
         stack.orientation = .vertical

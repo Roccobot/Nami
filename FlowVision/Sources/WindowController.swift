@@ -2104,7 +2104,7 @@ extension WindowController: NSToolbarDelegate {
     
     @objc func settingsAction(_ sender: NSMenuItem) {
         if let appDelegate = NSApplication.shared.delegate as? AppDelegate {
-            appDelegate.settingsWindowController.show()
+            appDelegate.settingsWindowController.open()
         }
     }
     

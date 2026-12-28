@@ -76,6 +76,9 @@ final class AdvancedSettingsViewController: NSViewController, SettingsPane {
                 convertToLeadingLayoutForRTL(container)
             }
         }
+
+        // Nami: Export settings and Import settings, the last rows (SettingsTransfer.swift)
+        addSettingsTransfer()
 	}
 
     @IBAction func memUseLimitSliderChanged(_ sender: NSSlider) {
