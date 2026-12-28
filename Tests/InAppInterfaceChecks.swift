@@ -15,6 +15,7 @@ extension InAppChecks {
         renameWindow()
         await namesOnScreen(pane)
         trackpad()
+        await checkerboards(pane)
     }
 
     // MARK: Tools
@@ -25,7 +26,9 @@ extension InAppChecks {
     }
 
     /// A picture of a view on the background of a window, in the light theme and in the dark one.
-    private static func picture(_ view: NSView?, _ name: String, themes: [NSAppearance.Name] = [.aqua, .darkAqua]) {
+    /// `fromLayers` draws the layers of the view one by one without smoothing, as the screen shows
+    /// the tiles of a checkerboard; otherwise AppKit draws the view, which is right for controls.
+    private static func picture(_ view: NSView?, _ name: String, themes: [NSAppearance.Name] = [.aqua, .darkAqua], fromLayers: Bool = false) {
         guard let directory = interfacePictures, let view = view else { return }
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let kept = view.window?.appearance
@@ -49,8 +52,13 @@ extension InAppChecks {
                 NSColor.windowBackgroundColor.setFill()
                 area.fill()
             }
-            // Over the background: drawn as it is, a picture replaces what is under its clear parts
-            rep.draw(in: area, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+            if fromLayers, let layer = view.layer {
+                context.cgContext.interpolationQuality = .none
+                layer.render(in: context.cgContext)
+            } else {
+                // Over the background: drawn as it is, a picture replaces what is under its clear parts
+                rep.draw(in: area, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+            }
             NSGraphicsContext.restoreGraphicsState()
             let png = pixels.representation(using: .png, properties: [:])
             let file = directory.appendingPathComponent("\(name)-\(theme == .aqua ? "light" : "dark").png")
@@ -175,5 +183,84 @@ extension InAppChecks {
         check(TrackpadOptions.chosen == false && !TrackpadOptions.twoFingersChangeImage, "trackpad: turned off, it stays off")
         TrackpadOptions.twoFingersChangeImage = true
         check(TrackpadOptions.chosen == true && TrackpadOptions.twoFingersChangeImage, "trackpad: turned on, it stays on")
+    }
+
+    // MARK: Checkerboard
+
+    /// The large view has the tiles of the grid at full strength; a vector file also has the faint
+    /// board over the rest of the view and the outline of its artboard.
+    private static func checkerboards(_ pane: ViewController) async {
+        let large = pane.largeImageView!
+        if !large.isHidden {
+            pane.closeLargeImage(0)
+            await wait(3) { large.isHidden }
+            await wait(0.4)
+        }
+        let work = folder.deletingLastPathComponent().appendingPathComponent("Boards", isDirectory: true)
+        try? FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        func svg(_ color: String) -> String {
+            let discs = (0..<24).map { "<circle cx=\"\(60 + $0 % 6 * 96)\" cy=\"\(60 + $0 / 6 * 80)\" r=\"30\" fill=\"\(color)\"/>" }.joined()
+            return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 360\">\(discs)</svg>"
+        }
+        try? svg("#1A2B3C").write(to: work.appendingPathComponent("Dark.svg"), atomically: true, encoding: .utf8)
+        try? svg("#FFFFFF").write(to: work.appendingPathComponent("White.svg"), atomically: true, encoding: .utf8)
+        try? FileManager.default.copyItem(at: folder.appendingPathComponent("Photo 3.jpg"), to: work.appendingPathComponent("Opaque.jpg"))
+        if let glass = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 600, pixelsHigh: 400, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+                                        isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
+           let context = NSGraphicsContext(bitmapImageRep: glass) {
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = context
+            NSColor.white.setFill()
+            NSBezierPath(ovalIn: NSRect(x: 100, y: 50, width: 400, height: 300)).fill()
+            NSGraphicsContext.restoreGraphicsState()
+            try? glass.representation(using: .png, properties: [:])?.write(to: work.appendingPathComponent("Glass.png"))
+        }
+        let wanted = ["Dark.svg", "Glass.png", "Opaque.jpg", "White.svg"]
+        pane.switchDirByDirection(direction: .zero, dest: work.absoluteString, stackDeep: 0)
+        await wait(6) { names(pane).sorted() == wanted }
+        // The thumbnails carry the choice of the tiles
+        func thumbnail(_ name: String) -> CustomCollectionViewItem? {
+            names(pane).firstIndex(of: name).flatMap { pane.collectionView.item(at: IndexPath(item: $0, section: 0)) as? CustomCollectionViewItem }
+        }
+        await wait(8) { wanted.allSatisfy { thumbnail($0)?.file.image != nil } }
+        await wait(1)
+        check(names(pane).sorted() == wanted, "checkerboard: the samples are listed", names(pane).joined(separator: ", "))
+        let board = large.transparencyBoard, surround = large.transparencySurround, outline = large.artboardOutline
+
+        for (name, tiles) in [("Dark.svg", CheckerTiles.light), ("White.svg", .dark)] {
+            await open(name, in: pane)
+            await wait(4) { !board.isHidden && !surround.isHidden }
+            await wait(0.6)
+            let frame = large.imageView.getIntFrame()
+            check(!board.isHidden && board.alphaValue == 1 && board.frame == frame.intersection(large.bounds),
+                  "checkerboard, \(name): full on the artboard", "\(board.frame) for \(frame), alpha \(board.alphaValue)")
+            check(board.tiles == tiles && thumbnail(name)?.transparencyBoard?.tiles == tiles && thumbnail(name)?.transparencyBoard?.isHidden == false,
+                  "checkerboard, \(name): the \(tiles == .light ? "light" : "dark") tiles, as in the grid")
+            check(!surround.isHidden && surround.frame == large.bounds && surround.tiles == tiles && abs(surround.alphaValue - LargeImageView.surroundOpacity) < 0.001,
+                  "checkerboard, \(name): faint over the rest of the view", "\(surround.frame) in \(large.bounds), alpha \(surround.alphaValue)")
+            check(!outline.isHidden && outline.artboard == frame && outline.frame == large.bounds, "checkerboard, \(name): the outline is around the artboard")
+            let below = large.subviews.firstIndex(of: surround) ?? -1, tilesAt = large.subviews.firstIndex(of: board) ?? -1
+            let line = large.subviews.firstIndex(of: outline) ?? -1, image = large.subviews.firstIndex(of: large.imageView) ?? -1
+            check(below >= 0 && below < tilesAt && tilesAt < line && line < image, "checkerboard, \(name): faint board, board, outline and image, from the back")
+            picture(large, "checkerboard-\(name.dropLast(4).lowercased())-svg", fromLayers: true)
+        }
+        large.zoom(direction: 1)
+        large.zoom(direction: 1)
+        await wait(0.8)
+        check(outline.artboard == large.imageView.getIntFrame() && board.frame == large.imageView.getIntFrame().intersection(large.bounds),
+              "checkerboard: board and outline follow the zoom", "\(outline.artboard ?? .zero)")
+
+        await open("Glass.png", in: pane)
+        await wait(4) { !board.isHidden && surround.isHidden }
+        await wait(0.6)
+        check(!board.isHidden && board.alphaValue == 1 && board.tiles == .dark && thumbnail("Glass.png")?.transparencyBoard?.tiles == .dark,
+              "checkerboard, a white drawing in a PNG: the dark tiles at full strength, as in the grid")
+        check(surround.isHidden && outline.isHidden, "checkerboard, a PNG: nothing outside the image")
+        picture(large, "checkerboard-png", fromLayers: true)
+        await open("Opaque.jpg", in: pane)
+        await wait(4) { board.isHidden }
+        check(board.isHidden && surround.isHidden && outline.isHidden, "checkerboard, a JPEG: no board")
+        pane.closeLargeImage(0)
+        await wait(3) { large.isHidden }
     }
 }

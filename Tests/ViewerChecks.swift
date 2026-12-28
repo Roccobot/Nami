@@ -104,16 +104,16 @@ let worst = (0...255).map { level -> (Int, Double) in
 }.min { $0.1 < $1.1 }!
 check(worst.1 >= 3, String(format: "worst gray with the tiles chosen by drawing: #%02X, %.2f:1", worst.0, worst.1))
 
-print("Large view, tiles at 30% (background colors are an estimate)")
-func over(_ tile: Int, _ ground: Double) -> Double { Double(tile) * 0.3 + ground * 0.7 }
-for (theme, ground, tiles) in [("dark, ground #282828, light tiles", 40.0, CheckerTiles.light), ("light, ground #ECECEC, dark tiles", 236.0, .dark), ("black background, light tiles", 0.0, .light)] {
-    for (name, level) in [("black", 0.0), ("gray", 128.0), ("white", 255.0)] {
-        let l = Contrast.luminance(gray: level)
-        let a = Contrast.ratio(l, Contrast.luminance(gray: over(tiles.levels.first, ground)))
-        let b = Contrast.ratio(l, Contrast.luminance(gray: over(tiles.levels.second, ground)))
-        print(String(format: "  %@: %@ %.2f, without tiles %.2f", theme, name, min(a, b), Contrast.ratio(l, Contrast.luminance(gray: ground))))
-    }
-}
+print("Outline of the artboard of a vector file")
+let room = CGRect(x: 0, y: 0, width: 1200, height: 800)
+let whole = ArtboardOutlineView.path(around: CGRect(x: 300, y: 200, width: 600, height: 400), in: room)
+same(whole?.boundingBoxOfPath ?? .zero, CGRect(x: 299.5, y: 199.5, width: 601, height: 401), "an artboard in view: the outline is half a point outside it")
+let zoomed = ArtboardOutlineView.path(around: CGRect(x: -40_000, y: -30_000, width: 90_000, height: 60_000), in: room)
+check((zoomed?.boundingBoxOfPath.width ?? .infinity) < 1500 && (zoomed?.boundingBoxOfPath.height ?? .infinity) < 1100, "an artboard many times the view: the outline is cut near the view")
+let leftEdge = ArtboardOutlineView.path(around: CGRect(x: 500, y: -5000, width: 9000, height: 12_000), in: room)
+same(leftEdge?.boundingBoxOfPath.minX ?? 0, 499.5, "its edge in view stays where the artboard has it")
+check(ArtboardOutlineView.path(around: CGRect(x: 5000, y: 5000, width: 300, height: 300), in: room) == nil, "an artboard far outside the view: no outline")
+check(ArtboardOutlineView.path(around: CGRect(x: 10, y: 10, width: 1, height: 1), in: room) != nil, "an artboard of one point: an outline, with smaller corners")
 
 print("Text on the information panel, white image behind, glass counted as clear")
 let tint = 0.62, ground = 255 * (1 - tint)
