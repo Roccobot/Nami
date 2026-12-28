@@ -222,10 +222,11 @@ extension ViewController {
         if useFullPath && publicVar.isRecursiveMode {
             return path.removingPercentEncoding?.replacingOccurrences(of: "file://", with: "")
         } else {
-            if path.hasSuffix("/") {
-                return path.dropLast().components(separatedBy: "/").last?.removingPercentEncoding
-            }
-            return path.components(separatedBy: "/").last?.removingPercentEncoding
+            // Nami: a name is searched as it is written on screen, where ':' is shown as '/'
+            let name = path.hasSuffix("/")
+                ? path.dropLast().components(separatedBy: "/").last?.removingPercentEncoding
+                : path.components(separatedBy: "/").last?.removingPercentEncoding
+            return path.hasPrefix("file:///VirtualFinderTagsFolder") ? name : name.map { FileNameRules.onScreen($0) }
         }
     }
 

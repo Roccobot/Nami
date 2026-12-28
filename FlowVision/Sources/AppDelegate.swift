@@ -51,20 +51,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     
     var windowControllers: [NSWindowController] = []
     
-    lazy var settingsWindowController = SettingsWindowController(
-        panes: [
-            GeneralSettingsViewController(),
-            CustomSettingsViewController(),
-            ActionsSettingsViewController(),
-            TaggingSettingsViewController(),
-            AdvancedSettingsViewController(),
-            // Nami: Settings > Info, last as in Aomidori for macOS (AboutSettingsViewController.swift)
-            AboutSettingsViewController()
-        ],
-        // Nami: a pane shows at its own size in one step, with no animation (SettingsWindowFit.swift)
-        animated: false,
-        hidesToolbarForSingleItem: true
-    ).sizedToPanes()
+    // Nami: the window is resizable, as tall as the pane on show and never larger than the
+    // screen in use; a pane added to this list needs nothing else for it (SettingsWindowFit.swift)
+    lazy var settingsWindowController = SettingsWindowController.fitted(panes: [
+        GeneralSettingsViewController(),
+        CustomSettingsViewController(),
+        ActionsSettingsViewController(),
+        TaggingSettingsViewController(),
+        AdvancedSettingsViewController(),
+        // Nami: Settings > Info, last as in Aomidori for macOS (AboutSettingsViewController.swift)
+        AboutSettingsViewController()
+    ])
     
     func applicationWillFinishLaunching(_ aNotification: Notification) {
 
@@ -991,7 +988,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     
     @IBAction
     func settingsMenuItemActionHandler(_ sender: NSMenuItem) {
-        settingsWindowController.show()
+        settingsWindowController.open()
     }
 
     @objc func pathClick(_ sender: NSMenuItem) {

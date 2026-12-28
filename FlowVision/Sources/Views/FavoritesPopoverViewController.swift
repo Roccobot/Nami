@@ -265,7 +265,7 @@ class FavoritesPopoverViewController: NSViewController, NSTableViewDataSource, N
            let localizedName = try? url.resourceValues(forKeys: [.localizedNameKey]).localizedName {
             return localizedName
         }
-        return (path as NSString).lastPathComponent
+        return FileNameRules.onScreen((path as NSString).lastPathComponent)
     }
     
     private func folderIcon(for folderPath: String) -> NSImage {

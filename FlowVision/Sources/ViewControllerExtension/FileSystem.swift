@@ -1530,7 +1530,7 @@ extension ViewController {
             generalPairs.append((NSLocalizedString("Original Path", comment: "原始路径"), bidiIsolate(resolvedUrl.path)))
         }
         generalPairs.append((NSLocalizedString("Folder Path", comment: "文件夹路径"), bidiIsolate(url.path)))
-        generalPairs.append((NSLocalizedString("Folder Name", comment: "文件夹名称"), url.lastPathComponent))
+        generalPairs.append((NSLocalizedString("Folder Name", comment: "文件夹名称"), FileNameRules.onScreen(url.lastPathComponent)))
 
         if let creationDate = (try? url.resourceValues(forKeys: [.creationDateKey]).creationDate) {
             generalPairs.append((NSLocalizedString("Creation Date", comment: "创建日期"), formatDateToCurrentTimeZone(creationDate)))
@@ -1777,7 +1777,7 @@ extension ViewController {
         if isAlias {
             parts.append(aliasTypeLabel)
         }
-        return FileInfoHeader(icon: icon, title: url.lastPathComponent, subtitle: parts.joined(separator: " · "))
+        return FileInfoHeader(icon: icon, title: FileNameRules.onScreen(url.lastPathComponent), subtitle: parts.joined(separator: " · "))
     }
 
     private func buildHeaderForFolder(url: URL, resolvedUrl: URL, isAlias: Bool, aliasTypeLabel: String) -> FileInfoHeader {
@@ -1793,7 +1793,7 @@ extension ViewController {
         if isAlias {
             parts.append(aliasTypeLabel)
         }
-        let title = url.lastPathComponent.isEmpty ? url.path : url.lastPathComponent
+        let title = url.lastPathComponent.isEmpty ? url.path : FileNameRules.onScreen(url.lastPathComponent)
         return FileInfoHeader(icon: icon, title: title, subtitle: parts.joined(separator: " · "))
     }
 

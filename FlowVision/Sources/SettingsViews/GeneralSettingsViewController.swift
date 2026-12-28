@@ -55,8 +55,6 @@ final class GeneralSettingsViewController: NSViewController, SettingsPane {
         if let container = radioHomeFolder.superview {
             convertToLeadingLayoutForRTL(container)
         }
-
-        scrollsWhenTallerThanScreen()
     }
     
     @IBAction func terminateAfterLastWindowClosedToggled(_ sender: NSButton) {

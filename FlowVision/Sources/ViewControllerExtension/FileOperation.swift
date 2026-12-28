@@ -1114,7 +1114,7 @@ extension ViewController {
         let canMerge = sourceIsFolder && destIsFolder
         
         let alert = NSAlert()
-        alert.messageText = String(format: NSLocalizedString("has-exist-in-dest", comment: "目标文件夹中已存在名为xx的文件。"), url.lastPathComponent)
+        alert.messageText = String(format: NSLocalizedString("has-exist-in-dest", comment: "目标文件夹中已存在名为xx的文件。"), FileNameRules.onScreen(url.lastPathComponent))
         if isMove {
             alert.informativeText = NSLocalizedString("do-you-want-replace(move)", comment: "你要用正在移动的文件替换它吗？")
         }else{

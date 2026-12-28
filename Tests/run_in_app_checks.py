@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """macOS: python3 Tests/run_in_app_checks.py
 
-Build a throwaway copy of the app with Tests/InAppChecks.swift inside and let it drive its own large
-view: a photo, a video and an SVG must keep their place, zoom and rotation while the folder they come
-from changes. It also opens the conversion window on a selection and converts a drawing and two
-photos to WebP and to JPEG XL. The copy, in build/in-app (ignored by git), differs from the app in a few lines: its
-windows are invisible, it has no Dock icon and it does not look for updates. Nothing appears on screen
-and nothing is clicked; it draws its own samples and quits by itself.
+Build a throwaway copy of the app with Tests/InAppChecks.swift and Tests/InAppInterfaceChecks.swift
+inside and let it drive its own large view: a photo, a video and an SVG must keep their place, zoom
+and rotation while the folder they come from changes. It also opens the conversion window on a
+selection and converts a drawing and two photos to WebP and to JPEG XL, and it checks the windows and
+the texts of the interface file. The copy, in build/in-app (ignored by git), differs from the app in
+a few lines: its windows are invisible, it has no Dock icon and it does not look for updates. Nothing
+appears on screen and nothing is clicked; it draws its own samples and quits by itself.
 
 About a minute and a half, plus the first build. The copy signs and stores its preferences as
 NamiDbg, the Debug app of scripts/debug-build.sh, which must be closed.
@@ -14,6 +15,8 @@ NamiDbg, the Debug app of scripts/debug-build.sh, which must be closed.
   --window <folder>    checks the conversion window alone, in depth: pictures of its lists, panels
                        and formats in the folder, and the questions asked while a batch is running
                        (they are on screen for an instant)
+  --pictures <folder>  also saves in the folder the pictures of the rename window, of the settings
+                       window, of the icons of the views and of the checkerboard of an SVG
   --language en|it     the language of the copy, otherwise the one Nami has on this Mac
 """
 from pathlib import Path
@@ -30,9 +33,11 @@ app = copy / 'build/DerivedData/Build/Products/Debug/NamiDbg.app'
 beside = ('BTree', 'Settings', 'ffmpeg-kit-build')  # the project looks for them next to the clone
 lock = root.parent / 'roccobot.github.io/.memo/scripts/buildlock.sh'  # one heavy build at a time, on Roccobot's Mac
 limit = 150  # seconds
+checks = ('InAppChecks.swift', 'InAppInterfaceChecks.swift')  # added to the copy
 
 options = argparse.ArgumentParser()
 options.add_argument('--window', type=Path)
+options.add_argument('--pictures', type=Path)
 options.add_argument('--language', choices=('en', 'it'))
 options = options.parse_args()
 
@@ -86,8 +91,9 @@ def make_copy():
         update(target, data)
         shutil.copymode(source, target)
     listed.write_text('\0'.join(sorted(names)))
-    update(copy / 'FlowVision/Sources/ViewControllerExtension/InAppChecks.swift', (root / 'Tests/InAppChecks.swift').read_bytes())
-    subprocess.run([sys.executable, 'scripts/add-swift-file.py', 'KeepSelection.swift', 'InAppChecks.swift'], cwd=copy, check=True, stdout=subprocess.DEVNULL)
+    for name in checks:
+        update(copy / 'FlowVision/Sources/ViewControllerExtension' / name, (root / 'Tests' / name).read_bytes())
+        subprocess.run([sys.executable, 'scripts/add-swift-file.py', 'KeepSelection.swift', name], cwd=copy, check=True, stdout=subprocess.DEVNULL)
 
 
 def running(pattern, *options):
@@ -107,6 +113,8 @@ with tempfile.TemporaryDirectory(prefix='nami-in-app-') as directory:
     values = {'FOLDER': directory / 'folder', 'SAMPLES': directory / 'samples', 'REPORT': report}
     if options.window:
         values['WINDOW'] = options.window.resolve()
+    if options.pictures:
+        values['PICTURES'] = options.pictures.resolve()
     language = ['--args', '-AppleLanguages', f'({options.language})'] if options.language else []
     subprocess.run(['open', '-g', '-n', '-a', app, *(part for name, value in values.items() for part in ('--env', f'NAMI_CHECKS_{name}={value}')), *language], check=True)
     end, text = time.time() + limit, ''

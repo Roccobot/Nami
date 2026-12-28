@@ -40,8 +40,6 @@ final class ActionsSettingsViewController: NSViewController, SettingsPane {
         if let container = radioEscKeyGoBack.superview {
             convertToLeadingLayoutForRTL(container)
         }
-
-        scrollsWhenTallerThanScreen()
     }
 
     @IBAction func enterKeyFuncToggled(_ sender: NSButton) {

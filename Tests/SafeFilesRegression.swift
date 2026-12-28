@@ -385,6 +385,11 @@ section("Name typed for a batch") {
                           ("Mare", "Mare"), ("Sig. Rossi", "Sig. Rossi"), ("Mare.heic", "Mare.heic")] {
         equal(FileNameRules.batchBase(typed, extensions: extensions), base, typed)
     }
+    equal(FileNameRules.onScreen("Disc:Cover.jpg"), "Disc/Cover.jpg", "a ':' of the disk is written '/'")
+    equal(FileNameRules.onDisk(FileNameRules.onScreen("a:b:c")), "a:b:c", "written and read back, a name is the same")
+    equal(FileNameRules.onScreen(lastOf: "file:///Volumes/Disk/Art:Work/Side:B/"), "Side/B", "the last part of a folder path, as written")
+    equal(FileNameRules.onScreen(lastOf: "file:///Users/me/100%25%20cotton.jpg"), "100% cotton.jpg", "a path with escapes, as written")
+    equal(FileNameRules.onScreen(lastOf: "file:///VirtualFinderTagsFolder/Work:%20urgent/"), "Work: urgent", "a Finder tag keeps its ':'")
     equal(FileNameRules.sameNameKey("IMG_1.JPG"), FileNameRules.sameNameKey("img_1.jpg"), "same name, different case")
     equal(FileNameRules.sameNameKey("Perch\u{E9}"), FileNameRules.sameNameKey("perche\u{301}"), "same name, different Unicode form")
     check(FileNameRules.sameNameKey("a.jpg") != FileNameRules.sameNameKey("b.jpg"), "different names")

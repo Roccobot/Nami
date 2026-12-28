@@ -6,6 +6,7 @@
 //  every direction and with momentum, up to its edges. They never change image, unless the option
 //  in the Actions settings is on and the whole image is in view: then a horizontal gesture goes
 //  to the next or the previous one, once per gesture. The wheel of a mouse is not handled here.
+//  Until someone chooses, that option follows macOS: it is on where three fingers don't reach the apps.
 //  No app types, so Tests/run_viewer_checks.py compiles it alone.
 //
 
@@ -39,6 +40,27 @@ enum LargeImagePan {
         guard image > view + slack, delta.isFinite else { return position }
         let low = min(view - image, position), high = max(0, position)
         return min(max(position + delta, low), high)
+    }
+}
+
+/// The option that lets two fingers change image, before anyone has chosen: on only where three
+/// fingers can't do it, because macOS keeps their swipe for itself.
+enum TrackpadDefault {
+    /// What the trackpad settings of macOS store when a horizontal swipe of three fingers goes to
+    /// the apps ('Swipe between pages' with three fingers). 0 is off and 2 changes Space, which is
+    /// how macOS comes.
+    static let pagesValue = 1
+
+    /// Whether three fingers reach the apps on every trackpad whose setting is known. With no
+    /// setting at all macOS keeps the gesture.
+    static func threeFingersReachApps(settings: [Int?]) -> Bool {
+        let known = settings.compactMap { $0 }
+        return !known.isEmpty && known.allSatisfy { $0 == pagesValue }
+    }
+
+    /// What the person chose; before any choice, on only where three fingers don't reach the apps.
+    static func twoFingersChangeImage(chosen: Bool?, threeFingersReachApps: Bool) -> Bool {
+        chosen ?? !threeFingersReachApps
     }
 }
 

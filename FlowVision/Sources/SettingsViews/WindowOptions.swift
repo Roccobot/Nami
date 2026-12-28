@@ -51,7 +51,8 @@ extension GeneralSettingsViewController {
         let note = NSTextField(wrappingLabelWithString: NSLocalizedString("Each file you open from the Finder, the Dock or with 'Open…' goes to a new tab. When this is off, the file replaces the one in the active tab.", comment: "General settings: note under the checkbox Create tabs on the fly"))
         note.font = .systemFont(ofSize: 11)
         note.textColor = .systemGray
-        note.preferredMaxLayoutWidth = 300
+        // As the notes of the xib: it wraps in the width of its column, which follows the window
+        note.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         grid.insertRow(at: index + 2, with: [NSGridCell.emptyContentView, note])
 
         let multipleFiles = popUp(

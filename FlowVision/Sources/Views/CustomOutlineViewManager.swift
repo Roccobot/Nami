@@ -63,7 +63,7 @@ extension CustomOutlineViewManager: NSOutlineViewDelegate {
     func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
         guard let treeNode = item as? TreeNode else { return nil }
         let view = outlineView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("DataCell"), owner: self) as! CustomTableCellView
-        view.textField?.stringValue = treeNode.localizedName ?? treeNode.name
+        view.textField?.stringValue = treeNode.shownName
         
         if treeNode.fullPath.contains("FlowVisionTitleFolder") {
             view.imageView?.image = NSImage(named: "AppIcon")
@@ -190,7 +190,7 @@ extension CustomOutlineViewManager: NSOutlineViewDelegate {
                 if let item = outlineView.item(atRow: i) as? TreeNode {
                     // 计算这个单元格内容的宽度
                     // Calculate width of this cell content
-                    let content = item.localizedName ?? item.name
+                    let content = item.shownName
                     let attributes = [NSAttributedString.Key.font: NSFont.systemFont(ofSize: 13)]
                     let size = (content as NSString).size(withAttributes: attributes)
                     
@@ -242,10 +242,10 @@ extension CustomOutlineViewManager: NSOutlineViewDelegate {
             if info.draggingSource is NSOutlineView,
                let data = pasteboard.data(forType: .fileURL),
                let sourceUrl = URL(dataRepresentation: data, relativeTo: nil) {
-                let sourceName = sourceUrl.lastPathComponent
+                let sourceName = FileNameRules.onScreen(sourceUrl.lastPathComponent)
                 let confirmed = showConfirmation(
                     title: NSLocalizedString("Move Items", comment: "移动项目"),
-                    message: String(format: NSLocalizedString("Are you sure you want to move xxx to xxx?", comment: "确定要移动 xxx 到 xxx?"), sourceName, targetUrl.lastPathComponent)
+                    message: String(format: NSLocalizedString("Are you sure you want to move xxx to xxx?", comment: "确定要移动 xxx 到 xxx?"), sourceName, FileNameRules.onScreen(targetUrl.lastPathComponent))
                 )
                 if !confirmed {
                     return false

@@ -353,10 +353,10 @@ class CustomPathControl: NSPathControl, NSMenuDelegate {
            sourceView.window == self.window,
            let data = pasteboard.data(forType: .fileURL),
            let sourceUrl = URL(dataRepresentation: data, relativeTo: nil) {
-            let sourceName = sourceUrl.lastPathComponent
+            let sourceName = FileNameRules.onScreen(sourceUrl.lastPathComponent)
             let confirmed = showConfirmation(
                 title: NSLocalizedString("Move Items", comment: "移动项目"),
-                message: String(format: NSLocalizedString("Are you sure you want to move xxx to xxx?", comment: "确定要移动 xxx 到 xxx?"), sourceName, targetUrl.lastPathComponent)
+                message: String(format: NSLocalizedString("Are you sure you want to move xxx to xxx?", comment: "确定要移动 xxx 到 xxx?"), sourceName, FileNameRules.onScreen(targetUrl.lastPathComponent))
             )
             if !confirmed {
                 return false

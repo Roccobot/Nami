@@ -424,7 +424,7 @@ class CustomCollectionViewItem: NSCollectionViewItem {
         
         setTooltip()
         
-        imageNameField.stringValue = viewController.publicVar.profile.isShowThumbnailFilename ? URL(string:file.path)!.lastPathComponent : ""
+        imageNameField.stringValue = viewController.publicVar.profile.isShowThumbnailFilename ? FileNameRules.onScreen(lastOf: file.path) : ""
 
         if isSelected {
             // 选中状态的处理代码
@@ -630,7 +630,7 @@ class CustomCollectionViewItem: NSCollectionViewItem {
         
         // 添加文件名
         // Add filename
-        tooltipParts.append("\(nameLabel): \(fileName)")
+        tooltipParts.append("\(nameLabel): \(FileNameRules.onScreen(lastOf: filePath))")
         
         // 添加相对路径
         // Add relative path

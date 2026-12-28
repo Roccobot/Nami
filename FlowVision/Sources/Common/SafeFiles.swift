@@ -40,6 +40,19 @@ enum FileNameRules {
         typed.replacingOccurrences(of: "/", with: ":").replacingOccurrences(of: "\0", with: "")
     }
 
+    /// A name on disk as it is written on screen: as in the Finder, ':' is shown as '/'. Only for
+    /// what a person reads: a path keeps the name of the disk.
+    static func onScreen(_ name: String) -> String {
+        name.replacingOccurrences(of: ":", with: "/")
+    }
+
+    /// The last part of a path of the file list as it is written on screen. The virtual folders
+    /// of the Finder tags are named after their tag, which is not a file name and stays as it is.
+    static func onScreen(lastOf path: String) -> String {
+        let name = ((path.removingPercentEncoding ?? path) as NSString).lastPathComponent
+        return path.hasPrefix("file:///VirtualFinderTagsFolder") || path.hasPrefix("/VirtualFinderTagsFolder") ? name : onScreen(name)
+    }
+
     static func problem(in name: String) -> Problem? {
         if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return .empty }
         if name == "." || name == ".." { return .reserved }
@@ -89,7 +102,7 @@ struct FileFailure {
     let reason: String
 
     init(_ url: URL, _ error: Error) {
-        name = url.lastPathComponent
+        name = FileNameRules.onScreen(url.lastPathComponent)
         reason = Self.reason(for: error, at: url)
     }
 

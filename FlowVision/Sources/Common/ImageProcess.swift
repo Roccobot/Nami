@@ -2086,7 +2086,7 @@ func convertExifData(file: FileModel) -> [String: Any]? {
         imageProperties["HDR Mode"] = "Gain Map HDR"
     }
     
-    imageProperties["Filename"]=(file.path as NSString).lastPathComponent.removingPercentEncoding!
+    imageProperties["Filename"]=FileNameRules.onScreen(lastOf: file.path)
 
     if let fileSize = file.fileSize {
         imageProperties["FileSize"]=readableFileSize(fileSize)

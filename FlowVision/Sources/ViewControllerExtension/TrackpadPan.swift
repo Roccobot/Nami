@@ -4,7 +4,7 @@
 //
 //  The trackpad over the large image: two fingers move it, three fingers change it. The rules of
 //  the movement are in LargeImagePan.swift. Also the option that lets two fingers change image,
-//  with its row in the Actions settings.
+//  with its row in the Actions settings and the reading of what macOS does with three fingers.
 //  macOS hands the three-finger swipe to the apps only when 'Swipe between pages' (System Settings,
 //  Trackpad, More Gestures) includes three fingers; as macOS comes, three fingers change Space.
 //  A Magic Mouse sends the same events as a trackpad, and is treated as one.
@@ -14,11 +14,39 @@ import Cocoa
 
 enum TrackpadOptions {
     static let defaultsKey = "twoFingersChangeImage"
+    /// Where macOS keeps what a horizontal swipe of three fingers does: the settings of the
+    /// built-in trackpad and of a Magic Trackpad, under the same key.
+    private static let systemDomains = ["com.apple.AppleMultitouchTrackpad", "com.apple.driver.AppleBluetoothMultitouch.trackpad"]
+    private static let systemKey = "TrackpadThreeFingerHorizSwipeGesture"
+    private static var knownSystemSetting: Bool?
+    private static var activation: NSObjectProtocol?
 
-    /// Two fingers sideways change image while the whole image is in view. Off by default.
+    /// The choice made in the Actions settings: nil until the checkbox is clicked.
+    static var chosen: Bool? { UserDefaults.standard.object(forKey: defaultsKey) as? Bool }
+
+    /// Two fingers sideways change image while the whole image is in view. Before any choice it is
+    /// on only where macOS doesn't hand the swipe of three fingers to the apps.
     static var twoFingersChangeImage: Bool {
-        get { UserDefaults.standard.bool(forKey: defaultsKey) }
+        get { TrackpadDefault.twoFingersChangeImage(chosen: chosen, threeFingersReachApps: threeFingersReachApps) }
         set { UserDefaults.standard.set(newValue, forKey: defaultsKey) }
+    }
+
+    /// Read once, and again after Nami comes back to the front: the settings of macOS can change
+    /// only while another app is in front.
+    static var threeFingersReachApps: Bool {
+        if activation == nil {
+            activation = NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+                knownSystemSetting = nil
+            }
+        }
+        if let known = knownSystemSetting { return known }
+        let settings: [Int?] = systemDomains.map { domain in
+            CFPreferencesAppSynchronize(domain as CFString)
+            return CFPreferencesCopyAppValue(systemKey as CFString, domain as CFString) as? Int
+        }
+        let reach = TrackpadDefault.threeFingersReachApps(settings: settings)
+        knownSystemSetting = reach
+        return reach
     }
 }
 
@@ -78,10 +106,11 @@ extension ActionsSettingsViewController {
                                 target: self, action: #selector(twoFingersChangeImageToggled(_:)))
         checkbox.state = TrackpadOptions.twoFingersChangeImage ? .on : .off
 
-        let note = NSTextField(wrappingLabelWithString: NSLocalizedString("Three fingers change image if 'Swipe between pages' in macOS includes three fingers. On a zoomed image, two fingers move it.", comment: "Actions settings: note under the checkbox Swipe with two fingers to change image"))
+        let note = NSTextField(wrappingLabelWithString: NSLocalizedString("Three fingers change image if 'Swipe between pages' in macOS includes three fingers; where it doesn't, this option is on until you turn it off. On a zoomed image, two fingers move it.", comment: "Actions settings: note under the checkbox Swipe with two fingers to change image"))
         note.font = .systemFont(ofSize: 11)
         note.textColor = .systemGray
-        note.preferredMaxLayoutWidth = 300
+        // As the notes of the xib: it wraps in the width of its column, which follows the window
+        note.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         let stack = NSStackView(views: [checkbox, note])
         stack.orientation = .vertical

@@ -48,8 +48,11 @@ class LargeImageView: NSView {
     var exifTextView: ExifTextView!
     // Nami: the Scandaglio overlay (I and the info button) in place of the EXIF text
     var scandaglioPanel: ScandaglioPanel?
-    // Nami: the checkerboard behind transparent images (TransparencyBoards.swift)
-    let transparencyBoard = CheckerboardView(tileSide: 12, opacity: 0.3)
+    // Nami: the checkerboard behind transparent images, and around a vector file its faint
+    // continuation and the outline of the artboard (TransparencyBoards.swift)
+    let transparencyBoard = CheckerboardView(tileSide: 12, opacity: 1)
+    let transparencySurround = CheckerboardView(tileSide: 12, opacity: LargeImageView.surroundOpacity)
+    let artboardOutline = ArtboardOutlineView()
     var ratioView: InfoView!
     private var ratioViewTop: NSLayoutConstraint!
     var infoView: InfoView!

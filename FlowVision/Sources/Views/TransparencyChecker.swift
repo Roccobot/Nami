@@ -3,9 +3,11 @@
 //  Nami
 //
 //  The checkerboard behind transparent images, in the thumbnails and in the large view, with the
-//  tile colors of AIV (Roccobot's image viewer for Android). One view draws it in both places:
+//  tile colors of AIV (Roccobot's image viewer for Android) and the same choice between the light
+//  and the dark tiles. One view draws it in both places:
 //  a layer with one pixel per tile, scaled up without smoothing, so it costs a small texture at
-//  any size and never redraws while the image moves or zooms.
+//  any size and never redraws while the image moves or zooms. Also the dashed outline of the
+//  artboard of a vector file.
 //  No app types, so Tests/run_viewer_checks.py compiles it alone.
 //
 
@@ -131,6 +133,74 @@ final class CheckerboardView: NSView {
                 index += 1
             }
         }
+    }
+}
+
+/// The dashed outline of the artboard of a vector file, one point outside it so that it covers
+/// nothing of the drawing. It fills the large view and draws only the part of the outline near it.
+final class ArtboardOutlineView: NSView {
+    private let outline = CAShapeLayer()
+    /// Farther than this from the view the outline is cut: a zoomed artboard is many times the
+    /// screen, and a shape that large is not worth drawing.
+    private static let reach: CGFloat = 64
+    static let cornerRadius: CGFloat = 4
+
+    /// The tiles of the board the outline lies on: it is dark on the light ones and light on the dark ones.
+    var tiles: CheckerTiles = .light {
+        didSet { outline.strokeColor = Self.color(on: tiles) }
+    }
+
+    private(set) var artboard: CGRect?
+
+    init() {
+        super.init(frame: .zero)
+        wantsLayer = true
+        layer?.masksToBounds = true
+        outline.fillColor = nil
+        outline.lineWidth = 1
+        outline.lineDashPattern = [5, 4]
+        outline.strokeColor = Self.color(on: tiles)
+        layer?.addSublayer(outline)
+        isHidden = true
+        setAccessibilityElement(false)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) not implemented") }
+
+    private static func color(on tiles: CheckerTiles) -> CGColor {
+        tiles == .light ? CGColor(gray: 0, alpha: 0.45) : CGColor(gray: 1, alpha: 0.55)
+    }
+
+    // Clicks and drops belong to the image in front.
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    /// Draws the outline around `artboard`, in the coordinates of this view; nil hides it.
+    func show(_ artboard: CGRect?) {
+        self.artboard = artboard
+        guard let artboard, let path = Self.path(around: artboard, in: bounds) else {
+            isHidden = true
+            return
+        }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        outline.frame = bounds
+        outline.path = path
+        CATransaction.commit()
+        isHidden = false
+    }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        if !isHidden { show(artboard) }
+    }
+
+    /// The outline half a point outside `artboard`, cut where it is far from `view`; nil when
+    /// nothing of it is near the view.
+    static func path(around artboard: CGRect, in view: CGRect) -> CGPath? {
+        let rect = artboard.insetBy(dx: -0.5, dy: -0.5).intersection(view.insetBy(dx: -reach, dy: -reach))
+        guard !rect.isNull, rect.width >= 2, rect.height >= 2 else { return nil }
+        let radius = min(cornerRadius, rect.width / 2, rect.height / 2)
+        return CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
     }
 }
 

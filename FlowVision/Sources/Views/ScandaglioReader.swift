@@ -78,7 +78,7 @@ enum ScandaglioReader {
         let rows = globalVar.HandledVideoExtensions.contains(ext)
             ? videoRows(url: url, ext: ext, common: common)
             : imageRows(url: url, ext: ext, common: common)
-        return ScandaglioInfo(url: url, name: url.lastPathComponent, rows: rows, extras: extended ? extras(url: url) : nil)
+        return ScandaglioInfo(url: url, name: FileNameRules.onScreen(url.lastPathComponent), rows: rows, extras: extended ? extras(url: url) : nil)
     }
 
     struct Common {
