@@ -2,10 +2,11 @@
 //  RenameDialog.swift
 //  Nami
 //
-//  The dialog of Rename. For one file it edits the name without the extension, as in AIV: the
-//  extension stands on the right, locked, and the lock next to it makes it a field of its own,
-//  reached with Tab. A folder has only its name; a batch keeps one field with the whole name of
-//  the first item, because every file keeps its own extension.
+//  The dialog of Rename: a window of its own with a centered title, the fields, OK and Cancel, and
+//  no icon. For one file it edits the name without the extension, as in AIV: the extension stands
+//  on the right, locked, and the lock next to it makes it a field of its own, reached with Tab. A
+//  folder has only its name; a batch keeps one field with the whole name of the first item, because
+//  every file keeps its own extension, and a line under the title that says which item it is.
 //
 
 import Cocoa
@@ -36,36 +37,125 @@ final class RenameDialog {
         FileNameRules.renamed(original, isFolder: subject != .file, base: base, ext: isExtensionUnlocked ? ext : nil)
     }
 
+    /// The window with the fields, as `run` shows it.
+    func makePanel() -> RenamePanel {
+        let fields = RenameFields(base: base, ext: subject == .file ? ext : nil, isUnlocked: isExtensionUnlocked,
+                                  originalExt: FileNameRules.split(original, isFolder: subject != .file).ext)
+        let detail = subject == .batch ? NSLocalizedString("New name for", comment: "请输入新的名称用于") + " \(original):" : nil
+        return RenamePanel(fields: fields, detail: detail)
+    }
+
     /// Shows the dialog and returns false when it is canceled. It can be shown again after a name
     /// that can't be used: what was typed is still there.
     func run() -> Bool {
-        let fields = RenameFields(base: base, ext: subject == .file ? ext : nil, isUnlocked: isExtensionUnlocked,
-                                  originalExt: FileNameRules.split(original, isFolder: subject != .file).ext)
-        let alert = NSAlert()
-        alert.messageText = NSLocalizedString("Rename", comment: "重命名")
-        alert.informativeText = NSLocalizedString("New name for", comment: "请输入新的名称用于") + " \(original):"
-        alert.alertStyle = .informational
-        alert.addButton(withTitle: NSLocalizedString("OK", comment: "确定"))
-        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "取消"))
-        // 设置系统通知图标
-        // Set system notification icon
-        alert.icon = NSImage(named: NSImage.infoName)
-        alert.accessoryView = fields
-
-        DispatchQueue.main.async { [subject] in
-            alert.window.makeFirstResponder(fields.nameField)
-            if subject == .batch {
-                let name = FileNameRules.split(fields.nameField.stringValue, isFolder: false).base
-                fields.nameField.currentEditor()?.selectedRange = NSRange(location: 0, length: (name as NSString).length)
-            } else {
-                fields.nameField.selectText(nil)
-            }
+        let panel = makePanel()
+        let fields = panel.fields
+        panel.place(on: NSApp.keyWindow?.screen ?? NSApp.mainWindow?.screen ?? NSScreen.main)
+        panel.makeKeyAndOrderFront(nil)
+        panel.makeFirstResponder(fields.nameField)
+        if subject == .batch {
+            let name = FileNameRules.split(fields.nameField.stringValue, isFolder: false).base
+            fields.nameField.currentEditor()?.selectedRange = NSRange(location: 0, length: (name as NSString).length)
+        } else {
+            fields.nameField.selectText(nil)
         }
-        let response = alert.runModal()
+        let response = NSApp.runModal(for: panel)
+        panel.orderOut(nil)
         base = fields.nameField.stringValue
         ext = fields.extensionField.stringValue
         isExtensionUnlocked = fields.isUnlocked
-        return response == .alertFirstButtonReturn
+        return response == .OK
+    }
+}
+
+/// The window of Rename. It is as tall as its fields: the note of an unlocked extension makes it
+/// grow downward, and the title stays where it is.
+final class RenamePanel: NSPanel {
+    let fields: RenameFields
+    let titleLabel = NSTextField(labelWithString: NSLocalizedString("Rename", comment: "重命名"))
+    let okButton = NSButton(title: NSLocalizedString("OK", comment: "确定"), target: nil, action: nil)
+    let cancelButton = NSButton(title: NSLocalizedString("Cancel", comment: "取消"), target: nil, action: nil)
+    private let detailLabel: NSTextField?
+
+    private static let margin: CGFloat = 20
+    private static let titleHeight: CGFloat = 22
+    private static let detailHeight: CGFloat = 18
+    private static let buttonHeight: CGFloat = 32
+
+    init(fields: RenameFields, detail: String?) {
+        self.fields = fields
+        detailLabel = detail.map { NSTextField(labelWithString: $0) }
+        super.init(contentRect: NSRect(x: 0, y: 0, width: fields.frame.width + 2 * Self.margin, height: 160),
+                   styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
+        titleVisibility = .hidden
+        titlebarAppearsTransparent = true
+        isMovableByWindowBackground = true
+        isReleasedWhenClosed = false
+        hidesOnDeactivate = false
+        for kind in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] { standardWindowButton(kind)?.isHidden = true }
+
+        titleLabel.font = .systemFont(ofSize: 16, weight: .semibold)
+        titleLabel.alignment = .center
+        detailLabel?.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        detailLabel?.textColor = .secondaryLabelColor
+        detailLabel?.alignment = .center
+        detailLabel?.lineBreakMode = .byTruncatingMiddle
+        okButton.keyEquivalent = "\r"
+        cancelButton.keyEquivalent = "\u{1b}"
+        for (button, action) in [(okButton, #selector(accept)), (cancelButton, #selector(cancel))] {
+            button.controlSize = .large
+            button.target = self
+            button.action = action
+        }
+        let content = NSView(frame: contentLayoutRect)
+        for view in [titleLabel, detailLabel, fields, cancelButton, okButton].compactMap({ $0 }) { content.addSubview(view) }
+        contentView = content
+        initialFirstResponder = fields.nameField
+        fields.onLockChange = { [weak self] in self?.layOut(keepingTop: true) }
+        layOut(keepingTop: false)
+    }
+
+    /// Places every part from the top down and makes the window as tall as they need.
+    private func layOut(keepingTop: Bool) {
+        let margin = Self.margin, width = fields.frame.width
+        let detail = detailLabel == nil ? 0 : Self.detailHeight + 4
+        let height = margin + Self.titleHeight + detail + 14 + fields.usedHeight + 18 + Self.buttonHeight + margin
+        var frame = frameRect(forContentRect: NSRect(x: 0, y: 0, width: width + 2 * margin, height: height))
+        frame.origin = NSPoint(x: self.frame.minX, y: keepingTop ? self.frame.maxY - frame.height : self.frame.minY)
+        setFrame(frame, display: true)
+
+        var top = height - margin
+        titleLabel.frame = NSRect(x: margin, y: top - Self.titleHeight, width: width, height: Self.titleHeight)
+        top -= Self.titleHeight
+        if let detailLabel = detailLabel {
+            detailLabel.frame = NSRect(x: margin, y: top - 4 - Self.detailHeight, width: width, height: Self.detailHeight)
+            top -= detail
+        }
+        top -= 14
+        // The view of the fields keeps room for its note: without the note that room is under the buttons' gap
+        fields.setFrameOrigin(NSPoint(x: margin, y: top - fields.frame.height))
+        let half = (width - 12) / 2
+        cancelButton.frame = NSRect(x: margin, y: margin, width: half, height: Self.buttonHeight)
+        okButton.frame = NSRect(x: margin + half + 12, y: margin, width: half, height: Self.buttonHeight)
+    }
+
+    /// Where an alert would be on that screen: centered, in its upper part.
+    func place(on screen: NSScreen?) {
+        guard let area = screen?.visibleFrame else { return center() }
+        setFrameOrigin(NSPoint(x: (area.midX - frame.width / 2).rounded(),
+                               y: (area.minY + (area.height - frame.height) * 2 / 3).rounded()))
+    }
+
+    @objc private func accept() {
+        NSApp.stopModal(withCode: .OK)
+    }
+
+    @objc private func cancel() {
+        NSApp.stopModal(withCode: .cancel)
+    }
+
+    override func cancelOperation(_ sender: Any?) {
+        cancel()
     }
 }
 
@@ -78,6 +168,11 @@ final class RenameFields: NSView, NSTextFieldDelegate {
     private let note = NSTextField(labelWithString: "")
     private let originalExt: String
     private(set) var isUnlocked: Bool
+    private let hasExtension: Bool
+    /// Called after the lock opens or closes: the window follows the note.
+    var onLockChange: (() -> Void)?
+    /// The height the fields take now: the note is counted only while it is shown.
+    var usedHeight: CGFloat { hasExtension && isUnlocked ? 46 : 24 }
 
     private static let width: CGFloat = 320
 
@@ -85,6 +180,7 @@ final class RenameFields: NSView, NSTextFieldDelegate {
     init(base: String, ext: String?, isUnlocked: Bool, originalExt: String) {
         self.isUnlocked = isUnlocked
         self.originalExt = originalExt
+        hasExtension = ext != nil
         super.init(frame: NSRect(x: 0, y: 0, width: Self.width, height: ext == nil ? 24 : 46))
 
         for field in [nameField, extensionField] {
@@ -144,6 +240,7 @@ final class RenameFields: NSView, NSTextFieldDelegate {
         isUnlocked.toggle()
         if !isUnlocked { extensionField.stringValue = originalExt }
         showLock()
+        onLockChange?()
         let field = isUnlocked ? extensionField : nameField
         window?.makeFirstResponder(field)
         field.currentEditor()?.selectedRange = NSRange(location: (field.stringValue as NSString).length, length: 0)

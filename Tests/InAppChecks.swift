@@ -3,7 +3,8 @@
 //  Not part of Nami: Tests/run_in_app_checks.py adds it to a throwaway copy of the app, which
 //  drives its own large view from the inside, with a window that nobody sees. It draws the photos,
 //  the video and the SVG it needs. It also opens the conversion window, as invisible as the other,
-//  and converts two photos with it.
+//  and converts two photos with it. The checks of the windows and of the texts on screen are in
+//  InAppInterfaceChecks.swift.
 //
 
 import AVFoundation
@@ -14,7 +15,7 @@ import UniformTypeIdentifiers
 
 @MainActor
 enum InAppChecks {
-    private static let environment = ProcessInfo.processInfo.environment
+    static let environment = ProcessInfo.processInfo.environment
     /// The folder shown, the untouched copies of its files, and the file for the results.
     static let folder = URL(fileURLWithPath: environment["NAMI_CHECKS_FOLDER"] ?? "/tmp/none")
     private static let samples = URL(fileURLWithPath: environment["NAMI_CHECKS_SAMPLES"] ?? "/tmp/none")
@@ -38,18 +39,18 @@ enum InAppChecks {
         }
     }
 
-    private static func check(_ passed: Bool, _ name: String, _ detail: String = "") {
+    static func check(_ passed: Bool, _ name: String, _ detail: String = "") {
         checks += 1
         if !passed { failures += 1 }
         note((passed ? "ok      " : "FAILED  ") + name + (detail.isEmpty ? "" : "  [\(detail)]"))
     }
 
-    private static func wait(_ seconds: Double) async {
+    static func wait(_ seconds: Double) async {
         try? await Task.sleep(nanoseconds: UInt64(seconds * 1e9))
     }
 
     @discardableResult
-    private static func wait(_ limit: Double, until isDone: () -> Bool) async -> Bool {
+    static func wait(_ limit: Double, until isDone: () -> Bool) async -> Bool {
         let end = Date().addingTimeInterval(limit)
         while Date() < end {
             if isDone() { return true }
@@ -59,17 +60,17 @@ enum InAppChecks {
     }
 
     /// The files of the folder shown, in the order of the grid.
-    private static func names(_ pane: ViewController) -> [String] {
+    static func names(_ pane: ViewController) -> [String] {
         pane.fileDB.lock()
         defer { pane.fileDB.unlock() }
         return pane.fileDB.db[SortKeyDir(pane.fileDB.curFolder)]?.files.map { URL(string: $0.1.path)?.lastPathComponent ?? $0.1.path } ?? []
     }
 
-    private static func shown(_ pane: ViewController) -> String {
+    static func shown(_ pane: ViewController) -> String {
         pane.largeImageView.isHidden ? "nothing" : URL(string: pane.largeImageView.file.path)?.lastPathComponent ?? "nothing"
     }
 
-    private static func open(_ name: String, in pane: ViewController) async {
+    static func open(_ name: String, in pane: ViewController) async {
         if !pane.largeImageView.isHidden {
             pane.closeLargeImage(0)
             await wait(3) { pane.largeImageView.isHidden }
@@ -218,6 +219,7 @@ enum InAppChecks {
                     await vector(pane)
                     await deleted(pane)
                     await onlyOne(pane)
+                    await interface(pane)
                 }
             } else {
                 check(false, "the window opens")
