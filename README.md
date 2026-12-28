@@ -26,6 +26,7 @@ Nami is a fork of [FlowVision](https://github.com/netdcy/FlowVision) by netdcy.
  - Support for HDR display
  - Recursive mode
  - File conversion: resizing and an ordered chain of actions (crop, rotate, watermark, color, metadata and more) on many images at once, SVG included, saved as JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL or GIF; profiles keep the parameters you reuse; for JPEG, PNG, AVIF and HEIC you choose between the encoder from Apple (faster) and an open-source one (more options)
+ - SVG preview from the Finder: with SVG files selected, 'Preview in Nami' (in the Services menu, or ⌘⇧V) shows them as Nami draws them; the arrow keys move between the files and Return opens one in Nami
 
 ## Installation and Usage
 
@@ -148,6 +149,7 @@ Nami è un visualizzatore di immagini a cascata per macOS, fork di [FlowVision](
  - Supporto agli schermi HDR
  - Modalità ricorsiva
  - Conversione file: ridimensionamento e una catena ordinata di azioni (ritaglia, ruota, filigrana, colore, metadati e altro) su molte immagini insieme, SVG compresi, salvate in JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL o GIF; i profili conservano i parametri che riusi; per JPEG, PNG, AVIF e HEIC scegli fra il codificatore di Apple (più veloce) e uno open source (più opzioni)
+ - Anteprima degli SVG dal Finder: con uno o più SVG selezionati, 'Anteprima in Nami' (nel menu Servizi, o ⌘⇧V) li mostra come li disegna Nami; le frecce passano da un file all'altro e Invio ne apre uno in Nami
 
 ### Installazione e uso
 

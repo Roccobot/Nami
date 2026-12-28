@@ -184,3 +184,31 @@ controlli) e `SettingsViews/SettingsTransfer.swift` (pulsanti, pannelli e avvisi
 
 **Collaudo**: esportare, cambiare alcune opzioni e un profilo di conversione, importare il file:
 dopo il riavvio tutto è come all'esportazione. Un file che non è di Nami è rifiutato con la ragione.
+
+## L'anteprima degli SVG dal Finder
+
+**Nel codice**: `Views/FinderPreview.swift` (il Servizio e il pannello), la voce `NSServices` di
+`Info.plist`, il tasto in `Base.xcconfig` (`NAMI_PREVIEW_KEY`), i titoli in
+`Resources/ServicesMenu.xcstrings`.
+
+**Come funziona**:
+
+- macOS disegna da sé l'anteprima degli SVG della barra spaziatrice e non lascia che un'app la
+  sostituisca: Nami offre quindi un Servizio. Con uno o più SVG selezionati nel Finder, `Anteprima
+  in Nami` (nel menu contestuale, fra i Servizi, e nel menu Finder, Servizi) o `⌘⇧V` aprono un
+  pannello col disegno reso da Nami, sulla scacchiera del visualizzatore.
+- Il pannello ha le proporzioni della tavola da disegno, il lato maggiore di almeno 640 punti e
+  nessun lato oltre l'80% dello schermo, ed è al centro dello schermo su cui è il puntatore.
+- `Esc` e la barra spaziatrice lo chiudono, le frecce passano agli altri file selezionati, `Invio`
+  apre il file in una finestra di Nami.
+- Avviata da macOS per il Servizio, Nami mostra solo il pannello, e alla sua chiusura si chiude
+  anche lei, come dopo l'ultima finestra; se la richiesta non arriva entro tre secondi, Nami si
+  apre com'è solita.
+- La build di prova ha un Servizio col suo nome e con un tasto suo: due Servizi non dividono mai
+  un tasto.
+- Il tasto si cambia in Impostazioni di Sistema, Tastiera, Abbreviazioni da tastiera, Servizi.
+
+**Collaudo**: nel Finder, con un SVG selezionato, `⌘⇧V` apre il pannello al centro dello schermo;
+un'icona da 24 px è mostrata con un lato di 640 punti; con tre SVG selezionati le frecce li
+scorrono; `Invio` apre il file in Nami; con Nami chiusa il pannello si apre da solo e, chiuso,
+Nami non resta aperta.

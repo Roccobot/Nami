@@ -24,12 +24,16 @@ CATALOGS = {
     'Localizable': APP / 'Resources/Localizable.xcstrings',
     'InfoPlist': APP / 'Resources/InfoPlist.xcstrings',
     'Main': APP / 'Resources/mul.lproj/Main.xcstrings',
+    'ServicesMenu': APP / 'Resources/ServicesMenu.xcstrings',
     **{name: APP / f'Sources/SettingsViews/mul.lproj/{name}SettingsViewController.xcstrings'
        for name in ('General', 'Actions', 'Tagging', 'Custom', 'Advanced', 'Demo')},
 }
 PANES = {'General': 'Generale', 'Actions': 'Azioni', 'Tagging': 'Tag', 'Custom': 'Vista',
-         'Advanced': 'Avanzate', 'Demo': 'Demo', 'About': 'Info'}
+         'Advanced': 'Avanzate', 'Demo': 'Demo', 'About': 'Info', 'Converter': 'Conversione file'}
 # Part of the app where the texts of a source file appear: first match wins.
+FINDER = 'Anteprima dal Finder'
+# The Debug app has a service of its own, which the released app never shows.
+DEBUG_ONLY = {('ServicesMenu', 'Preview in NamiDbg')}
 PARTS = [
     (r'^(?:NameMangler|Rename)', 'Impostazioni › Azioni'),
     (r'^WindowOptions', 'Impostazioni › Generale'),
@@ -39,6 +43,7 @@ PARTS = [
     (r'^ImageStatusBar', "Barra sotto l'immagine"),
     (r'^(?:LargeImage|VideoP|AutoScroll|RightMouse)', 'Immagine grande'),
     (r'^ImageEditing', "Annotazioni sull'immagine"),
+    (r'^FinderPreview', FINDER),
     (r'^(?:FileOperation|ExternalOpen)', 'Operazioni sui file'),
     (r'^(?:CustomCollection|SelectionPill)', 'Griglia delle miniature'),
     (r'^(?:CustomOutline|Favorites)', 'Cartelle e preferiti'),
@@ -79,7 +84,7 @@ CONVERT_ERRORS = (f'{CONVERT} › Errori', '')
 MODULES = [
     ('Menu', r'^(?:Menu |Barra dei menu$)', r'^Menu '),
     ('Finestra principale', r'^(?:Barra degli strumenti|Griglia|Cartelle|Ricerca|Finestre e schede|Tag$|Profili e aspetto)', None),
-    ('Immagine e file', r"^(?:Immagine grande|Barra sotto|Annotazioni|Informazioni sul file|Dati EXIF|Operazioni sui file)", None),
+    ('Immagine e file', rf"^(?:Immagine grande|Barra sotto|Annotazioni|Informazioni sul file|Dati EXIF|Operazioni sui file|{FINDER}$)", None),
     ('Impostazioni', r'^Impostazioni › ', r'^Impostazioni › '),
     (CONVERT, rf'^{CONVERT} › ', rf'^{CONVERT} › '),
     ('Avvisi e richieste', r'', None),
@@ -147,6 +152,8 @@ def main():
             return next(((area, detail) for pattern, area, detail in CONVERT_PARTS if re.match(pattern, key)), CONVERT_ALERTS)
         if table == 'InfoPlist':
             return 'Richieste di macOS', ''
+        if table == 'ServicesMenu':
+            return FINDER, ''
         if table == 'Main':
             path = [italian_menu.get(t, t) for t in paths.get(key.split('.')[0], [])]
             if not path:
@@ -167,7 +174,7 @@ def main():
     for table, strings in catalogs.items():
         for key in sorted(strings):
             english, italian = text_of(strings[key], 'en'), text_of(strings[key], 'it')
-            if not english or not italian or not re.search(r'[^\W\d_]', english + italian):
+            if not english or not italian or not re.search(r'[^\W\d_]', english + italian) or (table, key) in DEBUG_ONLY:
                 continue
             if table == 'Main' and paths.get(key.split('.')[0], []) is None:
                 hidden.append(english)
