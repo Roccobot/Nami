@@ -17,7 +17,11 @@ NamiDbg, the Debug app of scripts/debug-build.sh, which must be closed.
                        (they are on screen for an instant)
   --pictures <folder>  also saves in the folder the pictures of the rename window, of the settings
                        window, of the icons of the views and of the checkerboard of an SVG
+                       and of the preview panel that the Finder service opens
   --language en|it     the language of the copy, otherwise the one Nami has on this Mac
+  --service-launch     instead of the checks above, starts the copy as macOS starts an app to run
+                       one of its services (Tests/ServiceLaunch.swift): the preview panel of the
+                       Finder service must come alone, and closing it must quit the app
 """
 from pathlib import Path
 import argparse
@@ -39,6 +43,7 @@ options = argparse.ArgumentParser()
 options.add_argument('--window', type=Path)
 options.add_argument('--pictures', type=Path)
 options.add_argument('--language', choices=('en', 'it'))
+options.add_argument('--service-launch', action='store_true')
 options = options.parse_args()
 
 # What the copy changes, as (text of the app, text of the copy): a text not found once stops the run.
@@ -46,10 +51,16 @@ edits = {
     'FlowVision/Sources/WindowController.swift': [
         ('        super.windowDidLoad()\n',
          '        super.windowDidLoad()\n        window?.alphaValue = 0\n        window?.ignoresMouseEvents = true\n')],
+    'FlowVision/Sources/Views/FinderPreview.swift': [
+        ('            panel.orderFrontRegardless()\n            panel.makeKey()\n            NSApp.activate(ignoringOtherApps: true)\n',
+         '            panel.alphaValue = 0\n            panel.ignoresMouseEvents = true\n            panel.orderFront(nil)\n')],
     'FlowVision/Sources/AppDelegate.swift': [
         ('    func applicationWillFinishLaunching(_ aNotification: Notification) {\n',
          '    func applicationWillFinishLaunching(_ aNotification: Notification) {\n        NSApp.setActivationPolicy(.accessory)\n'),
         ('        Updater.shared.start()\n', ''),
+        ('        if FinderPreview.shared.holdsLaunch(openAsUsual: { [weak self] in _ = self?.createNewWindow() }) { return }\n',
+         '        if FinderPreview.shared.holdsLaunch(openAsUsual: { [weak self] in _ = self?.createNewWindow() }) {\n'
+         '            InAppChecks.serviceLaunch()\n            return\n        }\n'),
         ('        if !reopenTabsAfterRelaunch() && windowControllers.count == 0 {\n            _ = createNewWindow()\n        }\n',
          '        InAppChecks.run { self.createNewWindow(InAppChecks.folder.absoluteString) }\n')],
     'FlowVision/Sources/BatchConvert.swift': [
@@ -107,6 +118,7 @@ build = subprocess.run([*([lock] if lock.is_file() else []), 'scripts/debug-buil
 if build.returncode:
     errors = [line for line in (build.stdout + build.stderr).splitlines() if 'error:' in line]
     sys.exit('\n'.join(errors or [build.stderr[-2000:]]))
+quits = True  # only --service-launch expects the app to quit by itself
 with tempfile.TemporaryDirectory(prefix='nami-in-app-') as directory:
     directory = Path(directory).resolve()
     report = directory / 'report.txt'
@@ -116,7 +128,10 @@ with tempfile.TemporaryDirectory(prefix='nami-in-app-') as directory:
     if options.pictures:
         values['PICTURES'] = options.pictures.resolve()
     language = ['--args', '-AppleLanguages', f'({options.language})'] if options.language else []
-    subprocess.run(['open', '-g', '-n', '-a', app, *(part for name, value in values.items() for part in ('--env', f'NAMI_CHECKS_{name}={value}')), *language], check=True)
+    if options.service_launch:
+        subprocess.run([*([lock] if lock.is_file() else []), 'swift', root / 'Tests/ServiceLaunch.swift', app, *(f'NAMI_CHECKS_{name}={value}' for name, value in values.items())], check=True)
+    else:
+        subprocess.run(['open', '-g', '-n', '-a', app, *(part for name, value in values.items() for part in ('--env', f'NAMI_CHECKS_{name}={value}')), *language], check=True)
     end, text = time.time() + limit, ''
     while time.time() < end and 'done: ' not in text:
         time.sleep(0.5)
@@ -125,9 +140,16 @@ with tempfile.TemporaryDirectory(prefix='nami-in-app-') as directory:
             break  # it quit, or stopped halfway
     time.sleep(1.5)
     text = report.read_text() if report.is_file() else ''
+    if options.service_launch and 'done: ' in text:
+        # The checks end by closing the panel, the last window: the app must quit by itself
+        end = time.time() + 6
+        while time.time() < end and running(str(app), '-f'):
+            time.sleep(0.25)
+        quits = not running(str(app), '-f')
+        text += ('  ok      ' if quits else '  FAILED  ') + 'service launch: closing the panel quits the app\n'
     for process in running(str(app), '-f'):
         subprocess.run(['kill', process])
 print(text, end='')
 if 'done: ' not in text:
     sys.exit('The checks did not reach the end.')
-sys.exit(0 if ', 0 failed' in text else 1)
+sys.exit(0 if ', 0 failed' in text and quits else 1)

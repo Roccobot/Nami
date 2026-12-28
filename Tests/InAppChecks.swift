@@ -229,6 +229,33 @@ enum InAppChecks {
         }
     }
 
+    /// With --service-launch the copy is started as macOS starts an app to run one of its services:
+    /// the preview of the Finder service comes without a browser window, and closing it quits.
+    static func serviceLaunch() {
+        Task { @MainActor in
+            let delegate = NSApp.delegate as? AppDelegate
+            func hasNoBrowserWindow() -> Bool { delegate?.windowControllers.isEmpty == true && globalVar.windowNum == 0 }
+            check(hasNoBrowserWindow(), "service launch: no browser window opens at the start")
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let file = folder.appendingPathComponent("Drawing.svg")
+            try? drawSVG().write(to: file, atomically: true, encoding: .utf8)
+            let pasteboard = NSPasteboard.withUniqueName()
+            pasteboard.writeObjects([file as NSURL])
+            var error = NSString()
+            FinderPreview.shared.previewInNami(pasteboard, userData: nil, error: &error)
+            pasteboard.releaseGlobally()
+            await wait(4) { FinderPreview.shared.panel?.isVisible == true }
+            check(FinderPreview.shared.panel?.isVisible == true && hasNoBrowserWindow(), "service launch: the preview panel is the only window")
+            // Longer than the browser window waits for the request of the service
+            await wait(4)
+            check(FinderPreview.shared.panel?.isVisible == true && hasNoBrowserWindow(), "service launch: the browser window stays closed once the request has come")
+            globalVar.terminateAfterLastWindowClosed = true
+            note("done: \(checks) checks, \(failures) failed")
+            // The panel is the last window: the script sees the app quit
+            FinderPreview.shared.panel?.close()
+        }
+    }
+
     /// File > Convert Images...: the menu items, the window on the selection, the language of its
     /// texts, photos and a drawing written as WebP and JPEG XL from inside the app, and the recipe
     /// left for the next window. The recipe NamiDbg had before is put back at the end.

@@ -20,6 +20,7 @@ extension InAppChecks {
         viewIcons(pane)
         settingsWindow()
         settingsFile()
+        await finderPreview(pane)
     }
 
     // MARK: Tools
@@ -542,5 +543,185 @@ extension InAppChecks {
         check(board.isHidden && surround.isHidden && outline.isHidden, "checkerboard, a JPEG: no board")
         pane.closeLargeImage(0)
         await wait(3) { large.isHidden }
+    }
+
+    // MARK: Preview from the Finder
+
+    /// The service 'Preview in Nami': it is declared in the app, and its message opens the panel
+    /// on the files of a pasteboard, with the size, the keys and the checkerboard it must have.
+    private static func finderPreview(_ pane: ViewController) async {
+        let name = ProcessInfo.processInfo.processName
+        let service = (Bundle.main.infoDictionary?["NSServices"] as? [[String: Any]])?.first ?? [:]
+        let title = (service["NSMenuItem"] as? [String: String])?["default"] ?? ""
+        let key = (service["NSKeyEquivalent"] as? [String: String])?["default"] ?? ""
+        check(service["NSMessage"] as? String == "previewInNami" && service["NSPortName"] as? String == name
+                && service["NSSendFileTypes"] as? [String] == ["public.svg-image"] && service["NSRequiredContext"] != nil,
+              "preview: the service is declared for SVG files, on the port named after the app", "\(service)")
+        check(title == "Preview in \(name)" && key.count == 1 && key == key.uppercased() && key != key.lowercased(),
+              "preview: the service has a title with the name of the app and a letter for Shift-Command", "\(title), \(key)")
+        func menuTitle(_ language: String) -> String? {
+            Bundle.main.path(forResource: "ServicesMenu", ofType: "strings", inDirectory: nil, forLocalization: language)
+                .flatMap { NSDictionary(contentsOfFile: $0) }?[title] as? String
+        }
+        check(menuTitle("it") == "Anteprima in \(name)" && menuTitle("en") == title, "preview: the title of the service is in Italian and in English",
+              "\(menuTitle("it") ?? "none") / \(menuTitle("en") ?? "none")")
+        check(responds(to: FinderPreview.shared, "previewInNami:userData:error:"), "preview: the provider answers the message of the service")
+
+        func size(_ width: CGFloat, _ height: CGFloat) -> NSSize { NSSize(width: width, height: height) }
+        let largeScreen = size(2560, 1415), smallScreen = size(1440, 875)
+        check(FinderPreviewPanel.drawingSize(for: size(24, 24), in: largeScreen) == size(640, 640), "preview: an icon of 24 x 24 is drawn 640 x 640")
+        check(FinderPreviewPanel.drawingSize(for: size(1600, 900), in: largeScreen) == size(1600, 900), "preview: a drawing longer than 640 points keeps its size")
+        check(FinderPreviewPanel.drawingSize(for: size(1600, 900), in: smallScreen) == size(1152, 648)
+                && FinderPreviewPanel.drawingSize(for: size(900, 1600), in: smallScreen) == size(394, 700),
+              "preview: no side beyond 80% of the screen, with the proportions kept")
+
+        let work = folder.deletingLastPathComponent().appendingPathComponent("Preview", isDirectory: true)
+        try? FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        func write(_ name: String, _ width: Int, _ height: Int, _ body: String) -> URL {
+            let url = work.appendingPathComponent(name)
+            try? "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"\(width)\" height=\"\(height)\" viewBox=\"0 0 \(width) \(height)\">\(body)</svg>"
+                .write(to: url, atomically: true, encoding: .utf8)
+            return url
+        }
+        func mark(_ color: String) -> String {
+            "<circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"none\" stroke=\"\(color)\" stroke-width=\"2\"/>"
+                + "<path d=\"M8 12l3 3 5-6\" fill=\"none\" stroke=\"\(color)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+        }
+        let colors = ["#1A2B3C", "#C0392B", "#2E86C1", "#27AE60", "#F39C12"]
+        let discs = (0..<40).map { "<circle cx=\"\(100 + $0 % 8 * 200)\" cy=\"\(90 + $0 / 8 * 180)\" r=\"70\" fill=\"\(colors[$0 % 5])\"/>" }.joined()
+        let icon = write("Icon.svg", 24, 24, mark("#1A2B3C")), wide = write("Wide.svg", 1600, 900, discs)
+        let strip = write("Strip.svg", 1200, 40, "<rect x=\"4\" y=\"4\" width=\"1192\" height=\"32\" rx=\"16\" fill=\"#2E86C1\"/>")
+        let white = write("White.svg", 24, 24, mark("#FFFFFF"))
+
+        /// Sends the message of the service, with `files` on a pasteboard as the Finder puts them.
+        func ask(_ files: [URL]) {
+            let pasteboard = NSPasteboard.withUniqueName()
+            pasteboard.clearContents()
+            pasteboard.writeObjects(files.map { $0 as NSURL })
+            var error = NSString()
+            FinderPreview.shared.previewInNami(pasteboard, userData: nil, error: &error)
+            pasteboard.releaseGlobally()
+        }
+        func content(_ panel: NSWindow) -> NSSize { panel.contentRect(forFrameRect: panel.frame).size }
+        /// A key pressed in the panel, after the browser window had its chance to take it.
+        func press(_ keyCode: UInt16, _ characters: String, in panel: NSWindow) {
+            guard let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                               windowNumber: panel.windowNumber, context: nil, characters: characters,
+                                               charactersIgnoringModifiers: characters, isARepeat: false, keyCode: keyCode) else { return }
+            if pane.KeyShortcutManager(event: event) != nil { panel.sendEvent(event) }
+        }
+        /// The whole panel, title bar included, once the theme has settled on its title.
+        func pictures(_ panel: NSWindow, _ name: String) async {
+            guard interfacePictures != nil else { return }
+            for theme in [NSAppearance.Name.aqua, .darkAqua] {
+                panel.appearance = NSAppearance(named: theme)
+                await wait(0.3)
+                picture(panel.contentView?.superview, name, themes: [theme], fromLayers: true)
+            }
+            panel.appearance = nil
+        }
+        let right = (UInt16(124), "\u{F703}"), left = (UInt16(123), "\u{F702}"), esc = (UInt16(53), "\u{1B}")
+
+        ask([icon, wide, strip, white])
+        await wait(4) { FinderPreview.shared.panel?.isVisible == true }
+        guard let panel = FinderPreview.shared.panel, panel.isVisible else { return check(false, "preview: the message of the service opens the panel") }
+        check(panel.title == "Icon.svg" && panel.files.count == 4, "preview: the message of the service opens the panel on the first file", panel.title)
+        let visible = panel.screen?.visibleFrame ?? .zero
+        let pointer = NSEvent.mouseLocation
+        check(abs(panel.frame.midX - visible.midX) <= 1 && abs(panel.frame.midY - visible.midY) <= 1 && NSMouseInRect(pointer, panel.screen?.frame ?? .zero, false),
+              "preview: the panel is in the middle of the screen the pointer is on", "\(panel.frame) in \(visible)")
+        let side = min(640, (min(visible.width, visible.height) * 0.8).rounded())
+        check(content(panel) == size(side, side) && panel.preview.artboard.size == size(side, side),
+              "preview, an icon of 24 x 24: a square with a side of \(Int(side)) points", "\(content(panel)) on a screen of \(visible.size)")
+        await wait(6) { panel.preview.image != nil }
+        let scale = panel.screen?.backingScaleFactor ?? 1
+        check(panel.preview.image?.width == Int(side * scale) && panel.preview.image?.height == Int(side * scale),
+              "preview, an icon of 24 x 24: drawn at the size of the panel, not enlarged from its 24 pixels",
+              "\(panel.preview.image?.width ?? 0) x \(panel.preview.image?.height ?? 0) pixels")
+        check(!panel.preview.board.isHidden && panel.preview.board.frame.size == content(panel) && panel.preview.board.tiles == .light && panel.preview.surround.isHidden,
+              "preview: the checkerboard is under the whole drawing, with the light tiles under a dark one")
+        await pictures(panel, "finder-preview-icon")
+
+        press(right.0, right.1, in: panel)
+        await wait(4) { panel.title == "Wide.svg" }
+        let wideSize = FinderPreviewPanel.drawingSize(for: size(1600, 900), in: visible.size)
+        check(panel.title == "Wide.svg" && panel.index == 1, "preview: the right arrow shows the next file", panel.title)
+        check(content(panel) == wideSize && abs(content(panel).width / content(panel).height - 16.0 / 9) < 0.005
+                && max(wideSize.width, wideSize.height) == min(1600, (visible.width * 0.8).rounded()),
+              "preview, a drawing of 1600 x 900: its proportions, as large as the screen allows", "\(content(panel)) on a screen of \(visible.size)")
+        await wait(6) { panel.preview.image != nil }
+        check(panel.preview.image != nil, "preview: the next file is drawn")
+        await pictures(panel, "finder-preview-wide")
+
+        press(right.0, right.1, in: panel)
+        await wait(4) { panel.title == "Strip.svg" }
+        await wait(6) { panel.preview.image != nil }
+        let stripSize = FinderPreviewPanel.drawingSize(for: size(1200, 40), in: visible.size)
+        check(panel.preview.artboard.size == stripSize && content(panel).height == FinderPreviewPanel.leastContent.height && !panel.preview.surround.isHidden,
+              "preview, a very long drawing: the artboard keeps its proportions, with the faint board around it",
+              "\(panel.preview.artboard) in \(content(panel))")
+        await pictures(panel, "finder-preview-strip")
+
+        press(right.0, right.1, in: panel)
+        await wait(4) { panel.title == "White.svg" }
+        await wait(6) { panel.preview.image != nil }
+        check(panel.preview.board.tiles == .dark, "preview: the dark tiles under a white drawing")
+        await pictures(panel, "finder-preview-white")
+        press(right.0, right.1, in: panel)
+        await wait(0.4)
+        check(panel.title == "White.svg" && panel.index == 3, "preview: the right arrow stops at the last file", panel.title)
+        press(left.0, left.1, in: panel)
+        await wait(4) { panel.title == "Strip.svg" }
+        check(panel.title == "Strip.svg" && panel.index == 2, "preview: the left arrow goes back", panel.title)
+
+        press(esc.0, esc.1, in: panel)
+        check(!panel.isVisible && FinderPreview.shared.panel == nil, "preview: Esc closes the panel")
+
+        ask([icon])
+        await wait(4) { FinderPreview.shared.panel?.isVisible == true }
+        if let again = FinderPreview.shared.panel {
+            check(again !== panel && again.files == [icon], "preview: asked again, the service opens a new panel")
+            press(49, " ", in: again)
+            check(!again.isVisible && FinderPreview.shared.panel == nil, "preview: the space bar closes the panel")
+        } else {
+            check(false, "preview: asked again, the service opens a new panel")
+        }
+
+        ask([work.appendingPathComponent("Missing.svg")])
+        await wait(4) { FinderPreview.shared.panel?.isVisible == true }
+        if let empty = FinderPreview.shared.panel {
+            check(!empty.preview.message.isHidden && !empty.preview.message.stringValue.isEmpty && empty.preview.board.isHidden && empty.title == "Missing.svg",
+                  "preview: a file that can't be read has a message in place of the drawing", empty.preview.message.stringValue)
+            await pictures(empty, "finder-preview-missing")
+            press(esc.0, esc.1, in: empty)
+        } else {
+            check(false, "preview: a file that can't be read has a message in place of the drawing")
+        }
+        ask([folder.appendingPathComponent("Photo 1.jpg")])
+        await wait(0.5)
+        check(FinderPreview.shared.panel == nil, "preview: no panel for a file that is not an SVG")
+
+        // Return leaves the file to a browser window; the list of the recent files is put back
+        let recent = NSDocumentController.shared.recentDocumentURLs
+        ask([wide, icon])
+        await wait(4) { FinderPreview.shared.panel?.isVisible == true }
+        if let last = FinderPreview.shared.panel {
+            press(36, "\r", in: last)
+            func isShown() -> Bool {
+                (NSApp.delegate as? AppDelegate)?.windowControllers.contains { controller in
+                    controller.window?.flowViewController.map { !$0.largeImageView.isHidden && URL(string: $0.largeImageView.file.path)?.lastPathComponent == "Wide.svg" } ?? false
+                } ?? false
+            }
+            await wait(8) { isShown() }
+            check(!last.isVisible && FinderPreview.shared.panel == nil && isShown(), "preview: Return closes the panel and opens the file in the large view")
+        } else {
+            check(false, "preview: Return closes the panel and opens the file in the large view")
+        }
+        NSDocumentController.shared.clearRecentDocuments(nil)
+        for url in recent.reversed() { NSDocumentController.shared.noteNewRecentDocumentURL(url) }
+    }
+
+    private static func responds(to object: NSObject, _ selector: String) -> Bool {
+        object.responds(to: NSSelectorFromString(selector))
     }
 }

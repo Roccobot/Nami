@@ -48,7 +48,9 @@ final class FinderPreview: NSObject {
         let panel = self.panel ?? FinderPreviewPanel()
         self.panel = panel
         panel.show(files, on: Self.screenUnderPointer()) { panel in
-            panel.makeKeyAndOrderFront(nil)
+            // Above the windows of the Finder even while Nami is not yet the active app
+            panel.orderFrontRegardless()
+            panel.makeKey()
             NSApp.activate(ignoringOtherApps: true)
         }
     }
@@ -163,9 +165,11 @@ final class FinderPreviewPanel: NSPanel, NSWindowDelegate {
                 self.fit(size)
                 reveal?(self)
             }
-            guard size != nil, let document = SVGDocument.load(url) else { return }
+            guard size != nil else { return }
+            let document = SVGDocument.load(url)
             DispatchQueue.main.async {
                 guard let self = self, serial == self.serial else { return }
+                guard let document = document else { return self.fit(nil) }
                 if document.size != size { self.fit(document.size) }
                 self.draw(document, serial: serial)
             }
