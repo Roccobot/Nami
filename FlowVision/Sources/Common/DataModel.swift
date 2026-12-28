@@ -619,6 +619,10 @@ class TreeNode: NSObject {
     var children: [TreeNode]?
     var hasChild: Bool = false
     var isHidden: Bool = false
+    /// The name in the sidebar: the one macOS gives, or the one on disk written as in the Finder.
+    var shownName: String {
+        localizedName ?? (fullPath.hasPrefix("file:///VirtualFinderTagsFolder") ? name : FileNameRules.onScreen(name))
+    }
     
     init(name: String, children: [TreeNode]? = nil, fullPath: String = "") {
         self.name = name

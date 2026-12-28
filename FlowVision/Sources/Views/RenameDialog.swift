@@ -27,7 +27,8 @@ final class RenameDialog {
     init(original: String, subject: Subject) {
         self.original = original
         self.subject = subject
-        let parts = FileNameRules.split(original, isFolder: subject != .file)
+        // The fields show the name as the Finder writes it; newName gives the one of the disk
+        let parts = FileNameRules.split(FileNameRules.onScreen(original), isFolder: subject != .file)
         base = parts.base
         ext = parts.ext
     }
@@ -40,8 +41,8 @@ final class RenameDialog {
     /// The window with the fields, as `run` shows it.
     func makePanel() -> RenamePanel {
         let fields = RenameFields(base: base, ext: subject == .file ? ext : nil, isUnlocked: isExtensionUnlocked,
-                                  originalExt: FileNameRules.split(original, isFolder: subject != .file).ext)
-        let detail = subject == .batch ? NSLocalizedString("New name for", comment: "请输入新的名称用于") + " \(original):" : nil
+                                  originalExt: FileNameRules.split(FileNameRules.onScreen(original), isFolder: subject != .file).ext)
+        let detail = subject == .batch ? NSLocalizedString("New name for", comment: "请输入新的名称用于") + " \(FileNameRules.onScreen(original)):" : nil
         return RenamePanel(fields: fields, detail: detail)
     }
 

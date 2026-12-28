@@ -1276,7 +1276,7 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
             statisticInfo += String(format: ")")
         }
         
-        var shortTitle = (curFolder as NSString).lastPathComponent.removingPercentEncoding!
+        var shortTitle = FileNameRules.onScreen(lastOf: curFolder)
         var fullTitle = String(curFolder.replacingOccurrences(of: "file:///", with: "").removingPercentEncoding!.dropLast())
         
         if curFolder == "file:///" {

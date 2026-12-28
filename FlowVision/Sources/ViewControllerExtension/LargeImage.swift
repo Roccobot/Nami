@@ -436,7 +436,7 @@ extension ViewController {
     
     func setWindowTitleOfLargeImage(file: FileModel){
         let url=URL(string:file.path)!
-        var fullTitle=url.lastPathComponent
+        var fullTitle=FileNameRules.onScreen(url.lastPathComponent)
         // fullTitle += " | " + readableFileSize(file.fileSize ?? 0)
         if let originalSize = file.originalSize {
             if originalSize.width != 0 {
@@ -480,7 +480,7 @@ extension ViewController {
         }
         fileDB.unlock()
         
-        let shortTitle = (file.path as NSString).lastPathComponent.removingPercentEncoding!
+        let shortTitle = FileNameRules.onScreen(lastOf: file.path)
         publicVar.toolbarTitle = fullTitle
         publicVar.titleStatisticInfo = indexInfo
         // publicVar.toolbarTitle = shortTitle

@@ -637,7 +637,7 @@ extension WindowController: NSToolbarDelegate {
                 for (i,component) in components.enumerated() {
                     if component == "" {continue}
                     let item = CustomPathControlItem()
-                    item.title = component.removingPercentEncoding!
+                    item.title = isVirtualFinderTagsFolder ? component.removingPercentEncoding! : FileNameRules.onScreen(component.removingPercentEncoding!)
 
                     let componentPath = components[0..<i + 1].joined(separator: "/")
                     let encodedPath = "file:///\(componentPath)/"

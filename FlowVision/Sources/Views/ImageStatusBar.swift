@@ -237,7 +237,7 @@ final class ImageStatusBar: NSVisualEffectView {
         }
 
         positionLabel.stringValue = indexInfo.trimmingCharacters(in: CharacterSet(charactersIn: "() "))
-        let name = fileURL?.lastPathComponent ?? (file.path as NSString).lastPathComponent
+        let name = FileNameRules.onScreen(fileURL?.lastPathComponent ?? (file.path as NSString).lastPathComponent)
         nameLabel.stringValue = name
         nameLabel.toolTip = name
 

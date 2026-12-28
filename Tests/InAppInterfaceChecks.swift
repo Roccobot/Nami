@@ -13,6 +13,7 @@ extension InAppChecks {
 
     static func interface(_ pane: ViewController) async {
         renameWindow()
+        await namesOnScreen(pane)
     }
 
     // MARK: Tools
@@ -95,5 +96,60 @@ extension InAppChecks {
               "rename: a batch says which item the name is of")
         picture(batch.contentView, "rename-batch", themes: [.aqua])
         for window in [panel, folder, batch] { window.close() }
+    }
+
+    // MARK: Names
+
+    /// A ':' in a name on disk is written '/' wherever a person reads the name, as in the Finder;
+    /// the paths keep the name of the disk.
+    private static func namesOnScreen(_ pane: ViewController) async {
+        if !pane.largeImageView.isHidden {
+            pane.closeLargeImage(0)
+            await wait(3) { pane.largeImageView.isHidden }
+            await wait(0.4)
+        }
+        let work = folder.deletingLastPathComponent().appendingPathComponent("Art:Work", isDirectory: true)
+        try? FileManager.default.createDirectory(at: work.appendingPathComponent("Side:B", isDirectory: true), withIntermediateDirectories: true)
+        try? FileManager.default.copyItem(at: folder.appendingPathComponent("Photo 2.jpg"), to: work.appendingPathComponent("Disc:Cover.jpg"))
+        pane.switchDirByDirection(direction: .zero, dest: work.absoluteString, stackDeep: 0)
+        await wait(6) { names(pane).sorted() == ["Disc:Cover.jpg", "Side:B"] }
+        await wait(1.2)
+        check(names(pane).sorted() == ["Disc:Cover.jpg", "Side:B"], "names: the folder with ':' in its names is listed", names(pane).joined(separator: ", "))
+
+        check(pane.publicVar.toolbarTitle == "Art/Work" && pane.view.window?.title == "Art/Work", "names: the title of the window writes the folder with '/'",
+              "\(pane.publicVar.toolbarTitle) and \(pane.view.window?.title ?? "no window")")
+        let kept = pane.publicVar.profile.isShowThumbnailFilename
+        pane.publicVar.profile.isShowThumbnailFilename = true
+        pane.collectionView.reloadData()
+        await wait(0.8)
+        let labels = (0..<pane.collectionView.numberOfItems(inSection: 0)).map {
+            (pane.collectionView.item(at: IndexPath(item: $0, section: 0)) as? CustomCollectionViewItem)?.imageNameField.stringValue ?? "no item"
+        }
+        check(labels.sorted() == ["Disc/Cover.jpg", "Side/B"], "names: the grid writes them with '/'", labels.joined(separator: ", "))
+        pane.publicVar.profile.isShowThumbnailFilename = kept
+        pane.collectionView.reloadData()
+        let path = "file:///Volumes/Disk/Art:Work/Disc:Cover.jpg"
+        check(pane.getFileNameForSearch(path: path, useFullPath: false) == "Disc/Cover.jpg", "names: a name is searched as it is written")
+        check(FileNameRules.onScreen(lastOf: "file:///VirtualFinderTagsFolder/Work:%20urgent/") == "Work: urgent", "names: a Finder tag keeps its ':'")
+        let node = TreeNode(name: "Side:B", fullPath: work.appendingPathComponent("Side:B", isDirectory: true).absoluteString)
+        check(node.shownName == "Side/B", "names: the sidebar writes a folder with '/'", node.shownName)
+
+        await open("Disc:Cover.jpg", in: pane)
+        check(pane.publicVar.toolbarTitle == "Disc/Cover.jpg" && pane.view.window?.title == "Disc/Cover.jpg", "names: the title of the large view writes the file with '/'",
+              "\(pane.publicVar.toolbarTitle) and \(pane.view.window?.title ?? "no window")")
+        let inBar = every(pane.imageStatusBar).compactMap { ($0 as? NSTextField)?.stringValue }
+        check(inBar.contains("Disc/Cover.jpg") && !inBar.contains { $0.contains(":Cover") }, "names: the status bar writes the file with '/'", inBar.joined(separator: " | "))
+        let file = work.appendingPathComponent("Disc:Cover.jpg")
+        check(ScandaglioReader.read(url: file).name == "Disc/Cover.jpg", "names: the information panel writes the file with '/'")
+        check(URL(string: pane.largeImageView.file.path)?.lastPathComponent == "Disc:Cover.jpg" && FileManager.default.fileExists(atPath: file.path),
+              "names: the path of the file is the one of the disk")
+
+        let dialog = RenameDialog(original: "Disc:Cover.jpg", subject: .file)
+        let panel = dialog.makePanel()
+        check(panel.fields.nameField.stringValue == "Disc/Cover", "names: the rename window writes the name with '/'", panel.fields.nameField.stringValue)
+        check(dialog.newName == "Disc:Cover.jpg", "names: the name written back on disk has its ':'", dialog.newName)
+        panel.close()
+        pane.closeLargeImage(0)
+        await wait(3) { pane.largeImageView.isHidden }
     }
 }

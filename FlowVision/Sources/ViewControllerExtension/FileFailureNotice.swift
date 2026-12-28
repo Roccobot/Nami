@@ -57,7 +57,7 @@ extension ViewController {
 
     /// After a rename that could not be undone (a disk unplugged halfway): where the items are.
     func showStranded(_ items: [(original: URL, now: URL)], reason: String) {
-        let list = items.prefix(10).map { "'\($0.original.lastPathComponent)': '\($0.now.lastPathComponent)'" }.joined(separator: "\n")
+        let list = items.prefix(10).map { "'\(FileNameRules.onScreen($0.original.lastPathComponent))': '\(FileNameRules.onScreen($0.now.lastPathComponent))'" }.joined(separator: "\n")
         showInformationLong(title: NSLocalizedString("Some items have a temporary name", comment: "Notice, title: a rename stopped and some items could not get their original name back"),
                             message: reason + "\n\n" + NSLocalizedString("Their original names couldn't be restored. Each original name is followed by the current one:", comment: "Notice, text: followed by a list of pairs of names")
                                 + "\n\n" + list + (items.count > 10 ? "\n..." : ""))
