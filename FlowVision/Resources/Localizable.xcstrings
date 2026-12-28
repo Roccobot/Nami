@@ -8280,19 +8280,19 @@
         }
       }
     },
-    "Three fingers change image if 'Swipe between pages' in macOS includes three fingers. On a zoomed image, two fingers move it." : {
+    "Three fingers change image if 'Swipe between pages' in macOS includes three fingers; where it doesn't, this option is on until you turn it off. On a zoomed image, two fingers move it." : {
       "comment" : "Actions settings: note under the checkbox above",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Three fingers change image if 'Swipe between pages' in macOS includes three fingers. On a zoomed image, two fingers move it."
+            "value" : "Three fingers change image if 'Swipe between pages' in macOS includes three fingers; where it doesn't, this option is on until you turn it off. On a zoomed image, two fingers move it."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con tre dita cambi immagine se in macOS 'Scorri tra le pagine' comprende le tre dita. Se l'immagine è ingrandita, con due dita la sposti."
+            "value" : "Con tre dita cambi immagine se in macOS 'Scorri tra le pagine' comprende le tre dita; se non le comprende, questa opzione è attiva finché non la disattivi. Se l'immagine è ingrandita, con due dita la sposti."
           }
         }
       }

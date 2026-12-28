@@ -14,6 +14,7 @@ extension InAppChecks {
     static func interface(_ pane: ViewController) async {
         renameWindow()
         await namesOnScreen(pane)
+        trackpad()
     }
 
     // MARK: Tools
@@ -151,5 +152,28 @@ extension InAppChecks {
         panel.close()
         pane.closeLargeImage(0)
         await wait(3) { pane.largeImageView.isHidden }
+    }
+
+    // MARK: Trackpad
+
+    /// Two fingers change image by themselves only where macOS keeps the swipe of three fingers,
+    /// and only until someone chooses. The choice NamiDbg had is put back.
+    private static func trackpad() {
+        let key = TrackpadOptions.defaultsKey, kept = UserDefaults.standard.object(forKey: key)
+        defer {
+            if let kept = kept {
+                UserDefaults.standard.set(kept, forKey: key)
+            } else {
+                UserDefaults.standard.removeObject(forKey: key)
+            }
+        }
+        let reach = TrackpadOptions.threeFingersReachApps
+        UserDefaults.standard.removeObject(forKey: key)
+        check(TrackpadOptions.chosen == nil && TrackpadOptions.twoFingersChangeImage == !reach,
+              "trackpad: before any choice two fingers follow macOS", "three fingers reach the apps: \(reach), two fingers change image: \(TrackpadOptions.twoFingersChangeImage)")
+        TrackpadOptions.twoFingersChangeImage = false
+        check(TrackpadOptions.chosen == false && !TrackpadOptions.twoFingersChangeImage, "trackpad: turned off, it stays off")
+        TrackpadOptions.twoFingersChangeImage = true
+        check(TrackpadOptions.chosen == true && TrackpadOptions.twoFingersChangeImage, "trackpad: turned on, it stays on")
     }
 }
