@@ -8,6 +8,8 @@
 "error.invalidProfile" = "Profilo colore non valido: %@";
 "error.matrixWeights" = "La matrice richiede %@ pesi, separati da virgole.";
 "error.missingFile" = "File non trovato: %@";
+"error.noFile.mask" = "La maschera non ha un file.";
+"error.noFile.watermark" = "La filigrana non ha un file.";
 "error.outputExists" = "Esiste già un file con questo nome.";
 "error.renderFailed" = "Non è stato possibile elaborare l'immagine.";
 "error.sideTooLong" = "Un file %1$@ non può superare %2$@ pixel per lato.";

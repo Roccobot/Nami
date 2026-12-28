@@ -87,7 +87,7 @@ final class InterfaceTests: XCTestCase {
     func testEveryErrorHasATextInBothLanguages() throws {
         let core = NamiConvertError.texts
         let keys = ["unreadableImage", "inputNotSupported", "formatNotAvailable", "writeFailed", "renderFailed", "emptyResult",
-                    "imageTooLarge", "sideTooLong", "tooManyPixels", "textTooLarge", "missingFile", "invalidProfile", "invalidParameter",
+                    "imageTooLarge", "sideTooLong", "tooManyPixels", "textTooLarge", "missingFile", "noFile.watermark", "noFile.mask", "invalidProfile", "invalidParameter",
                     "matrixWeights", "outputExists", "unsupportedPresetVersion", "destinationNotSet", "cancelled"]
         for language in ["en", "it"] {
             let texts = try table(core, language)
@@ -96,7 +96,7 @@ final class InterfaceTests: XCTestCase {
         }
         let errors: [NamiConvertError] = [.unreadableImage, .inputNotSupported("ICO"), .formatNotAvailable("AVIF"), .writeFailed, .renderFailed,
                                           .emptyResult, .imageTooLarge, .sideTooLong("WebP", 16_383), .tooManyPixels("HEIC (libheif)", 142),
-                                          .textTooLarge, .missingFile("/a/b.png"),
+                                          .textTooLarge, .missingFile("/a/b.png"), .noFileChosen(.watermark), .noFileChosen(.mask),
                                           .invalidProfile("/a/b.icc"), .invalidParameter("x"), .matrixWeights(9), .outputExists, .unsupportedPresetVersion(9),
                                           .destinationNotSet, .cancelled]
         XCTAssertEqual(errors.count, keys.count)

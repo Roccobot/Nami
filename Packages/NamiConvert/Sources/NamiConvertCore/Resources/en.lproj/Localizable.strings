@@ -8,6 +8,8 @@
 "error.invalidProfile" = "Color profile not valid: %@";
 "error.matrixWeights" = "The matrix needs %@ weights, separated by commas.";
 "error.missingFile" = "File not found: %@";
+"error.noFile.mask" = "The mask has no file.";
+"error.noFile.watermark" = "The watermark has no file.";
 "error.outputExists" = "A file with this name already exists.";
 "error.renderFailed" = "The image couldn't be processed.";
 "error.sideTooLong" = "A %1$@ file can't exceed %2$@ pixels per side.";

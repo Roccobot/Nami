@@ -40,6 +40,14 @@
    "en": "File not found: %@",
    "it": "File non trovato: %@"
   },
+  "error.noFile.mask": {
+   "en": "The mask has no file.",
+   "it": "La maschera non ha un file."
+  },
+  "error.noFile.watermark": {
+   "en": "The watermark has no file.",
+   "it": "La filigrana non ha un file."
+  },
   "error.outputExists": {
    "en": "A file with this name already exists.",
    "it": "Esiste già un file con questo nome."
