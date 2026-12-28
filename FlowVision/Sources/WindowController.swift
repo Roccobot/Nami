@@ -739,10 +739,9 @@ extension WindowController: NSToolbarDelegate {
             
         case .viewToggle:
             let segmentedControl = NSSegmentedControl(images: [
-                // NSImage(systemSymbolName: "rectangle.grid.1x2", accessibilityDescription: "Justified")!,
-                NSImage(systemSymbolName: "squares.below.rectangle", accessibilityDescription: "Justified")!,
-                NSImage(systemSymbolName: "rectangle.3.offgrid", accessibilityDescription: "Waterfall")!,
-                NSImage(systemSymbolName: "rectangle.grid.2x2", accessibilityDescription: "Grid")!
+                WindowController.viewIcon(for: .justified),
+                WindowController.viewIcon(for: .waterfall),
+                WindowController.viewIcon(for: .grid)
             ], trackingMode: .selectOne, target: self, action: #selector(viewToggleAction(_:)))
             segmentedControl.selectedSegment = viewController.publicVar.profile.layoutType.rawValue
             segmentedControl.segmentStyle = .automatic
@@ -1030,6 +1029,28 @@ extension WindowController: NSToolbarDelegate {
         return titleLabel
     }
     
+    /// The icon of a layout in the view switcher of the toolbar: Nami's own drawing, a template
+    /// image as large as the SF Symbols next to it (scripts/make-view-icons.py draws the three of
+    /// them), or an SF Symbol where the drawing is missing.
+    static func viewIcon(for layout: LayoutType) -> NSImage {
+        let asset: String, symbol: String, description: String
+        switch layout {
+        case .justified:
+            (asset, symbol, description) = ("ViewJustified", "squares.below.rectangle", NSLocalizedString("Justified View", comment: "自适应视图"))
+        case .waterfall:
+            (asset, symbol, description) = ("ViewWaterfall", "rectangle.3.offgrid", NSLocalizedString("Waterfall View", comment: "瀑布流视图"))
+        case .grid, .detail:
+            (asset, symbol, description) = ("ViewGrid", "rectangle.grid.2x2", NSLocalizedString("Grid View", comment: "网格视图"))
+        }
+        // A copy: the image of the catalog is shared, and the description belongs to this use of it
+        if let icon = NSImage(named: asset)?.copy() as? NSImage {
+            icon.isTemplate = true
+            icon.accessibilityDescription = description
+            return icon
+        }
+        return NSImage(systemSymbolName: symbol, accessibilityDescription: description) ?? NSImage()
+    }
+
     func setButtonStyle(_ button: NSButton) {
         button.bezelStyle = .rounded
         button.setButtonType(.momentaryPushIn)

@@ -16,6 +16,7 @@ extension InAppChecks {
         await namesOnScreen(pane)
         trackpad()
         await checkerboards(pane)
+        viewIcons(pane)
     }
 
     // MARK: Tools
@@ -183,6 +184,60 @@ extension InAppChecks {
         check(TrackpadOptions.chosen == false && !TrackpadOptions.twoFingersChangeImage, "trackpad: turned off, it stays off")
         TrackpadOptions.twoFingersChangeImage = true
         check(TrackpadOptions.chosen == true && TrackpadOptions.twoFingersChangeImage, "trackpad: turned on, it stays on")
+    }
+
+    // MARK: Icons of the view switcher
+
+    /// The three layouts have Nami's own icons in the toolbar: template images that keep their
+    /// vector form, as large as the SF Symbols next to them.
+    private static func viewIcons(_ pane: ViewController) {
+        let layouts: [(LayoutType, String)] = [(.justified, "ViewJustified"), (.waterfall, "ViewWaterfall"), (.grid, "ViewGrid")]
+        let icons = layouts.map { WindowController.viewIcon(for: $0.0) }
+        for ((_, name), icon) in zip(layouts, icons) {
+            let vector = icon.representations.contains { !($0 is NSBitmapImageRep) }
+            check(NSImage(named: name) != nil && icon.isTemplate && icon.size == NSSize(width: 18, height: 14) && vector
+                  && !(icon.accessibilityDescription ?? "").isEmpty,
+                  "view icons: \(name) is a template of 18 x 14 points",
+                  "size \(icon.size), template \(icon.isTemplate), vector \(vector), described as '\(icon.accessibilityDescription ?? "")'")
+        }
+        let switcher = pane.view.window?.toolbar?.items.first { $0.itemIdentifier == .viewToggle }?.view as? NSSegmentedControl
+        let shown = (0..<(switcher?.segmentCount ?? 0)).compactMap { switcher?.image(forSegment: $0) }
+        check(shown.count == 3 && shown.allSatisfy { $0.isTemplate && $0.size == NSSize(width: 18, height: 14) },
+              "view icons: the switcher of the toolbar shows the three of them", "\(shown.map { $0.size })")
+        picture(switcher, "view-switcher")
+
+        // The three icons alone, as a template draws them, at 1x and at 2x
+        guard let directory = interfacePictures else { return }
+        let step: CGFloat = 30, margin: CGFloat = 8
+        let area = NSRect(x: 0, y: 0, width: margin * 2 + step * 2 + 18, height: margin * 2 + 14)
+        for scale in [1, 2] {
+            for theme in [NSAppearance.Name.aqua, .darkAqua] {
+                guard let pixels = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(area.width) * scale, pixelsHigh: Int(area.height) * scale,
+                                                    bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                                    colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+                else { return check(false, "picture view-icons") }
+                pixels.size = area.size
+                guard let context = NSGraphicsContext(bitmapImageRep: pixels) else { return check(false, "picture view-icons") }
+                NSGraphicsContext.saveGraphicsState()
+                NSGraphicsContext.current = context
+                NSAppearance(named: theme)?.performAsCurrentDrawingAppearance {
+                    NSColor.windowBackgroundColor.setFill()
+                    area.fill()
+                    for (index, icon) in icons.enumerated() {
+                        let place = NSRect(x: margin + CGFloat(index) * step, y: margin, width: icon.size.width, height: icon.size.height)
+                        // The shape of the icon, filled with the colour of a toolbar button
+                        context.cgContext.beginTransparencyLayer(auxiliaryInfo: nil)
+                        icon.draw(in: place)
+                        NSColor.labelColor.setFill()
+                        place.fill(using: .sourceAtop)
+                        context.cgContext.endTransparencyLayer()
+                    }
+                }
+                NSGraphicsContext.restoreGraphicsState()
+                let file = directory.appendingPathComponent("view-icons-\(scale)x-\(theme == .aqua ? "light" : "dark").png")
+                check((try? pixels.representation(using: .png, properties: [:])?.write(to: file)) != nil, "picture \(file.lastPathComponent)")
+            }
+        }
     }
 
     // MARK: Checkerboard
