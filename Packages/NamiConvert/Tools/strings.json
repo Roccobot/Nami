@@ -75,284 +75,284 @@
  },
  "ui": {
   "action.addBorder": {
-   "en": "Add a border",
-   "it": "Aggiungi una cornice"
+   "en": "Border",
+   "it": "Cornice"
   },
   "action.addNoise": {
-   "en": "Add noise",
-   "it": "Aggiungi rumore"
+   "en": "Noise",
+   "it": "Rumore"
   },
   "action.aspectPad": {
-   "en": "Pad to an aspect ratio",
-   "it": "Estendi la tela alle proporzioni"
+   "en": "Aspect ratio padding",
+   "it": "Estensione alle proporzioni"
   },
   "action.assignProfile": {
-   "en": "Assign color profile",
-   "it": "Assegna un profilo colore"
+   "en": "Color profile assignment",
+   "it": "Assegnazione profilo colore"
   },
   "action.autoContrast": {
-   "en": "Fix contrast automatically",
-   "it": "Correggi il contrasto in automatico"
+   "en": "Automatic contrast",
+   "it": "Contrasto automatico"
   },
   "action.autoCrop": {
-   "en": "Trim borders",
-   "it": "Ritaglia i bordi"
+   "en": "Border trimming",
+   "it": "Ritaglio bordi"
   },
   "action.autoLevels": {
-   "en": "Fix levels automatically",
-   "it": "Correggi i livelli in automatico"
+   "en": "Automatic levels",
+   "it": "Livelli automatici"
   },
   "action.autoOrient": {
-   "en": "Straighten using EXIF",
-   "it": "Raddrizza secondo l'EXIF"
+   "en": "EXIF straightening",
+   "it": "Raddrizzamento secondo l'EXIF"
   },
   "action.autoWhiteBalance": {
-   "en": "Balance white automatically",
-   "it": "Bilancia il bianco in automatico"
+   "en": "Automatic white balance",
+   "it": "Bilanciamento automatico del bianco"
   },
   "action.bitDepth": {
-   "en": "Change bit depth",
-   "it": "Cambia la profondità di bit"
+   "en": "Bit depth",
+   "it": "Profondità di bit"
   },
   "action.blackWhitePoints": {
-   "en": "Set black and white points",
-   "it": "Imposta punto nero e punto bianco"
+   "en": "Black and white points",
+   "it": "Punto nero e punto bianco"
   },
   "action.blurredFrame": {
-   "en": "Add a blurred frame",
-   "it": "Aggiungi una cornice sfocata"
+   "en": "Blurred frame",
+   "it": "Cornice sfocata"
   },
   "action.boxBlur": {
    "en": "Blur (average)",
-   "it": "Sfoca (media)"
+   "it": "Sfocatura (media)"
   },
   "action.brightnessContrast": {
-   "en": "Adjust brightness and contrast",
-   "it": "Regola luminosità e contrasto"
+   "en": "Brightness and contrast",
+   "it": "Luminosità e contrasto"
   },
   "action.canvasResize": {
-   "en": "Resize canvas",
-   "it": "Ridimensiona la tela"
+   "en": "Canvas size",
+   "it": "Dimensioni della tela"
   },
   "action.clearTransparent": {
-   "en": "Clean transparent pixels",
-   "it": "Pulisci i pixel trasparenti"
+   "en": "Transparent pixel cleanup",
+   "it": "Pulizia pixel trasparenti"
   },
   "action.colorBalance": {
-   "en": "Balance colors",
-   "it": "Bilancia i colori"
+   "en": "Color balance",
+   "it": "Bilanciamento colori"
   },
   "action.colorToTransparent": {
-   "en": "Make a color transparent",
-   "it": "Rendi trasparente un colore"
+   "en": "Color to transparent",
+   "it": "Trasparenza di un colore"
   },
   "action.convertProfile": {
-   "en": "Convert color profile",
-   "it": "Converti il profilo colore"
+   "en": "Color profile conversion",
+   "it": "Conversione profilo colore"
   },
   "action.crop": {
    "en": "Crop",
-   "it": "Ritaglia"
+   "it": "Ritaglio"
   },
   "action.curves": {
-   "en": "Adjust curves",
-   "it": "Regola le curve"
+   "en": "Curves",
+   "it": "Curve"
   },
   "action.customMatrix": {
-   "en": "Apply a custom matrix",
-   "it": "Applica una matrice personalizzata"
+   "en": "Custom matrix",
+   "it": "Matrice personalizzata"
   },
   "action.desaturate": {
-   "en": "Desaturate",
-   "it": "Desatura"
+   "en": "Desaturation",
+   "it": "Desaturazione"
   },
   "action.deskew": {
-   "en": "Straighten scans",
-   "it": "Raddrizza le scansioni"
+   "en": "Scan straightening",
+   "it": "Raddrizzamento scansioni"
   },
   "action.edgeDetect": {
-   "en": "Detect edges",
-   "it": "Rileva i contorni"
+   "en": "Edge detection",
+   "it": "Rilevamento contorni"
   },
   "action.editIPTC": {
-   "en": "Edit IPTC and XMP",
-   "it": "Modifica IPTC e XMP"
+   "en": "IPTC and XMP editing",
+   "it": "Modifica di IPTC e XMP"
   },
   "action.emboss": {
    "en": "Emboss",
-   "it": "Applica il rilievo"
+   "it": "Rilievo"
   },
   "action.enhanceDetails": {
-   "en": "Enhance details",
-   "it": "Migliora i dettagli"
+   "en": "Detail enhancement",
+   "it": "Miglioramento dettagli"
   },
   "action.equalize": {
-   "en": "Equalize",
-   "it": "Equalizza"
+   "en": "Equalization",
+   "it": "Equalizzazione"
   },
   "action.erodeDilate": {
-   "en": "Erode or dilate",
-   "it": "Erodi o dilata"
+   "en": "Erosion or dilation",
+   "it": "Erosione o dilatazione"
   },
   "action.exposure": {
-   "en": "Adjust exposure",
-   "it": "Regola l'esposizione"
+   "en": "Exposure",
+   "it": "Esposizione"
   },
   "action.extractChannel": {
-   "en": "Extract a channel",
-   "it": "Estrai un canale"
+   "en": "Channel extraction",
+   "it": "Estrazione canale"
   },
   "action.gamma": {
-   "en": "Adjust gamma",
-   "it": "Regola la gamma"
+   "en": "Gamma",
+   "it": "Gamma"
   },
   "action.gaussianBlur": {
    "en": "Blur (Gaussian)",
-   "it": "Sfoca (gaussiana)"
+   "it": "Sfocatura (gaussiana)"
   },
   "action.grayscale": {
-   "en": "Convert to grayscale",
-   "it": "Converti in scala di grigi"
+   "en": "Grayscale",
+   "it": "Scala di grigi"
   },
   "action.hueSaturationLightness": {
-   "en": "Adjust hue, saturation and lightness",
-   "it": "Regola tonalità, saturazione e luminosità"
+   "en": "Hue, saturation and lightness",
+   "it": "Tonalità, saturazione e luminosità"
   },
   "action.invert": {
-   "en": "Invert",
-   "it": "Inverti"
+   "en": "Inversion",
+   "it": "Inversione"
   },
   "action.levels": {
-   "en": "Adjust levels",
-   "it": "Regola i livelli"
+   "en": "Levels",
+   "it": "Livelli"
   },
   "action.losslessRotate": {
-   "en": "Rotate without loss",
-   "it": "Ruota senza perdita"
+   "en": "Lossless rotation",
+   "it": "Rotazione senza perdita"
   },
   "action.mask": {
-   "en": "Apply a mask",
-   "it": "Applica una maschera"
+   "en": "Mask",
+   "it": "Maschera"
   },
   "action.median": {
-   "en": "Apply median",
-   "it": "Applica la mediana"
+   "en": "Median",
+   "it": "Mediana"
   },
   "action.mirror": {
    "en": "Flip",
-   "it": "Rifletti"
+   "it": "Riflessione"
   },
   "action.monoMixer": {
-   "en": "Mix to black and white",
-   "it": "Miscela in bianco e nero"
+   "en": "Black-and-white mixer",
+   "it": "Miscelatore bianco e nero"
   },
   "action.motionBlur": {
-   "en": "Blur with motion",
-   "it": "Sfoca con movimento"
+   "en": "Motion blur",
+   "it": "Sfocatura di movimento"
   },
   "action.noiseReduction": {
-   "en": "Reduce noise",
-   "it": "Riduci il rumore"
+   "en": "Noise reduction",
+   "it": "Riduzione rumore"
   },
   "action.normalize": {
-   "en": "Normalize",
-   "it": "Normalizza"
+   "en": "Normalization",
+   "it": "Normalizzazione"
   },
   "action.posterize": {
-   "en": "Posterize",
-   "it": "Posterizza"
+   "en": "Posterization",
+   "it": "Posterizzazione"
   },
   "action.qrCode": {
-   "en": "Add a QR code",
-   "it": "Aggiungi un codice QR"
+   "en": "QR code",
+   "it": "Codice QR"
   },
   "action.reduceColors": {
-   "en": "Reduce colors",
-   "it": "Riduci i colori"
+   "en": "Color reduction",
+   "it": "Riduzione colori"
   },
   "action.removeAlpha": {
-   "en": "Remove the alpha channel",
-   "it": "Rimuovi il canale alfa"
+   "en": "Alpha channel removal",
+   "it": "Rimozione canale alfa"
   },
   "action.removeGPS": {
-   "en": "Remove GPS location",
-   "it": "Rimuovi la posizione GPS"
+   "en": "GPS location removal",
+   "it": "Rimozione posizione GPS"
   },
   "action.removeMetadata": {
-   "en": "Remove metadata",
-   "it": "Rimuovi i metadati"
+   "en": "Metadata removal",
+   "it": "Rimozione metadati"
   },
   "action.replaceColor": {
-   "en": "Replace a color",
-   "it": "Sostituisci un colore"
+   "en": "Color replacement",
+   "it": "Sostituzione colore"
   },
   "action.resize": {
-   "en": "Resize",
-   "it": "Ridimensiona"
+   "en": "Resizing",
+   "it": "Ridimensionamento"
   },
   "action.rotate": {
-   "en": "Rotate",
-   "it": "Ruota"
+   "en": "Rotation",
+   "it": "Rotazione"
   },
   "action.roundCorners": {
-   "en": "Round the corners",
-   "it": "Arrotonda gli angoli"
+   "en": "Rounded corners",
+   "it": "Angoli arrotondati"
   },
   "action.sepia": {
-   "en": "Apply sepia",
-   "it": "Applica la seppia"
+   "en": "Sepia",
+   "it": "Seppia"
   },
   "action.setResolution": {
-   "en": "Set resolution",
-   "it": "Imposta la risoluzione"
+   "en": "Resolution",
+   "it": "Risoluzione"
   },
   "action.shadowsHighlights": {
-   "en": "Adjust shadows and highlights",
-   "it": "Regola ombre e luci"
+   "en": "Shadows and highlights",
+   "it": "Ombre e luci"
   },
   "action.sharpen": {
-   "en": "Sharpen",
-   "it": "Rendi nitido"
+   "en": "Sharpening",
+   "it": "Nitidezza"
   },
   "action.shiftDate": {
-   "en": "Shift EXIF date",
-   "it": "Sposta la data EXIF"
+   "en": "EXIF date shift",
+   "it": "Spostamento data EXIF"
   },
   "action.soften": {
-   "en": "Soften",
-   "it": "Ammorbidisci"
+   "en": "Softening",
+   "it": "Ammorbidimento"
   },
   "action.solarize": {
-   "en": "Solarize",
-   "it": "Solarizza"
+   "en": "Solarization",
+   "it": "Solarizzazione"
   },
   "action.swapChannels": {
-   "en": "Swap channels",
-   "it": "Scambia i canali"
+   "en": "Channel swap",
+   "it": "Scambio canali"
   },
   "action.temperatureTint": {
-   "en": "Adjust temperature and tint",
-   "it": "Regola temperatura e tinta"
+   "en": "Temperature and tint",
+   "it": "Temperatura e tinta"
   },
   "action.text": {
-   "en": "Add text",
-   "it": "Aggiungi un testo"
+   "en": "Text",
+   "it": "Testo"
   },
   "action.threshold": {
-   "en": "Convert to black and white",
-   "it": "Converti in bianco e nero"
+   "en": "Threshold",
+   "it": "Soglia"
   },
   "action.unsharpMask": {
-   "en": "Apply unsharp mask",
-   "it": "Applica la maschera di contrasto"
+   "en": "Unsharp mask",
+   "it": "Maschera di contrasto"
   },
   "action.vibrance": {
-   "en": "Adjust vibrance",
-   "it": "Regola la vividezza"
+   "en": "Vibrance",
+   "it": "Vividezza"
   },
   "action.watermark": {
-   "en": "Add a watermark",
-   "it": "Aggiungi una filigrana"
+   "en": "Watermark",
+   "it": "Filigrana"
   },
   "actions.add": {
    "en": "Add action",
@@ -387,8 +387,8 @@
    "it": "Rimuovi l'azione"
   },
   "actions.reset": {
-   "en": "Reset values",
-   "it": "Ripristina i valori"
+   "en": "Default values",
+   "it": "Valori predefiniti"
   },
   "actions.selectHint": {
    "en": "Select an action to change its values.",
@@ -402,21 +402,21 @@
    "en": "Convert the files in the list (⌘↩)",
    "it": "Converti i file dell'elenco (⌘↩)"
   },
-  "bar.loadPreset": {
-   "en": "Open preset…",
-   "it": "Apri un preset…"
-  },
-  "bar.preset": {
-   "en": "Preset",
-   "it": "Preset"
+  "bar.profile": {
+   "en": "Profile: %@",
+   "it": "Profilo: %@"
   },
   "bar.progress": {
    "en": "%1$ld of %2$ld files",
    "it": "%1$ld di %2$ld file"
   },
-  "bar.savePreset": {
-   "en": "Save preset…",
-   "it": "Salva il preset…"
+  "bar.settings": {
+   "en": "Settings",
+   "it": "Impostazioni"
+  },
+  "bar.settingsHelp": {
+   "en": "Metadata, color and options of every conversion",
+   "it": "Metadati, colore e opzioni di ogni conversione"
   },
   "bar.stop": {
    "en": "Stop",
@@ -966,9 +966,9 @@
    "en": "Choose the destination folder.",
    "it": "Scegli la cartella di destinazione."
   },
-  "error.presetTitle": {
-   "en": "The preset can't be opened.",
-   "it": "Il preset non si può aprire."
+  "font.default": {
+   "en": "Default (Helvetica Neue)",
+   "it": "Predefinito (Helvetica Neue)"
   },
   "format.avif": {
    "en": "AVIF (Apple): faster",
@@ -1199,8 +1199,8 @@
    "it": "Schema del nome"
   },
   "output.patternHelp": {
-   "en": "Placeholders: {name} {ext} {folder} {width} {height} {outwidth} {outheight} {date} {taken} {make} {model} {lens} {iso} {title} {author} {copyright} {keywords} {latitude} {longitude}. ### is a counter (001).",
-   "it": "Segnaposto: {name} {ext} {folder} {width} {height} {outwidth} {outheight} {date} {taken} {make} {model} {lens} {iso} {title} {author} {copyright} {keywords} {latitude} {longitude}. ### è un contatore (001)."
+   "en": "Drag the pills into the field, or click one to add it. The text between them stays as it is.",
+   "it": "Trascina le pillole nel campo, o fai clic su una per aggiungerla. Il testo fra una pillola e l'altra resta com'è."
   },
   "output.pngLevel": {
    "en": "Compression level",
@@ -1277,6 +1277,34 @@
   "output.x265Tune": {
    "en": "Priority",
    "it": "Priorità"
+  },
+  "panel.actions": {
+   "en": "Actions…",
+   "it": "Azioni…"
+  },
+  "panel.actionsTitle": {
+   "en": "Actions",
+   "it": "Azioni"
+  },
+  "panel.actionsToggle": {
+   "en": "Apply the actions. While they're off, they stay saved.",
+   "it": "Applica le azioni. Se le disattivi, restano salvate."
+  },
+  "panel.back": {
+   "en": "Back to the conversion parameters",
+   "it": "Torna ai parametri di conversione"
+  },
+  "panel.resize": {
+   "en": "Resize…",
+   "it": "Ridimensiona…"
+  },
+  "panel.resizeTitle": {
+   "en": "Resize",
+   "it": "Ridimensiona"
+  },
+  "panel.resizeToggle": {
+   "en": "Apply the resize. While it's off, its settings stay saved.",
+   "it": "Applica il ridimensionamento. Se lo disattivi, le impostazioni restano salvate."
   },
   "param.amount": {
    "en": "Amount",
@@ -1423,8 +1451,8 @@
    "it": "Adattamento all'orientamento"
   },
   "param.font": {
-   "en": "Font (empty = system)",
-   "it": "Carattere (vuoto = di sistema)"
+   "en": "Font",
+   "it": "Carattere"
   },
   "param.gamma": {
    "en": "Gamma",
@@ -1774,6 +1802,22 @@
    "en": "Up",
    "it": "Up"
   },
+  "preview.empty": {
+   "en": "No preview",
+   "it": "Nessuna anteprima"
+  },
+  "preview.original": {
+   "en": "Original",
+   "it": "Originale"
+  },
+  "preview.result": {
+   "en": "Result",
+   "it": "Risultato"
+  },
+  "preview.resultHelp": {
+   "en": "The compression of the format isn't shown.",
+   "it": "La compressione del formato non è mostrata."
+  },
   "profile.convertToSRGB": {
    "en": "Conversion to sRGB",
    "it": "Conversione in sRGB"
@@ -1785,6 +1829,134 @@
   "profile.remove": {
    "en": "No profile",
    "it": "Nessun profilo"
+  },
+  "profiles.builtIn": {
+   "en": "Built-in",
+   "it": "Di serie"
+  },
+  "profiles.default": {
+   "en": "Default",
+   "it": "Predefinito"
+  },
+  "profiles.delete": {
+   "en": "Delete",
+   "it": "Elimina"
+  },
+  "profiles.deleteDetail": {
+   "en": "This can't be undone.",
+   "it": "L'operazione non si può annullare."
+  },
+  "profiles.deleteQuestion": {
+   "en": "Really delete the profile '%@'?",
+   "it": "Vuoi davvero eliminare il profilo '%@'?"
+  },
+  "profiles.edited": {
+   "en": "edited",
+   "it": "modificato"
+  },
+  "profiles.error": {
+   "en": "The profile couldn't be saved.",
+   "it": "Non è stato possibile salvare il profilo."
+  },
+  "profiles.export": {
+   "en": "Export",
+   "it": "Esporta"
+  },
+  "profiles.exportAll": {
+   "en": "All profiles…",
+   "it": "Tutti i profili…"
+  },
+  "profiles.exportItem": {
+   "en": "Export…",
+   "it": "Esporta…"
+  },
+  "profiles.exportList": {
+   "en": "Export all…",
+   "it": "Esporta tutti…"
+  },
+  "profiles.exportOne": {
+   "en": "Selected profile…",
+   "it": "Profilo selezionato…"
+  },
+  "profiles.import": {
+   "en": "Import",
+   "it": "Importa"
+  },
+  "profiles.imported.one": {
+   "en": "%ld profile imported",
+   "it": "%ld profilo importato"
+  },
+  "profiles.imported.other": {
+   "en": "%ld profiles imported",
+   "it": "%ld profili importati"
+  },
+  "profiles.listName": {
+   "en": "Profiles",
+   "it": "Profili"
+  },
+  "profiles.manage": {
+   "en": "Manage profiles",
+   "it": "Gestisci i profili"
+  },
+  "profiles.nameTaken": {
+   "en": "A profile named '%@' already exists.",
+   "it": "Esiste già un profilo con il nome '%@'."
+  },
+  "profiles.rename": {
+   "en": "Rename",
+   "it": "Rinomina"
+  },
+  "profiles.renameTitle": {
+   "en": "New name for '%@'",
+   "it": "Nuovo nome per '%@'"
+  },
+  "profiles.save": {
+   "en": "Save",
+   "it": "Salva"
+  },
+  "profiles.saveAs": {
+   "en": "Save as…",
+   "it": "Salva con nome…"
+  },
+  "profiles.saveAsTitle": {
+   "en": "Name of the new profile",
+   "it": "Nome del nuovo profilo"
+  },
+  "profiles.section": {
+   "en": "Profiles",
+   "it": "Profili"
+  },
+  "profiles.unreadable.one": {
+   "en": "%ld file isn't a profile:",
+   "it": "%ld file non è un profilo:"
+  },
+  "profiles.unreadable.other": {
+   "en": "%ld files aren't profiles:",
+   "it": "%ld file non sono profili:"
+  },
+  "profiles.update": {
+   "en": "Update",
+   "it": "Aggiorna"
+  },
+  "profiles.updateHelp": {
+   "en": "Save the current parameters in the selected profile",
+   "it": "Salva i parametri attuali nel profilo selezionato"
+  },
+  "profiles.web": {
+   "en": "Web",
+   "it": "Web"
+  },
+  "resize.afterActions": {
+   "en": "After the actions",
+   "it": "Dopo le azioni"
+  },
+  "resize.afterActionsHelp": {
+   "en": "While this is off, the actions work on the resized image.",
+   "it": "Se è disattivata, le azioni lavorano sull'immagine già ridimensionata."
+  },
+  "settings.done": {
+   "en": "Done",
+   "it": "Fine"
   },
   "status.done": {
    "en": "Converted",
@@ -1806,17 +1978,17 @@
    "en": "Converting",
    "it": "In conversione"
   },
-  "tab.actions": {
-   "en": "Actions",
-   "it": "Azioni"
+  "tab.destination": {
+   "en": "Destination",
+   "it": "Destinazione"
   },
-  "tab.input": {
-   "en": "Input",
-   "it": "Ingresso"
+  "tab.label": {
+   "en": "File list",
+   "it": "Elenco dei file"
   },
-  "tab.output": {
-   "en": "Output",
-   "it": "Uscita"
+  "tab.origin": {
+   "en": "Source",
+   "it": "Origine"
   },
   "tiff.lzw": {
    "en": "LZW",
@@ -1833,6 +2005,86 @@
   "tiff.zip": {
    "en": "ZIP",
    "it": "ZIP"
+  },
+  "token.author": {
+   "en": "Author",
+   "it": "Autore"
+  },
+  "token.copyright": {
+   "en": "Copyright",
+   "it": "Copyright"
+  },
+  "token.counter": {
+   "en": "Counter",
+   "it": "Contatore"
+  },
+  "token.date": {
+   "en": "Conversion date",
+   "it": "Data di conversione"
+  },
+  "token.ext": {
+   "en": "Extension",
+   "it": "Estensione"
+  },
+  "token.folder": {
+   "en": "Folder",
+   "it": "Cartella"
+  },
+  "token.height": {
+   "en": "Height",
+   "it": "Altezza"
+  },
+  "token.iso": {
+   "en": "ISO",
+   "it": "ISO"
+  },
+  "token.keywords": {
+   "en": "Keywords",
+   "it": "Parole chiave"
+  },
+  "token.latitude": {
+   "en": "Latitude",
+   "it": "Latitudine"
+  },
+  "token.lens": {
+   "en": "Lens",
+   "it": "Obiettivo"
+  },
+  "token.longitude": {
+   "en": "Longitude",
+   "it": "Longitudine"
+  },
+  "token.make": {
+   "en": "Make",
+   "it": "Marca"
+  },
+  "token.model": {
+   "en": "Model",
+   "it": "Modello"
+  },
+  "token.name": {
+   "en": "Name",
+   "it": "Nome"
+  },
+  "token.outheight": {
+   "en": "Final height",
+   "it": "Altezza finale"
+  },
+  "token.outwidth": {
+   "en": "Final width",
+   "it": "Larghezza finale"
+  },
+  "token.taken": {
+   "en": "Date taken",
+   "it": "Data di scatto"
+  },
+  "token.title": {
+   "en": "Title",
+   "it": "Titolo"
+  },
+  "token.width": {
+   "en": "Width",
+   "it": "Larghezza"
   },
   "webpPreset.drawing": {
    "en": "Drawing",
@@ -1859,8 +2111,8 @@
    "it": "Testo"
   },
   "window.title": {
-   "en": "Batch conversion",
-   "it": "Conversione in lotto"
+   "en": "File conversion",
+   "it": "Conversione file"
   },
   "x265Preset.fast": {
    "en": "Fast",

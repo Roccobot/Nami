@@ -16,19 +16,20 @@ public final class NamiConvertWindowController: NSWindowController, NSWindowDele
     /// A batch is running in this window.
     public var isConverting: Bool { model.isRunning }
 
-    public convenience init(urls: [URL], recipe: Recipe = Recipe(), converter: NamiConverter = NamiConverter()) {
-        self.init(model: ConversionModel(urls: urls, recipe: recipe, converter: converter))
+    public convenience init(urls: [URL], recipe: Recipe = Recipe(), converter: NamiConverter = NamiConverter(),
+                            store: ConverterStore = .shared) {
+        self.init(model: ConversionModel(urls: urls, recipe: recipe, converter: converter, store: store))
     }
 
     public init(model: ConversionModel) {
         self.model = model
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 900, height: 640),
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1_280, height: 800),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                               backing: .buffered, defer: false)
         window.title = L10n.t("window.title")
         window.titlebarAppearsTransparent = true
         window.isReleasedWhenClosed = false
-        window.minSize = NSSize(width: 780, height: 560)
+        window.minSize = NSSize(width: 924, height: 640)
         window.isOpaque = false
         window.backgroundColor = .clear
         // A window of its own in any app: never a tab of the windows of the app that opens it.
@@ -37,8 +38,6 @@ public final class NamiConvertWindowController: NSWindowController, NSWindowDele
         let hosting = NSHostingView(rootView: NamiConvertView(model: model))
         window.contentView = Self.translucentContainer(for: hosting)
         window.center()
-        // The window opens where it was left.
-        window.setFrameAutosaveName("NamiConvertWindow")
         super.init(window: window)
         window.delegate = self
         model.window = window
@@ -46,6 +45,25 @@ public final class NamiConvertWindowController: NSWindowController, NSWindowDele
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    /// The window opens as large as the screen in use allows: the one of the window it is opened
+    /// from, or the one with the pointer.
+    public override func showWindow(_ sender: Any?) {
+        if let window = window, !window.isVisible { fill(Self.screenInUse()) }
+        super.showWindow(sender)
+    }
+
+    /// Gives the window the whole visible area of a screen.
+    public func fill(_ screen: NSScreen?) {
+        guard let window = window, let area = (screen ?? NSScreen.main)?.visibleFrame else { return }
+        window.setFrame(area, display: false)
+    }
+
+    static func screenInUse() -> NSScreen? {
+        if let screen = NSApp.keyWindow?.screen ?? NSApp.mainWindow?.screen { return screen }
+        let pointer = NSEvent.mouseLocation
+        return NSScreen.screens.first { NSMouseInRect(pointer, $0.frame, false) } ?? NSScreen.main
+    }
 
     /// Translucent background: Liquid Glass from macOS 26, window material before.
     static func translucentContainer(for content: NSView) -> NSView {

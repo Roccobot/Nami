@@ -228,8 +228,8 @@ enum InAppChecks {
     }
 
     /// File > Convert Images...: the menu items, the window on the selection, the language of its
-    /// texts, a WebP and a JPEG XL written from inside the app, and the recipe left for the next
-    /// window. The recipe NamiDbg had before is put back at the end.
+    /// texts, photos and a drawing written as WebP and JPEG XL from inside the app, and the recipe
+    /// left for the next window. The recipe NamiDbg had before is put back at the end.
     private static func conversion(_ pane: ViewController) async {
         let kept = UserDefaults.standard.data(forKey: BatchConvert.recipeKey)
         UserDefaults.standard.removeObject(forKey: BatchConvert.recipeKey)
@@ -254,14 +254,16 @@ enum InAppChecks {
         let below = item.flatMap { found in found.menu.flatMap { $0.item(at: $0.index(of: found) + 1) } }
         check(below?.action == #selector(AppDelegate.filePrint(_:)), "File > Convert Images... is right above Print", below?.title ?? "nothing below")
 
-        // A video and an SVG are selected with two photos: the list takes the photos.
+        // A video and an SVG are selected with two photos: the list takes the photos and the drawing.
         let wanted = ["Clip.mp4", "Drawing.svg", "Photo 1.jpg", "Photo 2.jpg"]
         pane.collectionView.selectionIndexPaths = Set(wanted.compactMap { names(pane).firstIndex(of: $0) }.map { IndexPath(item: $0, section: 0) })
         let selected = pane.publicVar.selectedUrls()
         check(selected.map(\.lastPathComponent) == wanted, "the selection is read in the order of the grid", selected.map(\.lastPathComponent).joined(separator: ", "))
         check(BatchConvert.shared.contextMenuItem(for: selected)?.isEnabled == true, "the context menu offers the conversion for photos")
-        check(BatchConvert.shared.contextMenuItem(for: selected.filter { !$0.lastPathComponent.hasPrefix("Photo") }) == nil,
-              "the context menu has no conversion for a video and an SVG")
+        check(BatchConvert.shared.contextMenuItem(for: selected.filter { $0.pathExtension == "mp4" }) == nil,
+              "the context menu has no conversion for a video")
+        check(BatchConvert.shared.contextMenuItem(for: selected.filter { $0.pathExtension == "svg" }) != nil,
+              "the context menu offers the conversion for an SVG")
 
         // A Finder alias stands for what it points to, as in the browser.
         let aliases = folder.deletingLastPathComponent().appendingPathComponent("aliases")
@@ -288,10 +290,17 @@ enum InAppChecks {
         if menu.items.count == 2 { menu.performActionForItem(at: 0) }
         guard let controller = controllers().first else { return check(false, "the conversion item of a context menu opens the conversion window") }
         let model = controller.model
-        await wait(10) { !model.isScanning && model.inputs.count == 2 }
-        check(model.inputs.map(\.url.lastPathComponent) == ["Photo 1.jpg", "Photo 2.jpg"] && model.ignoredCount == 2,
-              "the conversion window lists the two photos and counts the two other files",
+        await wait(10) { !model.isScanning && model.inputs.count == 3 }
+        check(model.inputs.map(\.url.lastPathComponent) == ["Drawing.svg", "Photo 1.jpg", "Photo 2.jpg"] && model.ignoredCount == 1,
+              "the conversion window lists the drawing and the two photos, and counts the video",
               "\(model.inputs.map(\.url.lastPathComponent)), \(model.ignoredCount) left out")
+        // The window opens as large as the screen in use lets it.
+        if let window = controller.window, let screen = window.screen ?? NSScreen.main {
+            check(window.frame.width >= screen.visibleFrame.width - 2 && window.frame.height >= screen.visibleFrame.height - 2,
+                  "the conversion window fills the screen in use", "\(window.frame.size) of \(screen.visibleFrame.size)")
+        }
+        // The list shows the originals; the other tab, the files to come.
+        check(model.tab == .origin && model.panel == .parameters, "the conversion window opens on the originals and on the parameters")
         check(controller.window?.tabbingMode == .disallowed && controller.window?.tabGroup?.windows.count ?? 1 == 1, "the conversion window is not a tab")
 
         // The texts of the module follow the language of Nami, whichever it is.
@@ -307,43 +316,50 @@ enum InAppChecks {
               "the conversion window has its title", title)
 
         // A number being typed is in the recipe before the field is left: Convert finds it.
-        let resize = ActionStep(.resize)
-        model.recipe.actions = [resize]
-        model.selectStep(resize.id)
-        model.tab = .actions
+        model.recipe.resize = ActionStep(.resize)
+        model.panel = .resize
         func fields(_ view: NSView?) -> [NSTextField] { (view as? NSTextField).map { [$0] } ?? (view?.subviews ?? []).flatMap(fields) }
         func widthField() -> NSTextField? { fields(controller.window?.contentView).first { $0.isEditable && $0.stringValue == "1920" } }
         await wait(5) { widthField() != nil }
         if let field = widthField(), controller.window?.makeFirstResponder(field) == true, let editor = field.currentEditor() as? NSTextView {
             editor.selectAll(nil)
             editor.insertText("800", replacementRange: editor.selectedRange())
-            await wait(3) { model.recipe.actions.first?.number("width") == 800 }
+            await wait(3) { model.recipe.resize.number("width") == 800 }
         }
-        check(model.recipe.actions.first?.number("width") == 800, "a width being typed is already in the recipe",
-              "\(model.recipe.actions.first?.number("width") ?? -1), \(fields(controller.window?.contentView).filter(\.isEditable).map(\.stringValue))")
+        check(model.recipe.resize.number("width") == 800, "a width being typed is already in the recipe",
+              "\(model.recipe.resize.number("width")), \(fields(controller.window?.contentView).filter(\.isEditable).map(\.stringValue))")
         controller.window?.makeFirstResponder(nil)
-        model.recipe.actions = []
+        model.recipe.resize = Recipe.noResize
+        model.panel = .parameters
 
         // WebP goes through the libwebp Nami already links, JPEG XL through the libjxl of the module.
+        // The drawing is drawn by the renderer of the viewer, 2048 pixels on its longest side.
         let output = folder.deletingLastPathComponent().appendingPathComponent("converted")
         for (format, type) in [(OutputFormat.webp, UTType.webP.identifier), (.jpegXL, "public.jpeg-xl")] {
             model.recipe.output.destination = .folder
             model.recipe.output.folderPath = output.path
             model.recipe.output.format = format
+            model.tab = .origin
             model.start(askingConflicts: false)
+            check(model.tab == .destination, "a batch shows the files being written")
             await wait(120) { !model.isRunning && model.summary != nil }
-            check(model.summary?.converted == 2 && model.summary?.failed == 0, "two photos become \(format.rawValue) inside the app",
+            check(model.summary?.converted == 3 && model.summary?.failed == 0, "a drawing and two photos become \(format.rawValue) inside the app",
                   model.inputs.map { "\($0.status)" }.joined(separator: ", "))
             let written = model.inputs.compactMap(\.output)
             let read = written.compactMap { CGImageSourceCreateWithURL($0 as CFURL, nil) }
-            check(written.count == 2 && read.count == 2 && read.allSatisfy { CGImageSourceGetType($0) as String? == type && CGImageSourceGetCount($0) == 1 },
+            check(written.count == 3 && read.count == 3 && read.allSatisfy { CGImageSourceGetType($0) as String? == type && CGImageSourceGetCount($0) == 1 },
                   "the \(format.rawValue) files are read back as such", read.map { CGImageSourceGetType($0) as String? ?? "unknown" }.joined(separator: ", "))
+            let drawn = read.first.flatMap { CGImageSourceCopyPropertiesAtIndex($0, 0, nil) as? [CFString: Any] }
+            let sides = [kCGImagePropertyPixelWidth, kCGImagePropertyPixelHeight].map { (drawn?[$0] as? NSNumber)?.intValue ?? 0 }
+            check(sides.max() == VectorImages.inputLongestSide && (sides.min() ?? 0) > 0, "the drawing is \(VectorImages.inputLongestSide) pixels on its longest side",
+                  "\(sides)")
+            check(model.inputs.allSatisfy { $0.progress == 1 }, "every file of the batch shows its progress to the end")
         }
 
         // A selection with nothing to convert leaves the files of the batch and their results.
-        BatchConvert.shared.show(adding: selected.filter { !$0.lastPathComponent.hasPrefix("Photo") })
-        check(model.inputs.count == 2 && model.summary?.converted == 2 && model.ignoredCount == 2,
-              "a video and an SVG leave the results of the batch that has ended", "\(model.inputs.count) files, \(model.ignoredCount) left out")
+        BatchConvert.shared.show(adding: selected.filter { $0.pathExtension == "mp4" })
+        check(model.inputs.count == 3 && model.summary?.converted == 3 && model.ignoredCount == 1,
+              "a video leaves the results of the batch that has ended", "\(model.inputs.count) files, \(model.ignoredCount) left out")
 
         // New files after a batch that has ended replace its list.
         BatchConvert.shared.show(adding: selected.filter { $0.lastPathComponent == "Photo 2.jpg" })
@@ -432,10 +448,8 @@ enum InAppChecks {
     private static func conversionWindow(_ pane: ViewController, picturesIn directory: URL) async {
         let kept = UserDefaults.standard.data(forKey: BatchConvert.recipeKey)
         defer { UserDefaults.standard.set(kept, forKey: BatchConvert.recipeKey) }
-        var recipe = Recipe(actions: [
-            ActionStep(.resize, params: ["mode": .text("longestSide"), "width": .number(9000)]),
-            ActionStep(.grayscale), ActionStep(.text), ActionStep(.watermark)
-        ])
+        var recipe = Recipe(actions: [ActionStep(.grayscale), ActionStep(.text), ActionStep(.watermark)],
+                            resize: ActionStep(.resize, params: ["mode": .text("longestSide"), "width": .number(9000)]))
         recipe.output.format = .webp
         recipe.output.folderPath = folder.deletingLastPathComponent().appendingPathComponent("converted").path
         UserDefaults.standard.set(try? recipe.jsonData(), forKey: BatchConvert.recipeKey)
@@ -449,25 +463,30 @@ enum InAppChecks {
         guard let controller = await openWindow() else { return check(false, "the conversion window opens") }
         let model = controller.model, content = controller.window?.contentView
         // Drawn outside the screen, the colors of the two themes mix: the light one is asked for. The
-        // window is tall, so that nothing is left below the fold.
+        // window has the size of a common screen, whatever the screen of this Mac.
         controller.window?.appearance = NSAppearance(named: .aqua)
-        if let window = controller.window {
-            window.setFrame(NSRect(x: 0, y: 0, width: window.frame.width, height: 1300), display: true)
-        }
+        controller.window?.setFrame(NSRect(x: 0, y: 0, width: 1440, height: 900), display: true)
 
-        await wait(1)
-        save(content, as: "1 input", in: directory)
-        model.tab = .actions
+        await wait(1.5)
+        save(content, as: "1 origin", in: directory)
+        model.tab = .destination
+        await wait(1.5)
+        save(content, as: "1 destination", in: directory)
+        model.tab = .origin
+        model.panel = .actions
         for (i, step) in model.recipe.actions.enumerated() {
             model.selectStep(step.id)
             await wait(0.6)
             save(content, as: "2 actions \(i + 1) \(step.kind.rawValue)", in: directory)
         }
-        model.tab = .output
+        model.panel = .resize
+        await wait(0.6)
+        save(content, as: "2 resize", in: directory)
+        model.panel = .parameters
         for format in OutputFormat.allCases {
             model.recipe.output.format = format
             await wait(0.4)
-            save(content, as: "3 output \(format.rawValue)", in: directory)
+            save(content, as: "3 parameters \(format.rawValue)", in: directory)
         }
         let about = AboutSettingsViewController()
         about.view.layoutSubtreeIfNeeded()
@@ -479,7 +498,7 @@ enum InAppChecks {
         // A batch long enough to be asked about: the watermark has no file, so it goes.
         model.recipe.actions.removeLast()
         model.recipe.output.format = .webp
-        model.tab = .input
+        model.tab = .origin
         let stopAndQuit = NSLocalizedString("Stop and Quit", comment: ""), keep = NSLocalizedString("Keep Converting", comment: "")
         model.start(askingConflicts: false)
         await wait(1.5)

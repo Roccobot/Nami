@@ -1,6 +1,10 @@
 // Small demo app: opens the NamiConvert window with a few generated images.
 //   NamiConvertDemo [file...]              normal window
-//   NamiConvertDemo --screenshot out.png   saves a picture of the window and quits
+//   NamiConvertDemo --screenshot out.png   saves a picture of the window and quits; with it:
+//       --panel actions|resize             the panel shown in the place of the parameters
+//       --tab destination                  the list of the files the conversion writes
+//       --size 1440x900                    the size of the window
+//       --settings                         the sheet of the general settings
 //   NamiConvertDemo --self-test out.json   tests input, conversion and progress, then quits
 import AppKit
 import CoreGraphics
@@ -24,25 +28,35 @@ final class DemoController: NSObject, NSApplicationDelegate {
     var automated: Bool { screenshotPath != nil || selfTestPath != nil }
 
     func applicationDidFinishLaunching(_ note: Notification) {
-        let files = args.filter { !$0.hasPrefix("--") && $0 != screenshotPath && $0 != selfTestPath }.map { URL(fileURLWithPath: $0) }
+        let values = Set(["--screenshot", "--self-test", "--panel", "--tab", "--size"].compactMap { value(after: $0) })
+        // An option of the system (-AppleLanguages "(it)") and its value are not files.
+        let system = Set(args.indices.filter { args[$0].hasPrefix("-") && !args[$0].hasPrefix("--") }.flatMap { [$0, $0 + 1] })
+        let files = args.enumerated().filter { !system.contains($0.offset) && !$0.element.hasPrefix("--") && !values.contains($0.element) }
+            .map { URL(fileURLWithPath: $0.element) }
         let urls = files.isEmpty ? makeSamples() : files
 
         var recipe = Recipe(name: "Demo", actions: [
-            ActionStep(.resize, params: ["mode": .text("longestSide"), "width": .number(800)]),
             ActionStep(.autoLevels),
             ActionStep(.text, params: ["text": .text("{name}"), "size": .number(4), "sizeUnit": .text("percentShortest")])
-        ])
+        ], resize: ActionStep(.resize, params: ["mode": .text("longestSide"), "width": .number(800)]))
         if automated {
             recipe.output.folderPath = workDir.appendingPathComponent("out").path
         }
-        let wc = NamiConvertWindowController(urls: urls, recipe: recipe)
+        // An automatic run keeps its settings and its profiles to itself.
+        let store = automated
+            ? ConverterStore(defaults: UserDefaults(suiteName: "NamiConvertDemo-\(UUID().uuidString)") ?? .standard,
+                             directory: workDir.appendingPathComponent("profiles", isDirectory: true))
+            : ConverterStore.shared
+        let wc = NamiConvertWindowController(urls: urls, recipe: recipe, store: store)
         wc.model.selectStep(recipe.actions.first?.id)
         wc.onClose = { if !self.automated { NSApp.terminate(nil) } }
         window = wc
 
         if automated {
-            // Without taking the focus away from the user.
+            // Without taking the focus away from the user, and away from the screens: the window
+            // is drawn for the picture only.
             wc.window?.orderFrontRegardless()
+            wc.window?.setFrameOrigin(NSPoint(x: -30_000, y: -30_000))
         } else {
             wc.showWindow(nil)
             NSApp.activate(ignoringOtherApps: true)
@@ -51,9 +65,18 @@ final class DemoController: NSObject, NSApplicationDelegate {
         if let path = selfTestPath {
             runSelfTest(path)
         } else if let path = screenshotPath {
-            wc.model.tab = .actions
-            // About 120 frames at 60 Hz.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            if let size = value(after: "--size")?.split(separator: "x").compactMap({ Double($0) }), size.count == 2 {
+                wc.window?.setContentSize(NSSize(width: size[0], height: size[1]))
+            }
+            switch value(after: "--panel") {
+            case "actions": wc.model.panel = .actions
+            case "resize": wc.model.panel = .resize
+            default: break
+            }
+            if value(after: "--tab") == "destination" { wc.model.tab = .destination }
+            if args.contains("--settings") { wc.model.openSettings() }
+            // The list and the picture are ready a moment after the window.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
                 let ok = self.capture(to: path)
                 exit(ok ? 0 : 1)
             }
@@ -120,15 +143,15 @@ final class DemoController: NSObject, NSApplicationDelegate {
         }
         var steps: [[String: Any]] = []
         let inputCount = model.inputs.count
-        // 1. Input and actions: the files are there, the tab changes and an action is added.
-        model.tab = .actions
+        // 1. Input and actions: the files are there, the panel changes and an action is added.
+        model.panel = .actions
         let before = model.recipe.actions.count
         model.recipe.actions.append(ActionStep(.addBorder, params: ["width": .number(12)]))
-        let moved = inputCount > 0 && model.recipe.actions.count == before + 1 && model.tab == .actions
+        let moved = inputCount > 0 && model.recipe.actions.count == before + 1 && model.panel == .actions
         steps.append(["step": "move", "passed": moved,
-                      "detail": "\(inputCount) files in the input list, actions tab open, actions \(before) -> \(model.recipe.actions.count)"])
-        // 2. Conversion.
-        model.tab = .output
+                      "detail": "\(inputCount) files in the list, actions panel open, actions \(before) -> \(model.recipe.actions.count)"])
+        // 2. Conversion: the list moves to the files being written.
+        model.panel = .parameters
         let t0 = Date()
         model.start(askingConflicts: false)
         func poll() {
@@ -137,7 +160,7 @@ final class DemoController: NSObject, NSApplicationDelegate {
             }
             let s = model.summary
             let outputs = model.inputs.compactMap(\.output).filter { FileManager.default.fileExists(atPath: $0.path) }
-            let actOK = s?.converted == inputCount && outputs.count == inputCount
+            let actOK = s?.converted == inputCount && outputs.count == inputCount && model.tab == .destination
             steps.append(["step": "act", "passed": actOK,
                           "detail": "converted \(s?.converted ?? 0) of \(inputCount) files in \(String(format: "%.2f", s?.seconds ?? 0)) s, \(s?.failed ?? -1) errors"])
             // 3. Progress on screen.

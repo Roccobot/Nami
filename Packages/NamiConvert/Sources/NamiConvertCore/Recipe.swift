@@ -128,7 +128,7 @@ public struct ActionStep: Codable, Hashable, Identifiable, Sendable {
             case .integer: params[spec.key] = .number(number(spec.key).rounded())
             case .decimal: params[spec.key] = .number(number(spec.key))
             case .toggle: params[spec.key] = .bool(bool(spec.key))
-            case .choice, .text, .file: params[spec.key] = .text(text(spec.key))
+            case .choice, .text, .file, .font: params[spec.key] = .text(text(spec.key))
             case .color: params[spec.key] = .color(color(spec.key))
             }
         }
@@ -175,20 +175,43 @@ public struct ActionStep: Codable, Hashable, Identifiable, Sendable {
 
 // MARK: - Recipe
 
-/// Recipe: ordered actions plus output settings. It is saved and loaded as a JSON preset.
+/// Recipe: the resize of the conversion, the ordered actions and the output settings. It is saved
+/// and loaded as JSON.
 public struct Recipe: Codable, Hashable, Sendable {
-    public static let currentVersion = 1
+    public static let currentVersion = 2
 
     public var version: Int
     public var name: String
+    /// The chain of actions.
     public var actions: [ActionStep]
+    /// The chain is applied. Off, the actions stay in the recipe and are left out of the work.
+    public var actionsEnabled: Bool
+    /// The resize of the conversion: a setting of its own, outside the chain. It is applied when
+    /// its `isEnabled` is true.
+    public var resize: ActionStep
+    /// The resize comes after the chain. Otherwise it comes first, and the actions work on the
+    /// resized image.
+    public var resizeAfterActions: Bool
     public var output: OutputSettings
 
-    public init(name: String = "", actions: [ActionStep] = [], output: OutputSettings = OutputSettings()) {
+    public init(name: String = "", actions: [ActionStep] = [], output: OutputSettings = OutputSettings(),
+                resize: ActionStep? = nil, resizeAfterActions: Bool = false, actionsEnabled: Bool = true) {
         self.version = Recipe.currentVersion; self.name = name; self.actions = actions; self.output = output
+        self.resize = resize.flatMap { $0.kind == .resize ? $0 : nil } ?? Recipe.noResize
+        self.resizeAfterActions = resizeAfterActions; self.actionsEnabled = actionsEnabled
     }
 
-    private enum Keys: String, CodingKey { case version, name, actions, output }
+    /// The resize a new recipe has: the default values, not applied.
+    public static var noResize: ActionStep { ActionStep(.resize, isEnabled: false) }
+
+    /// What the converter runs on every file, in order: the resize and the chain, each when it is on.
+    public var steps: [ActionStep] {
+        let chain = actionsEnabled ? actions : []
+        guard resize.isEnabled else { return chain }
+        return resizeAfterActions ? chain + [resize] : [resize] + chain
+    }
+
+    private enum Keys: String, CodingKey { case version, name, actions, actionsEnabled, resize, resizeAfterActions, output }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
@@ -203,6 +226,18 @@ public struct Recipe: Codable, Hashable, Sendable {
             known.insert(actions[i].id)
         }
         output = try c.decodeIfPresent(OutputSettings.self, forKey: .output) ?? OutputSettings()
+        actionsEnabled = try c.decodeIfPresent(Bool.self, forKey: .actionsEnabled) ?? true
+        resizeAfterActions = try c.decodeIfPresent(Bool.self, forKey: .resizeAfterActions) ?? false
+        let stored = try c.decodeIfPresent(ActionStep.self, forKey: .resize)
+        resize = stored.flatMap { $0.kind == .resize ? $0 : nil } ?? Recipe.noResize
+        // A recipe of the first version kept the resize in the chain. One resize at the start or
+        // at the end of the chain becomes the resize of the conversion, in the same place.
+        if version < 2, stored == nil, actions.filter({ $0.kind == .resize }).count == 1,
+           let i = actions.firstIndex(where: { $0.kind == .resize }), i == 0 || i == actions.count - 1 {
+            resizeAfterActions = i > 0
+            resize = actions.remove(at: i)
+        }
+        version = Recipe.currentVersion
     }
 
     /// Readable JSON, with sorted keys.

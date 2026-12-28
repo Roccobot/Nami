@@ -16,6 +16,8 @@ public enum ParamKind: Hashable, Sendable {
     case text
     /// Path of a file (an image or a profile).
     case file
+    /// Name of a font family. Empty: the font of the action.
+    case font
 }
 
 /// Description of a parameter.
@@ -117,7 +119,7 @@ public enum ActionKind: String, Codable, CaseIterable, Sendable {
                 table[spec.key] = isAngle ? .wrap(r) : .range(r)
             case .choice(let list):
                 table[spec.key] = .choices(Set(list))
-            case .toggle, .color, .text, .file:
+            case .toggle, .color, .text, .file, .font:
                 break
             }
         }
@@ -413,7 +415,7 @@ public enum ActionKind: String, Codable, CaseIterable, Sendable {
                 P("marginX", offset, .number(16)),
                 P("marginY", offset, .number(16)),
                 P("angle", .integer(0...360), .number(0)),
-                P("font", .text, .text("")),
+                P("font", .font, .text("")),
                 P("size", .decimal(1...9_999, step: 1), .number(32)),
                 P("sizeUnit", .choice(["points", "percentHeight", "percentWidth", "percentShortest"]), .text("points")),
                 P("bold", .toggle, .bool(false)),

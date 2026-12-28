@@ -3,10 +3,11 @@
 
 Usage: scripts/texts-build.py <output.html>
 
-Reads all the string catalogs and the texts of the batch conversion module, joins the texts that are
+Reads all the string catalogs and the texts of the conversion module, joins the texts that are
 identical in both languages, says where each one appears (menu path, settings pane or part of the
-app) and writes scripts/texts-page.html.in with that data inside. The page is published as a private artifact and keeps the revisions in its own
-store; scripts/texts-apply.py brings them back into the catalogs.
+app), groups the places into modules and writes scripts/texts-page.html.in with that data inside.
+The page is published as a private artifact and keeps the revisions in its own store;
+scripts/texts-apply.py brings them back into the catalogs.
 """
 import collections
 import hashlib
@@ -47,25 +48,50 @@ PARTS = [
     (r'^(?:SplitPane|PaneContainer|WindowManagement)', 'Finestre e schede'),
 ]
 OTHER = 'Avvisi e altri testi'
-# The batch conversion module keeps its texts in one file of its own: the section of that file for
-# each table, then where the texts of a key appear (area, detail): first match wins.
+# The conversion module keeps its texts in one file of its own: the section of that file for each
+# table, then where the texts of a key appear (area, detail): first match wins.
 MODULE = ROOT / 'Packages/NamiConvert'
 MODULE_TEXTS = MODULE / 'Tools/strings.json'
 MODULE_TABLES = {'Convert': 'ui', 'ConvertEngine': 'core'}
-CONVERT = 'Conversione in lotto'
+CONVERT = 'Conversione file'
+GENERAL = r'(?:autoOrient|flatten|keepAnimation|keepDates|keepEXIF|keepIPTC|keepXMP|profile|removeGPS|section\.metadata|section\.options)'
+NAMES = r'(?:case|counterStart|example|pattern|patternHelp|section\.name)'
+PLACE = r'(?:allowOriginals|choose|conflict|destination|folder|keepStructure|section\.destination|subfolderName)'
 CONVERT_PARTS = [
-    (r'^(?:tab|window|bar)\.', CONVERT, 'Finestra'),
-    (r'^(?:input|status)\.', f'{CONVERT} › Ingresso', ''),
-    (r'^actions\.', f'{CONVERT} › Azioni', ''),
+    (r'^(?:tab|window|bar|preview|settings)\.|^panel\.back$', f'{CONVERT} › Finestra', ''),
+    (r'^(?:input|status)\.', f'{CONVERT} › Origine e Destinazione', ''),
+    (r'^profiles\.', f'{CONVERT} › Profili', ''),
+    (rf'^output\.{GENERAL}$|^profile\.', f'{CONVERT} › Impostazioni generali', ''),
+    (rf'^output\.{PLACE}$|^destination\.|^conflict\.(?:rename|ask|skip|replace)$', f'{CONVERT} › Parametri', 'Destinazione'),
+    (rf'^output\.{NAMES}$|^(?:case|token)\.', f'{CONVERT} › Parametri', 'Nomi dei file'),
+    (r'^(?:output|format|tiff|chroma|depth|pngFilter|webpPreset|x265Preset|x265Tune)\.', f'{CONVERT} › Parametri', 'Formato'),
+    (r'^(?:resize\.|panel\.resize)', f'{CONVERT} › Ridimensiona', ''),
+    (r'^(?:actions\.|panel\.actions)', f'{CONVERT} › Azioni', ''),
     (r'^category\.', f'{CONVERT} › Azioni', 'Categorie'),
     (r'^action\.', f'{CONVERT} › Azioni', 'Nomi delle azioni'),
-    (r'^param\.', f'{CONVERT} › Azioni', 'Valori'),
+    (r'^(?:param|font)\.', f'{CONVERT} › Azioni', 'Valori'),
     (r'^choice\.', f'{CONVERT} › Azioni', 'Scelte'),
-    (r'^conflict\.(?:rename|ask|skip|replace)$', f'{CONVERT} › Uscita', ''),
-    (r'^(?:output|destination|case|profile|format|tiff)\.', f'{CONVERT} › Uscita', ''),
 ]
-CONVERT_ALERTS = (CONVERT, 'Domande e avvisi')
+CONVERT_ALERTS = (f'{CONVERT} › Domande e avvisi', '')
 CONVERT_ERRORS = (f'{CONVERT} › Errori', '')
+# The modules of the page, in its order, each with the areas it takes: first match wins. The short
+# name of an area inside its module is what follows the prefix in the second pattern.
+MODULES = [
+    ('Menu', r'^(?:Menu |Barra dei menu$)', r'^Menu '),
+    ('Finestra principale', r'^(?:Barra degli strumenti|Griglia|Cartelle|Ricerca|Finestre e schede|Tag$|Profili e aspetto)', None),
+    ('Immagine e file', r"^(?:Immagine grande|Barra sotto|Annotazioni|Informazioni sul file|Dati EXIF|Operazioni sui file)", None),
+    ('Impostazioni', r'^Impostazioni › ', r'^Impostazioni › '),
+    (CONVERT, rf'^{CONVERT} › ', rf'^{CONVERT} › '),
+    ('Avvisi e richieste', r'', None),
+]
+
+
+def module_of(area):
+    """The module of an area and the name of the area inside it."""
+    for name, pattern, prefix in MODULES:
+        if re.search(pattern, area):
+            return name, re.sub(prefix, '', area) if prefix else area
+    raise ValueError(area)
 
 
 def text_of(entry, lang):
@@ -160,14 +186,19 @@ def main():
         group['also'] = others
         areas[area].append(group)
 
+    modules = [name for name, _, _ in MODULES]
+    convert = [area for _, area, _ in CONVERT_PARTS] + [CONVERT_ALERTS[0], CONVERT_ERRORS[0]]
+
     def order(area):
         rank = ('Menu', 'Barra dei menu', 'Barra', 'Griglia', 'Cartelle', 'Ricerca', 'Immagine', 'Annotazioni',
-                'Informazioni', 'Operazioni', 'Conversione', 'Impostazioni')
-        return (next((i for i, r in enumerate(rank) if area.startswith(r)), len(rank)), area)
+                'Informazioni', 'Operazioni', 'Impostazioni')
+        inside = convert.index(area) if area in convert else next((i for i, r in enumerate(rank) if area.startswith(r)), len(rank))
+        return (modules.index(module_of(area)[0]), inside, area)
 
     data = {
         'version': re.search(r'MARKETING_VERSION = ([\d.]+)', (ROOT / 'FlowVision.xcodeproj/project.pbxproj').read_text())[1],
-        'areas': [{'name': a, 'items': sorted(areas[a], key=lambda g: (g['where'], g['it'].lower()))}
+        'areas': [{'name': a, 'module': module_of(a)[0], 'label': module_of(a)[1],
+                   'items': sorted(areas[a], key=lambda g: (g['where'], g['it'].lower()))}
                   for a in sorted(areas, key=order)],
     }
     page = (ROOT / 'scripts/texts-page.html.in').read_text()
@@ -177,7 +208,7 @@ def main():
     print(f"{sum(len(a['items']) for a in data['areas'])} texts, {sum(len(g['keys']) for g in groups.values())} keys, "
           f"{len(hidden)} left out because their menus never appear")
     for area in data['areas']:
-        print(f"{len(area['items']):5}  {area['name']}")
+        print(f"{len(area['items']):5}  {area['module']:20} {area['label']}")
 
 
 if __name__ == '__main__':

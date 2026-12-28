@@ -58,6 +58,8 @@ h1 { margin: 0; font: 500 26px/32px var(--titoli); letter-spacing: -.02em; }
 .numero { font-variant-numeric: tabular-nums; opacity: .8; margin-left: 4px; }
 .corpo { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 32px; max-width: 1320px; padding-block: 20px 80px; }
 .zone { position: sticky; top: calc(160px + env(safe-area-inset-top, 0px)); align-self: start; max-height: calc(100vh - 190px); overflow-y: auto; display: grid; gap: 2px; }
+.zone .modulo { margin: 14px 10px 4px; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); }
+.zone .modulo:first-child { margin-top: 0; }
 .zone button { display: flex; justify-content: space-between; gap: 12px; text-align: left; border: 0; border-radius: 8px; padding: 7px 10px; background: none; cursor: pointer; font-size: 14px; line-height: 20px; }
 .zone button:hover { background: var(--scheda); }
 .zone button[aria-current="true"] { background: var(--alta); font-weight: 500; }
@@ -250,16 +252,19 @@ function counts() {
   $('conto').textContent = `${n.approvati + n.corretti} di ${n.tutti} visti, ${n.corretti} corretti`;
   $('barra-ok').style.width = 100 * n.approvati / n.tutti + '%'; $('barra-corretti').style.width = 100 * n.corretti / n.tutti + '%';
   for (const b of $('filtri').children) { b.setAttribute('aria-pressed', String(b.dataset.f === view.filter)); b.lastChild.textContent = n[b.dataset.f]; }
-  for (const b of $('zone').children) { const l = left.get(b.dataset.a), r = b.lastChild; b.setAttribute('aria-current', String(!view.query && b.dataset.a === view.area)); r.textContent = l || '✓'; r.className = l ? 'resta' : 'resta fatta'; r.title = l ? `${l} da vedere` : 'Visti tutti'; }
-  for (const o of $('zona').options) { const l = left.get(o.value); o.textContent = l ? `${o.value} (${l})` : `${o.value} ✓`; }
+  for (const b of $('zone').querySelectorAll('button')) { const l = left.get(b.dataset.a), r = b.lastChild; b.setAttribute('aria-current', String(!view.query && b.dataset.a === view.area)); r.textContent = l || '✓'; r.className = l ? 'resta' : 'resta fatta'; r.title = l ? `${l} da vedere` : 'Visti tutti'; }
+  for (const o of $('zona').options) { const l = left.get(o.value); o.textContent = l ? `${o.dataset.l} (${l})` : `${o.dataset.l} ✓`; }
   $('copia').disabled = !(n.corretti + n.note);
 }
 $('versione').textContent = `versione ${data.version}`;
 for (const [f, t] of FILTERS) { const b = el('button', '', t); b.type = 'button'; b.dataset.f = f; b.append(el('span', 'numero')); b.addEventListener('click', () => { view.filter = f; draw(); }); $('filtri').append(b); }
+let module = null, options = null;
 for (const a of data.areas) {
+  // The areas come grouped by module: a heading in the list, a group in the menu.
+  if (a.module !== module) { module = a.module; $('zone').append(el('div', 'modulo', module)); options = el('optgroup'); options.label = module; $('zona').append(options); }
   const go = () => { view.area = a.name; view.query = $('cerca').value = ''; $('zona').value = a.name; draw(); scrollTo(0, 0); };
-  const b = el('button'); b.type = 'button'; b.dataset.a = a.name; b.append(el('span', '', a.name), el('span', 'resta')); b.addEventListener('click', go); $('zone').append(b);
-  const o = el('option', '', a.name); o.value = a.name; $('zona').append(o);
+  const b = el('button'); b.type = 'button'; b.dataset.a = a.name; b.append(el('span', '', a.label), el('span', 'resta')); b.addEventListener('click', go); $('zone').append(b);
+  const o = el('option', '', a.label); o.value = a.name; o.dataset.l = a.label; options.append(o);
 }
 $('zona').addEventListener('change', e => { view.area = e.target.value; view.query = $('cerca').value = ''; draw(); });
 let typing; $('cerca').addEventListener('input', e => { clearTimeout(typing); typing = setTimeout(() => { view.query = e.target.value; draw(); }, 180); });

@@ -1,0 +1,56 @@
+import AppKit
+import SwiftUI
+import NamiConvertCore
+
+/// The general settings of the converter and its profiles: a tab of the settings of the app that
+/// hosts the module, or the sheet of the window of the converter.
+public struct ConverterSettingsView: View {
+    @ObservedObject var store: ConverterStore
+
+    public init(store: ConverterStore = .shared) { self.store = store }
+
+    var panels: ProfilePanels { .inFrontWindow(store: store) }
+
+    public var body: some View {
+        Form {
+            Section(header: Text(L10n.t("output.section.metadata"))) {
+                Toggle(L10n.t("output.keepEXIF"), isOn: $store.general.metadata.keepEXIF)
+                Toggle(L10n.t("output.keepIPTC"), isOn: $store.general.metadata.keepIPTC)
+                Toggle(L10n.t("output.keepXMP"), isOn: $store.general.metadata.keepXMP)
+                Toggle(L10n.t("output.removeGPS"), isOn: $store.general.metadata.removeGPS)
+                Picker(L10n.t("output.profile"), selection: $store.general.colorProfile) {
+                    ForEach(ColorProfilePolicy.allCases, id: \.self) { Text(L10n.t("profile.\($0.rawValue)")).tag($0) }
+                }
+            }
+            Section(header: Text(L10n.t("output.section.options"))) {
+                Toggle(L10n.t("output.autoOrient"), isOn: $store.general.autoOrient)
+                Toggle(L10n.t("output.keepAnimation"), isOn: $store.general.keepAnimation)
+                Toggle(L10n.t("output.keepDates"), isOn: $store.general.keepFileDates)
+                ColorPicker(L10n.t("output.flatten"), selection: $store.general.flattenColor.cgColor, supportsOpacity: false)
+            }
+            Section(header: Text(L10n.t("profiles.section"))) {
+                ForEach(store.profiles) { profile in
+                    HStack {
+                        Text(profile.name)
+                        if profile.isBuiltIn {
+                            Text(L10n.t("profiles.builtIn")).font(.caption).foregroundColor(.secondary)
+                        }
+                        Spacer()
+                        Button(L10n.t("profiles.exportItem")) { panels.export(profile) }
+                        if !profile.isBuiltIn {
+                            Button(L10n.t("profiles.rename")) { panels.rename(profile) }
+                            Button(L10n.t("profiles.delete")) { panels.delete(profile) }
+                        }
+                    }
+                    .controlSize(.small)
+                }
+                HStack {
+                    Button(L10n.t("profiles.import")) { panels.importProfiles() }
+                    Button(L10n.t("profiles.exportList")) { panels.exportAll() }.disabled(store.userProfiles.isEmpty)
+                    Spacer()
+                }
+            }
+        }
+        .modifier(GroupedForm())
+    }
+}

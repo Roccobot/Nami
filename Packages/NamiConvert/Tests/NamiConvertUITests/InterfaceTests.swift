@@ -248,4 +248,254 @@ final class InterfaceTests: XCTestCase {
         model.recipe.output.filenamePattern = "{}"
         XCTAssertEqual(model.exampleName, "{}.webp")
     }
+
+    // MARK: Settings and profiles
+
+    /// A store of its own: its settings and its profiles are thrown away with the test.
+    private func temporaryStore(_ name: String = UUID().uuidString) -> (store: ConverterStore, defaults: UserDefaults, dir: URL) {
+        let suite = "NamiConvertTests-\(name)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(suite, isDirectory: true)
+        addTeardownBlock {
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: dir)
+        }
+        return (ConverterStore(defaults: defaults, directory: dir), defaults, dir)
+    }
+
+    /// Waits until something that is worked out away from the main thread is there.
+    private func waitUntil(_ what: String, timeout: TimeInterval = 10, _ condition: @escaping () -> Bool) {
+        let done = expectation(description: what)
+        func poll() {
+            if condition() { done.fulfill() } else { DispatchQueue.main.asyncAfter(deadline: .now() + 0.02, execute: poll) }
+        }
+        poll()
+        wait(for: [done], timeout: timeout)
+    }
+
+    private func picture(_ url: URL, width: Int = 40, height: Int = 30) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let ctx = try XCTUnwrap(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                                          space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+        let dest = try XCTUnwrap(CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil))
+        CGImageDestinationAddImage(dest, try XCTUnwrap(ctx.makeImage()), nil)
+        XCTAssertTrue(CGImageDestinationFinalize(dest))
+    }
+
+    func testTheStoreKeepsTheGeneralSettingsAndTheProfileChosen() throws {
+        let first = temporaryStore("keeps")
+        // The profiles of the module are always there, and can't be deleted.
+        XCTAssertEqual(first.store.profiles.map(\.id), [ConverterStore.defaultProfileID, "builtin:web"])
+        XCTAssertEqual(first.store.selectedProfileID, ConverterStore.defaultProfileID)
+        XCTAssertThrowsError(try first.store.delete("builtin:web"))
+        XCTAssertTrue(first.store.profiles.allSatisfy { !$0.name.isEmpty && !$0.name.hasPrefix("profiles.") })
+        first.store.general.keepFileDates = true
+        first.store.general.autoOrient = false
+        var r = Recipe()
+        r.output.format = .webp
+        // A new profile is the one chosen.
+        let added = try first.store.add(r, named: "Mine")
+        XCTAssertEqual(first.store.selectedProfileID, added.id)
+        XCTAssertEqual(first.store.userProfiles.map(\.name), ["Mine"])
+        // Another store on the same defaults and folder: the next run of the app.
+        let second = ConverterStore(defaults: first.defaults, directory: first.dir)
+        XCTAssertEqual(second.general, first.store.general)
+        XCTAssertEqual(second.selectedProfileID, added.id)
+        XCTAssertEqual(second.selectedProfile.recipe.output.format, .webp)
+        // Renamed, it stays the one chosen; deleted, the choice goes back to the first of the module.
+        try second.rename(added.id, to: "Yours")
+        XCTAssertEqual(second.selectedProfile.name, "Yours")
+        try second.delete(second.selectedProfileID)
+        XCTAssertEqual(second.selectedProfileID, ConverterStore.defaultProfileID)
+        XCTAssertEqual(second.profiles.count, 2)
+    }
+
+    func testTheSettingsFileOfTheAppTakesTheSettingsAndTheProfiles() throws {
+        let source = temporaryStore("payload-source").store
+        source.general.keepAnimation = false
+        source.general.flattenColor = RGBAColor(red: 0.2, green: 0.4, blue: 0.6)
+        var r = Recipe(actions: [ActionStep(.invert)])
+        r.output.format = .tiff
+        r.output.folderPath = NSHomeDirectory() + "/Pictures/Out"
+        try source.add(r, named: "Print")
+        let payload = source.exportPayload()
+        // Only what makes sense on another Mac: no last recipe, no profile chosen.
+        XCTAssertEqual(Set(payload.keys), ["general", "profiles"])
+        XCTAssertTrue(JSONSerialization.isValidJSONObject(payload))
+        let text = String(decoding: try JSONSerialization.data(withJSONObject: payload), as: UTF8.self)
+        XCTAssertFalse(text.contains(NSHomeDirectory()), "a path of this Mac is in the settings file")
+        // Through a file and into another store.
+        let read = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
+        let target = temporaryStore("payload-target").store
+        target.applyPayload(read)
+        XCTAssertEqual(target.general, source.general)
+        XCTAssertEqual(target.userProfiles.map(\.name), ["Print"])
+        XCTAssertTrue(target.userProfiles[0].recipe.isSameProfile(as: r))
+        XCTAssertEqual(target.selectedProfileID, ConverterStore.defaultProfileID)
+        // A file without the converter, or with something else in its place, changes nothing.
+        target.applyPayload([:])
+        target.applyPayload(["general": "x", "profiles": 3])
+        XCTAssertEqual(target.general, source.general)
+        XCTAssertEqual(target.userProfiles.count, 1)
+    }
+
+    func testAProfileGivesItsParametersToTheWindow() throws {
+        let store = temporaryStore("window").store
+        let model = ConversionModel(store: store)
+        XCTAssertFalse(model.isProfileModified)
+        model.selectProfile("builtin:web")
+        XCTAssertEqual(store.selectedProfileID, "builtin:web")
+        XCTAssertEqual(model.recipe.output.format, .jpeg)
+        XCTAssertTrue(model.recipe.resize.isEnabled)
+        XCTAssertFalse(model.isProfileModified)
+        model.recipe.output.format = .png
+        XCTAssertTrue(model.isProfileModified)
+        // Chosen again, the profile takes the place of the changes.
+        model.selectProfile("builtin:web")
+        XCTAssertFalse(model.isProfileModified)
+        // The general settings are not part of a profile: they go into what the converter gets.
+        store.general.keepFileDates = true
+        XCTAssertFalse(model.isProfileModified)
+        XCTAssertFalse(model.recipe.output.keepFileDates)
+        XCTAssertTrue(model.effectiveRecipe.output.keepFileDates)
+        XCTAssertEqual(model.effectiveRecipe.output.format, .jpeg)
+        model.selectProfile("nope")
+        XCTAssertEqual(store.selectedProfileID, "builtin:web")
+    }
+
+    func testTheSettingsOpenInTheAppWhenItHasAPlaceForThem() {
+        let model = ConversionModel(store: temporaryStore().store)
+        model.openSettings()
+        XCTAssertTrue(model.showsSettings)
+        model.showsSettings = false
+        var opened = 0
+        model.onOpenSettings = { opened += 1 }
+        model.openSettings()
+        XCTAssertEqual(opened, 1)
+        XCTAssertFalse(model.showsSettings)
+    }
+
+    // MARK: List
+
+    func testTheListShowsTheOriginalsOrTheFilesToCome() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("NamiConvertTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let short = dir.appendingPathComponent("in/a.png")
+        try picture(short)
+        let out = dir.appendingPathComponent("out", isDirectory: true)
+        let model = ConversionModel(store: temporaryStore().store)
+        model.recipe.output.format = .jpeg
+        model.recipe.output.destination = .folder
+        model.recipe.output.folderPath = out.path
+        model.recipe.output.filenamePattern = "{name}_web"
+        let added = expectation(description: "added")
+        model.add([short]) { added.fulfill() }
+        wait(for: [added], timeout: 10)
+        let item = try XCTUnwrap(model.inputs.first)
+        XCTAssertEqual(model.row(item).name, "a.png")
+        XCTAssertEqual(model.row(item).folder, ConversionModel.shortPath(short.deletingLastPathComponent()))
+        // The other tab: the file the conversion will write, known before the work.
+        model.tab = .destination
+        waitUntil("the names are planned") { model.row(item).name == "a_web.jpg" }
+        XCTAssertEqual(model.row(item).folder, ConversionModel.shortPath(out))
+        // The name follows the parameters.
+        model.recipe.output.format = .webp
+        waitUntil("the names follow the format") { model.row(item).name == "a_web.webp" }
+        // The picture is the one of the file selected, or of the first.
+        XCTAssertEqual(model.previewURL, short)
+        waitUntil("the picture is made") { model.preview.image != nil && model.preview.url == short }
+        XCTAssertEqual(model.preview.pixelSize, CGSize(width: 40, height: 30))
+        // A column is as wide as its longest text, and follows the files that are added.
+        let narrow = model.widths
+        let long = dir.appendingPathComponent("in/" + String(repeating: "a very long name ", count: 6) + ".png")
+        try picture(long)
+        model.tab = .origin
+        let more = expectation(description: "more")
+        model.add([long]) { more.fulfill() }
+        wait(for: [more], timeout: 10)
+        waitUntil("the columns follow the list") { model.widths.name > narrow.name + 200 }
+        model.selectedInputs = [long]
+        XCTAssertEqual(model.previewURL, long.standardizedFileURL)
+        model.removeAllInputs()
+        waitUntil("the columns go back") { model.widths.name < narrow.name + 50 }
+        XCTAssertNil(model.previewURL)
+    }
+
+    func testABatchShowsTheDestinationAndTheProgressOfEachFile() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("NamiConvertTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        for name in ["one", "two"] { try picture(dir.appendingPathComponent("in/\(name).png")) }
+        let then = Date(timeIntervalSince1970: 1_000_000_000)
+        try FileManager.default.setAttributes([.modificationDate: then], ofItemAtPath: dir.appendingPathComponent("in/one.png").path)
+        let store = temporaryStore().store
+        // A general setting reaches the batch through the recipe the converter gets.
+        store.general.keepFileDates = true
+        let model = ConversionModel(store: store)
+        model.recipe.output.format = .jpeg
+        model.recipe.output.folderPath = dir.appendingPathComponent("out").path
+        let added = expectation(description: "added")
+        model.add([dir.appendingPathComponent("in")]) { added.fulfill() }
+        wait(for: [added], timeout: 10)
+        XCTAssertEqual(model.tab, .origin)
+        model.start(askingConflicts: false)
+        XCTAssertEqual(model.tab, .destination)
+        XCTAssertTrue(model.isRunning)
+        waitUntil("the batch ends", timeout: 60) { model.summary != nil }
+        XCTAssertEqual(model.summary?.converted, 2)
+        XCTAssertEqual(model.inputs.map(\.status), [.done, .done])
+        XCTAssertEqual(model.inputs.map(\.progress), [1, 1])
+        // The list shows the files written.
+        XCTAssertEqual(model.inputs.map { model.row($0).name }, ["one.jpg", "two.jpg"])
+        let written = try XCTUnwrap(FileManager.default.attributesOfItem(atPath: dir.appendingPathComponent("out/one.jpg").path)[.modificationDate] as? Date)
+        XCTAssertEqual(written.timeIntervalSince1970, then.timeIntervalSince1970, accuracy: 1)
+    }
+
+    // MARK: Pills of the pattern
+
+    func testAPatternIsShownAsPillsAndText() {
+        let objects = PatternToken.objects(for: "{name}_{date:yyyy}-###\\#x")
+        let pills = objects.compactMap { $0 as? PatternToken }
+        XCTAssertEqual(pills.map(\.raw), ["{name}", "{date:yyyy}", "###"])
+        XCTAssertEqual(objects.compactMap { $0 as? String }, ["_", "-", "\\#x"])
+        XCTAssertEqual(objects.count, 6)
+        // The content of the field is the pattern, whatever was written.
+        for pattern in ["", "plain", "{name}", "#", "a##b#", "{nope}{name}", "{Name}_{date:dd/MM}", "\\{name}", "{{name}", "{name"] {
+            XCTAssertEqual(PatternToken.pattern(of: PatternToken.objects(for: pattern)), pattern, pattern)
+        }
+        XCTAssertEqual(PatternToken.pattern(of: "typed"), "typed")
+        XCTAssertEqual(PatternToken.pattern(of: nil), "")
+        // A pill says what it stands for, with its format; a counter shows its digits.
+        XCTAssertFalse(pills[0].label.hasPrefix("token."))
+        XCTAssertTrue(pills[1].label.hasSuffix(": yyyy"))
+        XCTAssertTrue(pills[2].label.hasSuffix(" 001"))
+        XCTAssertTrue(PatternToken.counter("#").label.hasSuffix(" 1"))
+        // What is not a placeholder stays text.
+        XCTAssertEqual(PatternToken.pills(of: PatternToken.objects(for: "{nope}\\#")), [])
+        // The pills on offer: every placeholder and a counter, each with its own name.
+        let palette = PatternToken.palette
+        XCTAssertEqual(palette.map(\.raw), FileNamer.tokens.map { "{\($0)}" } + ["###"])
+        XCTAssertEqual(Set(palette.map(\.label)).count, palette.count)
+    }
+
+    func testEveryPillHasItsNameInBothLanguages() throws {
+        for language in ["en", "it"] {
+            let texts = try table(L10n.bundle, language)
+            for key in FileNamer.tokens + ["counter"] { XCTAssertNotNil(texts["token.\(key)"], "\(language): token.\(key)") }
+        }
+    }
+
+    func testTheCaretGoesAfterTheNewPill() {
+        func caret(_ known: [String], _ pattern: String) -> Int {
+            PatternField.Coordinator.caret(after: known, in: PatternToken.objects(for: pattern))
+        }
+        // In the text of the field a pill is one character.
+        XCTAssertEqual(caret([], "ab{name}cd"), 3)
+        XCTAssertEqual(caret(["{name}"], "{name}_{date}xyz"), 3)
+        XCTAssertEqual(caret(["{date}"], "{name}_{date}"), 1)
+        XCTAssertEqual(caret(["{name}"], "{name}_###"), 3)
+        // Nothing new: at the end.
+        XCTAssertEqual(caret(["{name}"], "{name}_x"), 3)
+        XCTAssertEqual(caret([], "plain"), 5)
+    }
 }

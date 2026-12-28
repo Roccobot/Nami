@@ -289,10 +289,10 @@ final class ColorAndFormatTests: XCTestCase {
     }
 
     func testWhatCountsAsAConvertibleImage() {
-        for name in ["a.jpg", "a.JPEG", "a.png", "a.tif", "a.heic", "a.webp", "a.gif", "a.icns", "a.dng", "a.psd"] {
+        for name in ["a.jpg", "a.JPEG", "a.png", "a.tif", "a.heic", "a.webp", "a.gif", "a.icns", "a.dng", "a.psd", "a.svg", "a.SVG"] {
             XCTAssertTrue(isConvertibleImage(URL(fileURLWithPath: "/tmp/\(name)")), name)
         }
-        for name in ["a.ico", "a.cur", "a.txt", "a.mp4", "a.svg", "a.pdf", "a", "a.zip"] {
+        for name in ["a.ico", "a.cur", "a.txt", "a.mp4", "a.svgz", "a.pdf", "a", "a.zip"] {
             XCTAssertFalse(isConvertibleImage(URL(fileURLWithPath: "/tmp/\(name)")), name)
         }
         XCTAssertFalse(convertibleContentTypes().isEmpty)

@@ -55,10 +55,17 @@ struct SourceImage {
     /// Bits per channel of the original.
     let bitDepth: Int
 
-    init(url: URL) throws {
-        guard let src = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary) else {
-            throw NamiConvertError.unreadableImage
+    /// Opens a file. A vector original is drawn first, with `vector` or with AppKit, and opened as
+    /// the PNG of that drawing: sRGB, longest side of `VectorImages.inputLongestSide`, transparency kept.
+    init(url: URL, vector: VectorRasterizer? = nil) throws {
+        let opened: CGImageSource?
+        if VectorImages.handles(url) {
+            let drawing = (vector ?? VectorImages.appKit)(url, VectorImages.inputLongestSide)
+            opened = drawing.flatMap(VectorImages.png).flatMap { CGImageSourceCreateWithData($0 as CFData, nil) }
+        } else {
+            opened = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary)
         }
+        guard let src = opened else { throw NamiConvertError.unreadableImage }
         let type = CGImageSourceGetType(src) as String?
         if let t = type, unsupportedSourceTypes.contains(t) {
             throw NamiConvertError.inputNotSupported(t == "com.microsoft.cur" ? "CUR" : "ICO")
@@ -172,7 +179,7 @@ struct FileJob {
 
     /// The work can be done without touching the pixels.
     func canStayLossless(_ src: SourceImage, format: OutputFormat) -> Bool {
-        let steps = recipe.actions.filter(\.isEnabled)
+        let steps = recipe.steps.filter(\.isEnabled)
         guard steps.contains(where: { $0.kind == .losslessRotate }) else { return false }
         guard steps.allSatisfy({ s in
             s.kind == .losslessRotate || s.kind.isMetadataOnly || (s.kind == .setResolution && !s.bool("keepPrintSize"))
@@ -190,7 +197,11 @@ struct FileJob {
         return true
     }
 
-    func process(_ src: SourceImage, file: FileContext) throws -> Rendered {
+    /// Part of the work on a file that is over when its pixels are ready; the rest is the encoding.
+    static let renderShare = 0.6
+
+    /// Reads the file and runs the chain. `progress` gets the part done, from 0 to 1, after each frame.
+    func process(_ src: SourceImage, file: FileContext, progress: ((Double) -> Void)? = nil) throws -> Rendered {
         let format = OutputFormat.resolved(output.format, sourceType: src.typeIdentifier)
         guard format.isWritable, format.typeIdentifier != nil else {
             throw NamiConvertError.formatNotAvailable(format.displayName)
@@ -200,7 +211,7 @@ struct FileJob {
         if canStayLossless(src, format: format) {
             var w = try src.working(frame: src.primaryIndex, output: { var o = output; o.autoOrient = false; return o }())
             var orient = src.orientation.rawValue
-            for step in recipe.actions where step.isEnabled {
+            for step in recipe.steps where step.isEnabled {
                 if step.kind == .losslessRotate {
                     orient = OrientationMath.compose(orient, then: OrientationMath.code(forTransform: step.text("transform")))
                 } else {
@@ -234,7 +245,7 @@ struct FileJob {
         for (n, i) in indices.enumerated() {
             try autoreleasepool {
                 var w = try src.working(frame: i, output: settings)
-                try runner.run(recipe.actions, on: &w, file: file)
+                try runner.run(recipe.steps, on: &w, file: file)
                 if n == 0 {
                     if let side = format.maxPixelSide, max(w.width, w.height) > side {
                         throw NamiConvertError.sideTooLong(format.fileKind, side)
@@ -258,6 +269,7 @@ struct FileJob {
                 plans.append(plan)
                 delays.append(frameDelay(src.frameProperties(i)))
             }
+            progress?(Double(n + 1) / Double(indices.count))
         }
 
         // Transparency is decided once for an animation: every frame has an alpha channel, or none has.

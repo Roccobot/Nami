@@ -20,7 +20,15 @@ public struct FileContext {
     /// an image, or when reading it would download it from iCloud.
     public init?(reading url: URL, index: Int = 0, batchDate: Date = Date()) {
         var s = stat()
-        guard stat(url.path, &s) == 0, s.st_flags & UInt32(SF_DATALESS) == 0, let src = try? SourceImage(url: url) else { return nil }
+        guard stat(url.path, &s) == 0, s.st_flags & UInt32(SF_DATALESS) == 0 else { return nil }
+        if VectorImages.handles(url) {
+            // The size a vector file has in the chain follows from its proportions: nothing is drawn.
+            guard let natural = VectorImages.naturalSize(of: url) else { return nil }
+            let size = VectorImages.pixelSize(for: natural, longestSide: VectorImages.inputLongestSide)
+            self.init(url: url, index: index, sourceSize: CGSize(width: size.width, height: size.height), metadata: nil, batchDate: batchDate)
+            return
+        }
+        guard let src = try? SourceImage(url: url) else { return nil }
         self.init(url: url, index: index, sourceSize: src.displaySize, metadata: src.metadata, batchDate: batchDate)
     }
 
@@ -43,6 +51,71 @@ public struct FileNamer {
 
     public static let tokens = ["name", "ext", "folder", "width", "height", "outwidth", "outheight", "date", "taken",
                                 "make", "model", "lens", "iso", "title", "author", "copyright", "keywords", "latitude", "longitude"]
+
+    /// Placeholders whose value is inside the original, and not in its name or in the date.
+    public static let contentTokens: Set<String> = ["width", "height", "taken", "make", "model", "lens", "iso", "title", "author",
+                                                    "copyright", "keywords", "latitude", "longitude"]
+    /// Placeholders whose value is known only after the work.
+    public static let resultTokens: Set<String> = ["outwidth", "outheight"]
+
+    /// The pieces of a pattern, in order: a placeholder with the text it is written with, or plain text.
+    public enum Piece: Hashable, Sendable {
+        /// The key of the placeholder, lowercase, and the text between the braces as it is written.
+        case token(key: String, body: String)
+        case text(String)
+
+        /// The piece as it is written in a pattern.
+        public var raw: String {
+            switch self {
+            case .token(_, let body): return "{\(body)}"
+            case .text(let text): return text
+            }
+        }
+    }
+
+    /// Splits a pattern into its pieces. Joined again, their `raw` texts give the pattern back.
+    public static func pieces(of pattern: String) -> [Piece] {
+        var out: [Piece] = []
+        var text = ""
+        var chars = Array(pattern)[...]
+        func flush() { if !text.isEmpty { out.append(.text(text)); text = "" } }
+        while let c = chars.first {
+            chars = chars.dropFirst()
+            if c == "\\", let n = chars.first, n == "#" || n == "\\" || n == "{" {
+                text.append(c); text.append(n); chars = chars.dropFirst(); continue
+            }
+            if c == "{" {
+                if chars.first == "{" { text += "{{"; chars = chars.dropFirst(); continue }
+                if let close = chars.firstIndex(of: "}") {
+                    let body = String(chars[chars.startIndex..<close])
+                    let key = (body.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? "")
+                        .trimmingCharacters(in: .whitespaces).lowercased()
+                    if tokens.contains(key) {
+                        flush()
+                        out.append(.token(key: key, body: body))
+                        chars = chars[chars.index(after: close)...]
+                        continue
+                    }
+                }
+            }
+            text.append(c)
+        }
+        flush()
+        return out
+    }
+
+    /// The pattern reads something from inside the originals.
+    public static func readsContent(_ pattern: String) -> Bool {
+        pieces(of: pattern).contains { if case .token(let key, _) = $0 { return contentTokens.contains(key) }; return false }
+    }
+
+    /// The pattern with a question mark where the size of the result goes: a name shown before the work.
+    public static func hidingResultSizes(_ pattern: String) -> String {
+        pieces(of: pattern).map { piece -> String in
+            if case .token(let key, _) = piece, resultTokens.contains(key) { return "?" }
+            return piece.raw
+        }.joined()
+    }
 
     public func expand(_ pattern: String, file: FileContext, outputSize: CGSize, counter: Bool = true) -> String {
         var missing = false

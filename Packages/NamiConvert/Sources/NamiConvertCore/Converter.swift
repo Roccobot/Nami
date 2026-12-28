@@ -37,6 +37,9 @@ public struct BatchSummary: Equatable, Sendable {
 public enum ConversionEvent: Sendable {
     case started(total: Int)
     case fileStarted(index: Int, url: URL)
+    /// How far the work on a file is, from 0 to 1: after its pixels are ready and after it is encoded.
+    /// A file with several frames reports each of them.
+    case fileProgress(index: Int, fraction: Double)
     case fileFinished(FileResult)
     case finished(BatchSummary)
 }
@@ -88,9 +91,12 @@ public final class NamiConverter: @unchecked Sendable {
         public var maxImagePixels: Double?
         /// Most memory for the frames of one animation, in bytes. Nil: a quarter of the memory of this Mac.
         public var maxFrameBytes: UInt64?
+        /// How vector files (SVG) are drawn, as originals and as the files of the actions. Nil: AppKit.
+        public var vectorRasterizer: VectorRasterizer?
 
         public init(maxConcurrentFiles: Int? = nil, memoryBudget: UInt64? = nil,
-                    maxImagePixels: Double? = nil, maxFrameBytes: UInt64? = nil) {
+                    maxImagePixels: Double? = nil, maxFrameBytes: UInt64? = nil, vectorRasterizer: VectorRasterizer? = nil) {
+            self.vectorRasterizer = vectorRasterizer
             self.maxConcurrentFiles = max(1, maxConcurrentFiles ?? NamiConverter.performanceCores())
             let physical = ProcessInfo.processInfo.physicalMemory
             self.memoryBudget = memoryBudget ?? min(physical / 4, 8 << 30)
@@ -100,12 +106,13 @@ public final class NamiConverter: @unchecked Sendable {
     }
 
     public let options: Options
-    private let kit: ImageToolkit
+    let kit: ImageToolkit
 
     public init(options: Options = Options()) {
         self.options = options
         let ctx = CIContext(options: [.cacheIntermediates: false, .workingFormat: CIFormat.RGBAh, .name: "NamiConvert"])
-        kit = ImageToolkit(context: ctx, limits: ImageLimits(maxPixels: options.maxImagePixels, maxFrameBytes: options.maxFrameBytes))
+        kit = ImageToolkit(context: ctx, limits: ImageLimits(maxPixels: options.maxImagePixels, maxFrameBytes: options.maxFrameBytes),
+                           vector: options.vectorRasterizer)
     }
 
     static func performanceCores() -> Int {
@@ -229,7 +236,7 @@ public final class NamiConverter: @unchecked Sendable {
         let src: SourceImage
         let dir: URL
         do {
-            src = try SourceImage(url: url)
+            src = try SourceImage(url: url, vector: kit.vector)
             dir = try destinationDirectory(for: url, output: output, base: base)
         } catch {
             return result(.failed(error.localizedDescription))
@@ -251,7 +258,7 @@ public final class NamiConverter: @unchecked Sendable {
 
         let frames = output.keepAnimation && format.supportsMultipleFrames ? src.frameCount : 1
         let estimate = MemoryEstimate.bytes(source: src.displaySize, dpi: src.dpi, frames: frames, deep: src.bitDepth > 8,
-                                            steps: recipe.actions, format: format)
+                                            steps: recipe.steps, format: format)
         await gate.acquire(estimate)
         let outcome: FileResult
         if Task.isCancelled {
@@ -261,7 +268,9 @@ public final class NamiConverter: @unchecked Sendable {
             // a file that was only waiting for memory has not started.
             onEvent?(.fileStarted(index: index, url: url))
             do {
-                let (target, bytes) = try await convert(src, file: file, recipe: recipe, dir: dir, name: name, threads: threads, registry: registry)
+                let report: @Sendable (Double) -> Void = { onEvent?(.fileProgress(index: index, fraction: $0)) }
+                let (target, bytes) = try await convert(src, file: file, recipe: recipe, dir: dir, name: name, threads: threads,
+                                                        registry: registry, progress: report)
                 if let target = target {
                     outcome = result(.converted, [target], bytes)
                 } else {
@@ -278,13 +287,14 @@ public final class NamiConverter: @unchecked Sendable {
 
     /// Does the work on one file. Returns the file written and its size, or nil when the file is skipped.
     private func convert(_ src: SourceImage, file: FileContext, recipe: Recipe, dir: URL, name: (CGSize) -> String,
-                         threads: Int, registry: OutputRegistry) async throws -> (URL?, Int64) {
+                         threads: Int, registry: OutputRegistry, progress: @escaping @Sendable (Double) -> Void) async throws -> (URL?, Int64) {
         let output = recipe.output
         let url = src.url
         // The dates are read before anything is written: the output may take the place of the original.
         let dates = output.keepFileDates ? Self.dates(of: url) : [:]
         let job = FileJob(kit: kit, recipe: recipe, encoderThreads: threads)
-        let rendered = try autoreleasepool { try job.process(src, file: file) }
+        // The pixels are the first part of the work, the encoding the second.
+        let rendered = try autoreleasepool { try job.process(src, file: file) { progress($0 * FileJob.renderShare) } }
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         guard let claim = await registry.claim(dir.appendingPathComponent(name(rendered.outputSize)), source: url) else {
             return (nil, 0)
@@ -292,6 +302,7 @@ public final class NamiConverter: @unchecked Sendable {
         let temp = await registry.temporaryURL(in: dir, ext: rendered.format.fileExtension)
         do {
             try autoreleasepool { try job.write(rendered, to: temp) }
+            progress(0.95)
             // The file gets its dates before it appears in the folder, and again after: replacing a file
             // keeps the creation date of the one that was there.
             Self.setDates(dates, on: temp)
@@ -325,7 +336,7 @@ public final class NamiConverter: @unchecked Sendable {
         return p.contains("{outwidth") || p.contains("{outheight")
     }
 
-    private func destinationDirectory(for url: URL, output: OutputSettings, base: URL?) throws -> URL {
+    func destinationDirectory(for url: URL, output: OutputSettings, base: URL?) throws -> URL {
         let parent = url.deletingLastPathComponent()
         switch output.destination {
         case .sourceFolder:

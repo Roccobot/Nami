@@ -148,7 +148,11 @@ extension ActionRunner {
         switch step.kind {
         case .watermark:
             let path = (step.text("path") as NSString).expandingTildeInPath
-            guard !path.isEmpty, var mark = CIImage(contentsOf: URL(fileURLWithPath: path)) else {
+            // A vector mark is drawn as large as the picture when it follows its size, so that it
+            // is only ever reduced; otherwise at the size its file states.
+            let follows = ["relative", "stretch"].contains(step.text("sizing"))
+            let side = follows ? min(8_192, max(16, safeInt(max(canvas.width, canvas.height)))) : nil
+            guard !path.isEmpty, var mark = kit.overlayImage(at: URL(fileURLWithPath: path), longestSide: side) else {
                 throw NamiConvertError.missingFile(path)
             }
             mark = kit.normalized(mark)
@@ -207,7 +211,8 @@ extension ActionRunner {
             switch step.text("shape") {
             case "file":
                 let path = (step.text("path") as NSString).expandingTildeInPath
-                guard let m = CIImage(contentsOf: URL(fileURLWithPath: path)) else { throw NamiConvertError.missingFile(path) }
+                let side = min(8_192, max(16, safeInt(max(e.width, e.height))))
+                guard let m = kit.overlayImage(at: URL(fileURLWithPath: path), longestSide: side) else { throw NamiConvertError.missingFile(path) }
                 let gray = CIVector(x: 0.299, y: 0.587, z: 0.114, w: 0)
                 mask = kit.resize(kit.normalized(m), width: w.width, height: w.height, filter: .bilinear, linearLight: true)
                     .applyingFilter("CIColorMatrix", parameters: ["inputRVector": gray, "inputGVector": gray, "inputBVector": gray])

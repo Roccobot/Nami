@@ -3,17 +3,17 @@
 
 Build a throwaway copy of the app with Tests/InAppChecks.swift inside and let it drive its own large
 view: a photo, a video and an SVG must keep their place, zoom and rotation while the folder they come
-from changes. It also opens the conversion window on a selection and converts two photos to WebP and
-to JPEG XL. The copy, in build/in-app (ignored by git), differs from the app in a few lines: its
+from changes. It also opens the conversion window on a selection and converts a drawing and two
+photos to WebP and to JPEG XL. The copy, in build/in-app (ignored by git), differs from the app in a few lines: its
 windows are invisible, it has no Dock icon and it does not look for updates. Nothing appears on screen
 and nothing is clicked; it draws its own samples and quits by itself.
 
 About a minute and a half, plus the first build. The copy signs and stores its preferences as
 NamiDbg, the Debug app of scripts/debug-build.sh, which must be closed.
 
-  --window <folder>    checks the conversion window alone, in depth: pictures of every tab and format
-                       in the folder, and the questions asked while a batch is running (they are on
-                       screen for an instant)
+  --window <folder>    checks the conversion window alone, in depth: pictures of its lists, panels
+                       and formats in the folder, and the questions asked while a batch is running
+                       (they are on screen for an instant)
   --language en|it     the language of the copy, otherwise the one Nami has on this Mac
 """
 from pathlib import Path

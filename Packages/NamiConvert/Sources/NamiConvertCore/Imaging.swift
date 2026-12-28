@@ -42,6 +42,7 @@ enum ColorSpaces {
         default:
             // The pixels are written as RGB or gray: a profile of another kind, or one that cannot be
             // rendered to (CMYK, a scanner profile), is refused here, where the error names the file.
+            let path = (path as NSString).expandingTildeInPath
             guard !path.isEmpty, let data = try? Data(contentsOf: URL(fileURLWithPath: path)),
                   let cs = CGColorSpace(iccData: data as CFData),
                   cs.model == .rgb || cs.model == .monochrome, cs.supportsOutput else {
@@ -111,8 +112,34 @@ final class ImageToolkit {
     /// Kinds of pixel that Core Image writes straight into a buffer, as found by `rendersDirectly`.
     var directFormats: [CIFormat.RawValue: Bool] = [:]
     let probeLock = NSLock()
+    /// How vector files are drawn.
+    let vector: VectorRasterizer
+    /// The last drawings of the vector files the actions use (a watermark, a mask): a batch asks
+    /// for the same one for every file.
+    private var drawings: [(key: String, image: CGImage)] = []
+    private let drawingsLock = NSLock()
 
-    init(context: CIContext, limits: ImageLimits = ImageLimits()) { self.context = context; self.limits = limits }
+    init(context: CIContext, limits: ImageLimits = ImageLimits(), vector: VectorRasterizer? = nil) {
+        self.context = context; self.limits = limits; self.vector = vector ?? VectorImages.appKit
+    }
+
+    /// An image file an action lays over the picture. A vector file is drawn with this longest
+    /// side, or at the size it states when `longestSide` is nil.
+    func overlayImage(at url: URL, longestSide: Int?) -> CIImage? {
+        guard VectorImages.handles(url) else { return CIImage(contentsOf: url) }
+        let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate)?.timeIntervalSince1970 ?? 0
+        let key = "\(url.path)|\(longestSide ?? 0)|\(modified)"
+        drawingsLock.lock()
+        let known = drawings.first { $0.key == key }?.image
+        drawingsLock.unlock()
+        if let known = known { return CIImage(cgImage: known) }
+        guard let drawn = vector(url, longestSide) else { return nil }
+        drawingsLock.lock()
+        drawings.append((key, drawn))
+        if drawings.count > 4 { drawings.removeFirst() }
+        drawingsLock.unlock()
+        return CIImage(cgImage: drawn)
+    }
 
     // MARK: Basic geometry
 

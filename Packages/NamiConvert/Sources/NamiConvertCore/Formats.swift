@@ -170,6 +170,8 @@ public enum OutputFormat: String, Codable, CaseIterable, Sendable {
     /// Actual format for a source file with this UTI.
     public static func resolved(_ format: OutputFormat, sourceType: String?) -> OutputFormat {
         guard format == .sameAsSource else { return format }
+        // A vector original enters the chain as a PNG.
+        if sourceType == VectorImages.typeIdentifier { return .png }
         if let src = sourceType,
            // The entry of Apple comes first; the one of the library is for a macOS that cannot write the format.
            let match = allCases.first(where: { $0.sourceTypeIdentifiers.contains(src) && $0.isWritable }) {
@@ -183,9 +185,10 @@ public enum OutputFormat: String, Codable, CaseIterable, Sendable {
 /// Types that ImageIO reads but the module does not convert: Windows icons and cursors.
 let unsupportedSourceTypes: Set<String> = ["com.microsoft.ico", "com.microsoft.cur"]
 
-/// Formats that the module converts on this Mac (UTI): what ImageIO reads, minus the types left out.
+/// Formats that the module converts on this Mac (UTI): what ImageIO reads, minus the types left out,
+/// plus the vector files it draws first.
 public func readableTypeIdentifiers() -> [String] {
-    ((CGImageSourceCopyTypeIdentifiers() as? [String]) ?? []).filter { !unsupportedSourceTypes.contains($0) }
+    ((CGImageSourceCopyTypeIdentifiers() as? [String]) ?? []).filter { !unsupportedSourceTypes.contains($0) } + [VectorImages.typeIdentifier]
 }
 
 /// Types of the files the module converts on this Mac, read once.
@@ -204,7 +207,10 @@ public func convertibleContentTypes() -> [UTType] { ConvertibleTypes.readable }
 /// The file is an image the module converts on this Mac, judged by its extension: the content is read
 /// only when the file is converted.
 public func isConvertibleImage(_ url: URL) -> Bool {
+    if VectorImages.handles(url) { return true }
     guard let type = UTType(filenameExtension: url.pathExtension) else { return false }
+    // Of the vector files only the ones the module draws: a compressed SVG is not one of them.
+    if UTType(VectorImages.typeIdentifier).map({ type.conforms(to: $0) }) == true { return false }
     return ConvertibleTypes.contains(type)
 }
 

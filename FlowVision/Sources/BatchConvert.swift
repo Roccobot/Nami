@@ -3,11 +3,11 @@
 //  Nami
 //
 //  File > Convert Images... (Command-U) and the same item of the context menus: the
-//  window of NamiConvert (Packages/NamiConvert), which converts images in batches through an
-//  ordered chain of actions. Nami has one such window: asked again, it comes to the front and
-//  takes the files selected then. The chain and the output settings in use when the window
-//  closes are the ones the next window opens with. How Nami uses the module is in
-//  docs/Convert.md.
+//  window of NamiConvert (Packages/NamiConvert), which converts images in batches through a
+//  resize and an ordered chain of actions. Nami has one such window: asked again, it comes to the
+//  front and takes the files selected then. The parameters in use when the window closes are the
+//  ones the next window opens with. The general settings of the converter and its profiles are in
+//  the File Conversion tab of the settings of Nami. How Nami uses the module is in docs/Convert.md.
 //
 
 import Cocoa
@@ -19,12 +19,15 @@ import NamiConvertUI
 final class BatchConvert: NSObject {
     static let shared = BatchConvert()
 
-    /// The chain of actions and the output settings left by the last window, as the JSON of a preset.
+    /// The parameters left by the last window, as the JSON of a recipe.
     static let recipeKey = "NamiConvert.lastRecipe"
 
     /// One engine for the whole app: its limits on memory and on files at a time hold for
-    /// everything Nami converts.
-    private lazy var converter = NamiConverter()
+    /// everything Nami converts. Vector files are drawn the way the viewer draws them.
+    private lazy var converter = NamiConverter(options: .init(vectorRasterizer: BatchConvert.drawVector))
+
+    /// Opens the settings of Nami on the tab of the converter. Set by the settings window.
+    var openConverterSettings: (() -> Void)?
     private var controller: NamiConvertWindowController?
     /// The window is on screen or in the Dock. A window closed while its batch is being stopped
     /// keeps its controller until the files in progress are finished.
@@ -130,7 +133,7 @@ final class BatchConvert: NSObject {
         let keepsResults = model.summary != nil && !Self.hasSomethingToConvert(urls)
         if !urls.isEmpty && !model.isRunning && !keepsResults {
             if model.summary != nil { model.removeAllInputs() }
-            model.tab = .input
+            model.tab = .origin
             model.add(urls)
         }
         if controller.window?.isMiniaturized == true { controller.window?.deminiaturize(nil) }
@@ -139,10 +142,49 @@ final class BatchConvert: NSObject {
     }
 
     private func makeController() -> NamiConvertWindowController {
-        let controller = NamiConvertWindowController(urls: [], recipe: Self.savedRecipe(), converter: converter)
+        let recipe = Self.savedRecipe()
+        // A recipe left by a version that kept the general settings in the window gives them to the store, once.
+        ConverterStore.shared.adoptGeneral(of: recipe.output)
+        let controller = NamiConvertWindowController(urls: [], recipe: recipe, converter: converter)
         controller.onClose = { [weak self] in self?.windowClosed() }
+        if openConverterSettings != nil {
+            controller.model.onOpenSettings = { [weak self] in self?.openConverterSettings?() }
+        }
         self.controller = controller
         return controller
+    }
+
+    // MARK: - Vector files
+
+    /// Longest a drawing is waited for. A file that keeps the renderer busy beyond it is not converted.
+    private static let vectorTimeout: TimeInterval = 60
+
+    /// Draws a vector file with the renderer of the viewer, which also draws the files AppKit
+    /// refuses. Called by the converter away from the main thread; the renderer answers on it.
+    private static let drawVector: VectorRasterizer = { url, longestSide in
+        guard !Thread.isMainThread, let document = SVGDocument.load(url) else { return VectorImages.appKit(url, longestSide) }
+        let natural = Double(max(document.size.width, document.size.height))
+        let length = min(longestSide.map(Double.init) ?? natural.rounded(), Double(SVGBitmap.longestSide))
+        let region = SVGRegion(fitting: document.size, length: max(length, 1))
+        let isDone = DispatchSemaphore(value: 0)
+        let result = DrawnVector()
+        DispatchQueue.main.async {
+            result.task = SVGRenderer.render(document, region, priority: .large) { bitmap in
+                result.image = bitmap?.makeImage()
+                isDone.signal()
+            }
+        }
+        guard isDone.wait(timeout: .now() + vectorTimeout) == .success else {
+            DispatchQueue.main.async { result.task?.cancel() }
+            return nil
+        }
+        return result.image ?? VectorImages.appKit(url, longestSide)
+    }
+
+    /// What a drawing asked from another thread leaves: written on the main thread, read after it has answered.
+    private final class DrawnVector: @unchecked Sendable {
+        var image: CGImage?
+        var task: SVGRenderTask?
     }
 
     private func windowClosed() {
@@ -185,8 +227,8 @@ final class BatchConvert: NSObject {
         return recipe
     }
 
-    /// Keeps the chain of actions and the output settings of the window for the next one. Called
-    /// when the window closes and when Nami quits.
+    /// Keeps the parameters of the window for the next one. Called when the window closes and
+    /// when Nami quits.
     func saveRecipe() {
         guard let recipe = controller?.model.recipe, let data = try? recipe.jsonData() else { return }
         UserDefaults.standard.set(data, forKey: Self.recipeKey)
