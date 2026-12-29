@@ -202,8 +202,9 @@ dopo il riavvio tutto è come all'esportazione. Un file che non è di Nami è ri
 - `Esc` e la barra spaziatrice lo chiudono, le frecce passano agli altri file selezionati, `Invio`
   apre il file in una finestra di Nami.
 - Avviata da macOS per il Servizio, Nami mostra solo il pannello, e alla sua chiusura si chiude
-  anche lei, come dopo l'ultima finestra; se la richiesta non arriva entro tre secondi, Nami si
-  apre com'è solita.
+  anche lei, come dopo l'ultima finestra (`Esci da Nami quando chiudi l'ultima finestra`, nella
+  scheda Generale delle impostazioni, attiva di serie); se la richiesta non arriva entro tre
+  secondi, Nami si apre com'è solita.
 - La build di prova ha un Servizio col suo nome e con un tasto suo: due Servizi non dividono mai
   un tasto.
 - Il tasto si cambia in Impostazioni di Sistema, Tastiera, Abbreviazioni da tastiera, Servizi.
