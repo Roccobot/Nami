@@ -92,6 +92,7 @@
 		F78FAB0D2C0EE94D00FE66CC /* CustomImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F78FAB0C2C0EE94D00FE66CC /* CustomImageView.swift */; };
 		2A336C97774D3324ABDF143D /* SVGCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D88DDDA917A5C44030507DE4 /* SVGCanvasView.swift */; };
 		0D5884B94AD651C794DCF7AD /* TransparencyBoards.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4584099A6800CEB2D501A28 /* TransparencyBoards.swift */; };
+		BF0E79E32BF2CB2F75BD70E5 /* ArtboardName.swift in Sources */ = {isa = PBXBuildFile; fileRef = D327EDFE92AA6E72372921C0 /* ArtboardName.swift */; };
 		11F4E495A59C765394B88FA2 /* FinderPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9233D21256C5368DAA15F039 /* FinderPreview.swift */; };
 		46B414A9AEE7E343A0E175C0 /* TransparencyChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD28FFD9D7B1DE59552D25B6 /* TransparencyChecker.swift */; };
 		F79465E62C36ABB20080A52D /* ffmpegkit.xcframework in CopyFiles */ = {isa = PBXBuildFile; fileRef = F754F3CB2C10393700A25D12 /* ffmpegkit.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -265,6 +266,7 @@
 		F78FAB0C2C0EE94D00FE66CC /* CustomImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomImageView.swift; sourceTree = "<group>"; };
 		D88DDDA917A5C44030507DE4 /* SVGCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGCanvasView.swift; sourceTree = "<group>"; };
 		B4584099A6800CEB2D501A28 /* TransparencyBoards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransparencyBoards.swift; sourceTree = "<group>"; };
+		D327EDFE92AA6E72372921C0 /* ArtboardName.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtboardName.swift; sourceTree = "<group>"; };
 		9233D21256C5368DAA15F039 /* FinderPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderPreview.swift; sourceTree = "<group>"; };
 		DD28FFD9D7B1DE59552D25B6 /* TransparencyChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransparencyChecker.swift; sourceTree = "<group>"; };
 		F795AC6D2C196B80004B487F /* CustomSplitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomSplitView.swift; sourceTree = "<group>"; };
@@ -361,6 +363,7 @@
 				F78FAB0C2C0EE94D00FE66CC /* CustomImageView.swift */,
 				D88DDDA917A5C44030507DE4 /* SVGCanvasView.swift */,
 				B4584099A6800CEB2D501A28 /* TransparencyBoards.swift */,
+				D327EDFE92AA6E72372921C0 /* ArtboardName.swift */,
 				9233D21256C5368DAA15F039 /* FinderPreview.swift */,
 				DD28FFD9D7B1DE59552D25B6 /* TransparencyChecker.swift */,
 				F73865D62C37BB2900837FE4 /* CustomOutlineView.swift */,
@@ -636,6 +639,7 @@
 				F78FAB0D2C0EE94D00FE66CC /* CustomImageView.swift in Sources */,
 				2A336C97774D3324ABDF143D /* SVGCanvasView.swift in Sources */,
 				0D5884B94AD651C794DCF7AD /* TransparencyBoards.swift in Sources */,
+				BF0E79E32BF2CB2F75BD70E5 /* ArtboardName.swift in Sources */,
 				11F4E495A59C765394B88FA2 /* FinderPreview.swift in Sources */,
 				46B414A9AEE7E343A0E175C0 /* TransparencyChecker.swift in Sources */,
 				F76E2EFE2C3B765C0031B0B4 /* Log.swift in Sources */,

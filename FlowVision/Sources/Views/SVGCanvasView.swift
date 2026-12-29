@@ -14,6 +14,11 @@ final class SVGCanvasView: NSView {
     /// False while the image view shows something else.
     private(set) var isActive = false
 
+    /// The name of the artboard, read after the drawing is on its way; nil when the file has none.
+    private(set) var artboardName: String?
+    /// Called when the name of the file on show is known.
+    var onArtboardName: (() -> Void)?
+
     private var url: URL?
     private var document: SVGDocument? { didSet { holdDocument() } }
     /// The document that keeps its copies for this view: none while the large view is closed.
@@ -98,6 +103,7 @@ final class SVGCanvasView: NSView {
         self.quarterTurns = ((quarterTurns % 4) + 4) % 4
         self.isMirrored = isMirrored
         document = nil
+        artboardName = nil
         base = nil
         detail = nil
         detailLayer.contents = nil
@@ -140,6 +146,18 @@ final class SVGCanvasView: NSView {
         }
         settle()
         if base == nil && isEmpty && document.engine == .webKit { scheduleDraft(document) }
+        readArtboardName(of: document)
+    }
+
+    private func readArtboardName(of document: SVGDocument) {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let name = document.artboardName else { return }
+            DispatchQueue.main.async {
+                guard let self, self.document === document else { return }
+                self.artboardName = name
+                self.onArtboardName?()
+            }
+        }
     }
 
     /// Leaves the image view to another image.
@@ -150,6 +168,7 @@ final class SVGCanvasView: NSView {
         isHidden = true
         url = nil
         document = nil
+        artboardName = nil
         base = nil
         detail = nil
         setPieces(nil)

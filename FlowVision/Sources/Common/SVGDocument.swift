@@ -32,6 +32,18 @@ final class SVGDocument {
     /// each thread that draws a part of it: fewer as the file grows, down to one.
     let maxCopies: Int
 
+    /// The name of the artboard as the file says it, read when it is first asked for. Not for the
+    /// main thread: it may take the reading of the whole file.
+    var artboardName: String? {
+        nameLock.lock(); defer { nameLock.unlock() }
+        if let nameRead { return nameRead.isEmpty ? nil : nameRead }
+        let name = ArtboardName.read(data)
+        nameRead = name ?? ""
+        return name
+    }
+    private let nameLock = NSLock()
+    private var nameRead: String?
+
     private let lock = NSLock()
     private var idleReps: [NSImageRep] = []
     /// How many large views show the file. With none, one copy of the drawing is enough.

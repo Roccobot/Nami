@@ -53,6 +53,7 @@ class LargeImageView: NSView {
     let transparencyBoard = CheckerboardView(tileSide: 12, opacity: 1)
     let transparencySurround = CheckerboardView(tileSide: 12, opacity: LargeImageView.surroundOpacity)
     let artboardOutline = ArtboardOutlineView()
+    let artboardNameView = ArtboardNameView()
     /// Nami: the file whose pixels, read in the background, showed something through
     var transparentFile: String?
     var ratioView: InfoView!

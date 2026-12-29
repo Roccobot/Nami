@@ -115,6 +115,16 @@ same(leftEdge?.boundingBoxOfPath.minX ?? 0, 499.5, "its edge in view stays where
 check(ArtboardOutlineView.path(around: CGRect(x: 5000, y: 5000, width: 300, height: 300), in: room) == nil, "an artboard far outside the view: no outline")
 check(ArtboardOutlineView.path(around: CGRect(x: 10, y: 10, width: 1, height: 1), in: room) != nil, "an artboard of one point: an outline, with smaller corners")
 
+check(!ArtboardOutlineView.isInUse, "the outline is not in use now")
+let outline = ArtboardOutlineView()
+outline.frame = room
+outline.show(CGRect(x: 300, y: 200, width: 600, height: 400))
+check(outline.isHidden, "not in use: nothing is drawn around the artboard")
+ArtboardOutlineView.isInUse = true
+outline.show(CGRect(x: 300, y: 200, width: 600, height: 400))
+check(!outline.isHidden, "in use: the outline is there")
+ArtboardOutlineView.isInUse = false
+
 print("Transparent pixels, one by one")
 func picture(_ width: Int, _ height: Int, alpha: CGImageAlphaInfo = .premultipliedLast, holes: [CGRect] = [], opacity: CGFloat = 0) -> CGImage {
     let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: alpha.rawValue)!

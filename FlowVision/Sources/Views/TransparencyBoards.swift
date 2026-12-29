@@ -30,6 +30,7 @@ extension LargeImageView {
         addSubview(transparencySurround, positioned: .below, relativeTo: imageView)
         addSubview(transparencyBoard, positioned: .above, relativeTo: transparencySurround)
         addSubview(artboardOutline, positioned: .above, relativeTo: transparencyBoard)
+        addSubview(artboardNameView, positioned: .above, relativeTo: artboardOutline)
         imageView.postsFrameChangedNotifications = true
         NotificationCenter.default.addObserver(self, selector: #selector(placeTransparencyBoard), name: NSView.frameDidChangeNotification, object: imageView)
         imageView.onContentChange = { [weak self] in self?.refreshTransparencyBoard() }
@@ -54,6 +55,7 @@ extension LargeImageView {
             artboardOutline.tiles = tiles
         }
         transparencySurround.alphaValue = isBlackBgShown && !isVector ? Self.solidColorOpacity : Self.surroundOpacity
+        artboardNameView.name = isVector ? imageView.artboardName : nil
         placeTransparencyBoard()
     }
 
@@ -87,6 +89,7 @@ extension LargeImageView {
         let artboard = hasBoard && transparencyBoard.isWanted ? frame : nil
         if artboardOutline.frame != bounds { artboardOutline.frame = bounds }
         artboardOutline.show(artboard)
+        placeArtboardName(above: artboard)
 
         let area = artboard?.intersection(bounds) ?? .zero
         guard area.width > 0, area.height > 0 else {
@@ -95,6 +98,16 @@ extension LargeImageView {
         }
         transparencyBoard.place(area, anchor: CGPoint(x: -area.minX, y: bounds.maxY - area.minY))
         transparencyBoard.isHidden = false
+    }
+
+    /// The name keeps clear of the title bar, which covers the top of the view, and of the rating.
+    private func placeArtboardName(above artboard: CGRect?) {
+        guard artboardNameView.name != nil else { return artboardNameView.place(above: nil, in: .zero) }
+        var room = bounds
+        // A title bar that hides by itself comes over the image and goes away
+        if !globalVar.autoHideToolbar { room.size.height -= (window?.windowController as? WindowController)?.titleBarOverlap(on: self) ?? 0 }
+        let rating = ratingStarsView.map { $0.isHidden ? [] : [$0.frame] } ?? []
+        artboardNameView.place(above: artboard, in: room, taken: rating)
     }
 
     override func viewDidChangeEffectiveAppearance() {

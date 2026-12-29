@@ -180,6 +180,28 @@ momento e l'immagine non si muove. Poi scegliere una scheda col clic e una con `
 toccare le pillole: la scacchiera copre tutta la finestra, tenue sul vetro e quasi piena sul colore,
 e la tinta cambia subito. Una foto JPEG sulla stessa tinta non ha scacchiera.
 
+## Il nome della tavola da disegno
+
+**Nel codice**: `Views/ArtboardName.swift` (lettura del nome ed etichetta) e
+`Views/TransparencyBoards.swift` (posizione).
+
+**Come funziona**:
+
+- Quando l'SVG dice il nome della sua tavola da disegno, il visualizzatore lo scrive fuori dalla
+  tavola, sopra l'angolo in alto a sinistra. L'etichetta segue zoom e spostamento, ha sempre la
+  stessa misura, non copre mai il disegno e non compare quando sopra la tavola non c'è spazio.
+- Il nome è, nell'ordine: l'etichetta della prima pagina di Inkscape, il `<title>` della radice
+  (dove lo scrivono Illustrator e Sketch), l'`aria-label` della radice, il suo `data-name` o `id`,
+  che Illustrator prende dall'unico livello del disegno. Vale il primo che c'è.
+- Un nome dato dal programma (`Artboard 1`, `Tavola da disegno 1`, `Livello_1`, `svg1`, `Senza
+  titolo`) non è mostrato.
+- Il contorno tratteggiato della tavola non è in uso: lo riporta la costante
+  `ArtboardOutlineView.isInUse` di `Views/TransparencyChecker.swift`.
+
+**Collaudo**: aprire un SVG esportato da Illustrator con una tavola che ha un nome, ridurre lo zoom
+finché sopra la tavola c'è spazio: il nome compare sull'angolo, resta della stessa misura mentre si
+ingrandisce e sparisce quando la tavola arriva in cima alla finestra.
+
 ## La finestra delle impostazioni
 
 **Nel codice**: `SettingsViews/SettingsWindowFit.swift`; l'elenco delle schede è in `AppDelegate.swift`

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """macOS: python3 Tests/run_svg_rendering_regression.py [--benchmark] [additional.svg]
 
-Compile the app's own SVG files (SVGDocument, SVGRenderer, SVGTextRenderer, SVGCanvasView and the
-Illustrator normalization) with Tests/SVGRenderingRegression.swift and run the checks: about half
+Compile the app's own SVG files (SVGDocument, SVGRenderer, SVGTextRenderer, SVGCanvasView,
+ArtboardName and the Illustrator normalization) with Tests/SVGRenderingRegression.swift and run the checks: about half
 a minute, because some of them wait for a file that never ends. The additional files must look like
 the fixture. No app launch, visible window, network or third-party dependency.
 """
@@ -14,7 +14,7 @@ import tempfile
 root = Path(__file__).resolve().parents[1]
 sources = [root / 'FlowVision/Sources' / name for name in
            ('Common/SVGDocument.swift', 'Common/SVGRenderer.swift', 'Common/SVGTextRenderer.swift',
-            'Views/SVGCanvasView.swift')]
+            'Views/SVGCanvasView.swift', 'Views/ArtboardName.swift')]
 image = (root / 'FlowVision/Sources/Common/ImageProcess.swift').read_text()
 loader = image[image.index('func svgDataForNativeRendering('):image.index('\nextension NSImage {')]
 arguments = sys.argv[1:]

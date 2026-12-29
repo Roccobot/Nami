@@ -7,7 +7,7 @@
 //  and the dark tiles. One view draws it in both places:
 //  a layer with one pixel per tile, scaled up without smoothing, so it costs a small texture at
 //  any size and never redraws while the image moves or zooms. Also the dashed outline of the
-//  artboard of a vector file.
+//  artboard of a vector file, which Nami does not show now.
 //  No app types, so Tests/run_viewer_checks.py compiles it alone.
 //
 
@@ -139,6 +139,10 @@ final class CheckerboardView: NSView {
 /// The dashed outline of the artboard of a vector file, one point outside it so that it covers
 /// nothing of the drawing. It fills the large view and draws only the part of the outline near it.
 final class ArtboardOutlineView: NSView {
+    /// Whether artboards have their outline: true brings it back in the large view and in the
+    /// preview of the Finder. A variable for the checks alone.
+    static var isInUse = false
+
     private let outline = CAShapeLayer()
     /// Farther than this from the view the outline is cut: a zoomed artboard is many times the
     /// screen, and a shape that large is not worth drawing.
@@ -177,7 +181,7 @@ final class ArtboardOutlineView: NSView {
     /// Draws the outline around `artboard`, in the coordinates of this view; nil hides it.
     func show(_ artboard: CGRect?) {
         self.artboard = artboard
-        guard let artboard, let path = Self.path(around: artboard, in: bounds) else {
+        guard Self.isInUse, let artboard, let path = Self.path(around: artboard, in: bounds) else {
             isHidden = true
             return
         }

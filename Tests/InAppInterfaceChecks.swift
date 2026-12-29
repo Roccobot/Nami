@@ -20,6 +20,7 @@ extension InAppChecks {
         let isSolid = globalVar.blackBgAlways
         globalVar.blackBgAlways = false
         await checkerboards(pane)
+        await artboardNames(pane)
         globalVar.blackBgAlways = isSolid
         await backgrounds(pane)
         viewIcons(pane)
@@ -583,7 +584,8 @@ extension InAppChecks {
                   "checkerboard, \(name): the \(tiles == .light ? "light" : "dark") tiles, as in the grid")
             check(!surround.isHidden && surround.frame == large.bounds && surround.tiles == tiles && abs(surround.alphaValue - LargeImageView.surroundOpacity) < 0.001,
                   "checkerboard, \(name): faint over the rest of the view", "\(surround.frame) in \(large.bounds), alpha \(surround.alphaValue)")
-            check(!outline.isHidden && outline.artboard == frame && outline.frame == large.bounds, "checkerboard, \(name): the outline is around the artboard")
+            check(outline.isHidden && !ArtboardOutlineView.isInUse, "checkerboard, \(name): no outline around the artboard")
+            check(large.artboardNameView.isHidden, "checkerboard, \(name): no name for an artboard without one")
             let below = large.subviews.firstIndex(of: surround) ?? -1, tilesAt = large.subviews.firstIndex(of: board) ?? -1
             let line = large.subviews.firstIndex(of: outline) ?? -1, image = large.subviews.firstIndex(of: large.imageView) ?? -1
             check(below >= 0 && below < tilesAt && tilesAt < line && line < image, "checkerboard, \(name): faint board, board, outline and image, from the back")
@@ -592,8 +594,12 @@ extension InAppChecks {
         large.zoom(direction: 1)
         large.zoom(direction: 1)
         await wait(0.8)
-        check(outline.artboard == large.imageView.getIntFrame() && board.frame == large.imageView.getIntFrame().intersection(large.bounds),
-              "checkerboard: board and outline follow the zoom", "\(outline.artboard ?? .zero)")
+        ArtboardOutlineView.isInUse = true
+        large.placeTransparencyBoard()
+        check(!outline.isHidden && outline.artboard == large.imageView.getIntFrame() && board.frame == large.imageView.getIntFrame().intersection(large.bounds),
+              "checkerboard: the board follows the zoom, and so does the outline when it is in use", "\(outline.artboard ?? .zero)")
+        ArtboardOutlineView.isInUse = false
+        large.placeTransparencyBoard()
 
         await open("Glass.png", in: pane)
         await wait(4) { board.isHidden && !surround.isHidden }
@@ -618,6 +624,65 @@ extension InAppChecks {
         check(board.isHidden && surround.isHidden && outline.isHidden, "checkerboard, a JPEG: no board")
         pane.closeLargeImage(0)
         await wait(3) { large.isHidden }
+    }
+
+    // MARK: Name of the artboard
+
+    /// The name an SVG gives to its artboard: above its top left corner, out of the drawing,
+    /// always of the same size, and not there when the name is missing or there is no room.
+    private static func artboardNames(_ pane: ViewController) async {
+        let large = pane.largeImageView!
+        let work = folder.deletingLastPathComponent().appendingPathComponent("Names", isDirectory: true)
+        try? FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        func write(_ name: String, _ root: String, _ body: String) {
+            let drawing = "<circle cx=\"300\" cy=\"140\" r=\"90\" fill=\"#2E6F9E\"/><rect x=\"40\" y=\"30\" width=\"120\" height=\"60\" fill=\"#E0A030\"/>"
+            try? "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 280\" \(root)>\(body)\(drawing)</svg>"
+                .write(to: work.appendingPathComponent(name), atomically: true, encoding: .utf8)
+        }
+        write("Generic.svg", "id=\"Layer_1\"", "<title>Artboard 1</title>")
+        write("Named.svg", "id=\"Livello_1\"", "<title>Marea chiara</title>")
+        write("Unnamed.svg", "", "")
+        let wanted = ["Generic.svg", "Named.svg", "Unnamed.svg"]
+        pane.switchDirByDirection(direction: .zero, dest: work.absoluteString, stackDeep: 0)
+        await wait(6) { names(pane).sorted() == wanted }
+        await wait(1)
+        let label = large.artboardNameView
+        await open("Named.svg", in: pane)
+        await wait(4) { label.name != nil }
+        await wait(0.6)
+        for _ in 0..<2 { large.zoom(direction: -1) }
+        await wait(0.8)
+        func isInPlace() -> Bool {
+            let artboard = large.imageView.getIntFrame()
+            return !label.isHidden && !label.isCut && abs(label.frame.minX - max(artboard.minX, ArtboardNameView.margin)) < 0.5
+                && abs(label.frame.minY - artboard.maxY - ArtboardNameView.gap) < 0.5
+                && label.frame.height == ArtboardNameView.height && large.bounds.contains(label.frame)
+        }
+        check(label.name == "Marea chiara" && isInPlace(), "artboard name: above the top left corner of the artboard",
+              "'\(label.name ?? "none")', \(label.frame) for \(large.imageView.getIntFrame()) in \(large.bounds)")
+        let order = [large.artboardNameView, large.imageView].compactMap { large.subviews.firstIndex(of: $0) }
+        check(order.count == 2 && order[0] < order[1] && label.hitTest(NSPoint(x: label.frame.midX, y: label.frame.midY)) == nil,
+              "artboard name: behind the drawing, and clicks go through it")
+        picture(large, "artboard-name-glass", fromLayers: true)
+        let size = label.frame.size
+        large.zoom(direction: -1)
+        await wait(0.8)
+        check(isInPlace() && label.frame.size == size, "artboard name: it follows the zoom, whole and always of the same size", "\(label.frame)")
+        let origin = large.imageView.frame.origin
+        large.imageView.setFrameOrigin(NSPoint(x: origin.x + 40, y: origin.y - 30))
+        check(isInPlace(), "artboard name: it follows the image that is moved", "\(label.frame)")
+        for _ in 0..<14 { large.zoom(direction: 1) }
+        await wait(0.8)
+        check(label.isHidden && label.name == "Marea chiara", "artboard name: not there when the artboard leaves no room above", "\(large.imageView.getIntFrame())")
+        for name in ["Generic.svg", "Unnamed.svg"] {
+            await open(name, in: pane)
+            for _ in 0..<3 { large.zoom(direction: -1) }
+            await wait(0.8)
+            check(label.name == nil && label.isHidden, "artboard name, \(name): nothing for a name given by the program or for none", label.name ?? "none")
+        }
+        pane.closeLargeImage(0)
+        await wait(3) { large.isHidden }
+        await wait(0.4)
     }
 
     // MARK: Background
@@ -716,6 +781,20 @@ extension InAppChecks {
               && read.allSatisfy { $0.accessibilityRole() == .radioButton } && images.accessibilityRole() == .radioGroup && images.accessibilityLabel()?.isEmpty == false,
               "background: every pill has a name for VoiceOver", spoken.joined(separator: ", "))
         check(read.map { ($0.accessibilityValue() as? NSNumber)?.intValue } == [1] + Array(repeating: 0, count: 9), "background: VoiceOver reads which pill is selected")
+
+        // An SVG keeps its board, full on the artboard and faint around, on any color; its name reads on all of them
+        let namesFolder = folder.deletingLastPathComponent().appendingPathComponent("Names", isDirectory: true)
+        pane.switchDirByDirection(direction: .zero, dest: namesFolder.absoluteString, stackDeep: 0)
+        await wait(6) { names(pane).contains("Named.svg") }
+        await wait(1)
+        await open("Named.svg", in: pane)
+        for _ in 0..<2 { large.zoom(direction: -1) }
+        await wait(1)
+        check(shade() == 128 && !large.transparencyBoard.isHidden && large.transparencyBoard.alphaValue == 1 && abs(surround.alphaValue - LargeImageView.surroundOpacity) < 0.001,
+              "background, an SVG over a color: its boards are the same as over the glass", "opacity \(surround.alphaValue)")
+        picture(large, "artboard-name-gray", fromLayers: true, ground: large.solidBgColor)
+        images.pills[9].performClick(nil)
+        picture(large, "artboard-name-black", fromLayers: true, ground: large.solidBgColor)
 
         // Videos have a color of their own, behind a player as large as the video
         pane.switchDirByDirection(direction: .zero, dest: folder.absoluteString, stackDeep: 0)

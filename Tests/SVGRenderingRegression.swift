@@ -496,6 +496,67 @@ check(drawn(changing, SVGRegion(wholeWidth: 40, height: 30))!.color(0.5, 0.5) ==
 _ = file("Che cambia", "\(head43)<rect width=\"400\" height=\"300\" fill=\"#0000ff\"/></svg>")
 check(drawn(changing, SVGRegion(wholeWidth: 40, height: 30))!.color(0.5, 0.5) == [0, 0, 255, 255], "Read the file again once saved")
 
+// The name of the artboard, as each program writes it
+func artboard(_ root: String, _ content: String = "") -> String? {
+    ArtboardName.read(Data("<?xml version=\"1.0\"?><!-- Generator -->\n<svg xmlns=\"http://www.w3.org/2000/svg\" \(root)>\(content)<path d=\"M0 0h1v1z\"/></svg>".utf8))
+}
+let inkscape = "xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" xmlns:sodipodi=\"http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd\" id=\"svg1\""
+func pages(_ content: String) -> String { "<sodipodi:namedview id=\"namedview1\">\(content)</sodipodi:namedview>" }
+check(artboard("viewBox=\"0 0 10 10\"", "<title>Copertina</title><g><title>Un livello</title></g>"), is: "Copertina", "Sketch and Illustrator: the title of the root")
+check(artboard("id=\"Layer_1\" data-name=\"Layer 1\"", "<title>256</title>"), is: "256", "Illustrator: the title before the name of the layer")
+check(artboard("id=\"b\" data-name=\"Luna &amp; onda\""), is: "Luna & onda", "Illustrator: a layer with a name of its own")
+check(artboard("id=\"Luna_x5F_e_x5F_onda_x26_sole\""), is: "Luna_e_onda&sole", "Illustrator: the id, with its codes read")
+check(artboard("id=\"ps_x5F_app.svg\""), is: "ps_app", "Illustrator: the id made from the name of a file")
+check(artboard("aria-label=\"Marchio\" id=\"svg1\""), is: "Marchio", "The aria-label of the root")
+check(artboard(inkscape, "<title>Titolo del documento</title>" + pages("<inkscape:page id=\"page1\" inkscape:label=\"Fronte\"/><inkscape:page id=\"page2\" inkscape:label=\"Retro\"/>")), is: "Fronte",
+      "Inkscape: the label of the first page before the title")
+check(artboard(inkscape, "<title>Biglietto</title>" + pages("<inkscape:page id=\"page1\"/><inkscape:page id=\"page2\" inkscape:label=\"Retro\"/>")), is: "Biglietto",
+      "Inkscape: the title when the first page has no label")
+check(artboard("", "<defs/><g id=\"a\"/><title>  Due\n   righe </title>"), is: "Due righe", "A title after other elements, on one line")
+check(artboard("", "<title><![CDATA[A < B]]></title>"), is: "A < B", "A title written as CDATA")
+check(artboard("id=\"marchio-2026\""), is: "marchio-2026", "An id that is a name")
+check(artboard("", "<g><title>Un livello</title></g>"), is: nil, "The title of a group is not the one of the artboard")
+check(artboard("viewBox=\"0 0 10 10\""), is: nil, "No name at all")
+check(ArtboardName.read(Data("<html><title>Pagina web</title></html>".utf8)), is: nil, "A file that is not an SVG")
+check(ArtboardName.read(Data()), is: nil, "An Illustrator file, which is not read as text")
+check(ArtboardName.read("<svg xmlns=\"http://www.w3.org/2000/svg\"><title>Wide</title></svg>".data(using: .utf16)!), is: "Wide", "A file in UTF-16")
+for name in ["Artboard 1", "Artboard 3 copy 2", "Artboard Copy", "Artboard 1@2x", "Tavola da disegno 1", "Tavola_da_disegno_1_copia", "Senza titolo-1", "Untitled", "Untitled-3.svg",
+             "unnamed", "senza nome", "Layer 1", "Livello_1", "Page 1", "Frame 12", "Zeichenfläche 1", "Plan de travail 2", "01 Artboard", "-", " "] {
+    check(artboard("", "<title>\(name)</title>"), is: nil, "A name given by the program shows nothing: \(name)")
+}
+check(artboard("id=\"onda\"", "<title>Artboard 1</title>"), is: nil, "The name of a layer does not take the place of a generic one")
+for id in ["Layer_1", "Livello_1", "Layer_1_1_", "svg1", "SVGRoot", "Artboard", "Tavola_da_disegno_1", "Isolation_Mode", "icons", "I_C_O_N_S", "content", "b",
+           "uuid-3f2a", "3f2a8c1e-77aa-4b0c-9d1e-0123456789ab"] {
+    check(artboard("id=\"\(id)\""), is: nil, "An id given by the program shows nothing: \(id)")
+}
+check(artboard("id=\"a\" data-name=\"Livello 1\""), is: nil, "A generic layer does not leave its place to a shortened id")
+let titled = file("Con nome", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 300\"><title>Con nome vero</title><rect width=\"400\" height=\"300\"/></svg>")
+check(SVGDocument.load(titled)!.artboardName, is: "Con nome vero", "The document has the name")
+let namedCanvas = SVGCanvasView(frame: CGRect(x: 0, y: 0, width: 200, height: 150))
+var hasAnswered = false
+namedCanvas.onArtboardName = { hasAnswered = true }
+namedCanvas.show(titled, quarterTurns: 0, isMirrored: false, placeholder: nil, isReloading: false)
+wait(5) { hasAnswered }
+check(hasAnswered && namedCanvas.artboardName == "Con nome vero", "The view of the drawing tells when the name is known")
+namedCanvas.clear()
+check(namedCanvas.artboardName, is: nil, "No name is left for the next image")
+
+// Where the name goes: the y axis is upwards
+let nameRoom = CGRect(x: 0, y: 0, width: 1000, height: 700)
+func tag(_ artboard: CGRect, width: CGFloat = 120, taken: [CGRect] = []) -> CGRect? { ArtboardNameView.frame(width: width, above: artboard, in: nameRoom, taken: taken) }
+let height = ArtboardNameView.height, gap = ArtboardNameView.gap, margin = ArtboardNameView.margin
+check(tag(CGRect(x: 200, y: 100, width: 600, height: 400)), is: CGRect(x: 200, y: 500 + gap, width: 120, height: height), "Above the top left corner, outside the artboard")
+check(tag(CGRect(x: 200, y: 100, width: 60, height: 40)), is: CGRect(x: 200, y: 140 + gap, width: 120, height: height), "The same size for a small artboard")
+check(tag(CGRect(x: 0, y: 100, width: 1000, height: 400))?.minX, is: margin, "A margin on an artboard as wide as the view")
+check(tag(CGRect(x: -50, y: 100, width: 1100, height: 400))?.minX, is: margin - 50, "It goes out of the view with its corner")
+check(tag(CGRect(x: -500, y: 100, width: 1500, height: 400)), is: nil, "Not there once the corner is far on the left")
+check(tag(CGRect(x: 200, y: 0, width: 600, height: 700)), is: nil, "No room above an artboard as tall as the view")
+check(tag(CGRect(x: 200, y: 0, width: 600, height: 700 - gap - height - margin)) != nil && tag(CGRect(x: 200, y: 0, width: 600, height: 701 - gap - height - margin)) == nil, "The least room it needs")
+check(tag(CGRect(x: 200, y: -900, width: 600, height: 800)), is: nil, "Not there for an artboard below the view")
+check(tag(CGRect(x: 920, y: 100, width: 600, height: 400))?.width, is: 80 - margin, "Cut before the right edge")
+check(tag(CGRect(x: 970, y: 100, width: 600, height: 400)), is: nil, "Not there when it would be cut to nothing")
+check(tag(CGRect(x: 10, y: 0, width: 600, height: 660), taken: [CGRect(x: 15, y: 657, width: 90, height: 28)]), is: nil, "Not over the stars of the rating")
+
 // Files that keep AppKit busy for seconds have a queue of their own: last, because they go on drawing
 let gradient = "<defs><radialGradient id=\"g\"><stop offset=\"0\" stop-color=\"red\"/><stop offset=\"1\" stop-color=\"blue\" stop-opacity=\".1\"/></radialGradient></defs>"
 let slow = head43 + gradient + (0..<10_000).map { "<circle cx=\"\($0 % 400)\" cy=\"\($0 % 300)\" r=\"400\" fill=\"url(#g)\"/>" }.joined() + "</svg>"
