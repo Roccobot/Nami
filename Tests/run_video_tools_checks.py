@@ -167,7 +167,8 @@ with tempfile.TemporaryDirectory(prefix='nami-video-tools-') as directory:
     executable = directory / 'video-tools-checks'
     subprocess.run(['xcrun', 'swiftc', '-O', '-target', 'arm64-apple-macos12.0', '-module-cache-path', str(directory / 'ModuleCache'),
                     str(source / 'Common/FFmpegKit.swift'),
-                    str(source / 'Common/FFmpegProgram.swift'), str(root / 'QuickLookVideo/VideoFile.swift'), str(source / 'Common/ImageFacts.swift'), str(directory / 'main.swift'), '-o', str(executable)], check=True)
+                    str(source / 'Common/FFmpegProgram.swift'), str(root / 'QuickLookVideo/VideoFile.swift'), str(root / 'QuickLookVideo/VideoService.swift'),
+                    str(source / 'Common/ImageFacts.swift'), str(directory / 'main.swift'), '-o', str(executable)], check=True)
     if options.time:
         sys.exit(subprocess.run([executable, 'time', program, options.time.resolve()]).returncode)
     # The program itself.

@@ -156,7 +156,9 @@ func played(_ url: URL) -> (seconds: Double, video: String, sound: Bool, colors:
     }
 }
 
-VideoFile.helper = kit.helper
+// In the Finder it goes through the XPC service: --finder checks that
+let tool = kit.helper
+VideoFile.program = { FFmpegProgram.run(tool, $0, on: $1, to: $2, enough: $3, limit: $4) }
 let copy = work.appendingPathComponent("preview.mp4")
 for (name, facts) in wanted.sorted(by: { $0.key < $1.key }) where ["mkv", "webm", "flv", "wmv", "asf"].contains((name as NSString).pathExtension) {
     let url = videos.appendingPathComponent(name)
