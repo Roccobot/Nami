@@ -28,7 +28,8 @@ struct FileTable: NSViewRepresentable {
         let table = Table()
         table.style = .inset
         table.rowHeight = 24
-        table.usesAlternatingRowBackgroundColors = true
+        // The ground is the one of the card around the table, as in the other parts of the window.
+        table.backgroundColor = .clear
         table.allowsMultipleSelection = true
         table.allowsColumnReordering = false
         table.columnAutoresizingStyle = .noColumnAutoresizing
@@ -58,6 +59,7 @@ struct FileTable: NSViewRepresentable {
         scroll.hasHorizontalScroller = true
         scroll.autohidesScrollers = true
         scroll.borderType = .noBorder
+        scroll.drawsBackground = false
         coordinator.update()
         return scroll
     }
@@ -102,13 +104,40 @@ struct FileTable: NSViewRepresentable {
         return next
     }
 
-    /// The table, with the Delete key.
+    /// The shape of a row: the one the system gives to the inset style.
+    static func rowShape(_ rect: NSRect) -> NSBezierPath {
+        NSBezierPath(roundedRect: rect.insetBy(dx: 10, dy: 0), xRadius: 6, yRadius: 6)
+    }
+
+    /// The table, with the Delete key and its own stripes: the ones of the system are opaque, and
+    /// white in the light theme.
     final class Table: NSTableView {
         var onDelete: (() -> Void)?
+
+        override func drawBackground(inClipRect clip: NSRect) {
+            super.drawBackground(inClipRect: clip)
+            let pitch = rowHeight + intercellSpacing.height
+            // The rows start under the space the style leaves above the first one.
+            let top = numberOfRows > 0 ? rect(ofRow: 0).minY : 0
+            NSColor.labelColor.withAlphaComponent(0.05).setFill()
+            var row = max(Int((clip.minY - top) / pitch), 0) | 1
+            while top + CGFloat(row) * pitch < clip.maxY {
+                FileTable.rowShape(NSRect(x: bounds.minX, y: top + CGFloat(row) * pitch, width: bounds.width, height: pitch)).fill()
+                row += 2
+            }
+        }
 
         override func keyDown(with event: NSEvent) {
             let isDelete = event.charactersIgnoringModifiers.map { $0 == "\u{7f}" || $0 == "\u{f728}" } ?? false
             if isDelete, event.modifierFlags.intersection([.command, .option, .control]).isEmpty { onDelete?() } else { super.keyDown(with: event) }
+        }
+    }
+
+    /// A row whose selection is seen on a translucent ground also when the table is not in use.
+    final class Row: NSTableRowView {
+        override func drawSelection(in dirtyRect: NSRect) {
+            (isEmphasized ? NSColor.selectedContentBackgroundColor : NSColor.labelColor.withAlphaComponent(0.16)).setFill()
+            FileTable.rowShape(bounds).fill()
         }
     }
 
@@ -186,6 +215,8 @@ struct FileTable: NSViewRepresentable {
         }
 
         // MARK: Rows
+
+        func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? { Row() }
 
         func numberOfRows(in tableView: NSTableView) -> Int { shown.count }
 

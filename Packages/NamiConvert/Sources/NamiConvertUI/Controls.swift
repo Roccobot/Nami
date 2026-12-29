@@ -7,6 +7,8 @@ enum Look {
     static let controlRadius: CGFloat = 7
     static let cardRadius: CGFloat = 12
     static let controlHeight: CGFloat = 26
+    /// Height of the button of the main command.
+    static let prominentHeight: CGFloat = 32
 
     /// The ground of a control: a step stronger under the pointer, one more while it is pressed.
     static func ground(hovering: Bool, pressed: Bool = false) -> Color {
@@ -80,7 +82,7 @@ struct ProminentStyle: ButtonStyle {
                 .lineLimit(1)
                 .foregroundColor(.white)
                 .padding(.horizontal, 16)
-                .frame(minHeight: 32)
+                .frame(minHeight: Look.prominentHeight)
                 .background(shape.fill(Color.accentColor))
                 .overlay(shape.fill(Color.white.opacity(configuration.isPressed ? 0.24 : isHovering && isEnabled ? 0.13 : 0)))
                 .contentShape(shape)

@@ -430,18 +430,24 @@ struct BottomBar: View {
             .accessibilityLabel(L10n.t("bar.settings"))
             .fixedSize()
             Spacer(minLength: 8)
-            if model.isRunning {
-                ProgressView(value: Double(model.completed), total: Double(max(model.total, 1)))
-                    .frame(width: 180)
-                    .accessibilityLabel(model.progressText)
-            } else {
-                if model.recipe.output.overwritesOriginals { OverwriteSign() }
-                TabStrip(label: L10n.t("scope.label"), tabs: [(ConversionModel.Scope.all, L10n.t("scope.all")), (.selection, L10n.t("scope.selection"))],
-                         selection: $model.scope, minWidth: 64)
-                    .help(L10n.t("scope.label"))
-            }
+            if model.recipe.output.overwritesOriginals { OverwriteSign() }
+            // The progress takes the place of the choice, which keeps its width: nothing moves.
+            TabStrip(label: L10n.t("scope.label"), tabs: [(ConversionModel.Scope.all, L10n.t("scope.all")), (.selection, L10n.t("scope.selection"))],
+                     selection: $model.scope, minWidth: 64)
+                .help(L10n.t("scope.label"))
+                .opacity(model.isRunning ? 0 : 1)
+                .disabled(model.isRunning)
+                .accessibilityHidden(model.isRunning)
+                .overlay {
+                    if model.isRunning {
+                        ProgressView(value: Double(model.completed), total: Double(max(model.total, 1)))
+                            .accessibilityLabel(model.progressText)
+                    }
+                }
             convertButton
         }
+        // The bar stays as tall as Convert while Stop takes its place: nothing above it moves.
+        .frame(minHeight: Look.prominentHeight)
     }
 
     var selected: ConversionProfile { store.selectedProfile }
@@ -498,12 +504,12 @@ struct BottomBar: View {
 
     @ViewBuilder var convertButton: some View {
         if model.isRunning {
-            Button { model.stop() } label: { Text(L10n.t("bar.stop")).frame(minWidth: 100) }
+            Button { model.stop() } label: { Text(L10n.t("bar.stop")).frame(minWidth: 110) }
                 .buttonStyle(HoverButtonStyle())
                 .keyboardShortcut(.cancelAction)
                 .disabled(model.isStopping)
         } else if model.isScanning {
-            Button { model.stopScan() } label: { Text(L10n.t("bar.stop")).frame(minWidth: 100) }
+            Button { model.stopScan() } label: { Text(L10n.t("bar.stop")).frame(minWidth: 110) }
                 .buttonStyle(HoverButtonStyle())
                 .keyboardShortcut(.cancelAction)
         } else {
