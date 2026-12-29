@@ -472,7 +472,7 @@
 "profiles.exportItem" = "Esporta…";
 "profiles.exportList" = "Esporta tutti…";
 "profiles.exportOne" = "Profilo selezionato…";
-"profiles.import" = "Importa";
+"profiles.import" = "Importa…";
 "profiles.imported.one" = "%ld profilo importato";
 "profiles.imported.other" = "%ld profili importati";
 "profiles.label" = "Profilo";

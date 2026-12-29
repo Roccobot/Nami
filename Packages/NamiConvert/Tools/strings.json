@@ -1979,8 +1979,8 @@
    "it": "Profilo selezionato…"
   },
   "profiles.import": {
-   "en": "Import",
-   "it": "Importa"
+   "en": "Import…",
+   "it": "Importa…"
   },
   "profiles.imported.one": {
    "en": "%ld profile imported",
