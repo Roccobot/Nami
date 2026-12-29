@@ -35,6 +35,7 @@ root = Path(__file__).resolve().parents[1]
 copy = root / 'build/in-app/Nami'
 app = copy / 'build/DerivedData/Build/Products/Debug/NamiDbg.app'
 beside = ('BTree', 'Settings')  # the project looks for them next to the clone
+register = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
 lock = root.parent / 'roccobot.github.io/.memo/scripts/buildlock.sh'  # one heavy build at a time, on Roccobot's Mac
 limit = 150  # seconds
 checks = ('InAppChecks.swift', 'InAppInterfaceChecks.swift')  # added to the copy
@@ -122,7 +123,8 @@ quits = True  # only --service-launch expects the app to quit by itself
 with tempfile.TemporaryDirectory(prefix='nami-in-app-') as directory:
     directory = Path(directory).resolve()
     report = directory / 'report.txt'
-    values = {'FOLDER': directory / 'folder', 'SAMPLES': directory / 'samples', 'REPORT': report}
+    values = {'FOLDER': directory / 'folder', 'SAMPLES': directory / 'samples', 'REPORT': report,
+              'VIDEO': root / 'Tests/Fixtures/videos/vp9.webm'}
     if options.window:
         values['WINDOW'] = options.window.resolve()
     if options.pictures:
@@ -149,6 +151,7 @@ with tempfile.TemporaryDirectory(prefix='nami-in-app-') as directory:
         text += ('  ok      ' if quits else '  FAILED  ') + 'service launch: closing the panel quits the app\n'
     for process in running(str(app), '-f'):
         subprocess.run(['kill', process])
+subprocess.run([register, '-u', app])  # or the Finder would ask the extensions of the copy for its previews
 print(text, end='')
 if 'done: ' not in text:
     sys.exit('The checks did not reach the end.')

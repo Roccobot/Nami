@@ -11,6 +11,12 @@ No app, window or network; about ten seconds after the compilation.
 
   --program <file>         another program instead of the one in Vendor
   --time <folder>          only measures the thumbnails and the sizes of the videos of a folder
+  --finder <app>           instead of the checks above, those of the Quick Look extensions inside
+                           NamiDbg.app (scripts/debug-build.sh): macOS must ask them, and not
+                           itself, for the thumbnails and the previews of MKV, WebM, FLV and WMV,
+                           and go on by itself for MP4 and MOV. The app is registered meanwhile.
+                           A second run soon after the first finds the previews but not the
+                           thumbnails, because macOS remembers that nobody made them
   --make-samples <ffmpeg>  draws the videos missing from Tests/Fixtures/videos with a complete
                            FFmpeg: black for 0.4 seconds, then red, green, blue and white quarters.
                            Theora needs one with libtheora
@@ -19,9 +25,12 @@ from pathlib import Path
 import argparse
 import hashlib
 import json
+import plistlib
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 root = Path(__file__).resolve().parents[1]
 videos = root / 'Tests/Fixtures/videos'
@@ -82,6 +91,30 @@ def make_samples(ffmpeg):
         print(name, f'{target.stat().st_size} bytes' if target.exists() else f'not made: {run.stderr.strip()[-200:]}')
 
 
+def finder(app):
+    register = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
+    if plistlib.loads((app / 'Contents/Info.plist').read_bytes())['CFBundleIdentifier'] != 'com.roccobot.nami.debug':
+        sys.exit('--finder registers the app and then forgets it: only for the Debug app.')
+    with tempfile.TemporaryDirectory(prefix='nami-finder-') as directory:
+        directory = Path(directory).resolve()
+        # New files, so that no thumbnail is already in the cache of macOS
+        (directory / 'videos').mkdir()
+        for name in ('h264.mp4', 'h264.mov', 'h264.mkv', 'av1.mkv', 'vp9.webm', 'sorenson.flv', 'wmv2.wmv'):
+            shutil.copyfile(videos / name, directory / 'videos' / name)
+        program = directory / 'finder-video-checks'
+        subprocess.run(['xcrun', 'swiftc', '-module-cache-path', str(directory / 'ModuleCache'), str(root / 'Tests/FinderVideoChecks.swift'), '-o', str(program)], check=True)
+        subprocess.run([register, '-f', app], check=True)
+        try:
+            for extension in (app / 'Contents/PlugIns').glob('*.appex'):
+                subprocess.run(['pluginkit', '-a', extension], check=True)
+            time.sleep(2)  # the extensions are found a moment later
+            code = subprocess.run([program, app, directory / 'videos']).returncode
+        finally:
+            subprocess.run([register, '-u', app], check=True)
+    print('done: ' + ('something does not work' if code else 'everything works'))
+    sys.exit(code)
+
+
 def between(text, start, end):
     first = text.index(start)
     return text[first:text.index(end, first)]
@@ -91,10 +124,14 @@ options = argparse.ArgumentParser()
 options.add_argument('--program', type=Path, default=vendor / 'nami-ffmpeg')
 options.add_argument('--time', type=Path)
 options.add_argument('--make-samples')
+options.add_argument('--finder', type=Path)
 options = options.parse_args()
 if options.make_samples:
     make_samples(options.make_samples)
     sys.exit()
+
+if options.finder:
+    finder(options.finder.resolve())
 
 source = root / 'FlowVision/Sources'
 image = (source / 'Common/ImageProcess.swift').read_text()

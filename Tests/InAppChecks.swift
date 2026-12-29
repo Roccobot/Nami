@@ -216,6 +216,7 @@ enum InAppChecks {
                     await savedAgain(pane)
                     await stillLoading(pane)
                     await video(pane)
+                    otherVideo()
                     await vector(pane)
                     await deleted(pane)
                     await onlyOne(pane)
@@ -640,6 +641,14 @@ enum InAppChecks {
         check(pane.currLargeImagePos == names(pane).firstIndex(of: "Clip.mp4"), "a file arrives during a video: right place in the list")
         remove("Aaa 000.jpg")
         await listing(pane, lacks: "Aaa 000.jpg")
+    }
+
+    /// A video that macOS does not open: its picture and its size come from the FFmpeg inside the app.
+    private static func otherVideo() {
+        let url = URL(fileURLWithPath: environment["NAMI_CHECKS_VIDEO"] ?? "/tmp/none.webm")
+        let picture = getVideoThumbnailFFmpeg(for: url), size = getVideoResolutionFFmpeg(for: url)
+        check(FFmpegKitWrapper.shared.getIfLoaded() && picture != nil && size == NSSize(width: 160, height: 96),
+              "the FFmpeg inside the app draws and measures a WebM", "\(picture?.size ?? .zero), \(size ?? .zero)")
     }
 
     private static func vector(_ pane: ViewController) async {
