@@ -20,8 +20,9 @@ il modulo e l'app si incontrano.
 - La stessa voce, con lo stesso nome, è nel menu contestuale della griglia, per gli elementi
   selezionati, e in quello del visualizzatore, per il file mostrato. Compare solo se fra gli
   elementi c'è una cartella o un'immagine che il modulo converte, ed è inattiva mentre un lotto è in
-  corso. Accanto alla voce c'è lo stesso `⌘U`. I due menu assegnano a ogni loro voce la vista che li apre: lo fanno con
-  `BatchConvert.setTarget`, che lascia alla voce di conversione il suo destinatario.
+  corso. Accanto alla voce c'è lo stesso `⌘U`. I due menu assegnano a ogni loro voce la vista che
+  li apre: lo fanno con `BatchConvert.setTarget`, che lascia alla voce di conversione il suo
+  destinatario.
 - Dal menu File la finestra riceve la selezione della finestra del browser in primo piano,
   nell'ordine della griglia; col visualizzatore aperto riceve il file mostrato.
 - Di una cartella entrano le immagini, comprese quelle delle sottocartelle, e i file SVG. Quello che
@@ -47,9 +48,11 @@ modulo, `NamiConvertWindowController.swift`.
   primo piano, anche dal Dock, e riceve gli elementi scelti in quel momento.
 - La finestra si apre grande quanto lo schermo in uso, barra dei menu e Dock esclusi, e non ricorda
   misure né posizione: lo decide il modulo.
-- Gli elementi nuovi si vedono nella scheda `Origine`, che la finestra mostra ogni volta che ne
-  riceve.
-- Se l'elenco mostra un lotto finito, la selezione nuova lo sostituisce; altrimenti si aggiunge.
+- Una finestra nuova si apre sulla scheda `Opzioni`, col primo file dell'elenco selezionato e il
+  suo risultato nell'anteprima. Se la finestra è già aperta, gli elementi nuovi si vedono nella
+  scheda `Origine`.
+- Dopo un lotto che ha convertito tutto l'elenco, la selezione nuova lo sostituisce; altrimenti si
+  aggiunge, anche dopo la conversione dei soli file selezionati (`convertedWholeList`).
   Una selezione senza niente da convertire lascia nell'elenco il lotto finito e i suoi esiti.
   Mentre un lotto è in corso l'elenco non cambia.
 - La finestra non diventa mai una scheda delle finestre del browser, qualunque sia la preferenza di
@@ -72,16 +75,19 @@ lascia Nami aperta; chiudere poi la finestra di conversione chiude Nami, se l'im
   ridimensionamento e azioni, ognuno col suo interruttore. La finestra successiva si apre con quelli
   e con l'elenco vuoto.
 - Due scelte non passano alla finestra successiva, perché possono far sparire dei file: con
-  `File esistenti` su `Sostituzione` la finestra successiva torna alla regola di serie del modulo, e
-  `Sovrascrittura degli originali` torna disattivata. Una scelta fatta per una cartella non agisce
+  `File esistenti` su `Sostituisci` la finestra successiva torna alla regola di serie del modulo, e
+  `Sovrascrivi` torna disattivata. Una scelta fatta per una cartella non agisce
   così su un'altra giorni dopo. Nemmeno un profilo le conserva.
+- `Sostituisci` riguarda i file con lo stesso nome già presenti nella destinazione; `Sovrascrivi`
+  permette al risultato di prendere il posto del suo originale. Senza `Sovrascrivi` un originale non
+  si tocca mai, nemmeno con `Sostituisci`.
 - Una ricetta salvata che non si legge più è ignorata: la finestra parte dai valori di serie del
   modulo.
 
 **Collaudo**: scelto il formato WebP, attivato `Ridimensiona` e aggiunta un'azione, chiudere la
 finestra e riaprirla la mostra con lo stesso formato, lo stesso ridimensionamento, la stessa azione
 e nessun file nell'elenco; lo stesso dopo l'uscita e il riavvio di Nami. Con `File esistenti` su
-`Sostituzione`, la finestra riaperta mostra `Nuovo nome con un numero`.
+`Sostituisci`, la finestra riaperta mostra `Nome + numero`.
 
 ## Impostazioni generali e profili
 
@@ -95,7 +101,11 @@ impostazioni e il file delle impostazioni di Nami sono descritti in
 - Metadati, profilo colore, orientamento, date dei file, animazioni e colore di fondo valgono per
   ogni conversione, qualunque sia il profilo: sono le impostazioni generali del convertitore, e si
   cambiano nella scheda `Conversione file` (`File Conversion`) delle impostazioni di Nami. La scheda
-  mostra la vista del modulo, `ConverterSettingsView`.
+  mostra la vista del modulo, `ConverterSettingsView`. Il profilo colore si sceglie fra quelli del
+  modulo o da un file `.icc`, col suo intento di resa.
+- `Mostra la finestra di destinazione a conversione terminata`, in fondo alla scheda `Opzioni`,
+  vale per ogni conversione come le impostazioni generali: a lotto finito
+  il Finder mostra la cartella dei risultati (`showsDestination`).
 - Il pulsante `Impostazioni` della finestra di conversione apre le impostazioni di Nami su quella
   scheda, e così `⌘,` quando la finestra di conversione è quella attiva (`isWindowKey`). Dalle altre
   finestre `⌘,` apre le impostazioni sulla scheda mostrata l'ultima volta.
@@ -103,7 +113,9 @@ impostazioni e il file delle impostazioni di Nami sono descritti in
   finestre del browser.
 - Le impostazioni generali restano nelle preferenze dell'app; i profili sono file nella cartella
   `NamiConvert/Profiles` dentro la cartella di Nami in Application Support. Li gestisce il modulo
-  (`ConverterStore.shared`), che ne dà due di serie, non modificabili.
+  (`ConverterStore.shared`), che ne dà due predefiniti, non modificabili. Accanto a ogni profilo
+  c'è chi l'ha fatto: `Predefinito di Nami`, o il nome scritto in `Il tuo nome` nella scheda
+  Generale. Senza un nome non compare niente.
 - Una ricetta salvata che contiene ancora delle impostazioni generali le passa al modulo, se quelle
   del modulo non sono mai state salvate (`adoptGeneral`).
 - Il file delle impostazioni di Nami (`.nami`) contiene, nella chiave `converter`, le impostazioni
@@ -201,13 +213,14 @@ lingua e il riavvio, `File conversion`, senza testi misti.
 - Il modulo ha le sue prove, per il motore e per la finestra: `swift test` in
   `Packages/NamiConvert`.
 - Dentro Nami, `Tests/InAppChecks.swift` (`conversion`) controlla la voce di menu e la sua
-  scorciatoia, `⌘,` e `⌘⏎` nella finestra di conversione, le voci dei menu contestuali e il loro destinatario, gli alias, l'elenco e gli
-  elementi esclusi, la finestra grande quanto lo schermo, la lingua dei testi del modulo, due lotti
+  scorciatoia, `⌘,` e `⌘⏎` nella finestra di conversione, le voci dei menu contestuali e il loro
+  destinatario, gli alias, l'elenco e gli elementi esclusi, la finestra grande quanto lo schermo, la lingua dei testi del modulo, due lotti
   veri riletti da ImageIO con un SVG disegnato a 2048 px, la selezione nuova dopo un lotto finito,
-  l'uscita che aspetta i file in corso e i parametri che restano per la finestra successiva. Si
-  lancia con `Tests/run_in_app_checks.py`, che non mostra finestre.
+  la conversione di un solo file, la cartella dei risultati, l'uscita che aspetta i file in corso e
+  i parametri che restano per la finestra successiva. Si lancia con `Tests/run_in_app_checks.py`,
+  che non mostra finestre.
 - Con `--window <cartella>` lo stesso script controlla solo la finestra di conversione, a fondo:
-  salva nella cartella le immagini delle due schede, dei pannelli `Azioni` e `Ridimensiona` e dei
-  parametri di ogni formato, e risponde alle domande su chiusura, uscita e riavvio mentre un lotto è
+  salva nella cartella le immagini delle tre schede, dei pannelli `Azioni` e `Ridimensiona` e delle
+  opzioni di ogni formato, e risponde alle domande su chiusura, uscita e riavvio mentre un lotto è
   in corso (appaiono per un istante). Con `--language en` o `--language it` la copia di prova parte
   in quella lingua.

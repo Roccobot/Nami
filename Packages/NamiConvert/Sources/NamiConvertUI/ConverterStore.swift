@@ -59,7 +59,7 @@ public final class ConverterStore: ObservableObject {
         didSet { if showsDestination != oldValue { defaults.set(showsDestination, forKey: Self.showsDestinationKey) } }
     }
     @Published public var layout: Layout {
-        didSet { if layout != oldValue, let data = try? JSONEncoder().encode(layout) { defaults.set(data, forKey: Self.layoutKey) } }
+        didSet { if layout != oldValue { save(layout, as: Self.layoutKey) } }
     }
     /// The profiles in the order of the menu: the ones of the module, then the ones of the person.
     @Published public private(set) var profiles: [ConversionProfile] = []
@@ -96,8 +96,13 @@ public final class ConverterStore: ObservableObject {
                 .builtIn("web", name: L10n.t("profiles.web"), recipe: web)]
     }
 
-    private func saveGeneral() {
-        if let data = try? JSONEncoder().encode(general) { defaults.set(data, forKey: Self.generalKey) }
+    private func saveGeneral() { save(general, as: Self.generalKey) }
+
+    /// The keys are sorted: equal settings are equal bytes, and whoever compares the preferences sees no change.
+    private func save<Value: Encodable>(_ value: Value, as key: String) {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        if let data = try? encoder.encode(value) { defaults.set(data, forKey: key) }
     }
 
     /// Takes the general settings of a set of output settings when none were ever saved: the

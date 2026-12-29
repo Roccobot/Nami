@@ -348,8 +348,12 @@ enum InAppChecks {
             check(window.frame.width >= screen.visibleFrame.width - 2 && window.frame.height >= screen.visibleFrame.height - 2,
                   "the conversion window fills the screen in use", "\(window.frame.size) of \(screen.visibleFrame.size)")
         }
-        // The list shows the originals; the other tab, the files to come.
-        check(model.tab == .origin && model.panel == .parameters, "the conversion window opens on the originals and on the parameters")
+        check(model.tab == .options && model.panel == .actions, "the conversion window opens on the options and on the actions")
+        check(model.selectedInputs == Set(model.inputs.prefix(1).map(\.url)), "the first file of the list is selected, for its picture")
+        // The Finder stays closed: the folders it would show are noted.
+        final class Folders { var shown: [URL] = [] }
+        let folders = Folders()
+        model.openFolder = { folders.shown.append($0) }
         check(controller.window?.tabbingMode == .disallowed && controller.window?.tabGroup?.windows.count ?? 1 == 1, "the conversion window is not a tab")
 
         // Command-Return belongs to the window, where it starts the conversion.
@@ -371,7 +375,7 @@ enum InAppChecks {
               "the conversion window has its title", title)
 
         // A number being typed is in the recipe before the field is left: Convert finds it.
-        model.recipe.resize = ActionStep(.resize)
+        model.recipe.resize = Recipe.noResize
         model.panel = .resize
         func fields(_ view: NSView?) -> [NSTextField] { (view as? NSTextField).map { [$0] } ?? (view?.subviews ?? []).flatMap(fields) }
         func widthField() -> NSTextField? { fields(controller.window?.contentView).first { $0.isEditable && $0.stringValue == "1920" } }
@@ -384,8 +388,9 @@ enum InAppChecks {
         check(model.recipe.resize.number("width") == 800, "a width being typed is already in the recipe",
               "\(model.recipe.resize.number("width")), \(fields(controller.window?.contentView).filter(\.isEditable).map(\.stringValue))")
         controller.window?.makeFirstResponder(nil)
+        check(model.recipe.resize.isEnabled, "a value of the resize being typed turns it on")
         model.recipe.resize = Recipe.noResize
-        model.panel = .parameters
+        model.panel = .actions
 
         // WebP goes through the libwebp Nami already links, JPEG XL through the libjxl of the module.
         // The drawing is drawn by the renderer of the viewer, 2048 pixels on its longest side.
@@ -409,6 +414,9 @@ enum InAppChecks {
             check(sides.max() == VectorImages.inputLongestSide && (sides.min() ?? 0) > 0, "the drawing is \(VectorImages.inputLongestSide) pixels on its longest side",
                   "\(sides)")
             check(model.inputs.allSatisfy { $0.progress == 1 }, "every file of the batch shows its progress to the end")
+            check(folders.shown.map(\.standardizedFileURL.path) == [output.standardizedFileURL.path], "the folder of the results is shown at the end",
+                  folders.shown.map(\.path).joined(separator: ", "))
+            folders.shown.removeAll()
         }
 
         // A selection with nothing to convert leaves the files of the batch and their results.
@@ -416,7 +424,19 @@ enum InAppChecks {
         check(model.inputs.count == 3 && model.summary?.converted == 3 && model.ignoredCount == 1,
               "a video leaves the results of the batch that has ended", "\(model.inputs.count) files, \(model.ignoredCount) left out")
 
-        // New files after a batch that has ended replace its list.
+        // After a single file has been converted the list is still to be converted: new files join it.
+        if let one = model.inputs.last?.url {
+            model.convert(only: one)
+            await wait(60) { !model.isRunning && model.summary != nil }
+            check(model.summary?.converted == 1 && !model.convertedWholeList, "one file of the list is converted alone")
+            BatchConvert.shared.show(adding: selected.filter { $0.pathExtension == "jpg" })
+            await wait(10) { !model.isScanning }
+            check(model.inputs.count == 3 && model.tab == .origin, "files added to an open window join its list, which is shown", "\(model.inputs.count) files")
+            model.start(askingConflicts: false)
+            await wait(120) { !model.isRunning && model.summary != nil }
+        }
+
+        // New files after a batch that took the whole list replace it.
         BatchConvert.shared.show(adding: selected.filter { $0.lastPathComponent == "Photo 2.jpg" })
         await wait(10) { !model.isScanning && model.inputs.count == 1 }
         check(model.inputs.map(\.url.lastPathComponent) == ["Photo 2.jpg"] && controllers().count == 1, "asked again, the same window takes the new selection alone",
@@ -547,11 +567,15 @@ enum InAppChecks {
         controller.window?.setFrame(NSRect(x: 0, y: 0, width: 1440, height: 900), display: true)
 
         await wait(1.5)
+        save(content, as: "1 options", in: directory)
+        model.openFolder = { _ in }
+        model.tab = .origin
+        await wait(0.6)
         save(content, as: "1 origin", in: directory)
         model.tab = .destination
         await wait(1.5)
         save(content, as: "1 destination", in: directory)
-        model.tab = .origin
+        model.tab = .options
         model.panel = .actions
         for (i, step) in model.recipe.actions.enumerated() {
             model.selectStep(step.id)
@@ -561,11 +585,11 @@ enum InAppChecks {
         model.panel = .resize
         await wait(0.6)
         save(content, as: "2 resize", in: directory)
-        model.panel = .parameters
+        model.panel = .actions
         for format in OutputFormat.allCases {
             model.recipe.output.format = format
             await wait(0.4)
-            save(content, as: "3 parameters \(format.rawValue)", in: directory)
+            save(content, as: "3 options \(format.rawValue)", in: directory)
         }
         let about = AboutSettingsViewController()
         about.view.layoutSubtreeIfNeeded()
@@ -602,6 +626,7 @@ enum InAppChecks {
 
         // The restart after a change of language asks the same question.
         guard let again = await openWindow() else { return check(false, "the conversion window opens again") }
+        again.model.openFolder = { _ in }
         again.model.start(askingConflicts: false)
         await wait(0.5)
         var restarted = false

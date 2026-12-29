@@ -462,8 +462,8 @@ extension InAppChecks {
         check(!["lastFolder", "windowFrame", "NSWindow Frame", "hasNormalExit", "NamiConvert.lastRecipe", "settingsWindowWidth"].contains { text.contains("\"\($0)") },
               "settings file: what belongs to this Mac is not in the file")
         let converter = ((try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any])?["converter"] as? [String: Any]
-        check(converter?["general"] is [String: Any] && converter?["profiles"] is [Any] && converter?.count == 2,
-              "settings file: the converter part has the general settings and the profiles", "\(converter?.keys.sorted() ?? [])")
+        check(converter?["general"] is [String: Any] && converter?["profiles"] is [Any] && converter?["showsDestination"] is Bool && converter?.count == 3,
+              "settings file: the converter part has the general settings, the folder shown at the end and the profiles", "\(converter?.keys.sorted() ?? [])")
         // A general setting of the converter changed after the export
         let store = BatchConvert.shared.store, autoOrient = store.general.autoOrient
         store.general.autoOrient.toggle()

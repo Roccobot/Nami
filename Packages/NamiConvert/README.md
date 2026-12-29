@@ -42,9 +42,10 @@ I prodotti sono tre: le librerie `NamiConvertCore` e `NamiConvertUI`, e l'esegui
 |---|---|
 | `NamiConverter` | Il motore. Si crea una volta e si usa per tutti i lotti. |
 | `NamiConverter.Options` | I limiti del motore: vedi 'Memoria e limiti'. |
-| `Recipe` | La ricetta: `name`, `resize`, `resizeAfterActions`, `actions`, `actionsEnabled`, `output`, `version`. Si salva in JSON. |
+| `Recipe` | La ricetta: `name`, `author`, `resize`, `resizeAfterActions`, `actions`, `actionsEnabled`, `output`, `version`. Si salva in JSON. |
 | `ActionStep` | Un'azione della catena: `kind`, `params`, `isEnabled`, `id`. |
-| `ActionKind` | Le azioni del catalogo, con `category`, `paramSpecs` e `defaultParams`. |
+| `ActionKind` | Le azioni del catalogo, con `group`, `isOffered`, `paramSpecs` e `defaultParams`. |
+| `ActionGroup` | I gruppi in cui un'interfaccia offre le azioni: `actions(name:)` ne dà l'elenco in ordine alfabetico. |
 | `ParamValue` | Il valore di un parametro: numero, sì o no, testo, colore. |
 | `OutputSettings` | I criteri d'uscita. |
 | `OutputFormat` | Il formato d'uscita, o `.sameAsSource`. |
@@ -62,14 +63,14 @@ I prodotti sono tre: le librerie `NamiConvertCore` e `NamiConvertUI`, e l'esegui
 
 ```swift
 // Con async e await: restituisce il riepilogo alla fine. Annullare il Task ferma il lotto.
-func run(_ urls: [URL], recipe: Recipe, conflictHandler: ConflictHandler? = nil,
+func run(_ urls: [URL], among list: [URL]? = nil, recipe: Recipe, conflictHandler: ConflictHandler? = nil,
          onEvent: (@Sendable (ConversionEvent) -> Void)? = nil) async -> BatchSummary
 
 // Come flusso di eventi: interrompere la lettura ferma il lotto.
 func events(_ urls: [URL], recipe: Recipe, conflictHandler: ConflictHandler? = nil) -> AsyncStream<ConversionEvent>
 
 // Per AppKit: eventi e domande arrivano sul thread principale. Il valore restituito ha `cancel()`.
-func convert(_ urls: [URL], recipe: Recipe,
+func convert(_ urls: [URL], among list: [URL]? = nil, recipe: Recipe,
              conflictHandler: ((ConflictQuestion, @escaping (ConflictDecision) -> Void) -> Void)? = nil,
              onEvent: @escaping (ConversionEvent) -> Void) -> ConversionHandle
 ```
@@ -77,6 +78,7 @@ func convert(_ urls: [URL], recipe: Recipe,
 In tutti e tre i modi:
 
 - c'è un evento all'inizio e uno alla fine di ogni file, più l'inizio e la fine del lotto; fra i due, `.fileProgress(index:fraction:)` dice a che punto è il file, da 0 a 1: dopo ogni fotogramma elaborato e dopo la codifica;
+- `among` è l'elenco intero quando se ne converte solo una parte: contatore, struttura delle cartelle e protezione degli originali sono quelli dell'elenco intero, e gli indici degli eventi contano da `urls`;
 - un lotto annullato lascia finire i file in corso, e gli altri non partono (`summary.cancelled` è vero);
 - un errore su un file non ferma gli altri: quel file risulta `.failed(motivo)`;
 - la ricetta si usa in una copia coi valori riportati dentro i loro limiti (`Recipe.sanitized()`).
@@ -87,7 +89,7 @@ import NamiConvertCore
 let converter = NamiConverter()
 var recipe = Recipe(name: "Web 2048")
 recipe.resize = ActionStep(.resize, params: ["mode": .text("longestSide"), "width": .number(2048)])
-recipe.actions = [ActionStep(.autoLevels)]
+recipe.add(ActionStep(.unsharpMask))
 recipe.output.format = .webp
 recipe.output.filenamePattern = "{name}_web_##"
 
@@ -101,6 +103,7 @@ let handle = converter.convert(urls, recipe: recipe) { event in
 - **`recipe.resize`** è il ridimensionamento della conversione: un'azione `resize` che vive fuori dalla catena, coi parametri dell'azione. Si applica quando il suo `isEnabled` è vero; una ricetta nuova lo ha disattivato (`Recipe.noResize`).
 - **`recipe.actions`** è la catena, nell'ordine in cui si applica. `recipe.actionsEnabled` la esclude per intero dal lavoro senza toglierla dalla ricetta.
 - **`recipe.resizeAfterActions`** decide l'ordine: di serie il ridimensionamento viene prima, e le azioni lavorano sull'immagine già ridimensionata; attivo, viene dopo la catena.
+- **`recipe.add(_:)`** aggiunge un'azione dove di solito serve: `text` e `watermark` in fondo, le altre prima di loro. Poi l'ordine si cambia a piacere.
 - **`recipe.steps`** è quello che il motore esegue su ogni file, già in ordine e senza le parti disattivate.
 
 ### I file che esistono già
@@ -126,7 +129,7 @@ Queste regole valgono con qualunque criterio, e non si possono disattivare:
 - un originale si riconosce dal file, non dal nome: valgono anche un nome scritto con maiuscole diverse e un collegamento che lo raggiunge;
 - due uscite che differiscono solo per le maiuscole non si sovrappongono, perché i nomi si prenotano.
 
-`mayReplaceOriginals(_:recipe:)` dice se un lotto potrebbe sostituire i suoi originali senza una domanda per ogni file: un'interfaccia chiede conferma solo in quel caso.
+`mayReplaceOriginals(_:recipe:)` dice se un lotto potrebbe sostituire i suoi originali senza una domanda per ogni file: serve a un'interfaccia che vuole avvisare prima.
 
 ### Quali file si convertono
 
@@ -158,16 +161,19 @@ let again = try Recipe(jsonData: data)
 - I colori sono `{"color": "#RRGGBBAA"}` nei parametri, e `"#RRGGBBAA"` nei criteri d'uscita.
 - Un valore fuori dal suo intervallo si riporta dentro, una scelta che non esiste torna a quella di serie, un angolo fa il giro. Gli intervalli sono in `ActionKind.paramSpecs`.
 - Una ricetta con una `version` più alta di `Recipe.currentVersion` dà `unsupportedPresetVersion`.
+- Un'azione che ha misure in pixel e nessuna unità le conserva in pixel, e dà lo stesso risultato: le misure relative valgono per le azioni nuove.
 - Una ricetta con `version` 1 tiene il ridimensionamento nella catena. Letta, un solo `resize` in testa o in coda alla catena diventa il ridimensionamento della conversione, nello stesso punto; in mezzo alla catena, o ripetuto, resta un'azione come le altre. Il lavoro sul file non cambia.
 
 ### Impostazioni generali e profili
 
-- **`GeneralSettings`** raccoglie quello che vale per ogni conversione: `metadata`, `colorProfile`, `autoOrient`, `keepFileDates`, `keepAnimation`, `flattenColor`. Sono campi di `OutputSettings`: `recipe.applying(general)` li scrive nella ricetta che va al motore.
+- **`GeneralSettings`** raccoglie quello che vale per ogni conversione: `metadata`, `colorProfile`, `colorProfilePath`, `renderingIntent`, `autoOrient`, `keepFileDates`, `keepAnimation`, `flattenColor`. Sono campi di `OutputSettings`: `recipe.applying(general)` li scrive nella ricetta che va al motore.
 - **Un profilo** è una ricetta con un nome, senza le impostazioni generali: destinazione, nomi dei file, formato, ridimensionamento e azioni. `recipe.asProfile(named:)` la prepara:
   - le impostazioni generali tornano ai valori di serie, e `profileData(named:)` non ne scrive le chiavi;
   - le due scelte che possono far sparire dei file (la regola `.replace` e `allowOverwritingOriginals`) non si conservano;
   - i percorsi dentro la cartella Inizio si scrivono con `~` (`Recipe.portable`), così il profilo vale su un altro Mac.
-- **`isSameProfile(as:)`** dice se due ricette sono lo stesso profilo: nome, impostazioni generali e identificativi delle azioni non contano.
+- **`recipe.author`** è il nome di chi ha fatto il profilo, e viaggia col file. Un profilo importato da un file che non lo dice ha un autore vuoto.
+- **Il nome di un profilo** ha al massimo `ProfileStore.maxNameLength` caratteri; uno più lungo, in un file importato, si accorcia.
+- **`isSameProfile(as:)`** dice se due ricette sono lo stesso profilo: nome, autore, impostazioni generali e identificativi delle azioni non contano.
 - **`ProfileStore`** tiene i profili della persona in una cartella, un file `.ncp` ciascuno, dopo quelli di serie che riceve alla creazione (`builtIns`) e che non si modificano, non si rinominano e non si eliminano.
   - `add`, `update`, `rename`, `delete`; un nome è unico senza distinguere le maiuscole, e gli errori sono `ProfileError`.
   - `export(_:to:)` scrive un profilo in un file `.ncp`; `export(_:toList:)` ne scrive una lista in un file `.nconvert`.
@@ -177,7 +183,7 @@ let again = try Recipe(jsonData: data)
 ### Anteprima e nomi previsti
 
 ```swift
-let original = try converter.originalPreview(of: url, maxSide: 1200)
+let original = try converter.originalPreview(of: url, maxSide: 1200)   // nil: tutti i pixel
 let result = try converter.resultPreview(of: url, recipe: recipe, maxSide: 1200)
 let planned = converter.plannedOutputs(urls, recipe: recipe)   // cartella e nome di ogni file
 ```
@@ -196,7 +202,7 @@ Sono tutti in `recipe.output` (`OutputSettings`).
 | `format` | vedi 'I formati d'uscita' | `.jpeg` | `.sameAsSource` tiene il formato dell'originale se quel Mac lo scrive, altrimenti JPEG. |
 | `destination` | `.folder`, `.subfolder`, `.sourceFolder` | `.folder` | |
 | `folderPath` | un percorso, anche con `~` | `~/Desktop/NamiConvert` | Per `.folder`. La cartella si crea se manca. |
-| `subfolderName` | un nome | `NamiConvert` | Per `.subfolder`: una sottocartella accanto a ogni originale. Il nome si ripulisce come quello di un file; vuoto, `.` o `..` valgono la cartella dell'originale. |
+| `subfolderName` | un nome | `NamiConvert` | Per `.subfolder`: una sottocartella nella cartella di ogni originale. Il nome si ripulisce come quello di un file; vuoto, `.` o `..` valgono la cartella dell'originale. |
 | `keepFolderStructure` | sì, no | no | Con `.folder` ricrea le sottocartelle a partire dalla cartella comune agli originali. |
 | `filenamePattern` | uno schema | `{name}` | Vedi 'I nomi dei file'. L'estensione è quella del formato. |
 | `letterCase` | `unchanged`, `allLowercase`, `allUppercase`, `nameLowercase`, `nameUppercase`, `extensionLowercase`, `extensionUppercase`, `capitalizeWords` | `unchanged` | |
@@ -204,7 +210,9 @@ Sono tutti in `recipe.output` (`OutputSettings`).
 | `conflictPolicy` | `.rename`, `.skip`, `.replace`, `.ask` | `.rename` | Vedi 'I file che esistono già'. |
 | `allowOverwritingOriginals` | sì, no | no | Senza, un'uscita che coincide col suo originale prende un altro nome. Conta solo con le regole `.replace` e `.ask`. |
 | `metadata` | `keepEXIF`, `keepIPTC`, `keepXMP`, `removeGPS` | tutto conservato | `removeGPS` toglie dove è stata scattata la foto: vedi 'I metadati'. |
-| `colorProfile` | `.keep`, `.convertToSRGB`, `.remove` | `.keep` | `.keep` conserva lo spazio colore dell'originale (Display P3, Adobe RGB...). `.remove` converte i colori in sRGB e non scrive il profilo. |
+| `colorProfile` | `.keep`, `.convertToSRGB`, `.displayP3`, `.adobeRGB`, `.gray`, `.file`, `.remove` | `.keep` | `.keep` conserva lo spazio colore dell'originale. `.remove` converte i colori in sRGB e non scrive il profilo. Le altre voci convertono i colori e scrivono il profilo; un'azione `convertProfile` o `assignProfile` nella catena vince su questa scelta. |
+| `colorProfilePath` | un percorso, anche con `~` | vuoto | Il file `.icc` o `.icm` di `.file`, RGB o grigio. |
+| `renderingIntent` | `perceptual`, `relativeColorimetric`, `saturation`, `absoluteColorimetric` | `perceptual` | Con `.file`: come entrano nel profilo i colori che ne sono fuori. |
 | `autoOrient` | sì, no | sì | Vedi 'L'orientamento'. |
 | `keepFileDates` | sì, no | no | Copia le date di creazione e di modifica dell'originale. |
 | `keepAnimation` | sì, no | sì | Conserva fotogrammi e pagine dove il formato li ammette. |
@@ -248,7 +256,7 @@ TIFF e GIF li scrive ImageIO, WebP e JPEG XL li scrivono libwebp e libjxl.
 - **Scala di grigi**: un'immagine grigia si scrive in grigio solo dove la tabella dice sì; negli altri formati si scrive in RGB, senza cambiarne l'aspetto. Lo stesso per una foto a colori convertita in un profilo grigio.
 - **Lato massimo**: WebP 16.383 pixel, GIF e JPEG (jpegli) 65.500, JPEG (Apple), AVIF (libavif) e HEIC (libheif) 65.535 (`maxPixelSide`). Un'immagine più grande dà `sideTooLong`. HEIC (libheif) ha anche un massimo di 142.606.336 pixel in tutto (`maxPixelArea`), oltre il quale dà `tooManyPixels`: HEIC (Apple) non lo ha.
 - **'Come l'originale'** usa le voci di Apple, e quella della libreria solo dove macOS non scrive il formato. L'estensione dell'originale si conserva com'è (`IMG.JPG` resta `.JPG`, `foto.jpeg` resta `.jpeg`); un `.heif` si scrive come HEIC e tiene `.heif`.
-- **Animazioni**: di un GIF, un WebP o un PNG animato si conservano fotogrammi, durate e ripetizioni (`gif.loopCount` vale solo quando l'originale non le indica), e le azioni si applicano a ogni fotogramma. I fotogrammi di misura diversa si adattano alla tela del primo: ridotti se più grandi, mai ingranditi, centrati su fondo trasparente. Le pagine di un TIFF restano immagini a sé.
+- **Animazioni**: di un GIF, un WebP o un PNG animato si conservano fotogrammi, durate e ripetizioni (`gif.loopCount` vale solo quando l'originale non le indica), e le azioni si applicano a ogni fotogramma. I fotogrammi di misura diversa si adattano al quadro del primo: ridotti se più grandi, mai ingranditi, centrati su fondo trasparente. Le pagine di un TIFF restano immagini a sé.
 
 ### L'orientamento
 
@@ -287,15 +295,18 @@ TIFF e GIF li scrive ImageIO, WebP e JPEG XL li scrivono libwebp e libjxl.
 
 Le chiavi (`kind`) sono quelle delle ricette in JSON. Parametri, intervalli, scelte e valori di serie di ogni azione sono in `ActionKind.paramSpecs`, in `Sources/NamiConvertCore/ActionCatalog.swift`; i nomi che la finestra mostra sono in `Tools/strings.json`.
 
-| Categoria | Azioni |
+| Gruppo | Azioni che la finestra offre |
 |---|---|
-| Geometria | `resize`, `crop`, `autoCrop`, `canvasResize`, `rotate`, `mirror`, `autoOrient`, `losslessRotate`, `addBorder`, `roundCorners`, `aspectPad`, `deskew`, `blurredFrame` |
-| Colore | `grayscale`, `reduceColors`, `bitDepth`, `replaceColor`, `colorToTransparent`, `swapChannels`, `invert`, `sepia`, `threshold`, `convertProfile`, `assignProfile`, `desaturate`, `extractChannel`, `removeAlpha`, `clearTransparent`, `monoMixer` |
-| Regolazioni | `brightnessContrast`, `gamma`, `exposure`, `hueSaturationLightness`, `vibrance`, `levels`, `curves`, `autoLevels`, `autoContrast`, `equalize`, `colorBalance`, `temperatureTint`, `shadowsHighlights`, `posterize`, `solarize`, `normalize`, `blackWhitePoints`, `autoWhiteBalance` |
-| Filtri | `gaussianBlur`, `boxBlur`, `motionBlur`, `sharpen`, `unsharpMask`, `median`, `noiseReduction`, `addNoise`, `emboss`, `edgeDetect`, `erodeDilate`, `customMatrix`, `soften`, `enhanceDetails` |
-| Sovrapposizioni | `watermark`, `text`, `mask`, `qrCode` |
-| Metadati | `removeMetadata`, `removeGPS`, `editIPTC`, `shiftDate`, `setResolution` |
+| Geometria | `crop`, `autoCrop`, `canvasResize`, `rotate`, `mirror`, `losslessRotate`, `addBorder`, `roundCorners`, `aspectPad`, `deskew`, `blurredFrame` |
+| Regolazioni | `grayscale`, `reduceColors`, `bitDepth`, `assignProfile`, `clearTransparent`, `exposure`, `vibrance`, `curves` |
+| Filtri | `unsharpMask`, `median`, `noiseReduction`, `addNoise`, `erodeDilate`, `watermark`, `text` |
+| Metadati | `editIPTC`, `shiftDate`, `setResolution` |
 
+- **Le altre azioni di `ActionKind`** restano nel motore, che le esegue nelle ricette e nei profili che le contengono; la finestra le mostra in una catena che le ha già e non le offre (`isOffered`). Metadati, posizione, orientamento e profilo colore si decidono nelle impostazioni generali.
+- **Le misure sono relative**: percentuali del lato lungo dell'immagine, o dei suoi lati per ritaglio e quadro. `unit` dice l'unità dove si può scegliere. I raggi dei filtri restano in pixel, perché agiscono sui pixel del file.
+- **La posizione** di `crop`, `canvasResize`, `watermark` e `text` è una delle nove di `anchorKeys`. In `watermark` e `text` `distance` è la distanza dai bordi, uguale su tutti, e `shiftX`/`shiftY` spostano da lì; in `crop` lo spostamento è `xPercent`/`yPercent`.
+- **Una ricetta in pixel** (`offsetX`, `marginX`, `width` di `addBorder`...) resta in pixel: `unit` vale `pixels` e il risultato non cambia.
+- `addBorder` aggiunge lo stesso spessore su tutti i lati, `thickness`, in percentuale del lato lungo, con la linea verso l'immagine sfumata di `softEdge` pixel. Un `text` in alto o in basso che segue una cornice si centra sulla sua altezza.
 - `resize` è anche il ridimensionamento della conversione (`recipe.resize`), ed è lì che la finestra lo offre: non compare nel suo menu delle azioni. In una catena scritta a mano vale come le altre.
 - `watermark` e `mask` accettano anche un SVG: è disegnato alla misura che serve, così si riduce soltanto.
 - In `text` il parametro `font` è il nome di una famiglia di caratteri del Mac; vuoto, vale il carattere dell'azione.
@@ -335,22 +346,25 @@ controller.showWindow(nil)
 ```
 
 - Chi apre la finestra tiene un riferimento al controller finché è aperta. `controller.model.recipe` è la ricetta com'è al momento, `controller.isConverting` dice se un lotto è in corso.
-- La finestra si apre grande quanto lo schermo in uso, ed è una sola, senza schede generali:
-  - **a sinistra in alto, i parametri della conversione**: `Destinazione`, `Nomi dei file`, `Formato`, e sotto i due pulsanti `Azioni…` e `Ridimensiona…`. Ogni pulsante apre al posto dei parametri le impostazioni della sua funzione (la catena con l'editor dei parametri, o il ridimensionamento), da cui si torna col tasto `<`; la casella accanto al pulsante applica o esclude la funzione senza perderne le impostazioni;
-  - **a sinistra in basso, l'anteprima** del file selezionato, o del primo dell'elenco;
-  - **a destra, l'elenco dei file**, con le schede `Origine` e `Destinazione`: la prima mostra gli originali e la loro anteprima, la seconda i file che la conversione scriverà (nome e cartella previsti) e l'anteprima del risultato. Le tre colonne prendono la larghezza del loro testo più lungo.
+- La finestra si apre grande quanto lo schermo in uso, ed è divisa in due colonne, 40% e 60%, con una divisione che si trascina:
+  - **a sinistra in alto, `Azioni` e `Ridimensiona`**: due schede con la loro casella, che applica o esclude la funzione senza perderne i valori. `Azioni` ha la catena e i valori dell'azione selezionata; con `⌘` e `⇧` se ne selezionano più d'una, per eliminarle insieme. Un valore cambiato in `Ridimensiona` attiva il ridimensionamento, un'azione aggiunta attiva la catena;
+  - **a sinistra in basso, l'anteprima**, che il pulsante con l'occhio nasconde;
+  - **a destra, le schede `Opzioni`, `Origine` e `Destinazione`**: la prima, su cui la finestra si apre, ha `Destinazione`, `Nomi dei file` e `Formato di destinazione`; le altre due sono l'elenco dei file, coi nomi e le cartelle degli originali o dei file che la conversione scriverà. Accanto, i pulsanti `Aggiungi…`, `Rimuovi` e `Rimuovi tutto`.
+- **L'anteprima** mostra il risultato della ricetta sul file selezionato. Un clic su un file in `Origine` mostra l'originale, finché non cambia un parametro o la scheda. Si ingrandisce fino al 400% (menu, pulsanti, rotella, pizzico, doppio clic) e si trascina; sotto un'immagine con parti trasparenti c'è la scacchiera. Senza un file selezionato è vuota.
+- **I numeri** si scrivono, si cambiano col cursore dove l'intervallo è breve, e si trascinano a sinistra e a destra dal nome o dal campo: con `⇧` a passi di dieci, con `⌥` a decimi. Un numero digitato entra nella ricetta a ogni tasto, dentro l'intervallo del suo parametro: `Converti` e i profili lo trovano anche se il campo è ancora in uso.
 - Lo schema del nome è un campo di pillole: un segnaposto scritto, incollato o trascinato diventa una pillola, e le pillole disponibili sono sotto il campo.
-- In basso: il menu `Profilo` coi comandi `Importa`, `Esporta`, `Salva con nome…`, `Aggiorna`, `Rinomina` ed `Elimina`, il pulsante `Impostazioni`, l'avanzamento del lotto, e `Converti` (`⌘↩`) o `Interrompi`.
-- Durante un lotto l'elenco passa a `Destinazione`, e ogni file mostra il suo avanzamento.
-- Un numero digitato entra nella ricetta a ogni tasto, dentro l'intervallo del suo parametro: `Converti` e i profili lo trovano anche se il campo è ancora in uso.
-- Col formato `Come l'originale` i parametri mostrano le impostazioni dei formati che sono nell'elenco.
+- **In basso**: il menu `Profilo` coi comandi `Importa`, `Esporta`, `Salva con nome…`, `Aggiorna`, `Rinomina` ed `Elimina` (in un menu solo quando la finestra è stretta), il pulsante `Impostazioni`, la scelta fra `Tutto` e `Selezione`, e `Converti` (`⌘⏎`) o `Interrompi`.
+- Il clic destro su un file dell'elenco offre `Converti solo questo file` e `Mostra nel Finder`, che mostra l'originale o il file scritto secondo la scheda.
+- Durante un lotto la finestra passa a `Destinazione`, e ogni file mostra il suo avanzamento. Alla fine si apre nel Finder la cartella dei risultati, se l'opzione in fondo a `Opzioni` è attiva; un'app può sostituire l'apertura con `model.openFolder`.
+- Col formato `Come l'originale` le opzioni mostrano le impostazioni dei formati che sono nell'elenco.
+- Con `Sostituisci` e `Sovrascrivi` attivi la conversione scrive sugli originali senza una domanda: lo dice il segno `⚠️` accanto all'opzione e accanto a `Converti`.
 - **`ConverterStore`** tiene le impostazioni generali e i profili fra una finestra e l'altra: le prime nelle preferenze dell'app, i secondi nella sua cartella Application Support. `ConverterStore.shared` è quello dell'app; la finestra ne riceve uno alla creazione, e manda al motore `model.effectiveRecipe`, la ricetta con le impostazioni generali.
   - I profili di serie sono due, `Predefinito` e `Web`.
+  - Il nome di chi usa l'app è nella preferenza `userName` (`ConverterStore.userNameKey`), che è l'app a chiedere: firma i profili salvati, e l'elenco dei profili dice di chi è ognuno (`origin(of:)`).
   - `exportPayload()` e `applyPayload(_:)` danno e ricevono impostazioni generali e profili della persona come oggetto JSON, per il file di impostazioni di un'app.
 - **`ConverterSettingsView`** è la vista delle impostazioni generali (`Metadati e colore`, `Opzioni`) e dei profili. Un'app la ospita nelle sue impostazioni e assegna `model.onOpenSettings`, che il pulsante `Impostazioni` chiama; senza, la finestra la mostra da sé in un foglio.
 - Le cartelle si leggono fuori dal thread principale, sottocartelle comprese, e la lettura si può interrompere; i file nascosti e il contenuto dei pacchetti (un'app, una libreria di foto) restano fuori, e la lista dice quanti elementi non sono immagini convertibili.
 - Domande e pannelli sono attaccati alla finestra, che per una domanda torna sullo schermo anche dal Dock. Nelle domande la risposta che non perde niente è quella di serie.
-- La conferma sugli originali appare solo quando il lotto potrebbe sostituirli (`mayReplaceOriginals`).
 - Chiudere la finestra durante una conversione chiede conferma.
 - Da macOS 26 lo sfondo è `NSGlassEffectView`; prima è `NSVisualEffectView`.
 - Chi vuole solo la vista: `NSHostingView(rootView: NamiConvertView(model: ConversionModel(urls: urls)))`.
@@ -369,7 +383,7 @@ swift test --filter SafetyTests # una classe
 ```
 
 - Nessun file esterno: le immagini di prova si generano al momento, in cartelle temporanee.
-- Che cosa coprono: ogni azione; ogni formato d'uscita, coi suoi limiti; animazioni e TIFF di più pagine; metadati, profilo colore e orientamento formato per formato; colori Display P3 attraverso le azioni; nomi, contatore e file esistenti; la protezione degli originali; i valori estremi di ogni parametro e le ricette fuori misura; i limiti di memoria; l'annullamento; gli SVG come originali, filigrane e maschere; il ridimensionamento e il suo ordine; l'avanzamento di ogni file; anteprima e nomi previsti; impostazioni generali e profili; i testi nelle due lingue, la lettura delle cartelle, l'elenco e le pillole dello schema del nome.
+- Che cosa coprono: ogni azione; ogni formato d'uscita, coi suoi limiti; animazioni e TIFF di più pagine; metadati, profilo colore e orientamento formato per formato; colori Display P3 attraverso le azioni; nomi, contatore e file esistenti; la protezione degli originali; i valori estremi di ogni parametro e le ricette fuori misura; i limiti di memoria; l'annullamento; gli SVG come originali, filigrane e maschere; il ridimensionamento e il suo ordine; l'avanzamento di ogni file; anteprima e nomi previsti; impostazioni generali e profili; i testi nelle due lingue, la lettura delle cartelle, l'elenco, la conversione della selezione, l'anteprima e il suo ingrandimento, i numeri trascinati, gli autori dei profili e le pillole dello schema del nome.
 - Ogni opzione dei quattro formati delle librerie si prova rileggendo il file con ImageIO; senza perdita, pixel per pixel.
 - AVIF (Apple) e HEIC (Apple) si saltano dove macOS non li scrive.
 - I tempi si misurano solo con la build ottimizzata (`swift test -c release -Xswiftc -enable-testing`): senza ottimizzazione libwebp e libjxl sono decine di volte più lente.
@@ -388,6 +402,7 @@ swift test --filter SafetyTests # una classe
 
 - **Le voci di Apple**: ImageIO non lascia scegliere sottocampionamento, bit per canale e livello di compressione: servono le voci delle librerie.
 - **AVIF e HEIC**: si scrive un'immagine sola, senza sequenze.
+- **Un'azione tolta dalla finestra** resta nel motore finché una ricetta può contenerla.
 - **Mediana**: oltre 3 × 3 è una serie di passaggi 3 × 3, che approssima una mediana più grande.
 - **Gruppi di metadati**: EXIF comprende `exif`, `exifEX`, `tiff` e `aux`; IPTC comprende `photoshop`, `Iptc4xmpCore`, `Iptc4xmpExt` e `dc`; XMP è tutto il resto. Altri programmi li raggruppano in altro modo.
 - **Formati scritti da una libreria**: l'EXIF si prepara con ImageIO e poi se ne correggono le misure in pixel; tranne che nel JPEG, i campi IPTC sono nel pacchetto XMP, perché questi formati non hanno un blocco IPTC.
