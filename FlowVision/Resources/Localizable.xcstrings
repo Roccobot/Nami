@@ -205,6 +205,23 @@
         }
       }
     },
+    "%d%% gray" : {
+      "comment" : "View settings, solid color of the background: name of a pill, a gray with this share of black, from 50 to 94",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d%% gray"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grigio %d%%"
+          }
+        }
+      }
+    },
     "%d%% of the screen, centered" : {
       "comment" : "General settings, New window: the window takes this share (70) of the width and height of the screen, in the middle",
       "localizations" : {
@@ -1174,6 +1191,23 @@
         }
       }
     },
+    "Black" : {
+      "comment" : "View settings, solid color of the background: name of the last pill",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Black"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nero"
+          }
+        }
+      }
+    },
     "Border Thickness" : {
       "comment" : "边框厚度",
       "localizations" : {
@@ -1616,19 +1650,19 @@
         }
       }
     },
-    "Convert Images…" : {
+    "Convert…" : {
       "comment" : "File menu and context menus: opens the batch conversion window on the selected files",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Convert Images…"
+            "value" : "Convert…"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Converti le immagini…"
+            "value" : "Converti…"
           }
         }
       }
@@ -2377,6 +2411,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inserisci la velocità di scorrimento in pixel al secondo:"
+          }
+        }
+      }
+    },
+    "Enter your name or nickname: it will be included in the conversion profiles you save." : {
+      "comment" : "General settings: note under the field Your Name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your name or nickname: it will be included in the conversion profiles you save."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi qui il tuo nome o soprannome: sarà riportato nei profili di conversione che salverai."
           }
         }
       }
@@ -4774,23 +4825,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nami non riesce a mostrare questo file."
-          }
-        }
-      }
-    },
-    "Nami settings" : {
-      "comment" : "Settings > Advanced > Export settings: the name proposed for the file, without extension",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nami settings"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impostazioni di Nami"
           }
         }
       }
@@ -7226,6 +7260,40 @@
         }
       }
     },
+    "Solid background color for images" : {
+      "comment" : "View settings: name of the row of color pills for VoiceOver",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solid background color for images"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colore uniforme dello sfondo delle immagini"
+          }
+        }
+      }
+    },
+    "Solid background color for videos" : {
+      "comment" : "View settings: name of the row of color pills for VoiceOver",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solid background color for videos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colore uniforme dello sfondo dei video"
+          }
+        }
+      }
+    },
     "Some items have a temporary name" : {
       "comment" : "Notice, title: a rename stopped and some items could not get their original name back",
       "localizations" : {
@@ -9534,6 +9602,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non hai i permessi per questo elemento o per la sua cartella."
+          }
+        }
+      }
+    },
+    "Your Name:" : {
+      "comment" : "General settings: label of the field with the name of the person who uses Nami",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Name:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo nome:"
           }
         }
       }

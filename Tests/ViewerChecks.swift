@@ -115,6 +115,38 @@ same(leftEdge?.boundingBoxOfPath.minX ?? 0, 499.5, "its edge in view stays where
 check(ArtboardOutlineView.path(around: CGRect(x: 5000, y: 5000, width: 300, height: 300), in: room) == nil, "an artboard far outside the view: no outline")
 check(ArtboardOutlineView.path(around: CGRect(x: 10, y: 10, width: 1, height: 1), in: room) != nil, "an artboard of one point: an outline, with smaller corners")
 
+check(!ArtboardOutlineView.isInUse, "the outline is not in use now")
+let outline = ArtboardOutlineView()
+outline.frame = room
+outline.show(CGRect(x: 300, y: 200, width: 600, height: 400))
+check(outline.isHidden, "not in use: nothing is drawn around the artboard")
+ArtboardOutlineView.isInUse = true
+outline.show(CGRect(x: 300, y: 200, width: 600, height: 400))
+check(!outline.isHidden, "in use: the outline is there")
+ArtboardOutlineView.isInUse = false
+
+print("Transparent pixels, one by one")
+func picture(_ width: Int, _ height: Int, alpha: CGImageAlphaInfo = .premultipliedLast, holes: [CGRect] = [], opacity: CGFloat = 0) -> CGImage {
+    let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: alpha.rawValue)!
+    context.setFillColor(CGColor(srgbRed: 0.2, green: 0.4, blue: 0.8, alpha: 1))
+    context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+    for hole in holes {
+        context.clear(hole)
+        context.setFillColor(CGColor(srgbRed: 0.2, green: 0.4, blue: 0.8, alpha: opacity))
+        context.fill(hole)
+    }
+    return context.makeImage()!
+}
+let hole = picture(2400, 1600, holes: [CGRect(x: 1201, y: 803, width: 2, height: 2)])
+check(TransparencyFacts.hasTransparentPixel(hole), "a hole of two pixels in a large picture is found")
+check(!TransparencyFacts.read(NSImage(cgImage: hole, size: .zero)).isTransparent, "the sample alone misses it")
+check(TransparencyFacts.hasTransparentPixel(picture(300, 200, holes: [CGRect(x: 0, y: 0, width: 1, height: 1)], opacity: 0.9)), "one pixel at 90% is found")
+check(!TransparencyFacts.hasTransparentPixel(picture(300, 200)), "an alpha channel with nothing transparent is opaque")
+check(!TransparencyFacts.hasTransparentPixel(picture(300, 200, alpha: .noneSkipLast)), "a picture without alpha channel is opaque")
+let started = Date()
+let isLargeTransparent = TransparencyFacts.hasTransparentPixel(picture(9000, 6000))
+check(!isLargeTransparent, String(format: "a picture of 54 megapixels is read whole, in %.2f s with the drawing of it", -started.timeIntervalSinceNow))
+
 print("Text on the information panel, white image behind, glass counted as clear")
 let tint = 0.62, ground = 255 * (1 - tint)
 let groundLight = Contrast.luminance(gray: ground)

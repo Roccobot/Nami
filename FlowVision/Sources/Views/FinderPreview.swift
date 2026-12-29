@@ -250,8 +250,7 @@ final class FinderPreviewPanel: NSPanel, NSWindowDelegate {
 // MARK: - Content
 
 /// The content of the panel: the checkerboard on the artboard, and the drawing over it. Where a
-/// very long artboard leaves room around itself the board goes on faintly and a dashed outline
-/// marks the artboard, as in the large view.
+/// very long artboard leaves room around itself the board goes on faintly, as in the large view.
 final class FinderPreviewView: NSView {
     let board = CheckerboardView(tileSide: 12, opacity: 1)
     let surround = CheckerboardView(tileSide: 12, opacity: LargeImageView.surroundOpacity)

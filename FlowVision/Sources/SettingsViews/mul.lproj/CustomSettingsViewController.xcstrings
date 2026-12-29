@@ -20,19 +20,19 @@
       }
     },
     "6Ac-mJ-ewA.title" : {
-      "comment" : "Class = \"NSButtonCell\"; title = \"Black when Full Screen\"; ObjectID = \"6Ac-mJ-ewA\";",
+      "comment" : "Class = \"NSButtonCell\"; title = \"Glass in Windows, Solid Color in Full Screen\"; ObjectID = \"6Ac-mJ-ewA\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Black when Full Screen"
+            "value" : "Glass in Windows, Solid Color in Full Screen"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nero a tutto schermo"
+            "value" : "Vetro nelle finestre, colore uniforme a schermo intero"
           }
         }
       }
@@ -254,19 +254,19 @@
       }
     },
     "Nbp-B1-O0u.title" : {
-      "comment" : "Class = \"NSButtonCell\"; title = \"Black when Full Screen\"; ObjectID = \"Nbp-B1-O0u\";",
+      "comment" : "Class = \"NSButtonCell\"; title = \"Glass in Windows, Solid Color in Full Screen\"; ObjectID = \"Nbp-B1-O0u\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Black when Full Screen"
+            "value" : "Glass in Windows, Solid Color in Full Screen"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nero a tutto schermo"
+            "value" : "Vetro nelle finestre, colore uniforme a schermo intero"
           }
         }
       }
@@ -326,37 +326,37 @@
       }
     },
     "R9S-O7-fTS.title" : {
-      "comment" : "Class = \"NSButtonCell\"; title = \"Black\"; ObjectID = \"R9S-O7-fTS\";",
+      "comment" : "Class = \"NSButtonCell\"; title = \"Solid Color\"; ObjectID = \"R9S-O7-fTS\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Black"
+            "value" : "Solid Color"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nero"
+            "value" : "Colore uniforme"
           }
         }
       }
     },
     "sUH-oK-7AD.title" : {
-      "comment" : "Class = \"NSButtonCell\"; title = \"Glass\"; ObjectID = \"sUH-oK-7AD\";",
+      "comment" : "Class = \"NSButtonCell\"; title = \"Frosted Glass\"; ObjectID = \"sUH-oK-7AD\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Glass"
+            "value" : "Frosted Glass"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vetro"
+            "value" : "Vetro satinato"
           }
         }
       }
@@ -380,19 +380,19 @@
       }
     },
     "VzX-hy-erv.title" : {
-      "comment" : "Class = \"NSButtonCell\"; title = \"Glass\"; ObjectID = \"VzX-hy-erv\";",
+      "comment" : "Class = \"NSButtonCell\"; title = \"Frosted Glass\"; ObjectID = \"VzX-hy-erv\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Glass"
+            "value" : "Frosted Glass"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vetro"
+            "value" : "Vetro satinato"
           }
         }
       }
@@ -434,19 +434,19 @@
       }
     },
     "zfm-X4-cgj.title" : {
-      "comment" : "Class = \"NSButtonCell\"; title = \"Black\"; ObjectID = \"zfm-X4-cgj\";",
+      "comment" : "Class = \"NSButtonCell\"; title = \"Solid Color\"; ObjectID = \"zfm-X4-cgj\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Black"
+            "value" : "Solid Color"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nero"
+            "value" : "Colore uniforme"
           }
         }
       }

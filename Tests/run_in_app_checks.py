@@ -9,15 +9,16 @@ the texts of the interface file. The copy, in build/in-app (ignored by git), dif
 a few lines: its windows are invisible, it has no Dock icon and it does not look for updates. Nothing
 appears on screen and nothing is clicked; it draws its own samples and quits by itself.
 
-About a minute and a half, plus the first build. The copy signs and stores its preferences as
+About three minutes, plus the first build. The copy signs and stores its preferences as
 NamiDbg, the Debug app of scripts/debug-build.sh, which must be closed.
 
   --window <folder>    checks the conversion window alone, in depth: pictures of its lists, panels
                        and formats in the folder, and the questions asked while a batch is running
                        (they are on screen for an instant)
   --pictures <folder>  also saves in the folder the pictures of the rename window, of the settings
-                       window, of the icons of the views and of the checkerboard of an SVG
-                       and of the preview panel that the Finder service opens
+                       window, of the icons of the views, of the checkerboard of an SVG and of a PNG
+                       over each background, of the name of an artboard and of the preview panel
+                       that the Finder service opens
   --language en|it     the language of the copy, otherwise the one Nami has on this Mac
   --service-launch     instead of the checks above, starts the copy as macOS starts an app to run
                        one of its services (Tests/ServiceLaunch.swift): the preview panel of the
@@ -36,7 +37,7 @@ copy = root / 'build/in-app/Nami'
 app = copy / 'build/DerivedData/Build/Products/Debug/NamiDbg.app'
 beside = ('BTree', 'Settings', 'ffmpeg-kit-build')  # the project looks for them next to the clone
 lock = root.parent / 'roccobot.github.io/.memo/scripts/buildlock.sh'  # one heavy build at a time, on Roccobot's Mac
-limit = 150  # seconds
+limit = 240  # seconds
 checks = ('InAppChecks.swift', 'InAppInterfaceChecks.swift')  # added to the copy
 
 options = argparse.ArgumentParser()

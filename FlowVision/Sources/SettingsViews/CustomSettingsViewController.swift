@@ -30,6 +30,9 @@ final class CustomSettingsViewController: NSViewController, SettingsPane {
     @IBOutlet weak var radioGlassForVideo: NSButton!
     @IBOutlet weak var radioBlackForVideo: NSButton!
     @IBOutlet weak var radioFullscreenForVideo: NSButton!
+    /// Nami: the color pills of the two backgrounds (BackgroundOptions.swift)
+    weak var imageTints: TintPillRow?
+    weak var videoTints: TintPillRow?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -53,13 +56,8 @@ final class CustomSettingsViewController: NSViewController, SettingsPane {
         radioBlackForVideo.state = globalVar.blackBgAlwaysForVideo ? .on : .off
         radioFullscreenForVideo.state = (!globalVar.blackBgAlwaysForVideo && globalVar.blackBgInFullScreenForVideo) ? .on : .off
 
-        // MARK: RTL support
-        if let container = radioGlass.superview {
-            convertToLeadingLayoutForRTL(container)
-        }
-        if let container = radioGlassForVideo.superview {
-            convertToLeadingLayoutForRTL(container)
-        }
+        // Nami: the choices in a column, with the color pills below (BackgroundOptions.swift)
+        addBackgroundOptions()
     }
     
     @IBAction func randomFolderThumbToggled(_ sender: NSButton) {
@@ -106,13 +104,8 @@ final class CustomSettingsViewController: NSViewController, SettingsPane {
         }
         UserDefaults.standard.set(globalVar.blackBgAlways, forKey: "blackBgAlways")
         UserDefaults.standard.set(globalVar.blackBgInFullScreen, forKey: "blackBgInFullScreen")
-        if let appDelegate=NSApplication.shared.delegate as? AppDelegate {
-            for windowController in appDelegate.windowControllers {
-                for viewController in windowController.paneViewControllers {
-                    viewController.largeImageView.determineBlackBg()
-                }
-            }
-        }
+        Self.updateBackgrounds()
+        enableTints()
     }
     
     @IBAction func bgSettingForVideoToggled(_ sender: NSButton) {
@@ -129,13 +122,8 @@ final class CustomSettingsViewController: NSViewController, SettingsPane {
         }
         UserDefaults.standard.set(globalVar.blackBgAlwaysForVideo, forKey: "blackBgAlwaysForVideo")
         UserDefaults.standard.set(globalVar.blackBgInFullScreenForVideo, forKey: "blackBgInFullScreenForVideo")
-        if let appDelegate=NSApplication.shared.delegate as? AppDelegate {
-            for windowController in appDelegate.windowControllers {
-                for viewController in windowController.paneViewControllers {
-                    viewController.largeImageView.determineBlackBg()
-                }
-            }
-        }
+        Self.updateBackgrounds()
+        enableTints()
     }
 
     @IBAction func usePinyinSearchToggled(_ sender: NSButton) {

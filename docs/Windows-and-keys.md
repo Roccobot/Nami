@@ -2,7 +2,8 @@
 
 Il comportamento che il titolare vuole per Nami per macOS: una finestra sola, riusata per ogni file
 aperto, che torna dov'era e adatta l'immagine mentre cambia misura. Ogni voce ha una sigla del blocco
-`Approdo`, dove vive nel codice e i criteri con cui si collauda.
+`Approdo`, dove vive nel codice e i criteri con cui si collauda. Seguono lo sfondo del visualizzatore,
+le impostazioni e l'anteprima dal Finder.
 
 ## Approdo-01: una finestra sola, riusata per ogni file
 
@@ -71,10 +72,20 @@ cambia misura insieme alla finestra, senza scatti né ritardi visibili, anche co
 
 ## Approdo-04: Invio per confermare e navigare
 
-**Come funziona**: in Impostazioni, scheda Azioni, `Tasto Invio:` offre
-`Rinomina` (di serie, il comportamento di FlowVision) e `Apri`. Con `Apri` Invio apre l'immagine
-selezionata e la richiude, come lo Spazio (`KeyShortcut.swift`, `isEnterKeyToOpen`); su un video
-lo chiude, dove lo Spazio lo mette in pausa.
+**Nel codice**: `ViewControllerExtension/KeyShortcut.swift` (`isEnterKeyToOpen`, `isOpenKey`).
+
+**Come funziona**:
+
+- In Impostazioni, scheda Azioni, `Tasto Invio:` offre `Rinomina` (di serie, il comportamento di
+  FlowVision) e `Apri / Chiudi`. Con `Apri / Chiudi` Invio apre l'immagine selezionata e la
+  richiude, come lo Spazio; su un video lo chiude, dove lo Spazio lo mette in pausa.
+- `⌘⏎` fa sempre quello che Invio fa con `Apri / Chiudi`, qualunque sia la scelta. Vale anche
+  l'Invio del tastierino numerico.
+- I tasti valgono nella finestra del browser che li riceve: in quella di conversione `⌘⏎` avvia la
+  conversione.
+
+**Collaudo**: con `Rinomina`, selezionare un'immagine nella griglia: `⌘⏎` la apre a tutta finestra e
+`⌘⏎` torna alla griglia; Invio da solo apre la finestra che rinomina. Lo stesso con un video.
 
 ## Approdo-05: più file aperti insieme
 
@@ -139,6 +150,58 @@ mostra la cartella iniziale.
 allontanarlo, in finestra e a tutto schermo: testata e schede compaiono e spariscono nello stesso
 momento e l'immagine non si muove. Poi scegliere una scheda col clic e una con `⌃⇥`.
 
+## Lo sfondo del visualizzatore
+
+**Nel codice**: `SettingsViews/BackgroundOptions.swift` (le scelte, le tinte e le pillole),
+`Views/LargeImageView.swift` (`determineBlackBg`), `Views/TransparencyBoards.swift` e
+`Views/TransparencyChecker.swift` (la scacchiera).
+
+**Come funziona**:
+
+- In Impostazioni, scheda Vista, `Sfondo:` ha tre scelte per le immagini e tre per i video:
+  `Vetro satinato`, `Colore uniforme` e `Vetro nelle finestre, colore uniforme a schermo intero`. Di
+  serie le immagini hanno il vetro e i video il colore uniforme.
+- Sotto le scelte c'è una fila di dieci pillole, dal grigio al 50% al nero, una fila per le immagini
+  e una per i video. Le pillole sono attive solo se la scelta usa il colore uniforme; la tinta
+  scelta si applica subito a ciò che è sullo schermo. Di serie è il nero.
+- Le pillole sono pulsanti a scelta singola: con la navigazione da tastiera di macOS attiva, `⇥`
+  arriva su quella scelta e le frecce passano alle altre; VoiceOver ne legge il nome.
+- Quando un'immagine ha una parte trasparente o semitrasparente, anche di pochi pixel, la scacchiera
+  prende il posto dello sfondo su tutta l'area visibile, oltre i bordi dell'immagine, come un solo
+  piano che resta fermo durante lo zoom. Sul vetro ha l'opacità della scacchiera attorno alla tavola
+  da disegno di un SVG (`surroundOpacity`), sul colore uniforme l'85% (`solidColorOpacity`).
+- Un'immagine senza parti trasparenti tiene lo sfondo semplice, anche se il file ha un canale alfa.
+- Un SVG o un file `.ai` ha la scacchiera piena sulla tavola da disegno e tenue attorno, su ogni
+  sfondo. Un `.psd` è un'immagine come le altre: macOS ne dà la versione unita, senza le tavole.
+- Attorno ai video non c'è scacchiera. Con una tinta diversa dal nero il lettore occupa solo lo
+  spazio del video, perché i bordi che disegna da sé sono neri.
+
+**Collaudo**: con un PNG trasparente aperto, passare da `Vetro satinato` a `Colore uniforme` e
+toccare le pillole: la scacchiera copre tutta la finestra, tenue sul vetro e quasi piena sul colore,
+e la tinta cambia subito. Una foto JPEG sulla stessa tinta non ha scacchiera.
+
+## Il nome della tavola da disegno
+
+**Nel codice**: `Views/ArtboardName.swift` (lettura del nome ed etichetta) e
+`Views/TransparencyBoards.swift` (posizione).
+
+**Come funziona**:
+
+- Quando l'SVG dice il nome della sua tavola da disegno, il visualizzatore lo scrive fuori dalla
+  tavola, sopra l'angolo in alto a sinistra. L'etichetta segue zoom e spostamento, ha sempre la
+  stessa misura, non copre mai il disegno e non compare quando sopra la tavola non c'è spazio.
+- Il nome è, nell'ordine: l'etichetta della prima pagina di Inkscape, il `<title>` della radice
+  (dove lo scrivono Illustrator e Sketch), l'`aria-label` della radice, il suo `data-name` o `id`,
+  che Illustrator prende dall'unico livello del disegno. Vale il primo che c'è.
+- Un nome dato dal programma (`Artboard 1`, `Tavola da disegno 1`, `Livello_1`, `svg1`, `Senza
+  titolo`) non è mostrato.
+- Il contorno tratteggiato della tavola non è in uso: lo riporta la costante
+  `ArtboardOutlineView.isInUse` di `Views/TransparencyChecker.swift`.
+
+**Collaudo**: aprire un SVG esportato da Illustrator con una tavola che ha un nome, ridurre lo zoom
+finché sopra la tavola c'è spazio: il nome compare sull'angolo, resta della stessa misura mentre si
+ingrandisce e sparisce quando la tavola arriva in cima alla finestra.
+
 ## La finestra delle impostazioni
 
 **Nel codice**: `SettingsViews/SettingsWindowFit.swift`; l'elenco delle schede è in `AppDelegate.swift`
@@ -154,7 +217,10 @@ momento e l'immagine non si muove. Poi scegliere una scheda col clic e una con `
   `Common/Enum.swift` e una riga nell'elenco di `AppDelegate.swift`: per scorrere e seguire la
   larghezza non deve fare altro.
 - La scheda `Conversione file` (`ConverterSettingsViewController.swift`) mostra la vista del modulo
-  di conversione, descritta in [`Convert.md`](Convert.md).
+  di conversione, descritta in [`Convert.md`](Convert.md). `⌘,` premuto nella finestra di conversione
+  apre le impostazioni su questa scheda.
+- `Il tuo nome:`, l'ultima voce della scheda Generale (`SettingsViews/UserName.swift`), è salvato
+  mentre si scrive, nella chiave `userName`. Il modulo di conversione lo riporta nei profili.
 
 **Collaudo**: aprire le impostazioni da una finestra su ogni schermo collegato: la finestra è al
 centro di quello schermo; su uno schermo basso le schede lunghe scorrono e nessun pulsante resta
@@ -171,6 +237,9 @@ controlli) e `SettingsViews/SettingsTransfer.swift` (pulsanti, pannelli e avvisi
   solo file JSON con estensione `.nami`, col valore in uso anche per quelle mai cambiate.
   `Importa impostazioni…` le sostituisce con quelle di un file, dopo una conferma, e propone il
   riavvio.
+- Il nome proposto per il file è quello scritto in `Il tuo nome:` con la data del giorno, come in
+  `Ada_20261231.nami`; senza un nome, `Nami_20261231.nami`. Un carattere che un nome di file non può
+  avere diventa un trattino (`SettingsFile.proposedName`).
 - Restano fuori le cose che valgono solo per quel Mac: cartelle e file recenti, posizioni delle
   finestre, schede da riaprire, i parametri dell'ultima conversione.
 - Un percorso dentro la cartella Inizio è scritto a partire da `~`, e chi importa lo ritrova nella

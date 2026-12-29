@@ -214,6 +214,7 @@ class CustomLargeImageView: IntegerImageView {
         let canvas = svgCanvas ?? SVGCanvasView(frame: bounds)
         if svgCanvas == nil {
             svgCanvas = canvas
+            canvas.onArtboardName = { [weak self] in self?.onContentChange?() }
             addSubview(canvas, positioned: .below, relativeTo: nil)
         }
         super.image = nil
@@ -222,6 +223,9 @@ class CustomLargeImageView: IntegerImageView {
     }
 
     var isShowingSVG: Bool { svgCanvas?.isActive == true }
+
+    /// The name of the artboard of the vector file on show, when the file has one.
+    var artboardName: String? { svgCanvas?.artboardName }
 
     /// Stops drawing a vector file and lets go of it: its window is closing.
     func dropSVG() { svgCanvas?.clear() }

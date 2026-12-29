@@ -86,6 +86,23 @@ enum InAppChecks {
         check(shown(pane) == name, "open \(name)", shown(pane))
     }
 
+    /// A key pressed in a window, as macOS would send it.
+    static func key(_ code: UInt16, _ characters: String, _ modifiers: NSEvent.ModifierFlags = [], in window: NSWindow?) -> NSEvent? {
+        NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: modifiers, timestamp: ProcessInfo.processInfo.systemUptime,
+                         windowNumber: window?.windowNumber ?? 0, context: nil, characters: characters, charactersIgnoringModifiers: characters,
+                         isARepeat: false, keyCode: code)
+    }
+
+    /// Runs something while Nami takes a window for the one with the keyboard: the copy is never
+    /// the app in front, so it has none of its own.
+    static func withKeyWindow<T>(_ window: NSWindow?, _ body: () -> T) -> T {
+        guard let method = class_getInstanceMethod(NSApplication.self, #selector(getter: NSApplication.keyWindow)) else { return body() }
+        let answer: @convention(block) (NSApplication) -> NSWindow? = { _ in window }
+        let kept = method_setImplementation(method, imp_implementationWithBlock(answer))
+        defer { method_setImplementation(method, kept) }
+        return body()
+    }
+
     /// Puts a sample in the folder in one step, as an app that saves a file does.
     private static func put(_ sample: String, as name: String, in target: URL = folder) {
         let partial = folder.deletingLastPathComponent().appendingPathComponent("partial-" + name)
@@ -212,6 +229,7 @@ enum InAppChecks {
                     await conversionWindow(pane, picturesIn: pictures)
                 } else {
                     await conversion(pane)
+                    await commandReturn(pane)
                     await photo(pane)
                     await savedAgain(pane)
                     await stillLoading(pane)
@@ -256,7 +274,7 @@ enum InAppChecks {
         }
     }
 
-    /// File > Convert Images...: the menu items, the window on the selection, the language of its
+    /// File > Convert...: the menu items, the window on the selection, the language of its
     /// texts, photos and a drawing written as WebP and JPEG XL from inside the app, and the recipe
     /// left for the next window. The recipe NamiDbg had before is put back at the end.
     private static func conversion(_ pane: ViewController) async {
@@ -274,21 +292,23 @@ enum InAppChecks {
         }
 
         let item = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items).first { $0.action == #selector(BatchConvert.convertSelection(_:)) }
-        check(item?.title == BatchConvert.menuTitle, "File > Convert Images... is in the menu", item?.title ?? "no item")
-        check(item?.keyEquivalent == "u" && item?.keyEquivalentModifierMask == [.command], "File > Convert Images... has Command-U",
+        check(item?.title == BatchConvert.menuTitle, "File > Convert... is in the menu", item?.title ?? "no item")
+        check(item?.keyEquivalent == "u" && item?.keyEquivalentModifierMask == [.command], "File > Convert... has Command-U",
               "\(item?.keyEquivalent ?? "no key") with modifiers \(item?.keyEquivalentModifierMask.rawValue ?? 0)")
         // AppKit leaves a second item with the keys of another without any: the keys are of this item alone.
         let sameKeys = BatchConvert.everyItem(of: NSApp.mainMenu).filter { $0.keyEquivalent == "u" && $0.keyEquivalentModifierMask == [.command] }
         check(sameKeys.count == 1, "no other item of the menus has Command-U", sameKeys.map(\.title).joined(separator: ", "))
+        check(BatchConvert.menuTitle == (Bundle.main.preferredLocalizations.first == "it" ? "Converti…" : "Convert…"), "the menu item is short", BatchConvert.menuTitle)
         let below = item.flatMap { found in found.menu.flatMap { $0.item(at: $0.index(of: found) + 1) } }
-        check(below?.action == #selector(AppDelegate.filePrint(_:)), "File > Convert Images... is right above Print", below?.title ?? "nothing below")
+        check(below?.action == #selector(AppDelegate.filePrint(_:)), "File > Convert... is right above Print", below?.title ?? "nothing below")
 
         // A video and an SVG are selected with two photos: the list takes the photos and the drawing.
         let wanted = ["Clip.mp4", "Drawing.svg", "Photo 1.jpg", "Photo 2.jpg"]
         pane.collectionView.selectionIndexPaths = Set(wanted.compactMap { names(pane).firstIndex(of: $0) }.map { IndexPath(item: $0, section: 0) })
         let selected = pane.publicVar.selectedUrls()
         check(selected.map(\.lastPathComponent) == wanted, "the selection is read in the order of the grid", selected.map(\.lastPathComponent).joined(separator: ", "))
-        check(BatchConvert.shared.contextMenuItem(for: selected)?.isEnabled == true, "the context menu offers the conversion for photos")
+        let offered = BatchConvert.shared.contextMenuItem(for: selected)
+        check(offered?.isEnabled == true && offered?.title == BatchConvert.menuTitle, "the context menu offers the conversion for photos", offered?.title ?? "no item")
         check(BatchConvert.shared.contextMenuItem(for: selected.filter { $0.pathExtension == "mp4" }) == nil,
               "the context menu has no conversion for a video")
         check(BatchConvert.shared.contextMenuItem(for: selected.filter { $0.pathExtension == "svg" }) != nil,
@@ -331,6 +351,12 @@ enum InAppChecks {
         // The list shows the originals; the other tab, the files to come.
         check(model.tab == .origin && model.panel == .parameters, "the conversion window opens on the originals and on the parameters")
         check(controller.window?.tabbingMode == .disallowed && controller.window?.tabGroup?.windows.count ?? 1 == 1, "the conversion window is not a tab")
+
+        // Command-Return belongs to the window, where it starts the conversion.
+        let convertKey = key(36, "\r", .command, in: controller.window)
+        check(convertKey?.window === controller.window && convertKey.map { pane.KeyShortcutManager(event: $0) === $0 } == true && pane.largeImageView.isHidden,
+              "Command-Return in the conversion window goes through to it")
+        settingsFromTheKeyboard(controller.window, pane)
 
         // The texts of the module follow the language of Nami, whichever it is.
         let language = Bundle.main.preferredLocalizations.first ?? "none"
@@ -428,6 +454,30 @@ enum InAppChecks {
         await wait(0.3)
         check(controllers().isEmpty && !BatchConvert.shared.isWindowOpen && !pane.view.window!.isMiniaturized, "the conversion window closes and Nami stays open")
         pane.collectionView.deselectAll(nil)
+    }
+
+    /// Command-comma: from the conversion window the settings open on the pane of the converter,
+    /// from a browser window on the pane they had.
+    private static func settingsFromTheKeyboard(_ conversion: NSWindow?, _ pane: ViewController) {
+        guard let delegate = NSApp.delegate as? AppDelegate, let settings = delegate.settingsWindowController.window,
+              let item = BatchConvert.everyItem(of: NSApp.mainMenu).first(where: { $0.action == #selector(AppDelegate.settingsMenuItemActionHandler(_:)) })
+        else { return check(false, "settings: the menu item and the window are there") }
+        settings.alphaValue = 0
+        settings.ignoresMouseEvents = true
+        func shownPane() -> String { settings.toolbar?.selectedItemIdentifier?.rawValue ?? "none" }
+        check(item.keyEquivalent == "," && item.keyEquivalentModifierMask == [.command], "settings: Command-comma is on the menu item")
+        delegate.settingsWindowController.open(pane: .general)
+        settings.orderOut(nil)
+        withKeyWindow(conversion) {
+            check(delegate.validateMenuItem(item), "settings: the menu item works from the conversion window")
+            delegate.settingsMenuItemActionHandler(item)
+        }
+        check(settings.isVisible && shownPane() == "converter", "settings: from the conversion window they open on its pane", shownPane())
+        delegate.settingsWindowController.open(pane: .actions)
+        settings.orderOut(nil)
+        withKeyWindow(pane.view.window) { delegate.settingsMenuItemActionHandler(item) }
+        check(settings.isVisible && shownPane() == "actions", "settings: from a browser window they open on the pane they had", shownPane())
+        settings.orderOut(nil)
     }
 
     // MARK: Conversion window, on request
@@ -562,6 +612,34 @@ enum InAppChecks {
         save(again.window?.contentView, as: "6 stopped", in: directory)
         again.window?.close()
         await wait(0.3)
+    }
+
+    /// Command-Return opens the selected file and closes it, whatever Return is set to do.
+    private static func commandReturn(_ pane: ViewController) async {
+        let kept = globalVar.isEnterKeyToOpen
+        defer { globalVar.isEnterKeyToOpen = kept }
+        let window = pane.view.window
+        func press(_ code: UInt16 = 36, _ characters: String = "\r") -> Bool {
+            key(code, characters, .command, in: window).map { pane.KeyShortcutManager(event: $0) == nil } ?? false
+        }
+        for (name, opens) in [("Photo 2.jpg", false), ("Photo 2.jpg", true), ("Clip.mp4", false)] {
+            globalVar.isEnterKeyToOpen = opens
+            let event = "Command-Return, Return set to \(opens ? "Open/Close" : "Rename"), \(name)"
+            guard let place = names(pane).firstIndex(of: name) else { check(false, event, "not listed"); continue }
+            pane.collectionView.selectionIndexPaths = [IndexPath(item: place, section: 0)]
+            window?.makeFirstResponder(pane.collectionView)
+            await wait(0.4)
+            let isOpening = press()
+            await wait(3) { shown(pane) == name }
+            check(isOpening && shown(pane) == name, "\(event): opens", shown(pane))
+            await wait(0.8)
+            // The Enter key of the keypad does the same
+            let isClosing = press(76, "\u{3}")
+            await wait(3) { pane.largeImageView.isHidden }
+            check(isClosing && pane.largeImageView.isHidden, "\(event): closes", shown(pane))
+            await wait(0.6)
+        }
+        pane.collectionView.deselectAll(nil)
     }
 
     private static func photo(_ pane: ViewController) async {

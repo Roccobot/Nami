@@ -2,7 +2,7 @@
 //  BatchConvert.swift
 //  Nami
 //
-//  File > Convert Images... (Command-U) and the same item of the context menus: the
+//  File > Convert... (Command-U) and the same item of the context menus: the
 //  window of NamiConvert (Packages/NamiConvert), which converts images in batches through a
 //  resize and an ordered chain of actions. Nami has one such window: asked again, it comes to the
 //  front and takes the files selected then. The parameters in use when the window closes are the
@@ -45,8 +45,14 @@ final class BatchConvert: NSObject {
     /// A batch is running, or its files in progress are being finished after a stop.
     var isConverting: Bool { controller?.isConverting ?? false }
 
+    /// The conversion window, or a sheet or a popover of it, is the one taking the keys.
+    var isWindowKey: Bool {
+        guard let window = controller?.window, let key = NSApp.keyWindow else { return false }
+        return key === window || key.sheetParent === window || key.parent === window
+    }
+
     static var menuTitle: String {
-        NSLocalizedString("Convert Images…", comment: "File menu and context menus: opens the batch conversion window on the selected files")
+        NSLocalizedString("Convert…", comment: "File menu and context menus: opens the batch conversion window on the selected files")
     }
 
     /// Command-U.
@@ -55,7 +61,7 @@ final class BatchConvert: NSObject {
 
     // MARK: - Menus
 
-    /// File > Convert Images... (Command-U), right above Print. The item targets this
+    /// File > Convert... (Command-U), right above Print. The item targets this
     /// object, which leaves it always enabled: AppDelegate disables its own items when no
     /// browser window is main, and the window also opens empty, to take files dragged onto it.
     func installMenuItem() {

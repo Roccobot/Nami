@@ -85,6 +85,9 @@ class GlobalVar{
     var blackBgInFullScreenForVideo = false
     var blackBgAlways = false
     var blackBgAlwaysForVideo = true
+    /// Nami: the gray level of the solid background, 0-255, one of SolidTint.all (BackgroundOptions.swift)
+    var solidBgLevel = 0
+    var solidBgLevelForVideo = 0
     var thumbnailOfFolderUseStacking = true
     var thumbnailExcludeList: [String] = []
     var usePinyinSearch = false

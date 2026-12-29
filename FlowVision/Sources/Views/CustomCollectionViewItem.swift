@@ -1224,7 +1224,7 @@ class CustomCollectionViewItem: NSCollectionViewItem {
                 let actionItemShare = menu.addItem(withTitle: NSLocalizedString("Share...", comment: "共享..."), action: #selector(actShare(_:)), keyEquivalent: "")
 
                 let selectedURLs = viewController.publicVar.selectedUrls()
-                // Nami: Convert Images... on the selection (BatchConvert.swift)
+                // Nami: Convert... on the selection (BatchConvert.swift)
                 if let convertItem = BatchConvert.shared.contextMenuItem(for: selectedURLs) {
                     menu.addItem(convertItem)
                 }

@@ -606,10 +606,14 @@ extension ViewController {
                 return nil
             }
             
+            // Nami: Return opens and closes when its setting says so, Command-Return always does
+            let isReturn = specialKey == .carriageReturn || specialKey == .enter
+            let isOpenKey = isReturn && (isOnlyCommandPressed || (globalVar.isEnterKeyToOpen && (noModifierKey || isOnlyShiftPressed)))
+            
             // 检查按键是否是 F2、回车、小键盘回车 键
             // Check if key is F2, Enter, numpad Enter
-            if (specialKey == .f2 || specialKey == .carriageReturn || specialKey == .enter) && noModifierKey {
-                if specialKey == .f2 || !globalVar.isEnterKeyToOpen {
+            if ((specialKey == .f2 || isReturn) && noModifierKey) || (isReturn && isOnlyCommandPressed) {
+                if !isOpenKey {
                     // 如果焦点在CollectionView或处于大图模式
                     // If focus is in CollectionView or in large view
                     if publicVar.isInLargeView || publicVar.isCollectionViewFirstResponder {
@@ -847,8 +851,8 @@ extension ViewController {
             
             // 检查按键是否是 "⬅️➡️⬆️⬇️" 或 Space/Enter 键
             // Check if key is "⬅️➡️⬆️⬇️" or Space/Enter
-            if (specialKey == .leftArrow || specialKey == .rightArrow || specialKey == .upArrow || specialKey == .downArrow || characters == " " || ((specialKey == .carriageReturn || specialKey == .enter) && globalVar.isEnterKeyToOpen))
-                && (noModifierKey || isOnlyShiftPressed) {
+            if (specialKey == .leftArrow || specialKey == .rightArrow || specialKey == .upArrow || specialKey == .downArrow || characters == " " || isOpenKey)
+                && (noModifierKey || isOnlyShiftPressed || isOpenKey) {
                 if !publicVar.isInLargeView{
                     // 如果焦点在OutlineView
                     // If focus is in OutlineView

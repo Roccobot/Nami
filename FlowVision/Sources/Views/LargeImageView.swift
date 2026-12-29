@@ -53,6 +53,9 @@ class LargeImageView: NSView {
     let transparencyBoard = CheckerboardView(tileSide: 12, opacity: 1)
     let transparencySurround = CheckerboardView(tileSide: 12, opacity: LargeImageView.surroundOpacity)
     let artboardOutline = ArtboardOutlineView()
+    let artboardNameView = ArtboardNameView()
+    /// Nami: the file whose pixels, read in the background, showed something through
+    var transparentFile: String?
     var ratioView: InfoView!
     private var ratioViewTop: NSLayoutConstraint!
     var infoView: InfoView!
@@ -1283,15 +1286,19 @@ class LargeImageView: NSView {
         videoControlsView.hideControls()
     }
     
-    func enableBlackBg() {
-        if let effectView = getViewController(self)?.largeImageBgEffectView,
-           blackOverlayView == nil {
+    /// Nami: `tint` is the solid color chosen in the settings, black at first (BackgroundOptions.swift)
+    func enableBlackBg(_ tint: SolidTint = .black) {
+        if let blackOverlayView = blackOverlayView {
+            blackOverlayView.layer?.backgroundColor = tint.color.cgColor
+            return
+        }
+        if let effectView = getViewController(self)?.largeImageBgEffectView {
 
             // 添加一个黑色的前景视图
             // Add a black foreground view
             let blackOverlayView = NSView(frame: effectView.bounds)
             blackOverlayView.wantsLayer = true
-            blackOverlayView.layer?.backgroundColor = NSColor.black.cgColor
+            blackOverlayView.layer?.backgroundColor = tint.color.cgColor
             
             // 保证前景视图在最前面显示
             // Ensure foreground view is displayed on top
@@ -1318,10 +1325,20 @@ class LargeImageView: NSView {
         refreshTransparencyBoard()
     }
 
-    /// Nami: whether the black background is on, instead of the translucent one
+    /// Nami: whether the solid background is on, instead of the translucent one, and its color
     var isBlackBgShown: Bool { blackOverlayView != nil }
+    var solidBgColor: CGColor? { blackOverlayView?.layer?.backgroundColor }
     
     func enableBlackBgForVideo() {
+        // Nami: black is what the player paints around the video; another color is behind it, and
+        // the player takes the room of the video alone
+        let tint = SolidTint.nearest(to: globalVar.solidBgLevelForVideo)
+        if tint != .black {
+            enableBlackBg(tint)
+            disableBlackBgForVideo()
+            return
+        }
+        disableBlackBg()
         videoView?.frame = bounds
     }
     
@@ -1333,20 +1350,22 @@ class LargeImageView: NSView {
     }
     
     func determineBlackBg() {
+        // Nami: the solid background has the color chosen in the settings
+        let tint = SolidTint.nearest(to: globalVar.solidBgLevel)
         if file.type == .video {
-            disableBlackBg()
-            
             if let window = self.window,
                window.styleMask.contains(.fullScreen) {
                 if globalVar.blackBgInFullScreenForVideo || globalVar.blackBgAlwaysForVideo {
                     enableBlackBgForVideo()
                 } else {
+                    disableBlackBg()
                     disableBlackBgForVideo()
                 }
             } else {
                 if globalVar.blackBgAlwaysForVideo {
                     enableBlackBgForVideo()
                 } else {
+                    disableBlackBg()
                     disableBlackBgForVideo()
                 }
             }
@@ -1355,13 +1374,13 @@ class LargeImageView: NSView {
             if let window = self.window,
                window.styleMask.contains(.fullScreen) {
                 if globalVar.blackBgInFullScreen || globalVar.blackBgAlways {
-                    enableBlackBg()
+                    enableBlackBg(tint)
                 } else {
                     disableBlackBg()
                 }
             } else {
                 if globalVar.blackBgAlways {
-                    enableBlackBg()
+                    enableBlackBg(tint)
                 } else {
                     disableBlackBg()
                 }
@@ -1942,7 +1961,7 @@ class LargeImageView: NSView {
             
             let actionItemShare = menu.addItem(withTitle: NSLocalizedString("Share...", comment: "共享..."), action: #selector(actShare(_:)), keyEquivalent: "")
 
-            // Nami: Convert Images... on the file on show (BatchConvert.swift)
+            // Nami: Convert... on the file on show (BatchConvert.swift)
             if let fileURL = URL(string: file.path), let convertItem = BatchConvert.shared.contextMenuItem(for: [fileURL]) {
                 menu.addItem(convertItem)
             }

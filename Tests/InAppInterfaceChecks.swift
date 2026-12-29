@@ -16,9 +16,16 @@ extension InAppChecks {
         renameWindow()
         await namesOnScreen(pane)
         trackpad()
+        // Over the glass, whatever the preferences of the copy say
+        let isSolid = globalVar.blackBgAlways
+        globalVar.blackBgAlways = false
         await checkerboards(pane)
+        await artboardNames(pane)
+        globalVar.blackBgAlways = isSolid
+        await backgrounds(pane)
         viewIcons(pane)
         settingsWindow()
+        userName()
         settingsFile()
         await finderPreview(pane)
     }
@@ -33,7 +40,8 @@ extension InAppChecks {
     /// A picture of a view on the background of a window, in the light theme and in the dark one.
     /// `fromLayers` draws the layers of the view one by one without smoothing, as the screen shows
     /// the tiles of a checkerboard; otherwise AppKit draws the view, which is right for controls.
-    private static func picture(_ view: NSView?, _ name: String, themes: [NSAppearance.Name] = [.aqua, .darkAqua], fromLayers: Bool = false) {
+    /// `ground` takes the place of that background: a view does not have in itself what lies behind it.
+    private static func picture(_ view: NSView?, _ name: String, themes: [NSAppearance.Name] = [.aqua, .darkAqua], fromLayers: Bool = false, ground: CGColor? = nil) {
         guard let directory = interfacePictures, let view = view else { return }
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let kept = view.window?.appearance
@@ -54,7 +62,7 @@ extension InAppChecks {
             NSGraphicsContext.saveGraphicsState()
             NSGraphicsContext.current = context
             NSAppearance(named: theme)?.performAsCurrentDrawingAppearance {
-                NSColor.windowBackgroundColor.setFill()
+                (ground.flatMap { NSColor(cgColor: $0) } ?? NSColor.windowBackgroundColor).setFill()
                 area.fill()
             }
             if fromLayers, let layer = view.layer {
@@ -343,6 +351,17 @@ extension InAppChecks {
         let narrow = heights[SettingsWindowFit.narrowestWidth] ?? 0, wide = heights[SettingsWindowFit.widestWidth] ?? 0
         check(narrow > 0 && wide > 0 && wide <= narrow, "settings: a wider window has a pane that is not taller", "\(Int(narrow)) at \(Int(SettingsWindowFit.narrowestWidth)), \(Int(wide)) at \(Int(SettingsWindowFit.widestWidth))")
         picture(window.contentView, "settings-narrowest-general", themes: [.aqua])
+        if let view = toolbar.items.first(where: { $0.itemIdentifier.rawValue.lowercased().contains("custom") }) {
+            show(view)
+            fit.place(inTheMiddleOf: nil)
+            let pane = page()?.pane, room = pane?.bounds.insetBy(dx: 30, dy: 0) ?? .zero
+            let pills = every(pane).compactMap { $0 as? TintPill }
+            let inside = pills.filter { room.contains($0.convert($0.bounds, to: pane)) }
+            check(pills.count == 20 && inside.count == 20, "settings: the color pills fit in the narrowest window", "\(inside.count) of \(pills.count)")
+            picture(window.contentView, "settings-narrowest-view", themes: [.aqua])
+            show(first)
+            fit.place(inTheMiddleOf: nil)
+        }
 
         // A drag of the bottom right corner: the width is kept, and so is a height lower than the pane
         UserDefaults.standard.removeObject(forKey: key)
@@ -362,6 +381,37 @@ extension InAppChecks {
                   "settings: another pane has its own height at the width chosen", "\(window.frame.size), pane \(Int(whole))")
         }
         show(first)
+    }
+
+    // MARK: The name of the person
+
+    /// The last setting of the General pane: what is typed is kept at every key, and the file of
+    /// the exported settings takes its name from it.
+    private static func userName() {
+        let defaults = UserDefaults.standard, key = "userName", kept = defaults.object(forKey: key)
+        defer { defaults.set(kept, forKey: key) }
+        guard let controller = (NSApp.delegate as? AppDelegate)?.settingsWindowController, let window = controller.window
+        else { return check(false, "your name: the settings window is there") }
+        controller.open(pane: .general)
+        defer { window.orderOut(nil) }
+        guard let pane = every(window.contentView).compactMap({ $0.nextResponder as? GeneralSettingsViewController }).first,
+              let field = pane.userNameField, let grid = every(pane.view).compactMap({ $0 as? NSGridView }).first
+        else { return check(false, "your name: the field is in the General pane") }
+        let last = (0..<grid.numberOfRows).last { grid.cell(atColumnIndex: 1, rowIndex: $0).contentView === field }
+        let note = grid.cell(atColumnIndex: 1, rowIndex: grid.numberOfRows - 1).contentView as? NSTextField
+        check(last == grid.numberOfRows - 2 && note?.stringValue == NSLocalizedString("Enter your name or nickname: it will be included in the conversion profiles you save.", comment: ""),
+              "your name: the last setting of the General pane, with its explanation right below", "row \(last ?? -1) of \(grid.numberOfRows)")
+        guard window.makeFirstResponder(field), let editor = field.currentEditor() as? NSTextView else { return check(false, "your name: the field takes the keys") }
+        editor.selectAll(nil)
+        editor.insertText(" Ada", replacementRange: editor.selectedRange())
+        check(defaults.string(forKey: key) == " Ada" && UserName.current == "Ada", "your name: kept while it is typed, used without the spaces around it", "\(defaults.string(forKey: key) ?? "nothing")")
+        editor.insertText(" L", replacementRange: NSRange(location: 4, length: 0))
+        check(UserName.current == "Ada L" && SettingsFile.proposedName(for: UserName.current).hasPrefix("Ada L_20"), "your name: every key counts", UserName.current)
+        picture(window.contentView, "settings-general-name")
+        editor.selectAll(nil)
+        editor.insertText("", replacementRange: editor.selectedRange())
+        check(defaults.object(forKey: key) == nil && UserName.current.isEmpty, "your name: an empty field leaves no name")
+        window.makeFirstResponder(nil)
     }
 
     // MARK: Settings file
@@ -388,6 +438,7 @@ extension InAppChecks {
         defaults.set(6.5, forKey: "scrollSensitivity")
         defaults.set(Float(0.8), forKey: "videoVolume")
         defaults.set(pictures + "/Renamer.app", forKey: "renameAppPath")
+        defaults.set("Ada", forKey: "userName")
         defaults.set(URL(fileURLWithPath: pictures, isDirectory: true).absoluteString, forKey: "homeFolder")
         defaults.set([home + "/Movies", "/Volumes/Elsewhere"], forKey: "thumbnailExcludeList")
         defaults.set([["name": "Check", "colorIndex": 3]], forKey: "customLabels")
@@ -407,6 +458,7 @@ extension InAppChecks {
               "settings file: options never changed are in the file too, with the value at work", "\(written.count) settings")
         check(!text.contains(home + "/") && text.contains("~/Pictures/Nami check/Renamer.app") && text.contains("file://~/Pictures/Nami%20check/"),
               "settings file: paths in the home folder are written with ~")
+        check(written["userName"] as? String == "Ada", "settings file: the name of the person is in the file")
         check(!["lastFolder", "windowFrame", "NSWindow Frame", "hasNormalExit", "NamiConvert.lastRecipe", "settingsWindowWidth"].contains { text.contains("\"\($0)") },
               "settings file: what belongs to this Mac is not in the file")
         let converter = ((try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any])?["converter"] as? [String: Any]
@@ -422,6 +474,7 @@ extension InAppChecks {
         defaults.set(Float(0.25), forKey: "videoVolume")
         defaults.set(["/elsewhere"], forKey: "thumbnailExcludeList")
         defaults.removeObject(forKey: "homeFolder")
+        defaults.removeObject(forKey: "userName")
         defaults.removeObject(forKey: "customLabels")
         defaults.removeObject(forKey: "CustomStyle_v2_NamiCheck")
         defaults.set(Data("{}".utf8), forKey: "CustomStyle_v2_NamiOther")
@@ -468,8 +521,8 @@ extension InAppChecks {
 
     // MARK: Checkerboard
 
-    /// The large view has the tiles of the grid at full strength; a vector file also has the faint
-    /// board over the rest of the view and the outline of its artboard.
+    /// An image with transparent pixels has the tiles of the grid over the whole view, faint on the
+    /// glass; a vector file has them full on its artboard and faint around it.
     private static func checkerboards(_ pane: ViewController) async {
         let large = pane.largeImageView!
         if !large.isHidden {
@@ -496,7 +549,19 @@ extension InAppChecks {
             NSGraphicsContext.restoreGraphicsState()
             try? glass.representation(using: .png, properties: [:])?.write(to: work.appendingPathComponent("Glass.png"))
         }
-        let wanted = ["Dark.svg", "Glass.png", "Opaque.jpg", "White.svg"]
+        // Two pictures with an alpha channel: one with nothing transparent, one with a hole of two pixels
+        func plain(_ name: String, hole: CGRect?) {
+            guard let context = CGContext(data: nil, width: 2400, height: 1600, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
+            context.setFillColor(CGColor(srgbRed: 0.2, green: 0.5, blue: 0.6, alpha: 1))
+            context.fill(CGRect(x: 0, y: 0, width: 2400, height: 1600))
+            if let hole = hole { context.clear(hole) }
+            guard let image = context.makeImage() else { return }
+            try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?.write(to: work.appendingPathComponent(name))
+        }
+        plain("Full.png", hole: nil)
+        plain("Hole.png", hole: CGRect(x: 1200, y: 800, width: 4, height: 4))
+        let wanted = ["Dark.svg", "Full.png", "Glass.png", "Hole.png", "Opaque.jpg", "White.svg"]
         pane.switchDirByDirection(direction: .zero, dest: work.absoluteString, stackDeep: 0)
         await wait(6) { names(pane).sorted() == wanted }
         // The thumbnails carry the choice of the tiles
@@ -519,7 +584,8 @@ extension InAppChecks {
                   "checkerboard, \(name): the \(tiles == .light ? "light" : "dark") tiles, as in the grid")
             check(!surround.isHidden && surround.frame == large.bounds && surround.tiles == tiles && abs(surround.alphaValue - LargeImageView.surroundOpacity) < 0.001,
                   "checkerboard, \(name): faint over the rest of the view", "\(surround.frame) in \(large.bounds), alpha \(surround.alphaValue)")
-            check(!outline.isHidden && outline.artboard == frame && outline.frame == large.bounds, "checkerboard, \(name): the outline is around the artboard")
+            check(outline.isHidden && !ArtboardOutlineView.isInUse, "checkerboard, \(name): no outline around the artboard")
+            check(large.artboardNameView.isHidden, "checkerboard, \(name): no name for an artboard without one")
             let below = large.subviews.firstIndex(of: surround) ?? -1, tilesAt = large.subviews.firstIndex(of: board) ?? -1
             let line = large.subviews.firstIndex(of: outline) ?? -1, image = large.subviews.firstIndex(of: large.imageView) ?? -1
             check(below >= 0 && below < tilesAt && tilesAt < line && line < image, "checkerboard, \(name): faint board, board, outline and image, from the back")
@@ -528,19 +594,221 @@ extension InAppChecks {
         large.zoom(direction: 1)
         large.zoom(direction: 1)
         await wait(0.8)
-        check(outline.artboard == large.imageView.getIntFrame() && board.frame == large.imageView.getIntFrame().intersection(large.bounds),
-              "checkerboard: board and outline follow the zoom", "\(outline.artboard ?? .zero)")
+        ArtboardOutlineView.isInUse = true
+        large.placeTransparencyBoard()
+        check(!outline.isHidden && outline.artboard == large.imageView.getIntFrame() && board.frame == large.imageView.getIntFrame().intersection(large.bounds),
+              "checkerboard: the board follows the zoom, and so does the outline when it is in use", "\(outline.artboard ?? .zero)")
+        ArtboardOutlineView.isInUse = false
+        large.placeTransparencyBoard()
 
         await open("Glass.png", in: pane)
-        await wait(4) { !board.isHidden && surround.isHidden }
+        await wait(4) { board.isHidden && !surround.isHidden }
         await wait(0.6)
-        check(!board.isHidden && board.alphaValue == 1 && board.tiles == .dark && thumbnail("Glass.png")?.transparencyBoard?.tiles == .dark,
-              "checkerboard, a white drawing in a PNG: the dark tiles at full strength, as in the grid")
-        check(surround.isHidden && outline.isHidden, "checkerboard, a PNG: nothing outside the image")
-        picture(large, "checkerboard-png", fromLayers: true)
+        check(!surround.isHidden && surround.frame == large.bounds && surround.tiles == .dark && thumbnail("Glass.png")?.transparencyBoard?.tiles == .dark,
+              "checkerboard, a white drawing in a PNG: the dark tiles of the grid over the whole view", "\(surround.frame) in \(large.bounds)")
+        check(abs(surround.alphaValue - LargeImageView.surroundOpacity) < 0.001 && !large.isBlackBgShown, "checkerboard, a PNG over the glass: as faint as around an SVG", "\(surround.alphaValue)")
+        check(board.isHidden && outline.isHidden, "checkerboard, a PNG: one board, with nothing apart on the image")
+        large.zoom(direction: 1)
+        large.zoom(direction: 1)
+        await wait(0.8)
+        check(!surround.isHidden && surround.frame == large.bounds && board.isHidden, "checkerboard, a PNG: the board stays still while the image is zoomed")
+        await open("Full.png", in: pane)
+        await wait(1)
+        check(board.isHidden && surround.isHidden && large.imageView.image?.hasTransparentPixel == false, "checkerboard, a PNG with nothing transparent: no board")
+        await open("Hole.png", in: pane)
+        await wait(4) { !surround.isHidden }
+        check(!surround.isHidden && board.isHidden && thumbnail("Hole.png")?.transparencyBoard?.isHidden != false,
+              "checkerboard, a PNG with a hole that its thumbnail misses: the board is there")
         await open("Opaque.jpg", in: pane)
-        await wait(4) { board.isHidden }
+        await wait(4) { surround.isHidden }
         check(board.isHidden && surround.isHidden && outline.isHidden, "checkerboard, a JPEG: no board")
+        pane.closeLargeImage(0)
+        await wait(3) { large.isHidden }
+    }
+
+    // MARK: Name of the artboard
+
+    /// The name an SVG gives to its artboard: above its top left corner, out of the drawing,
+    /// always of the same size, and not there when the name is missing or there is no room.
+    private static func artboardNames(_ pane: ViewController) async {
+        let large = pane.largeImageView!
+        let work = folder.deletingLastPathComponent().appendingPathComponent("Names", isDirectory: true)
+        try? FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        func write(_ name: String, _ root: String, _ body: String) {
+            let drawing = "<circle cx=\"300\" cy=\"140\" r=\"90\" fill=\"#2E6F9E\"/><rect x=\"40\" y=\"30\" width=\"120\" height=\"60\" fill=\"#E0A030\"/>"
+            try? "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 280\" \(root)>\(body)\(drawing)</svg>"
+                .write(to: work.appendingPathComponent(name), atomically: true, encoding: .utf8)
+        }
+        write("Generic.svg", "id=\"Layer_1\"", "<title>Artboard 1</title>")
+        write("Named.svg", "id=\"Livello_1\"", "<title>Marea chiara</title>")
+        write("Unnamed.svg", "", "")
+        let wanted = ["Generic.svg", "Named.svg", "Unnamed.svg"]
+        pane.switchDirByDirection(direction: .zero, dest: work.absoluteString, stackDeep: 0)
+        await wait(6) { names(pane).sorted() == wanted }
+        await wait(1)
+        let label = large.artboardNameView
+        await open("Named.svg", in: pane)
+        await wait(4) { label.name != nil }
+        await wait(0.6)
+        for _ in 0..<2 { large.zoom(direction: -1) }
+        await wait(0.8)
+        func isInPlace() -> Bool {
+            let artboard = large.imageView.getIntFrame()
+            return !label.isHidden && !label.isCut && abs(label.frame.minX - max(artboard.minX, ArtboardNameView.margin)) < 0.5
+                && abs(label.frame.minY - artboard.maxY - ArtboardNameView.gap) < 0.5
+                && label.frame.height == ArtboardNameView.height && large.bounds.contains(label.frame)
+        }
+        check(label.name == "Marea chiara" && isInPlace(), "artboard name: above the top left corner of the artboard",
+              "'\(label.name ?? "none")', \(label.frame) for \(large.imageView.getIntFrame()) in \(large.bounds)")
+        let order = [large.artboardNameView, large.imageView].compactMap { large.subviews.firstIndex(of: $0) }
+        check(order.count == 2 && order[0] < order[1] && label.hitTest(NSPoint(x: label.frame.midX, y: label.frame.midY)) == nil,
+              "artboard name: behind the drawing, and clicks go through it")
+        picture(large, "artboard-name-glass", fromLayers: true)
+        let size = label.frame.size
+        large.zoom(direction: -1)
+        await wait(0.8)
+        check(isInPlace() && label.frame.size == size, "artboard name: it follows the zoom, whole and always of the same size", "\(label.frame)")
+        let origin = large.imageView.frame.origin
+        large.imageView.setFrameOrigin(NSPoint(x: origin.x + 40, y: origin.y - 30))
+        check(isInPlace(), "artboard name: it follows the image that is moved", "\(label.frame)")
+        for _ in 0..<14 { large.zoom(direction: 1) }
+        await wait(0.8)
+        check(label.isHidden && label.name == "Marea chiara", "artboard name: not there when the artboard leaves no room above", "\(large.imageView.getIntFrame())")
+        for name in ["Generic.svg", "Unnamed.svg"] {
+            await open(name, in: pane)
+            for _ in 0..<3 { large.zoom(direction: -1) }
+            await wait(0.8)
+            check(label.name == nil && label.isHidden, "artboard name, \(name): nothing for a name given by the program or for none", label.name ?? "none")
+        }
+        pane.closeLargeImage(0)
+        await wait(3) { large.isHidden }
+        await wait(0.4)
+    }
+
+    // MARK: Background
+
+    /// The background of images and videos in the View pane: three choices and ten pills, which
+    /// work while the choice uses the solid color and change it at once where it is on show.
+    private static func backgrounds(_ pane: ViewController) async {
+        let defaults = UserDefaults.standard, large = pane.largeImageView!
+        let keys = ["blackBgAlways", "blackBgInFullScreen", "blackBgAlwaysForVideo", "blackBgInFullScreenForVideo", "solidBgLevel", "solidBgLevelForVideo"]
+        let kept = keys.map { defaults.object(forKey: $0) }
+        let values = (globalVar.blackBgAlways, globalVar.blackBgInFullScreen, globalVar.blackBgAlwaysForVideo, globalVar.blackBgInFullScreenForVideo,
+                      globalVar.solidBgLevel, globalVar.solidBgLevelForVideo)
+        defer {
+            for (key, value) in zip(keys, kept) { defaults.set(value, forKey: key) }
+            (globalVar.blackBgAlways, globalVar.blackBgInFullScreen, globalVar.blackBgAlwaysForVideo, globalVar.blackBgInFullScreenForVideo,
+             globalVar.solidBgLevel, globalVar.solidBgLevelForVideo) = values
+            CustomSettingsViewController.updateBackgrounds()
+        }
+        check(SolidTint.all.count == 10 && SolidTint.all.first?.level == 128 && SolidTint.all.last == .black
+              && zip(SolidTint.all, SolidTint.all.dropFirst()).allSatisfy { (12...16).contains($0.level - $1.level) },
+              "background: ten grays in even steps, from 50% to black", SolidTint.all.map { "\($0.level)" }.joined(separator: ", "))
+        check(SolidTint.nearest(to: 255).level == 128 && SolidTint.nearest(to: 60).level == 57 && SolidTint.nearest(to: Int.min) == .black, "background: any level gives one of the ten")
+
+        guard let controller = (NSApp.delegate as? AppDelegate)?.settingsWindowController, let window = controller.window else { return check(false, "background: the settings window is there") }
+        window.alphaValue = 0
+        controller.open(pane: .custom)
+        defer { window.orderOut(nil) }
+        guard let view = every(window.contentView).compactMap({ $0.nextResponder as? CustomSettingsViewController }).first,
+              let images = view.imageTints, let videos = view.videoTints
+        else { return check(false, "background: the pills are in the View pane") }
+        let isItalian = Bundle.main.preferredLocalizations.first == "it"
+        let radios = [view.radioGlass, view.radioBlack, view.radioFullscreen].compactMap { $0 }
+        let titles = isItalian ? ["Vetro satinato", "Colore uniforme", "Vetro nelle finestre, colore uniforme a schermo intero"]
+            : ["Frosted Glass", "Solid Color", "Glass in Windows, Solid Color in Full Screen"]
+        check(radios.map { $0.title.replacingOccurrences(of: "\u{A0}", with: " ") } == titles, "background: the names of the three choices", radios.map(\.title).joined(separator: " | "))
+        let edges = zip([view.radioGlass, view.radioGlassForVideo], [images, videos]).map { radio, row in
+            row.convert(row.bounds, to: nil).minX + TintPill.pillInset - (radio.map { $0.convert($0.alignmentRect(forFrame: $0.bounds), to: nil).minX } ?? 0)
+        }
+        check(edges.allSatisfy { abs($0) <= 1 }, "background: the pills begin where the choices do", "\(edges)")
+        func level(_ row: TintPillRow) -> [Int] { row.pills.filter { $0.state == .on }.map(\.tint.level) }
+
+        // Images: glass first
+        view.radioGlass.performClick(nil)
+        view.radioGlassForVideo.performClick(nil)
+        await wait(0.4)
+        check(images.pills.count == 10 && !images.pills.contains { $0.isEnabled } && !videos.pills.contains { $0.isEnabled } && abs(images.alphaValue - TintPillRow.disabledOpacity) < 0.01,
+              "background, frosted glass: the pills can't be used", "opacity \(images.alphaValue)")
+        picture(window.contentView, "settings-background-glass")
+        view.radioFullscreen.performClick(nil)
+        await wait(0.4)
+        check(images.pills.allSatisfy(\.isEnabled) && !videos.pills.contains { $0.isEnabled } && images.alphaValue > 0.99 && radios.map(\.state) == [.off, .off, .on],
+              "background, solid color in full screen: the pills of the images work, those of the videos do not")
+        view.radioBlack.performClick(nil)
+        view.radioBlackForVideo.performClick(nil)
+        await wait(0.4)
+        check(images.pills.allSatisfy(\.isEnabled) && videos.pills.allSatisfy(\.isEnabled) && radios.map(\.state) == [.off, .on, .off], "background, solid color: the pills work")
+        check(level(images) == [values.4] && level(videos) == [values.5], "background: the pill of the color in use is selected", "\(level(images)) \(level(videos))")
+        if kept[4] == nil && kept[5] == nil { check(level(images) == [0] && level(videos) == [0], "background: black for who has never chosen a color") }
+
+        // A picture on show follows the choice at once
+        let boards = folder.deletingLastPathComponent().appendingPathComponent("Boards", isDirectory: true)
+        pane.switchDirByDirection(direction: .zero, dest: boards.absoluteString, stackDeep: 0)
+        await wait(6) { names(pane).contains("Glass.png") }
+        await wait(1)
+        await open("Glass.png", in: pane)
+        await wait(0.6)
+        let surround = large.transparencySurround
+        func shade() -> Int? { large.solidBgColor.flatMap { NSColor(cgColor: $0)?.usingColorSpace(.sRGB) }.map { Int(($0.redComponent * 255).rounded()) } }
+        images.pills[9].performClick(nil)
+        check(shade() == 0 && abs(surround.alphaValue - LargeImageView.solidColorOpacity) < 0.001 && surround.frame == large.bounds && large.transparencyBoard.isHidden,
+              "background, black behind a PNG: the board at 85% over the whole view", "gray \(shade() ?? -1), opacity \(surround.alphaValue)")
+        picture(large, "transparent-png-black", fromLayers: true, ground: large.solidBgColor)
+        images.pills[0].performClick(nil)
+        check(shade() == 128 && globalVar.solidBgLevel == 128 && defaults.integer(forKey: "solidBgLevel") == 128 && level(images) == [128] && level(videos) == [values.5],
+              "background: the first pill makes it 50% gray at once, for the images alone", "gray \(shade() ?? -1)")
+        await wait(0.3)
+        picture(window.contentView, "settings-background-gray")
+        picture(large, "transparent-png-gray", fromLayers: true, ground: large.solidBgColor)
+        view.radioGlass.performClick(nil)
+        check(shade() == nil && abs(surround.alphaValue - LargeImageView.surroundOpacity) < 0.001, "background: back to the glass, the board is faint again", "opacity \(surround.alphaValue)")
+        picture(large, "transparent-png-glass", fromLayers: true)
+        view.radioBlack.performClick(nil)
+        check(shade() == 128, "background: the color chosen comes back with the solid color", "gray \(shade() ?? -1)")
+
+        // The keyboard and VoiceOver
+        window.makeFirstResponder(images.pills[0])
+        if let right = key(124, "\u{F703}", [.function, .numericPad], in: window), let left = key(123, "\u{F702}", [.function, .numericPad], in: window) {
+            images.pills[0].keyDown(with: right)
+            check(level(images) == [114] && window.firstResponder === images.pills[1] && shade() == 114, "background: the right arrow goes to the next pill and uses it", "\(level(images))")
+            images.pills[1].keyDown(with: left)
+            images.pills[0].keyDown(with: left)
+            check(level(images) == [128] && window.firstResponder === images.pills[0], "background: the left arrow goes back and stops at the first pill", "\(level(images))")
+        }
+        let read = images.pills.compactMap(\.cell), spoken = read.map { $0.accessibilityLabel() ?? "" }
+        check(spoken.first == (isItalian ? "Grigio 50%" : "50% gray") && spoken.last == (isItalian ? "Nero" : "Black") && Set(spoken).count == 10
+              && read.allSatisfy { $0.accessibilityRole() == .radioButton } && images.accessibilityRole() == .radioGroup && images.accessibilityLabel()?.isEmpty == false,
+              "background: every pill has a name for VoiceOver", spoken.joined(separator: ", "))
+        check(read.map { ($0.accessibilityValue() as? NSNumber)?.intValue } == [1] + Array(repeating: 0, count: 9), "background: VoiceOver reads which pill is selected")
+
+        // An SVG keeps its board, full on the artboard and faint around, on any color; its name reads on all of them
+        let namesFolder = folder.deletingLastPathComponent().appendingPathComponent("Names", isDirectory: true)
+        pane.switchDirByDirection(direction: .zero, dest: namesFolder.absoluteString, stackDeep: 0)
+        await wait(6) { names(pane).contains("Named.svg") }
+        await wait(1)
+        await open("Named.svg", in: pane)
+        for _ in 0..<2 { large.zoom(direction: -1) }
+        await wait(1)
+        check(shade() == 128 && !large.transparencyBoard.isHidden && large.transparencyBoard.alphaValue == 1 && abs(surround.alphaValue - LargeImageView.surroundOpacity) < 0.001,
+              "background, an SVG over a color: its boards are the same as over the glass", "opacity \(surround.alphaValue)")
+        picture(large, "artboard-name-gray", fromLayers: true, ground: large.solidBgColor)
+        images.pills[9].performClick(nil)
+        picture(large, "artboard-name-black", fromLayers: true, ground: large.solidBgColor)
+
+        // Videos have a color of their own, behind a player as large as the video
+        pane.switchDirByDirection(direction: .zero, dest: folder.absoluteString, stackDeep: 0)
+        await wait(6) { names(pane).contains("Clip.mp4") }
+        await wait(1)
+        await open("Clip.mp4", in: pane)
+        await wait(0.8)
+        videos.pills[9].performClick(nil)
+        check(shade() == nil && large.videoView?.frame == large.bounds, "background, a video over black: the player fills the view", "\(large.videoView?.frame ?? .zero)")
+        videos.pills[0].performClick(nil)
+        let player = large.videoView?.frame ?? .zero
+        check(shade() == 128 && defaults.integer(forKey: "solidBgLevelForVideo") == 128 && globalVar.solidBgLevel == 0
+              && large.bounds.contains(player) && (player.width < large.bounds.width || player.height < large.bounds.height),
+              "background, a video over a gray: the gray is around the video", "gray \(shade() ?? -1), \(player) in \(large.bounds)")
         pane.closeLargeImage(0)
         await wait(3) { large.isHidden }
     }
