@@ -873,7 +873,8 @@ func getVideoThumbnailFFmpeg(for url: URL, at time: TimeInterval = 10) -> NSImag
     // Build ffmpeg command argument array
     let ffmpegArgs: [String] = [
         "-i", url.path,
-        "-vf", "scale=1280:-1,blackframe=0,metadata=select:key=lavfi.blackframe.pblack:value=50:function=less",
+        // Nami: 18 is what counts as black after `scale`, which gives the full range of a JPEG
+        "-vf", "scale=1280:-1,blackframe=0:18,metadata=select:key=lavfi.blackframe.pblack:value=50:function=less",
         "-frames:v", "1",
         "-threads", "2",
         thumbnailPath

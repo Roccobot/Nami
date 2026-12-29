@@ -1,0 +1,24 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%1$@ (first %2$@ of %3$@)" : {
+      "comment" : "Title of the preview of a long video: file name, length of the preview, length of the video",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (first %2$@ of %3$@)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (primi %2$@ di %3$@)"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

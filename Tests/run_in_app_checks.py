@@ -34,7 +34,7 @@ import time
 root = Path(__file__).resolve().parents[1]
 copy = root / 'build/in-app/Nami'
 app = copy / 'build/DerivedData/Build/Products/Debug/NamiDbg.app'
-beside = ('BTree', 'Settings', 'ffmpeg-kit-build')  # the project looks for them next to the clone
+beside = ('BTree', 'Settings')  # the project looks for them next to the clone
 lock = root.parent / 'roccobot.github.io/.memo/scripts/buildlock.sh'  # one heavy build at a time, on Roccobot's Mac
 limit = 150  # seconds
 checks = ('InAppChecks.swift', 'InAppInterfaceChecks.swift')  # added to the copy

@@ -92,14 +92,6 @@
 		0D5884B94AD651C794DCF7AD /* TransparencyBoards.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4584099A6800CEB2D501A28 /* TransparencyBoards.swift */; };
 		11F4E495A59C765394B88FA2 /* FinderPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9233D21256C5368DAA15F039 /* FinderPreview.swift */; };
 		46B414A9AEE7E343A0E175C0 /* TransparencyChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD28FFD9D7B1DE59552D25B6 /* TransparencyChecker.swift */; };
-		F79465E62C36ABB20080A52D /* ffmpegkit.xcframework in CopyFiles */ = {isa = PBXBuildFile; fileRef = F754F3CB2C10393700A25D12 /* ffmpegkit.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		F79465E72C36ABB20080A52D /* libavcodec.xcframework in CopyFiles */ = {isa = PBXBuildFile; fileRef = F754F3C92C10393700A25D12 /* libavcodec.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		F79465E82C36ABB20080A52D /* libavdevice.xcframework in CopyFiles */ = {isa = PBXBuildFile; fileRef = F754F3CA2C10393700A25D12 /* libavdevice.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		F79465E92C36ABB20080A52D /* libavfilter.xcframework in CopyFiles */ = {isa = PBXBuildFile; fileRef = F754F3C72C10393700A25D12 /* libavfilter.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		F79465EA2C36ABB20080A52D /* libavformat.xcframework in CopyFiles */ = {isa = PBXBuildFile; fileRef = F754F3CD2C10393700A25D12 /* libavformat.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		F79465EB2C36ABB20080A52D /* libavutil.xcframework in CopyFiles */ = {isa = PBXBuildFile; fileRef = F754F3C82C10393700A25D12 /* libavutil.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		F79465EC2C36ABB20080A52D /* libswresample.xcframework in CopyFiles */ = {isa = PBXBuildFile; fileRef = F754F3CE2C10393700A25D12 /* libswresample.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		F79465ED2C36ABB20080A52D /* libswscale.xcframework in CopyFiles */ = {isa = PBXBuildFile; fileRef = F754F3CC2C10393700A25D12 /* libswscale.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		F795AC6E2C196B80004B487F /* CustomSplitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F795AC6D2C196B80004B487F /* CustomSplitView.swift */; };
 		F7A075542BA1D716009C47A6 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A075532BA1D716009C47A6 /* AppDelegate.swift */; };
 		F7A075562BA1D716009C47A6 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A075552BA1D716009C47A6 /* ViewController.swift */; };
@@ -132,7 +124,58 @@
 		3A6153CB5DE252DF3936ED27 /* LargeImagePan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34CB7702C0239F531A028F51 /* LargeImagePan.swift */; };
 		3E555872A8D380B75438F785 /* LanguageSwitch.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAFDBF1F2C28010552B2E02B /* LanguageSwitch.swift */; };
 		C86D5B88E72C59885E8B6C61 /* Relaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 588FBE71D677100AA47BC9CE /* Relaunch.swift */; };
+		5D360C32235A853AD681EC31 /* FFmpegProgram.swift in Sources */ = {isa = PBXBuildFile; fileRef = 669643152C7F68F7A7171569 /* FFmpegProgram.swift */; };
+		2556778ACAE0907308F76DD4 /* VideoPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3327E1C18396BC2561DCD5CE /* VideoPreview.swift */; };
+		7BEAB24F79395617A4FFCA42 /* VideoFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8815BF2EACFD339C94788E4 /* VideoFile.swift */; };
+		48DDD60174E688F40ABF566C /* FFmpegProgram.swift in Sources */ = {isa = PBXBuildFile; fileRef = 669643152C7F68F7A7171569 /* FFmpegProgram.swift */; };
+		497B19EBC5E3D1D3D67043E4 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = FF471B3A913C3FCD49358A55 /* InfoPlist.xcstrings */; };
+		2BD5E95AE37BF5A110A3D010 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6FA3AB3221E34C490CFA7072 /* Localizable.xcstrings */; };
+		2304B601684DA5CDB590E5FB /* NamiVideoPreview.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = EF5E3E4C6A3AB3FC35AC1423 /* NamiVideoPreview.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		886851BDB0BB8B8D061CA0A8 /* VideoThumbnail.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCC212CE78EF1753EBCAEB6C /* VideoThumbnail.swift */; };
+		516217C3B6008971003460CD /* VideoFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8815BF2EACFD339C94788E4 /* VideoFile.swift */; };
+		A4BC3C66F77CDE40C3210D88 /* FFmpegProgram.swift in Sources */ = {isa = PBXBuildFile; fileRef = 669643152C7F68F7A7171569 /* FFmpegProgram.swift */; };
+		384B36793FEB1A854C91CA0E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C58339020C9BC3AA1A7CE7D1 /* InfoPlist.xcstrings */; };
+		AEF5871CBB6C6D713ABA24EF /* NamiVideoThumbnail.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 165B815DE4A0F4D2B95A4355 /* NamiVideoThumbnail.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		0EDF6E72676F3AA512B944A6 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2449A778FCA00A13076E19E1 /* main.swift */; };
+		202C699B1E52D334E2EA18DD /* VideoService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29A24339A4BE4F49A003FB0E /* VideoService.swift */; };
+		3419BC7A8FCA0E166F3E292C /* FFmpegProgram.swift in Sources */ = {isa = PBXBuildFile; fileRef = 669643152C7F68F7A7171569 /* FFmpegProgram.swift */; };
+		97061C1292E3FA75202AF346 /* nami-ffmpeg in Copy FFmpeg */ = {isa = PBXBuildFile; fileRef = 8ABBC054C5FB6BBC10A87A01 /* nami-ffmpeg */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		0FE23186210E2BCD64FA7F23 /* NamiVideoService.xpc in Embed XPC Services */ = {isa = PBXBuildFile; fileRef = 1F3B29256C3CDC6FFEAEE53A /* NamiVideoService.xpc */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		10089434A1EB2E34FDCA9B0F /* VideoService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29A24339A4BE4F49A003FB0E /* VideoService.swift */; };
+		A69F0EC804ACA92C70D0787C /* NamiVideoService.xpc in Embed XPC Services */ = {isa = PBXBuildFile; fileRef = 1F3B29256C3CDC6FFEAEE53A /* NamiVideoService.xpc */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		740FD6F0A29314B85BFCAB74 /* VideoService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29A24339A4BE4F49A003FB0E /* VideoService.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C60347455D3259A53EF11292 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F7A075482BA1D716009C47A6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BD9BC79E929F7AE9E08C9940;
+			remoteInfo = NamiVideoPreview;
+		};
+		DE5DC6ECF3F8C58B32724493 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F7A075482BA1D716009C47A6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6B8EAA042C2229AD627419D9;
+			remoteInfo = NamiVideoThumbnail;
+		};
+		F48D5F87ADF27F8292B576B3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F7A075482BA1D716009C47A6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 67F9A8B954DAC8F65EB4AA0C;
+			remoteInfo = NamiVideoService;
+		};
+		BAB44E6AEFD76A4310CBFCB7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F7A075482BA1D716009C47A6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 67F9A8B954DAC8F65EB4AA0C;
+			remoteInfo = NamiVideoService;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
 		F78960F42BDFFC8800C2571B /* Embed Frameworks */ = {
@@ -145,21 +188,49 @@
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		F79465E52C36AB9A0080A52D /* CopyFiles */ = {
+		F0AB04EE052351C80F3286E9 /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
-			dstSubfolderSpec = 10;
+			dstSubfolderSpec = 13;
 			files = (
-				F79465E62C36ABB20080A52D /* ffmpegkit.xcframework in CopyFiles */,
-				F79465E72C36ABB20080A52D /* libavcodec.xcframework in CopyFiles */,
-				F79465E82C36ABB20080A52D /* libavdevice.xcframework in CopyFiles */,
-				F79465E92C36ABB20080A52D /* libavfilter.xcframework in CopyFiles */,
-				F79465EA2C36ABB20080A52D /* libavformat.xcframework in CopyFiles */,
-				F79465EB2C36ABB20080A52D /* libavutil.xcframework in CopyFiles */,
-				F79465EC2C36ABB20080A52D /* libswresample.xcframework in CopyFiles */,
-				F79465ED2C36ABB20080A52D /* libswscale.xcframework in CopyFiles */,
+				2304B601684DA5CDB590E5FB /* NamiVideoPreview.appex in Embed Foundation Extensions */,
+				AEF5871CBB6C6D713ABA24EF /* NamiVideoThumbnail.appex in Embed Foundation Extensions */,
 			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		932DB140850F0BF7D9782DFE /* Copy FFmpeg */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "Contents/Helpers";
+			dstSubfolderSpec = 1;
+			files = (
+				97061C1292E3FA75202AF346 /* nami-ffmpeg in Copy FFmpeg */,
+			);
+			name = "Copy FFmpeg";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0B986D1D22DD6570D4DB240F /* Embed XPC Services */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/XPCServices";
+			dstSubfolderSpec = 16;
+			files = (
+				0FE23186210E2BCD64FA7F23 /* NamiVideoService.xpc in Embed XPC Services */,
+			);
+			name = "Embed XPC Services";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6D07D47BE747684D5504C13E /* Embed XPC Services */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/XPCServices";
+			dstSubfolderSpec = 16;
+			files = (
+				A69F0EC804ACA92C70D0787C /* NamiVideoService.xpc in Embed XPC Services */,
+			);
+			name = "Embed XPC Services";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -215,14 +286,6 @@
 		F74D55592F0E49A400C9AB85 /* AutoScrollPlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoScrollPlay.swift; sourceTree = "<group>"; };
 		F74D555B2F0E500C00C9AB85 /* EventHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventHandler.swift; sourceTree = "<group>"; };
 		F74D555D2F0E52EA00C9AB85 /* ArrowKeyLocate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrowKeyLocate.swift; sourceTree = "<group>"; };
-		F754F3C72C10393700A25D12 /* libavfilter.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = libavfilter.xcframework; path = "../ffmpeg-kit-build/bundle-apple-xcframework-macos/libavfilter.xcframework"; sourceTree = "<group>"; };
-		F754F3C82C10393700A25D12 /* libavutil.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = libavutil.xcframework; path = "../ffmpeg-kit-build/bundle-apple-xcframework-macos/libavutil.xcframework"; sourceTree = "<group>"; };
-		F754F3C92C10393700A25D12 /* libavcodec.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = libavcodec.xcframework; path = "../ffmpeg-kit-build/bundle-apple-xcframework-macos/libavcodec.xcframework"; sourceTree = "<group>"; };
-		F754F3CA2C10393700A25D12 /* libavdevice.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = libavdevice.xcframework; path = "../ffmpeg-kit-build/bundle-apple-xcframework-macos/libavdevice.xcframework"; sourceTree = "<group>"; };
-		F754F3CB2C10393700A25D12 /* ffmpegkit.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = ffmpegkit.xcframework; path = "../ffmpeg-kit-build/bundle-apple-xcframework-macos/ffmpegkit.xcframework"; sourceTree = "<group>"; };
-		F754F3CC2C10393700A25D12 /* libswscale.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = libswscale.xcframework; path = "../ffmpeg-kit-build/bundle-apple-xcframework-macos/libswscale.xcframework"; sourceTree = "<group>"; };
-		F754F3CD2C10393700A25D12 /* libavformat.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = libavformat.xcframework; path = "../ffmpeg-kit-build/bundle-apple-xcframework-macos/libavformat.xcframework"; sourceTree = "<group>"; };
-		F754F3CE2C10393700A25D12 /* libswresample.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = libswresample.xcframework; path = "../ffmpeg-kit-build/bundle-apple-xcframework-macos/libswresample.xcframework"; sourceTree = "<group>"; };
 		F7663C152F222AAC0028DF35 /* ImageEditingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageEditingView.swift; sourceTree = "<group>"; };
 		F76E2EFD2C3B765C0031B0B4 /* Log.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Log.swift; sourceTree = "<group>"; };
 		F76F6A622F4FE58000D798DC /* TempVariable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TempVariable.swift; sourceTree = "<group>"; };
@@ -296,6 +359,24 @@
 		34CB7702C0239F531A028F51 /* LargeImagePan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargeImagePan.swift; sourceTree = "<group>"; };
 		AAFDBF1F2C28010552B2E02B /* LanguageSwitch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSwitch.swift; sourceTree = "<group>"; };
 		588FBE71D677100AA47BC9CE /* Relaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Relaunch.swift; sourceTree = "<group>"; };
+		8ABBC054C5FB6BBC10A87A01 /* nami-ffmpeg */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.executable"; name = "nami-ffmpeg"; path = "Vendor/ffmpeg/nami-ffmpeg"; sourceTree = SOURCE_ROOT; };
+		669643152C7F68F7A7171569 /* FFmpegProgram.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FFmpegProgram.swift"; sourceTree = "<group>"; };
+		C8815BF2EACFD339C94788E4 /* VideoFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VideoFile.swift"; sourceTree = "<group>"; };
+		6ADF859BB462107A115E8946 /* QuickLookVideo.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "QuickLookVideo.entitlements"; sourceTree = "<group>"; };
+		3327E1C18396BC2561DCD5CE /* VideoPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Preview/VideoPreview.swift"; sourceTree = "<group>"; };
+		B037197C4CA4BC401DC1BBDF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Preview/Info.plist"; sourceTree = "<group>"; };
+		FF471B3A913C3FCD49358A55 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "Preview/InfoPlist.xcstrings"; sourceTree = "<group>"; };
+		6FA3AB3221E34C490CFA7072 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "Preview/Localizable.xcstrings"; sourceTree = "<group>"; };
+		EF5E3E4C6A3AB3FC35AC1423 /* NamiVideoPreview.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NamiVideoPreview.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		FCC212CE78EF1753EBCAEB6C /* VideoThumbnail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Thumbnail/VideoThumbnail.swift"; sourceTree = "<group>"; };
+		987C086827EBA06E3803F868 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Thumbnail/Info.plist"; sourceTree = "<group>"; };
+		C58339020C9BC3AA1A7CE7D1 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "Thumbnail/InfoPlist.xcstrings"; sourceTree = "<group>"; };
+		165B815DE4A0F4D2B95A4355 /* NamiVideoThumbnail.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NamiVideoThumbnail.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		29A24339A4BE4F49A003FB0E /* VideoService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VideoService.swift"; sourceTree = "<group>"; };
+		2449A778FCA00A13076E19E1 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Service/main.swift"; sourceTree = "<group>"; };
+		D96CF18AB9A4B9468DF74411 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Service/Info.plist"; sourceTree = "<group>"; };
+		CFD297A0612E44267914A4E9 /* Service.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Service/Service.entitlements"; sourceTree = "<group>"; };
+		1F3B29256C3CDC6FFEAEE53A /* NamiVideoService.xpc */ = {isa = PBXFileReference; explicitFileType = "wrapper.xpc-service"; includeInIndex = 0; path = NamiVideoService.xpc; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -312,6 +393,27 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		0D0D4C0202602E848D68C33B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		58946E806801549B86EFECB2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0817C6DFD6193849CF1BB1E0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -324,6 +426,7 @@
 				F73865DF2C37C06C00837FE4 /* DataModel.swift */,
 				F73865E12C37C0A300837FE4 /* Enum.swift */,
 				F73865E72C37C26C00837FE4 /* FFmpegKit.swift */,
+				669643152C7F68F7A7171569 /* FFmpegProgram.swift */,
 				F7F600472E1E094A00ED8536 /* FinderTag.swift */,
 				F73865E32C37C11B00837FE4 /* ImageProcess.swift */,
 				4807ED0AA004639216420FE5 /* SVGTextRenderer.swift */,
@@ -420,14 +523,7 @@
 		F754F3C62C10393700A25D12 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				F754F3CB2C10393700A25D12 /* ffmpegkit.xcframework */,
-				F754F3C92C10393700A25D12 /* libavcodec.xcframework */,
-				F754F3CA2C10393700A25D12 /* libavdevice.xcframework */,
-				F754F3C72C10393700A25D12 /* libavfilter.xcframework */,
-				F754F3CD2C10393700A25D12 /* libavformat.xcframework */,
-				F754F3C82C10393700A25D12 /* libavutil.xcframework */,
-				F754F3CE2C10393700A25D12 /* libswresample.xcframework */,
-				F754F3CC2C10393700A25D12 /* libswscale.xcframework */,
+				8ABBC054C5FB6BBC10A87A01 /* nami-ffmpeg */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -468,6 +564,7 @@
 			children = (
 				E00E13C3056A4910B242187C /* Base.xcconfig */,
 				F7A075522BA1D716009C47A6 /* FlowVision */,
+				6685A740021C0998A5486010 /* QuickLookVideo */,
 				F754F3C62C10393700A25D12 /* Frameworks */,
 				F7A075512BA1D716009C47A6 /* Products */,
 			);
@@ -477,6 +574,9 @@
 			isa = PBXGroup;
 			children = (
 				F7A075502BA1D716009C47A6 /* NamiDbg.app */,
+				1F3B29256C3CDC6FFEAEE53A /* NamiVideoService.xpc */,
+				EF5E3E4C6A3AB3FC35AC1423 /* NamiVideoPreview.appex */,
+				165B815DE4A0F4D2B95A4355 /* NamiVideoThumbnail.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -517,6 +617,26 @@
 			path = SettingsViews;
 			sourceTree = "<group>";
 		};
+		6685A740021C0998A5486010 /* QuickLookVideo */ = {
+			isa = PBXGroup;
+			children = (
+				29A24339A4BE4F49A003FB0E /* VideoService.swift */,
+				2449A778FCA00A13076E19E1 /* main.swift */,
+				D96CF18AB9A4B9468DF74411 /* Info.plist */,
+				CFD297A0612E44267914A4E9 /* Service.entitlements */,
+				C8815BF2EACFD339C94788E4 /* VideoFile.swift */,
+				6ADF859BB462107A115E8946 /* QuickLookVideo.entitlements */,
+				3327E1C18396BC2561DCD5CE /* VideoPreview.swift */,
+				B037197C4CA4BC401DC1BBDF /* Info.plist */,
+				FF471B3A913C3FCD49358A55 /* InfoPlist.xcstrings */,
+				6FA3AB3221E34C490CFA7072 /* Localizable.xcstrings */,
+				FCC212CE78EF1753EBCAEB6C /* VideoThumbnail.swift */,
+				987C086827EBA06E3803F868 /* Info.plist */,
+				C58339020C9BC3AA1A7CE7D1 /* InfoPlist.xcstrings */,
+			);
+			path = QuickLookVideo;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -528,11 +648,13 @@
 				F7A0754D2BA1D716009C47A6 /* Frameworks */,
 				F7A0754E2BA1D716009C47A6 /* Resources */,
 				F78960F42BDFFC8800C2571B /* Embed Frameworks */,
-				F79465E52C36AB9A0080A52D /* CopyFiles */,
+				F0AB04EE052351C80F3286E9 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				8CDD75F9EEE259007B964B2A /* PBXTargetDependency */,
+				7655AE586300FB2A78755D85 /* PBXTargetDependency */,
 			);
 			name = FlowVision;
 			packageProductDependencies = (
@@ -547,6 +669,62 @@
 			productReference = F7A075502BA1D716009C47A6 /* NamiDbg.app */;
 			productType = "com.apple.product-type.application";
 		};
+		BD9BC79E929F7AE9E08C9940 /* NamiVideoPreview */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F33626A2FE3AD64CA32842CF /* Build configuration list for PBXNativeTarget "NamiVideoPreview" */;
+			buildPhases = (
+				A95C4FE6CF1A0F305E393C1F /* Sources */,
+				0D0D4C0202602E848D68C33B /* Frameworks */,
+				BADBD089F5FAAE25DDA9D73F /* Resources */,
+				0B986D1D22DD6570D4DB240F /* Embed XPC Services */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AD6033C8C439A0167E51DC76 /* PBXTargetDependency */,
+			);
+			name = NamiVideoPreview;
+			productName = NamiVideoPreview;
+			productReference = EF5E3E4C6A3AB3FC35AC1423 /* NamiVideoPreview.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		6B8EAA042C2229AD627419D9 /* NamiVideoThumbnail */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 674102A5359C47C8915E4DF1 /* Build configuration list for PBXNativeTarget "NamiVideoThumbnail" */;
+			buildPhases = (
+				964BB3045C3B2E39BADF6A02 /* Sources */,
+				58946E806801549B86EFECB2 /* Frameworks */,
+				ECA892F2C51E8D77EAC93C38 /* Resources */,
+				6D07D47BE747684D5504C13E /* Embed XPC Services */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C354447EEF1BEFC1392D515E /* PBXTargetDependency */,
+			);
+			name = NamiVideoThumbnail;
+			productName = NamiVideoThumbnail;
+			productReference = 165B815DE4A0F4D2B95A4355 /* NamiVideoThumbnail.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		67F9A8B954DAC8F65EB4AA0C /* NamiVideoService */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 561F20E37D36F4DDBCEEBC46 /* Build configuration list for PBXNativeTarget "NamiVideoService" */;
+			buildPhases = (
+				64480E6F87D598E88ECC58F9 /* Sources */,
+				0817C6DFD6193849CF1BB1E0 /* Frameworks */,
+				D65BBD9AB567CD3CBE9A685D /* Resources */,
+				932DB140850F0BF7D9782DFE /* Copy FFmpeg */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NamiVideoService;
+			productName = NamiVideoService;
+			productReference = 1F3B29256C3CDC6FFEAEE53A /* NamiVideoService.xpc */;
+			productType = "com.apple.product-type.xpc-service";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -559,6 +737,15 @@
 				TargetAttributes = {
 					F7A0754F2BA1D716009C47A6 = {
 						CreatedOnToolsVersion = 15.2;
+					};
+					67F9A8B954DAC8F65EB4AA0C = {
+						CreatedOnToolsVersion = 27.3;
+					};
+					BD9BC79E929F7AE9E08C9940 = {
+						CreatedOnToolsVersion = 27.3;
+					};
+					6B8EAA042C2229AD627419D9 = {
+						CreatedOnToolsVersion = 27.3;
 					};
 				};
 			};
@@ -584,6 +771,9 @@
 			projectRoot = "";
 			targets = (
 				F7A0754F2BA1D716009C47A6 /* FlowVision */,
+				BD9BC79E929F7AE9E08C9940 /* NamiVideoPreview */,
+				67F9A8B954DAC8F65EB4AA0C /* NamiVideoService */,
+				6B8EAA042C2229AD627419D9 /* NamiVideoThumbnail */,
 			);
 		};
 /* End PBXProject section */
@@ -606,6 +796,30 @@
 				F72B1E6E2F7139FA0056B19F /* DemoSettingsViewController.xib in Resources */,
 				F74636442C4FFA340086E920 /* AdvancedSettingsViewController.xib in Resources */,
 				F74636562C523EFF0086E920 /* ActionsSettingsViewController.xib in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BADBD089F5FAAE25DDA9D73F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				497B19EBC5E3D1D3D67043E4 /* InfoPlist.xcstrings in Resources */,
+				2BD5E95AE37BF5A110A3D010 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ECA892F2C51E8D77EAC93C38 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				384B36793FEB1A854C91CA0E /* InfoPlist.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D65BBD9AB567CD3CBE9A685D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -710,10 +924,43 @@
 				F77098992F0E43E000E7D164 /* LayoutManagement.swift in Sources */,
 				F74D55502F0E467900C9AB85 /* DirTree.swift in Sources */,
 				F73865E82C37C26C00837FE4 /* FFmpegKit.swift in Sources */,
+				5D360C32235A853AD681EC31 /* FFmpegProgram.swift in Sources */,
 				F74D554E2F0E459C00C9AB85 /* WindowManagement.swift in Sources */,
 				F73865D32C37B97500837FE4 /* CustomCollectionView.swift in Sources */,
 				1B3DC41819F866D19905C8A3 /* SelectionPill.swift in Sources */,
 				F74D555E2F0E52F800C9AB85 /* ArrowKeyLocate.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A95C4FE6CF1A0F305E393C1F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				10089434A1EB2E34FDCA9B0F /* VideoService.swift in Sources */,
+				2556778ACAE0907308F76DD4 /* VideoPreview.swift in Sources */,
+				7BEAB24F79395617A4FFCA42 /* VideoFile.swift in Sources */,
+				48DDD60174E688F40ABF566C /* FFmpegProgram.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		964BB3045C3B2E39BADF6A02 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				740FD6F0A29314B85BFCAB74 /* VideoService.swift in Sources */,
+				886851BDB0BB8B8D061CA0A8 /* VideoThumbnail.swift in Sources */,
+				516217C3B6008971003460CD /* VideoFile.swift in Sources */,
+				A4BC3C66F77CDE40C3210D88 /* FFmpegProgram.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		64480E6F87D598E88ECC58F9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0EDF6E72676F3AA512B944A6 /* main.swift in Sources */,
+				202C699B1E52D334E2EA18DD /* VideoService.swift in Sources */,
+				3419BC7A8FCA0E166F3E292C /* FFmpegProgram.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -784,6 +1031,29 @@
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */
+
+/* Begin PBXTargetDependency section */
+		8CDD75F9EEE259007B964B2A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BD9BC79E929F7AE9E08C9940 /* NamiVideoPreview */;
+			targetProxy = C60347455D3259A53EF11292 /* PBXContainerItemProxy */;
+		};
+		7655AE586300FB2A78755D85 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6B8EAA042C2229AD627419D9 /* NamiVideoThumbnail */;
+			targetProxy = DE5DC6ECF3F8C58B32724493 /* PBXContainerItemProxy */;
+		};
+		AD6033C8C439A0167E51DC76 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 67F9A8B954DAC8F65EB4AA0C /* NamiVideoService */;
+			targetProxy = F48D5F87ADF27F8292B576B3 /* PBXContainerItemProxy */;
+		};
+		C354447EEF1BEFC1392D515E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 67F9A8B954DAC8F65EB4AA0C /* NamiVideoService */;
+			targetProxy = BAB44E6AEFD76A4310CBFCB7 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		F7A0755D2BA1D717009C47A6 /* Debug */ = {
@@ -980,6 +1250,158 @@
 			};
 			name = Release;
 		};
+		680574200C6FBD86A5052B4E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = QuickLookVideo/QuickLookVideo.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = J6SM3AC6V9;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = QuickLookVideo/Preview/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Video previews";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Rocco Casadei, a.k.a. Roccobot (Nami)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 1.6.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.roccobot.nami.debug.preview;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		7E1B8F700D51ECDBABBB8853 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = QuickLookVideo/QuickLookVideo.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = J6SM3AC6V9;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = QuickLookVideo/Preview/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Video previews";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Rocco Casadei, a.k.a. Roccobot (Nami)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 1.6.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.roccobot.nami.preview;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		302C286D29D8FDD754CEEE28 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = QuickLookVideo/QuickLookVideo.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = J6SM3AC6V9;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = QuickLookVideo/Thumbnail/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Video thumbnails";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Rocco Casadei, a.k.a. Roccobot (Nami)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 1.6.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.roccobot.nami.debug.thumbnail;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		52CE9E0E6029779CA899E15B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = QuickLookVideo/QuickLookVideo.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = J6SM3AC6V9;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = QuickLookVideo/Thumbnail/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Video thumbnails";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Rocco Casadei, a.k.a. Roccobot (Nami)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 1.6.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.roccobot.nami.thumbnail;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		8BF277960D8CA7891E3C075E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = QuickLookVideo/Service/Service.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = J6SM3AC6V9;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = QuickLookVideo/Service/Info.plist;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Rocco Casadei, a.k.a. Roccobot (Nami)";
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 1.6.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.roccobot.nami.debug.videoservice;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		4B77B2391A2B4885756AC17B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = QuickLookVideo/Service/Service.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = J6SM3AC6V9;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = QuickLookVideo/Service/Info.plist;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Rocco Casadei, a.k.a. Roccobot (Nami)";
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 1.6.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.roccobot.nami.videoservice;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -997,6 +1419,33 @@
 			buildConfigurations = (
 				F7A075602BA1D717009C47A6 /* Debug */,
 				F7A075612BA1D717009C47A6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F33626A2FE3AD64CA32842CF /* Build configuration list for PBXNativeTarget "NamiVideoPreview" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				680574200C6FBD86A5052B4E /* Debug */,
+				7E1B8F700D51ECDBABBB8853 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		674102A5359C47C8915E4DF1 /* Build configuration list for PBXNativeTarget "NamiVideoThumbnail" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				302C286D29D8FDD754CEEE28 /* Debug */,
+				52CE9E0E6029779CA899E15B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		561F20E37D36F4DDBCEEBC46 /* Build configuration list for PBXNativeTarget "NamiVideoService" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8BF277960D8CA7891E3C075E /* Debug */,
+				4B77B2391A2B4885756AC17B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

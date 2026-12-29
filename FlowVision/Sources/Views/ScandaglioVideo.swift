@@ -2,8 +2,8 @@
 //  ScandaglioVideo.swift
 //  Nami
 //
-//  Scandaglio for videos: AVFoundation for the containers macOS opens, FFprobe (Nami's FFmpegKit)
-//  for the others, such as MKV and WebM. Rows in AIV's order: format, the two codecs, frame,
+//  Scandaglio for videos: AVFoundation for the containers macOS opens, FFprobe (FFmpegKit.swift) for
+//  the others, such as MKV and WebM. Rows in AIV's order: format, the two codecs, frame,
 //  color mode, size, duration, FPS, last modified, folder.
 //
 

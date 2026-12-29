@@ -24,6 +24,34 @@ LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchSe
 trap '"$LSREGISTER" -u "$APP" || true' EXIT
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")
 BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Contents/Info.plist")
+# The Quick Look extensions, each with the service that runs FFmpeg for it: Xcode has signed them
+# inside out, with their own entitlements. macOS wants them in a sandbox, and Apple refuses an
+# extension whose version is not the app's.
+VIDEO=
+for EXTENSION in NamiVideoPreview NamiVideoThumbnail; do
+  APPEX=$APP/Contents/PlugIns/$EXTENSION.appex
+  SERVICE=$APPEX/Contents/XPCServices/NamiVideoService.xpc
+  VIDEO="$VIDEO $APPEX $SERVICE $SERVICE/Contents/Helpers/nami-ffmpeg"
+  for BUNDLE in "$APPEX" "$SERVICE"; do
+    BUNDLE_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$BUNDLE/Contents/Info.plist")
+    BUNDLE_BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$BUNDLE/Contents/Info.plist")
+    if [ "$BUNDLE_VERSION ($BUNDLE_BUILD)" != "$VERSION ($BUILD)" ]; then
+      echo "$BUNDLE is $BUNDLE_VERSION ($BUNDLE_BUILD), the app $VERSION ($BUILD): set the same MARKETING_VERSION and CURRENT_PROJECT_VERSION for every target" >&2
+      exit 1
+    fi
+    if ! codesign -d --entitlements - "$BUNDLE" 2>/dev/null | grep -A 2 com.apple.security.app-sandbox | grep -q true; then
+      echo "$BUNDLE is not in a sandbox" >&2; exit 1
+    fi
+  done
+done
+# Notarization wants the hardened runtime and a timestamp on every program.
+for CODE in $VIDEO; do
+  SIGNATURE=$(codesign -dvv "$CODE" 2>&1)
+  case "$SIGNATURE" in
+    *'(runtime)'*'Authority=Developer ID Application'*'Timestamp='*) ;;
+    *) echo "$CODE is not signed for distribution:" >&2; echo "$SIGNATURE" >&2; exit 1 ;;
+  esac
+done
 # Sparkle ships universal binaries, and Xcode signs only the outside of its framework: keep the
 # arm64 part, then sign its nested code inside out with the Developer ID, the Downloader with its
 # own entitlements, and seal the app again over the new framework (no --deep, which would sign the
@@ -45,12 +73,14 @@ codesign --verify --deep --strict "$APP"
 # Nami ships for Apple Silicon only: no Mach-O file in the bundle may keep an Intel slice.
 INTEL=$(find "$APP" -type f -perm -u+x -exec sh -c 'lipo -archs "$1" 2>/dev/null | grep -q x86_64 && echo "$1"' _ {} \;)
 if [ -n "$INTEL" ]; then
-  echo "Intel code left in the app (run scripts/thin-ffmpeg-kit.sh):" >&2; echo "$INTEL" >&2; exit 1
+  echo "Intel code left in the app:" >&2; echo "$INTEL" >&2; exit 1
 fi
 # Notarization refuses the debugging entitlement that a plain build adds.
-if codesign -d --entitlements - "$APP" 2>/dev/null | grep -q get-task-allow; then
-  echo "get-task-allow is still in the signature" >&2; exit 1
-fi
+for CODE in "$APP" $VIDEO; do
+  if codesign -d --entitlements - "$CODE" 2>/dev/null | grep -q get-task-allow; then
+    echo "get-task-allow is still in the signature of $CODE" >&2; exit 1
+  fi
+done
 mkdir -p build/Release
 ZIP=build/Release/Nami-$VERSION.zip
 rm -f "$ZIP"
