@@ -1,0 +1,20 @@
+# Every Monday, the dependencies in docs/Dependencies.json against their latest versions: a newer
+# one opens the issue 'Dipendenze da leggere'. The logic is the reusable workflow of the site's
+# repository, like rules-check.
+# Author: Rocco Casadei, a.k.a. Roccobot
+name: dependencies
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'  # Mondays at 06:17 UTC: 08:17 in Rome in summer, 07:17 in winter
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    # `@master`, as in rules-check: no secret is passed, so a change there runs only with the
+    # permissions above. Without the secret of the board, no card is made: the issue is the notice.
+    uses: Roccobot/roccobot.github.io/.github/workflows/dependencies.yml@master

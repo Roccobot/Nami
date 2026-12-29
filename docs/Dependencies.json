@@ -1,0 +1,292 @@
+{
+  "_about": "What Nami takes from elsewhere, at which version, and where its new versions appear. check-dependencies.py of roccobot.github.io (.memo/scripts), run from this repo's root, compares the version in use (read where it is set) with the latest published, every Monday too (.github/workflows/dependencies.yml); a newer one is read for what is worth bringing in before it is taken. patch_now says why a patch of that library does not wait. The versions of GitHub's actions are Dependabot's.",
+  "dependencies": [
+    {
+      "name": "FlowVision",
+      "kind": "ported",
+      "source": "github-release",
+      "repo": "netdcy/FlowVision",
+      "version": "1.7.6",
+      "into": "the whole app: Nami is its fork. A newer version is read commit by commit (git fetch upstream) and merged where it serves; here goes the last version read"
+    },
+    {
+      "name": "FFmpeg",
+      "kind": "bundled",
+      "source": "listing",
+      "url": "https://ffmpeg.org/releases/",
+      "pattern": "href=\"ffmpeg-(?P<version>\\d[\\d.]*)\\.tar\\.xz\">[^<]*</a>\\s*(?P<date>[\\d-]+)",
+      "in_use": {
+        "file": "scripts/build-ffmpeg.sh",
+        "pattern": "(?m)^FFMPEG=([\\d.]+)$"
+      },
+      "into": "Vendor/ffmpeg/nami-ffmpeg, the videos macOS cannot open: thumbnails and data in the app, preview and thumbnails in the Finder. Version and SHA-256 are in scripts/build-ffmpeg.sh, and the fixed flaws are listed at https://ffmpeg.org/security.html",
+      "patch_now": "it reads files that come from anywhere, as soon as a folder with a video is shown, and its third number is made of fixes, those for security among them"
+    },
+    {
+      "name": "dav1d",
+      "kind": "bundled",
+      "source": "listing",
+      "url": "https://downloads.videolan.org/pub/videolan/dav1d/",
+      "pattern": "href=\"(?P<version>\\d[\\d.]*)/\">[^<]*</a>\\s*(?P<date>[\\w-]+)",
+      "in_use": {
+        "file": "scripts/build-ffmpeg.sh",
+        "pattern": "(?m)^DAV1D=([\\d.]+)$"
+      },
+      "into": "Vendor/ffmpeg/nami-ffmpeg, the AV1 videos",
+      "patch_now": "it reads files that come from anywhere, like FFmpeg"
+    },
+    {
+      "name": "Meson",
+      "kind": "tool",
+      "source": "listing",
+      "url": "https://pypi.org/rss/project/meson/releases.xml",
+      "pattern": "<title>(?P<version>\\d[\\d.]*)</title>[\\s\\S]*?<pubDate>(?P<date>[^<]+)</pubDate>",
+      "in_use": {
+        "file": "scripts/build-ffmpeg.sh",
+        "pattern": "meson==([\\d.]+)"
+      },
+      "into": "scripts/build-ffmpeg.sh, the build of dav1d; not in the app"
+    },
+    {
+      "name": "Ninja",
+      "kind": "tool",
+      "source": "listing",
+      "url": "https://pypi.org/rss/project/ninja/releases.xml",
+      "pattern": "<title>(?P<version>\\d[\\d.]*)</title>[\\s\\S]*?<pubDate>(?P<date>[^<]+)</pubDate>",
+      "in_use": {
+        "file": "scripts/build-ffmpeg.sh",
+        "pattern": "ninja==([\\d.]+)"
+      },
+      "into": "scripts/build-ffmpeg.sh, the build of dav1d; not in the app"
+    },
+    {
+      "name": "Sparkle",
+      "kind": "linked",
+      "source": "github-release",
+      "repo": "sparkle-project/Sparkle",
+      "in_use": {
+        "file": "FlowVision.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+        "pattern": "\"identity\" : \"sparkle\",[^}]*\"version\" : \"([^\"]+)\""
+      },
+      "into": "the app: it looks for updates, verifies their signature and installs them"
+    },
+    {
+      "name": "SDWebImage",
+      "kind": "linked",
+      "source": "github-release",
+      "repo": "SDWebImage/SDWebImage",
+      "in_use": {
+        "file": "FlowVision.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+        "pattern": "\"identity\" : \"sdwebimage\",[^}]*\"version\" : \"([^\"]+)\""
+      },
+      "into": "the app: the animated images; SDWebImageWebPCoder needs it"
+    },
+    {
+      "name": "SDWebImageWebPCoder",
+      "kind": "linked",
+      "source": "github-release",
+      "repo": "SDWebImage/SDWebImageWebPCoder",
+      "in_use": {
+        "file": "FlowVision.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+        "pattern": "\"identity\" : \"sdwebimagewebpcoder\",[^}]*\"version\" : \"([^\"]+)\""
+      },
+      "into": "the app: the WebP images",
+      "stale_accepted": "2026-12-30: still kept, last commit on 2026-07-20 (a memory leak when a WebP image is damaged), not in a version yet"
+    },
+    {
+      "name": "libwebp-Xcode",
+      "kind": "linked",
+      "source": "github-release",
+      "repo": "SDWebImage/libwebp-Xcode",
+      "in_use": {
+        "file": "FlowVision.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+        "pattern": "\"identity\" : \"libwebp-xcode\",[^}]*\"version\" : \"([^\"]+)\""
+      },
+      "into": "the app and the converter: the Swift package of libwebp",
+      "patch_now": "it reads files that come from anywhere"
+    },
+    {
+      "name": "libwebp",
+      "kind": "linked",
+      "source": "listing",
+      "url": "https://github.com/webmproject/libwebp/tags.atom",
+      "pattern": "<updated>(?P<date>[^<]+)</updated>\\s*<link[^>]*>\\s*<title>v(?P<version>\\d[\\d.]*)(?:: [^<]*)?<",
+      "in_use": {
+        "file": "FlowVision.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+        "pattern": "\"identity\" : \"libwebp-xcode\",[^}]*\"version\" : \"([^\"]+)\""
+      },
+      "into": "the app and the converter: the library itself, whose fixes come out before the Swift package has them (its version is the package's)",
+      "patch_now": "it reads files that come from anywhere",
+      "stale_accepted": "2026-12-30: Google works on it every day, last commit on 2026-12-29; no version after 1.6.0 yet"
+    },
+    {
+      "name": "BTree",
+      "kind": "linked",
+      "source": "github-commit",
+      "repo": "attaswift/BTree",
+      "path": "Package.swift",
+      "in_use": {
+        "file": "README.md",
+        "pattern": "attaswift/BTree, commit `([0-9a-f]{7})`"
+      },
+      "into": "the app: the ordered lists of files, from a folder beside the clone",
+      "stale_accepted": "2026-12-30: finished and no longer kept (last commit of its code in 2019), but it only orders lists in memory and reads no file; FlowVision still uses it, and another library would mean rewriting DataModel.swift and FinderTag.swift"
+    },
+    {
+      "name": "Settings",
+      "kind": "linked",
+      "source": "listing",
+      "url": "https://github.com/sindresorhus/Settings/tags.atom",
+      "pattern": "<updated>(?P<date>[^<]+)</updated>\\s*<link[^>]*>\\s*<title>(?P<version>\\d[\\d.]*)<",
+      "version": "3.1.2",
+      "into": "the app: the settings window, from a folder beside the clone. The commit in README.md, f414757, is the one of this version",
+      "stale_accepted": "2026-12-30: a small finished library, not archived, last commit on 2025-11-10; it draws a window and reads no file"
+    },
+    {
+      "name": "libjxl",
+      "kind": "bundled",
+      "source": "github-release",
+      "repo": "libjxl/libjxl",
+      "in_use": {
+        "file": "Packages/NamiConvert/CREDITS.md",
+        "pattern": "(?m)^\\| libjxl[^|]*\\| [^|\\d]*?([\\d.]+) \\|"
+      },
+      "into": "Packages/NamiConvert/Vendor/CJXL, the JPEG XL written by the converter; Highway, Brotli and skcms follow the versions it sets"
+    },
+    {
+      "name": "jpegli",
+      "kind": "bundled",
+      "source": "github-commit",
+      "repo": "google/jpegli",
+      "path": "lib/jpegli",
+      "in_use": {
+        "file": "Packages/NamiConvert/CREDITS.md",
+        "pattern": "(?m)^\\| jpegli[^|]*\\| commit `([0-9a-f]{7})`"
+      },
+      "into": "Packages/NamiConvert/Vendor/CJPEGLI, the JPEG written by the converter with more options; libjpeg-turbo follows the version it sets"
+    },
+    {
+      "name": "libpng",
+      "kind": "bundled",
+      "source": "listing",
+      "url": "https://github.com/pnggroup/libpng/tags.atom",
+      "pattern": "<updated>(?P<date>[^<]+)</updated>\\s*<link[^>]*>\\s*<title>v(?P<version>\\d[\\d.]*)<",
+      "in_use": {
+        "file": "Packages/NamiConvert/CREDITS.md",
+        "pattern": "(?m)^\\| libpng[^|]*\\| [^|\\d]*?([\\d.]+) \\|"
+      },
+      "into": "Packages/NamiConvert/Vendor/CPNG, the PNG written by the converter with more options"
+    },
+    {
+      "name": "libavif",
+      "kind": "bundled",
+      "source": "github-release",
+      "repo": "AOMediaCodec/libavif",
+      "in_use": {
+        "file": "Packages/NamiConvert/CREDITS.md",
+        "pattern": "(?m)^\\| libavif[^|]*\\| [^|\\d]*?([\\d.]+) \\|"
+      },
+      "into": "Packages/NamiConvert/Vendor/CAVIF, the AVIF written by the converter with more options"
+    },
+    {
+      "name": "libaom",
+      "kind": "bundled",
+      "source": "listing",
+      "url": "https://storage.googleapis.com/aom-releases/?prefix=libaom-",
+      "pattern": "<Key>libaom-(?P<version>\\d[\\d.]*)\\.tar\\.gz</Key>(?:<Generation>[^<]*</Generation>)?(?:<MetaGeneration>[^<]*</MetaGeneration>)?<LastModified>(?P<date>[^<]+)",
+      "in_use": {
+        "file": "Packages/NamiConvert/CREDITS.md",
+        "pattern": "(?m)^\\| libaom[^|]*\\| [^|\\d]*?([\\d.]+) \\|"
+      },
+      "into": "Packages/NamiConvert/Vendor/CAOM, the AV1 encoder of libavif"
+    },
+    {
+      "name": "libheif",
+      "kind": "bundled",
+      "source": "github-release",
+      "repo": "strukturag/libheif",
+      "in_use": {
+        "file": "Packages/NamiConvert/CREDITS.md",
+        "pattern": "(?m)^\\| libheif[^|]*\\| [^|\\d]*?([\\d.]+) \\|"
+      },
+      "into": "Packages/NamiConvert/Vendor/CHEIF, the HEIC written by the converter with more options"
+    },
+    {
+      "name": "x265",
+      "kind": "bundled",
+      "source": "listing",
+      "url": "https://api.bitbucket.org/2.0/repositories/multicoreware/x265_git/refs/tags?sort=-target.date&pagelen=10",
+      "pattern": "\"name\": \"(?P<version>\\d[\\d.]*)\", \"type\": \"tag\", \"message\": \"[^\"]*\", \"date\": \"(?P<date>[^\"]+)\"",
+      "in_use": {
+        "file": "Packages/NamiConvert/CREDITS.md",
+        "pattern": "(?m)^\\| x265[^|]*\\| [^|\\d]*?([\\d.]+) \\|"
+      },
+      "into": "Packages/NamiConvert/Vendor/CX265 and CX265Deep, the HEVC encoder of libheif at 8 and 10 bits"
+    },
+    {
+      "name": "Noto Color Emoji",
+      "kind": "bundled",
+      "source": "google-fonts",
+      "family": "Noto+Color+Emoji",
+      "in_use": {
+        "file": "publish/feedback.css",
+        "pattern": "noto-emoji:begin: Noto Color Emoji (v\\d+)"
+      },
+      "into": "publish/assets/noto-emoji (the feedback page's emoji); scripts/feedback-emoji.py brings it up to date"
+    },
+    {
+      "name": "Roboto",
+      "kind": "bundled",
+      "source": "font-file",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/roboto/Roboto%5Bwdth,wght%5D.ttf",
+      "in_use": {
+        "font": "publish/assets/Roboto.ttf"
+      },
+      "into": "publish/assets/Roboto.ttf (the feedback page's text)"
+    },
+    {
+      "name": "Wrangler",
+      "kind": "tool",
+      "source": "npm",
+      "package": "wrangler",
+      "in_use": {
+        "file": "cloud/feedback/package.json",
+        "pattern": "\"wrangler\": \"([^\"]+)\""
+      },
+      "into": "the feedback service: it publishes the Worker and runs it locally in the checks. With every update, compatibility_date in cloud/feedback/wrangler.toml is read again"
+    },
+    {
+      "name": "PGlite",
+      "kind": "tool",
+      "source": "npm",
+      "package": "@electric-sql/pglite",
+      "in_use": {
+        "file": "cloud/feedback/package.json",
+        "pattern": "\"@electric-sql/pglite\": \"([^\"]+)\""
+      },
+      "into": "the feedback service's checks only (the PostgreSQL of the local Supabase)"
+    },
+    {
+      "name": "Playwright (feedback checks)",
+      "kind": "tool",
+      "source": "github-release",
+      "repo": "microsoft/playwright-python",
+      "in_use": {
+        "file": ".github/workflows/feedback-cloud.yml",
+        "pattern": "playwright==([\\d.]+)"
+      },
+      "into": "the feedback page's checks in feedback-cloud.yml"
+    },
+    {
+      "name": "Playwright (lines of the feedback page)",
+      "kind": "tool",
+      "source": "npm",
+      "package": "playwright-core",
+      "in_use": {
+        "file": "scripts/js-tests/package.json",
+        "pattern": "\"playwright-core\": \"([^\"]+)\""
+      },
+      "into": "scripts/js-tests, the check of the lines of the feedback page"
+    }
+  ]
+}
