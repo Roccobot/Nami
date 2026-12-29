@@ -316,4 +316,26 @@ final class RelativeMeasureTests: XCTestCase {
         // Never larger than the picture.
         XCTAssertEqual(try converter.resultPreview(of: input, recipe: recipe(folder: dir), maxSide: 9_000).image.width, 3_000)
     }
+
+    /// The factory white of a text can't be read on a white frame, whichever of the two is added first.
+    func testATextStandsOutOnTheFrame() {
+        for order in [[ActionKind.addBorder, .text], [.text, .addBorder]] {
+            var r = Recipe()
+            for kind in order { r.add(ActionStep(kind)) }
+            XCTAssertEqual(r.actions.last?.color("color"), .black)
+            XCTAssertEqual(r.actions.last?.bool("shadow"), false)
+        }
+        var dark = Recipe()
+        dark.add(ActionStep(.addBorder, params: ["color": .color(.black)]))
+        dark.add(ActionStep(.text))
+        XCTAssertEqual(dark.actions.last?.color("color"), .white)
+        var chosen = Recipe()
+        chosen.add(ActionStep(.addBorder))
+        let red = RGBAColor(red: 1, green: 0, blue: 0)
+        chosen.add(ActionStep(.text, params: ["color": .color(red)]))
+        XCTAssertEqual(chosen.actions.last?.color("color"), red)
+        var alone = Recipe()
+        alone.add(ActionStep(.text))
+        XCTAssertEqual(alone.actions.last?.color("color"), .white)
+    }
 }

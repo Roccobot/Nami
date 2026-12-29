@@ -55,6 +55,8 @@ modulo, `NamiConvertWindowController.swift`.
   aggiunge, anche dopo la conversione dei soli file selezionati (`convertedWholeList`).
   Una selezione senza niente da convertire lascia nell'elenco il lotto finito e i suoi esiti.
   Mentre un lotto è in corso l'elenco non cambia.
+- Le colonne dell'elenco sono larghe quanto il loro testo più lungo; se non c'è posto si accorcia la
+  cartella, così lo stato resta in vista. Una colonna allargata a mano resta com'è.
 - La finestra non diventa mai una scheda delle finestre del browser, qualunque sia la preferenza di
   macOS sulle schede.
 - Per `Esci da Nami quando chiudi l'ultima finestra` conta come una finestra dell'app: Nami resta

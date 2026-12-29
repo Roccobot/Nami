@@ -845,4 +845,14 @@ final class InterfaceTests: XCTestCase {
         XCTAssertEqual(caret(["{name}"], "{name}_x"), 3)
         XCTAssertEqual(caret([], "plain"), 5)
     }
+
+    /// The folder gives way when the columns don't fit; the name and the state never do.
+    func testColumnsFitTheRoom() {
+        let widths = ConversionModel.ColumnWidths(name: 200, folder: 600, status: 134)
+        XCTAssertEqual(FileTable.fitted(widths, in: 1_000), widths)
+        XCTAssertEqual(FileTable.fitted(widths, in: 800), .init(name: 200, folder: 466, status: 134))
+        XCTAssertEqual(FileTable.fitted(widths, in: 300), .init(name: 200, folder: 160, status: 134))
+        let short = ConversionModel.ColumnWidths(name: 700, folder: 120, status: 134)
+        XCTAssertEqual(FileTable.fitted(short, in: 300), short)
+    }
 }

@@ -213,7 +213,22 @@ public struct Recipe: Codable, Hashable, Sendable {
         var i = actions.count
         if !step.kind.goesLast { while i > 0, actions[i - 1].kind.goesLast { i -= 1 } }
         actions.insert(step, at: i)
+        if step.kind == .text || step.kind == .addBorder { colorTextsForTheFrame() }
         return i
+    }
+
+    /// A text lands on the frame that comes before it, and its factory white can't be read on a light
+    /// one: the texts nobody has colored yet take black or white, whichever stands out, with no shadow.
+    private mutating func colorTextsForTheFrame() {
+        var frame: RGBAColor?
+        for i in actions.indices {
+            let step = actions[i]
+            if step.kind == .addBorder, step.isEnabled { frame = step.color("color") }
+            guard step.kind == .text, let f = frame, step.color("color") == .white, step.bool("shadow") else { continue }
+            guard f.red * 0.2126 + f.green * 0.7152 + f.blue * 0.0722 > 0.5 else { continue }
+            actions[i].params["color"] = .color(.black)
+            actions[i].params["shadow"] = .bool(false)
+        }
     }
 
     /// What the converter runs on every file, in order: the resize and the chain, each when it is on.

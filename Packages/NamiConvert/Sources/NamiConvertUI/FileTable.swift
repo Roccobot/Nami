@@ -51,7 +51,8 @@ struct FileTable: NSViewRepresentable {
         table.setAccessibilityLabel(L10n.t("tab.label"))
         coordinator.table = table
 
-        let scroll = NSScrollView()
+        let scroll = Scroll()
+        scroll.onResize = { [weak coordinator] in coordinator?.fitColumns() }
         scroll.documentView = table
         scroll.hasVerticalScroller = true
         scroll.hasHorizontalScroller = true
@@ -79,6 +80,28 @@ struct FileTable: NSViewRepresentable {
         }
     }
 
+    /// The view around the table, which says when its width changes.
+    final class Scroll: NSScrollView {
+        var onResize: (() -> Void)?
+        private var lastWidth: CGFloat = 0
+
+        override func tile() {
+            super.tile()
+            guard contentSize.width != lastWidth else { return }
+            lastWidth = contentSize.width
+            onResize?()
+        }
+    }
+
+    /// The widths of the columns in the room there is: when their texts don't fit, the folder gives
+    /// way, so that the state of the files stays in view.
+    static func fitted(_ widths: ConversionModel.ColumnWidths, in room: CGFloat) -> ConversionModel.ColumnWidths {
+        var next = widths
+        let over = widths.name + widths.folder + widths.status - room
+        if over > 0 { next.folder = max(widths.folder - over, min(widths.folder, 160)) }
+        return next
+    }
+
     /// The table, with the Delete key.
     final class Table: NSTableView {
         var onDelete: (() -> Void)?
@@ -98,6 +121,9 @@ struct FileTable: NSViewRepresentable {
         private var shownPlan = -1
         private var shownSelection = Set<URL>()
         private var widths = ConversionModel.ColumnWidths()
+        /// The person has dragged the edge of a column.
+        private var isHandmade = false
+        private var isFitting = false
         /// The selection is being given to the table: it does not come from the person.
         private var isUpdating = false
 
@@ -134,8 +160,29 @@ struct FileTable: NSViewRepresentable {
             }
             if model.widths != widths {
                 widths = model.widths
-                for column in Column.allCases { table.tableColumn(withIdentifier: column.identifier)?.width = column.width(widths) }
+                isHandmade = false
+                fitColumns()
             }
+        }
+
+        /// Gives the columns their widths, unless the person has dragged one since the texts changed.
+        func fitColumns() {
+            guard let table = table, let scroll = table.enclosingScrollView, !isHandmade, table.numberOfColumns > 0 else { return }
+            let isNested = isFitting
+            isFitting = true
+            defer { isFitting = isNested }
+            // The space between the columns, and the one the table leaves at its sides
+            let columns = table.tableColumns.reduce(0) { $0 + $1.width }
+            let around = table.rect(ofColumn: table.numberOfColumns - 1).maxX - columns + table.rect(ofColumn: 0).minX
+            let next = FileTable.fitted(widths, in: scroll.contentSize.width - around)
+            for column in Column.allCases {
+                guard let c = table.tableColumn(withIdentifier: column.identifier), c.width != column.width(next) else { continue }
+                c.width = column.width(next)
+            }
+        }
+
+        func tableViewColumnDidResize(_ notification: Notification) {
+            if !isFitting, table?.headerView?.resizedColumn ?? -1 >= 0 { isHandmade = true }
         }
 
         // MARK: Rows
@@ -152,7 +199,9 @@ struct FileTable: NSViewRepresentable {
                 cell.show(name, color: .labelColor, truncation: .byTruncatingMiddle)
                 cell.imageView?.image = FileIcons.icon(forName: name.isEmpty ? item.url.lastPathComponent : name)
             case .folder:
-                cell.show(model.row(item).folder, color: .secondaryLabelColor, truncation: .byTruncatingHead)
+                let folder = model.row(item).folder
+                cell.show(folder, color: .secondaryLabelColor, truncation: .byTruncatingHead)
+                cell.toolTip = folder
             case .status:
                 cell.show(item.statusText, color: Self.color(item.status), truncation: .byTruncatingTail)
                 cell.showProgress(item.status == .working ? item.progress : nil, label: item.statusText)

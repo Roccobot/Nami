@@ -306,7 +306,7 @@ Le chiavi (`kind`) sono quelle delle ricette in JSON. Parametri, intervalli, sce
 - **Le misure sono relative**: percentuali del lato lungo dell'immagine, o dei suoi lati per ritaglio e quadro. `unit` dice l'unità dove si può scegliere. I raggi dei filtri restano in pixel, perché agiscono sui pixel del file.
 - **La posizione** di `crop`, `canvasResize`, `watermark` e `text` è una delle nove di `anchorKeys`. In `watermark` e `text` `distance` è la distanza dai bordi, uguale su tutti, e `shiftX`/`shiftY` spostano da lì; in `crop` lo spostamento è `xPercent`/`yPercent`.
 - **Una ricetta in pixel** (`offsetX`, `marginX`, `width` di `addBorder`...) resta in pixel: `unit` vale `pixels` e il risultato non cambia.
-- `addBorder` aggiunge lo stesso spessore su tutti i lati, `thickness`, in percentuale del lato lungo, con la linea verso l'immagine sfumata di `softEdge` pixel. Un `text` in alto o in basso che segue una cornice si centra sulla sua altezza.
+- `addBorder` aggiunge lo stesso spessore su tutti i lati, `thickness`, in percentuale del lato lungo, con la linea verso l'immagine sfumata di `softEdge` pixel. Un `text` in alto o in basso che segue una cornice si centra sulla sua altezza. `Recipe.add` dà a un testo nuovo il nero, senza ombra, se la cornice che lo precede è chiara.
 - `resize` è anche il ridimensionamento della conversione (`recipe.resize`), ed è lì che la finestra lo offre: non compare nel suo menu delle azioni. In una catena scritta a mano vale come le altre.
 - `watermark` e `mask` accettano anche un SVG: è disegnato alla misura che serve, così si riduce soltanto.
 - In `text` il parametro `font` è il nome di una famiglia di caratteri del Mac; vuoto, vale il carattere dell'azione.
