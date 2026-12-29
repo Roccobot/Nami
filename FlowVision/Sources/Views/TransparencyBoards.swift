@@ -2,10 +2,12 @@
 //  TransparencyBoards.swift
 //  Nami
 //
-//  Where the checkerboard of TransparencyChecker.swift goes: behind the large image and behind the
-//  thumbnails of the files with transparent pixels, with the same tiles in both places. A vector
-//  file has more: the board is full on its artboard, goes on faintly over the rest of the view, and
-//  a dashed outline marks the artboard.
+//  Where the checkerboard of TransparencyChecker.swift goes: over the whole large view while it shows
+//  an image with transparent pixels, and behind the thumbnails of the files that have some, with the
+//  same tiles in both places. In the large view it takes the place of the background: faint over the
+//  frosted glass, which already tells what is transparent, and almost full over a solid color. A
+//  vector file has an artboard: the board is full on it and faint around it, and the name of the
+//  artboard is above its top left corner (ArtboardName.swift).
 //
 
 import Cocoa
@@ -14,8 +16,11 @@ import Cocoa
 
 extension LargeImageView {
 
-    /// How much of the board is left outside the artboard of a vector file.
+    /// How much of the board shows around the artboard of a vector file, and behind an image over
+    /// the frosted glass.
     static let surroundOpacity: CGFloat = 0.3
+    /// How much of it shows behind an image over a solid color.
+    static let solidColorOpacity: CGFloat = 0.85
 
     /// Puts the boards right below the image view and keeps them in step with it. An opaque image
     /// only costs a look at its representations when it is set.
@@ -35,30 +40,55 @@ extension LargeImageView {
     func refreshTransparencyBoard() {
         let isVector = !imageView.isHidden && imageView.isShowingSVG
         let image = imageView.isHidden || isVector ? nil : imageView.image
-        transparencyBoard.isWanted = isVector || image.map(TransparencyFacts.mayHaveTransparency) ?? false
-        if transparencyBoard.isWanted {
-            // Read with the thumbnail, on its thread; a file opened before its thumbnail is read here
-            let known = file.getThumbFailed ? nil : file.image?.transparencyFacts
-            let tiles = (known ?? image?.transparencyFacts)?.tiles ?? .light
+        // Read with the thumbnail, on its thread; a file opened before its thumbnail is read here
+        let known = file.getThumbFailed ? nil : file.image?.transparencyFacts
+        transparencyBoard.isWanted = isVector
+        transparencySurround.isWanted = isVector || image.map { isTransparent($0, thumbnail: known) } ?? false
+        // An image not read yet keeps the tiles it has: reading it here would take the main thread
+        let isReading = known?.isTransparent == false && image?.hasTransparentPixel == nil && !isVector
+        if transparencySurround.isWanted && !isReading {
+            let facts = known?.isTransparent == true || isVector ? known : image?.transparencyFacts
+            let tiles = facts?.tiles ?? .light
             transparencyBoard.tiles = tiles
             transparencySurround.tiles = tiles
             artboardOutline.tiles = tiles
         }
+        transparencySurround.alphaValue = isBlackBgShown && !isVector ? Self.solidColorOpacity : Self.surroundOpacity
         placeTransparencyBoard()
     }
 
-    /// The visible part of the image, with the tiles anchored to the view: they stay still and
-    /// keep their size while the image moves and zooms over them. Around a vector file the faint
-    /// board fills the view with the same tiles, and the outline follows the artboard.
+    /// Whether an image shows something through. The thumbnail tells at once for nearly every file;
+    /// what it can't see, such as a hole of a few pixels, is looked for in the background, and until
+    /// then the board stays as it is for the same file and is not there for another one.
+    private func isTransparent(_ image: NSImage, thumbnail: TransparencyFacts?) -> Bool {
+        guard TransparencyFacts.mayHaveTransparency(image) else { return false }
+        if thumbnail?.isTransparent == true { return true }
+        if let answer = image.hasTransparentPixel {
+            transparentFile = answer ? file.path : nil
+            return answer
+        }
+        if thumbnail == nil, image.transparencyFacts.isTransparent { return true }
+        image.readTransparentPixel { [weak self, weak image] in
+            guard let self, let image, self.imageView.image === image else { return }
+            self.refreshTransparencyBoard()
+        }
+        return transparentFile == file.path
+    }
+
+    /// The board over the whole view, with the tiles anchored to it: they stay still and keep their
+    /// size while the image moves and zooms over them. On the artboard of a vector file the full
+    /// board has the same tiles; the outline and the name follow the artboard.
     @objc func placeTransparencyBoard() {
         let frame = imageView.getIntFrame()
-        let isVector = transparencyBoard.isWanted && imageView.isShowingSVG && frame.width > 0 && frame.height > 0
-        if isVector { transparencySurround.place(bounds, anchor: nil) }
-        transparencySurround.isHidden = !isVector
-        if artboardOutline.frame != bounds { artboardOutline.frame = bounds }
-        artboardOutline.show(isVector ? frame : nil)
+        let hasBoard = transparencySurround.isWanted && frame.width > 0 && frame.height > 0
+        if hasBoard { transparencySurround.place(bounds, anchor: nil) }
+        transparencySurround.isHidden = !hasBoard
 
-        let area = transparencyBoard.isWanted ? frame.intersection(bounds) : .zero
+        let artboard = hasBoard && transparencyBoard.isWanted ? frame : nil
+        if artboardOutline.frame != bounds { artboardOutline.frame = bounds }
+        artboardOutline.show(artboard)
+
+        let area = artboard?.intersection(bounds) ?? .zero
         guard area.width > 0, area.height > 0 else {
             transparencyBoard.isHidden = true
             return

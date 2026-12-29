@@ -127,7 +127,7 @@
                                     <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Thk-mY-KfY">
                                         <rect key="frame" x="-2" y="6" width="60" height="18"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
-                                        <buttonCell key="cell" type="radio" title="Glass" bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="sUH-oK-7AD">
+                                        <buttonCell key="cell" type="radio" title="Frosted Glass" bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="sUH-oK-7AD">
                                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                             <font key="font" metaFont="system"/>
                                         </buttonCell>
@@ -138,7 +138,7 @@
                                     <button tag="1" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="zzl-n3-awt">
                                         <rect key="frame" x="64" y="6" width="59" height="18"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
-                                        <buttonCell key="cell" type="radio" title="Black" bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="zfm-X4-cgj">
+                                        <buttonCell key="cell" type="radio" title="Solid Color" bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="zfm-X4-cgj">
                                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                             <font key="font" metaFont="system"/>
                                         </buttonCell>
@@ -149,7 +149,7 @@
                                     <button tag="2" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="paU-fl-cXT">
                                         <rect key="frame" x="132" y="6" width="242" height="18"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
-                                        <buttonCell key="cell" type="radio" title="Black when Full Screen" bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="Nbp-B1-O0u">
+                                        <buttonCell key="cell" type="radio" title="Glass in Windows, Solid Color in Full Screen" bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="Nbp-B1-O0u">
                                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                             <font key="font" metaFont="system"/>
                                         </buttonCell>
@@ -217,7 +217,7 @@
                                     <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="XZ6-Us-IOj">
                                         <rect key="frame" x="-2" y="6" width="60" height="18"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
-                                        <buttonCell key="cell" type="radio" title="Glass" bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="VzX-hy-erv">
+                                        <buttonCell key="cell" type="radio" title="Frosted Glass" bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="VzX-hy-erv">
                                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                             <font key="font" metaFont="system"/>
                                         </buttonCell>
@@ -228,7 +228,7 @@
                                     <button tag="1" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Z20-pb-GSJ">
                                         <rect key="frame" x="64" y="6" width="59" height="18"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
-                                        <buttonCell key="cell" type="radio" title="Black" bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="R9S-O7-fTS">
+                                        <buttonCell key="cell" type="radio" title="Solid Color" bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="R9S-O7-fTS">
                                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                             <font key="font" metaFont="system"/>
                                         </buttonCell>
@@ -239,7 +239,7 @@
                                     <button tag="2" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="nwk-bO-1Dx">
                                         <rect key="frame" x="132" y="6" width="242" height="18"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
-                                        <buttonCell key="cell" type="radio" title="Black when Full Screen" bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="6Ac-mJ-ewA">
+                                        <buttonCell key="cell" type="radio" title="Glass in Windows, Solid Color in Full Screen" bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="6Ac-mJ-ewA">
                                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                             <font key="font" metaFont="system"/>
                                         </buttonCell>

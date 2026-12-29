@@ -205,6 +205,23 @@
         }
       }
     },
+    "%d%% gray" : {
+      "comment" : "View settings, solid color of the background: name of a pill, a gray with this share of black, from 50 to 94",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d%% gray"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grigio %d%%"
+          }
+        }
+      }
+    },
     "%d%% of the screen, centered" : {
       "comment" : "General settings, New window: the window takes this share (70) of the width and height of the screen, in the middle",
       "localizations" : {
@@ -1170,6 +1187,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indietro"
+          }
+        }
+      }
+    },
+    "Black" : {
+      "comment" : "View settings, solid color of the background: name of the last pill",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Black"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nero"
           }
         }
       }
@@ -7222,6 +7256,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salta"
+          }
+        }
+      }
+    },
+    "Solid background color for images" : {
+      "comment" : "View settings: name of the row of color pills for VoiceOver",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solid background color for images"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colore uniforme dello sfondo delle immagini"
+          }
+        }
+      }
+    },
+    "Solid background color for videos" : {
+      "comment" : "View settings: name of the row of color pills for VoiceOver",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solid background color for videos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colore uniforme dello sfondo dei video"
           }
         }
       }

@@ -168,6 +168,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         if let blackBgAlwaysForVideo = UserDefaults.standard.value(forKey: "blackBgAlwaysForVideo") as? Bool {
             globalVar.blackBgAlwaysForVideo = blackBgAlwaysForVideo
         }
+        if let solidBgLevel = UserDefaults.standard.value(forKey: "solidBgLevel") as? Int {
+            globalVar.solidBgLevel = SolidTint.nearest(to: solidBgLevel).level
+        }
+        if let solidBgLevelForVideo = UserDefaults.standard.value(forKey: "solidBgLevelForVideo") as? Int {
+            globalVar.solidBgLevelForVideo = SolidTint.nearest(to: solidBgLevelForVideo).level
+        }
         if let thumbnailExcludeList = UserDefaults.standard.value(forKey: "thumbnailExcludeList") as? [String] {
             globalVar.thumbnailExcludeList = thumbnailExcludeList
         }

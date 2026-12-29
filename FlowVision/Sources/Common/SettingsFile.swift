@@ -63,6 +63,7 @@ enum SettingsFile {
         "randomFolderThumb": .bool, "thumbnailOfFolderUseStacking": .bool, "thumbnailExcludeList": .strings,
         "loopBrowsing": .bool, "blackBgInFullScreen": .bool, "blackBgAlways": .bool,
         "blackBgInFullScreenForVideo": .bool, "blackBgAlwaysForVideo": .bool,
+        "solidBgLevel": .number, "solidBgLevelForVideo": .number,
         "usePinyinSearch": .bool, "usePinyinInitialSearch": .bool, "keepFilterStateWhenSwitchFolder": .bool,
         "dirTreeAutoExpand": .bool, "clickEdgeToSwitchImage": .bool, "scrollMouseWheelToZoom": .bool,
         "twoFingersChangeImage": .bool, "ScandaglioExtended": .bool,

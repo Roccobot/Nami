@@ -270,6 +270,31 @@ struct TransparencyFacts {
     }
 }
 
+extension TransparencyFacts {
+    /// Whether some pixel of the image lets the background through, however few they are: the
+    /// sample misses a small hole or the thin edge of a rounded corner. It reads every pixel, up to
+    /// `scanSide` on the longest side: not for the main thread.
+    static func hasTransparentPixel(_ image: CGImage) -> Bool {
+        guard ![.none, .noneSkipFirst, .noneSkipLast].contains(image.alphaInfo) else { return false }
+        let shrink = min(1, Double(scanSide) / Double(max(image.width, image.height, 1)))
+        let width = max(1, Int(Double(image.width) * shrink)), height = max(1, Int(Double(image.height) * shrink))
+        // One byte for each pixel, its alpha
+        guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceGray(),
+                                      bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue) else { return false }
+        context.interpolationQuality = shrink < 1 ? .medium : .none
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        guard let pixels = context.data?.assumingMemoryBound(to: UInt8.self) else { return false }
+        let opaque = UInt8(opaqueAlpha * 255)
+        for row in 0..<height {
+            let line = UnsafeBufferPointer(start: pixels + row * context.bytesPerRow, count: width)
+            if line.contains(where: { $0 < opaque }) { return true }
+        }
+        return false
+    }
+
+    private static let scanSide = 8192
+}
+
 /// Contrast as WCAG 2.2 measures it.
 enum Contrast {
     static func luminance(red: Double, green: Double, blue: Double) -> Double {
@@ -293,6 +318,7 @@ enum Contrast {
 }
 
 private var transparencyFactsKey: UInt8 = 0
+private var transparentPixelKey: UInt8 = 0
 
 extension NSImage {
     /// Read once per image and kept with it: the thread that makes the thumbnails reads it, so
@@ -302,6 +328,24 @@ extension NSImage {
         let facts = TransparencyFacts.read(self)
         objc_setAssociatedObject(self, &transparencyFactsKey, Box(facts), .OBJC_ASSOCIATION_RETAIN)
         return facts
+    }
+
+    /// What `readTransparentPixel` found, nil before it.
+    var hasTransparentPixel: Bool? { (objc_getAssociatedObject(self, &transparentPixelKey) as? NSNumber)?.boolValue }
+
+    /// Looks at the pixels of the image, away from the main thread, and answers on it. The image
+    /// keeps the answer, so it is read once.
+    func readTransparentPixel(_ done: @escaping () -> Void) {
+        guard let pixels = cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let isTransparent = TransparencyFacts.hasTransparentPixel(pixels)
+            let facts = isTransparent ? TransparencyFacts.read(NSImage(cgImage: pixels, size: .zero)) : .opaque
+            DispatchQueue.main.async {
+                objc_setAssociatedObject(self, &transparencyFactsKey, Box(facts), .OBJC_ASSOCIATION_RETAIN)
+                objc_setAssociatedObject(self, &transparentPixelKey, NSNumber(value: isTransparent), .OBJC_ASSOCIATION_RETAIN)
+                done()
+            }
+        }
     }
 
     private final class Box {

@@ -2,7 +2,8 @@
 
 Il comportamento che il titolare vuole per Nami per macOS: una finestra sola, riusata per ogni file
 aperto, che torna dov'era e adatta l'immagine mentre cambia misura. Ogni voce ha una sigla del blocco
-`Approdo`, dove vive nel codice e i criteri con cui si collauda.
+`Approdo`, dove vive nel codice e i criteri con cui si collauda. Seguono lo sfondo del visualizzatore,
+le impostazioni e l'anteprima dal Finder.
 
 ## Approdo-01: una finestra sola, riusata per ogni file
 
@@ -148,6 +149,36 @@ mostra la cartella iniziale.
 **Collaudo**: con due o più schede e un'immagine aperta, portare il puntatore in cima e poi
 allontanarlo, in finestra e a tutto schermo: testata e schede compaiono e spariscono nello stesso
 momento e l'immagine non si muove. Poi scegliere una scheda col clic e una con `⌃⇥`.
+
+## Lo sfondo del visualizzatore
+
+**Nel codice**: `SettingsViews/BackgroundOptions.swift` (le scelte, le tinte e le pillole),
+`Views/LargeImageView.swift` (`determineBlackBg`), `Views/TransparencyBoards.swift` e
+`Views/TransparencyChecker.swift` (la scacchiera).
+
+**Come funziona**:
+
+- In Impostazioni, scheda Vista, `Sfondo:` ha tre scelte per le immagini e tre per i video:
+  `Vetro satinato`, `Colore uniforme` e `Vetro nelle finestre, colore uniforme a schermo intero`. Di
+  serie le immagini hanno il vetro e i video il colore uniforme.
+- Sotto le scelte c'è una fila di dieci pillole, dal grigio al 50% al nero, una fila per le immagini
+  e una per i video. Le pillole sono attive solo se la scelta usa il colore uniforme; la tinta
+  scelta si applica subito a ciò che è sullo schermo. Di serie è il nero.
+- Le pillole sono pulsanti a scelta singola: con la navigazione da tastiera di macOS attiva, `⇥`
+  arriva su quella scelta e le frecce passano alle altre; VoiceOver ne legge il nome.
+- Quando un'immagine ha una parte trasparente o semitrasparente, anche di pochi pixel, la scacchiera
+  prende il posto dello sfondo su tutta l'area visibile, oltre i bordi dell'immagine, come un solo
+  piano che resta fermo durante lo zoom. Sul vetro ha l'opacità della scacchiera attorno alla tavola
+  da disegno di un SVG (`surroundOpacity`), sul colore uniforme l'85% (`solidColorOpacity`).
+- Un'immagine senza parti trasparenti tiene lo sfondo semplice, anche se il file ha un canale alfa.
+- Un SVG o un file `.ai` ha la scacchiera piena sulla tavola da disegno e tenue attorno, su ogni
+  sfondo. Un `.psd` è un'immagine come le altre: macOS ne dà la versione unita, senza le tavole.
+- Attorno ai video non c'è scacchiera. Con una tinta diversa dal nero il lettore occupa solo lo
+  spazio del video, perché i bordi che disegna da sé sono neri.
+
+**Collaudo**: con un PNG trasparente aperto, passare da `Vetro satinato` a `Colore uniforme` e
+toccare le pillole: la scacchiera copre tutta la finestra, tenue sul vetro e quasi piena sul colore,
+e la tinta cambia subito. Una foto JPEG sulla stessa tinta non ha scacchiera.
 
 ## La finestra delle impostazioni
 
