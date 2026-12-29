@@ -71,10 +71,20 @@ cambia misura insieme alla finestra, senza scatti né ritardi visibili, anche co
 
 ## Approdo-04: Invio per confermare e navigare
 
-**Come funziona**: in Impostazioni, scheda Azioni, `Tasto Invio:` offre
-`Rinomina` (di serie, il comportamento di FlowVision) e `Apri`. Con `Apri` Invio apre l'immagine
-selezionata e la richiude, come lo Spazio (`KeyShortcut.swift`, `isEnterKeyToOpen`); su un video
-lo chiude, dove lo Spazio lo mette in pausa.
+**Nel codice**: `ViewControllerExtension/KeyShortcut.swift` (`isEnterKeyToOpen`, `isOpenKey`).
+
+**Come funziona**:
+
+- In Impostazioni, scheda Azioni, `Tasto Invio:` offre `Rinomina` (di serie, il comportamento di
+  FlowVision) e `Apri / Chiudi`. Con `Apri / Chiudi` Invio apre l'immagine selezionata e la
+  richiude, come lo Spazio; su un video lo chiude, dove lo Spazio lo mette in pausa.
+- `⌘⏎` fa sempre quello che Invio fa con `Apri / Chiudi`, qualunque sia la scelta. Vale anche
+  l'Invio del tastierino numerico.
+- I tasti valgono nella finestra del browser che li riceve: in quella di conversione `⌘⏎` avvia la
+  conversione.
+
+**Collaudo**: con `Rinomina`, selezionare un'immagine nella griglia: `⌘⏎` la apre a tutta finestra e
+`⌘⏎` torna alla griglia; Invio da solo apre la finestra che rinomina. Lo stesso con un video.
 
 ## Approdo-05: più file aperti insieme
 

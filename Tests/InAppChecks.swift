@@ -86,6 +86,23 @@ enum InAppChecks {
         check(shown(pane) == name, "open \(name)", shown(pane))
     }
 
+    /// A key pressed in a window, as macOS would send it.
+    static func key(_ code: UInt16, _ characters: String, _ modifiers: NSEvent.ModifierFlags = [], in window: NSWindow?) -> NSEvent? {
+        NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: modifiers, timestamp: ProcessInfo.processInfo.systemUptime,
+                         windowNumber: window?.windowNumber ?? 0, context: nil, characters: characters, charactersIgnoringModifiers: characters,
+                         isARepeat: false, keyCode: code)
+    }
+
+    /// Runs something while Nami takes a window for the one with the keyboard: the copy is never
+    /// the app in front, so it has none of its own.
+    static func withKeyWindow<T>(_ window: NSWindow?, _ body: () -> T) -> T {
+        guard let method = class_getInstanceMethod(NSApplication.self, #selector(getter: NSApplication.keyWindow)) else { return body() }
+        let answer: @convention(block) (NSApplication) -> NSWindow? = { _ in window }
+        let kept = method_setImplementation(method, imp_implementationWithBlock(answer))
+        defer { method_setImplementation(method, kept) }
+        return body()
+    }
+
     /// Puts a sample in the folder in one step, as an app that saves a file does.
     private static func put(_ sample: String, as name: String, in target: URL = folder) {
         let partial = folder.deletingLastPathComponent().appendingPathComponent("partial-" + name)
@@ -212,6 +229,7 @@ enum InAppChecks {
                     await conversionWindow(pane, picturesIn: pictures)
                 } else {
                     await conversion(pane)
+                    await commandReturn(pane)
                     await photo(pane)
                     await savedAgain(pane)
                     await stillLoading(pane)
@@ -562,6 +580,34 @@ enum InAppChecks {
         save(again.window?.contentView, as: "6 stopped", in: directory)
         again.window?.close()
         await wait(0.3)
+    }
+
+    /// Command-Return opens the selected file and closes it, whatever Return is set to do.
+    private static func commandReturn(_ pane: ViewController) async {
+        let kept = globalVar.isEnterKeyToOpen
+        defer { globalVar.isEnterKeyToOpen = kept }
+        let window = pane.view.window
+        func press(_ code: UInt16 = 36, _ characters: String = "\r") -> Bool {
+            key(code, characters, .command, in: window).map { pane.KeyShortcutManager(event: $0) == nil } ?? false
+        }
+        for (name, opens) in [("Photo 2.jpg", false), ("Photo 2.jpg", true), ("Clip.mp4", false)] {
+            globalVar.isEnterKeyToOpen = opens
+            let event = "Command-Return, Return set to \(opens ? "Open/Close" : "Rename"), \(name)"
+            guard let place = names(pane).firstIndex(of: name) else { check(false, event, "not listed"); continue }
+            pane.collectionView.selectionIndexPaths = [IndexPath(item: place, section: 0)]
+            window?.makeFirstResponder(pane.collectionView)
+            await wait(0.4)
+            let isOpening = press()
+            await wait(3) { shown(pane) == name }
+            check(isOpening && shown(pane) == name, "\(event): opens", shown(pane))
+            await wait(0.8)
+            // The Enter key of the keypad does the same
+            let isClosing = press(76, "\u{3}")
+            await wait(3) { pane.largeImageView.isHidden }
+            check(isClosing && pane.largeImageView.isHidden, "\(event): closes", shown(pane))
+            await wait(0.6)
+        }
+        pane.collectionView.deselectAll(nil)
     }
 
     private static func photo(_ pane: ViewController) async {
