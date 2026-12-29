@@ -164,7 +164,8 @@ momento e l'immagine non si muove. Poi scegliere una scheda col clic e una con `
   `Common/Enum.swift` e una riga nell'elenco di `AppDelegate.swift`: per scorrere e seguire la
   larghezza non deve fare altro.
 - La scheda `Conversione file` (`ConverterSettingsViewController.swift`) mostra la vista del modulo
-  di conversione, descritta in [`Convert.md`](Convert.md).
+  di conversione, descritta in [`Convert.md`](Convert.md). `⌘,` premuto nella finestra di conversione
+  apre le impostazioni su questa scheda.
 
 **Collaudo**: aprire le impostazioni da una finestra su ogni schermo collegato: la finestra è al
 centro di quello schermo; su uno schermo basso le schede lunghe scorrono e nessun pulsante resta

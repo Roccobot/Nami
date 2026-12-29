@@ -14,7 +14,7 @@ il modulo e l'app si incontrano.
 
 **Come funziona**:
 
-- La voce `Converti le immagini…` (`Convert Images…`) è nel menu File, sopra `Stampa…`, con `⌘U`.
+- La voce `Converti…` (`Convert…`) è nel menu File, sopra `Stampa…`, con `⌘U`.
   È sempre attiva, anche senza finestre del browser: senza una selezione la finestra si apre vuota,
   e i file si aggiungono trascinandoli o coi suoi pulsanti.
 - La stessa voce, con lo stesso nome, è nel menu contestuale della griglia, per gli elementi
@@ -97,7 +97,10 @@ impostazioni e il file delle impostazioni di Nami sono descritti in
   cambiano nella scheda `Conversione file` (`File Conversion`) delle impostazioni di Nami. La scheda
   mostra la vista del modulo, `ConverterSettingsView`.
 - Il pulsante `Impostazioni` della finestra di conversione apre le impostazioni di Nami su quella
-  scheda.
+  scheda, e così `⌘,` quando la finestra di conversione è quella attiva (`isWindowKey`). Dalle altre
+  finestre `⌘,` apre le impostazioni sulla scheda mostrata l'ultima volta.
+- `⌘⏎` nella finestra di conversione è `Converti`: i tasti del visualizzatore valgono solo nelle
+  finestre del browser.
 - Le impostazioni generali restano nelle preferenze dell'app; i profili sono file nella cartella
   `NamiConvert/Profiles` dentro la cartella di Nami in Application Support. Li gestisce il modulo
   (`ConverterStore.shared`), che ne dà due di serie, non modificabili.
@@ -108,8 +111,8 @@ impostazioni e il file delle impostazioni di Nami sono descritti in
   finestra e il profilo scelto restano fuori, e così le preferenze che il modulo tiene per sé (le
   chiavi `NamiConvert.`), che non sono esportate una seconda volta.
 
-**Collaudo**: il pulsante `Impostazioni` della finestra di conversione apre le impostazioni di Nami
-sulla scheda `Conversione file`; un'impostazione cambiata lì vale per il lotto successivo senza
+**Collaudo**: il pulsante `Impostazioni` della finestra di conversione e `⌘,` premuto lì aprono le
+impostazioni di Nami sulla scheda `Conversione file`; un'impostazione cambiata lì vale per il lotto successivo senza
 riaprire la finestra; un profilo salvato compare nel menu `Profilo` anche dopo il riavvio; un file
 `.nami` esportato e importato su un altro utente del Mac ricrea impostazioni e profili.
 
@@ -198,7 +201,7 @@ lingua e il riavvio, `File conversion`, senza testi misti.
 - Il modulo ha le sue prove, per il motore e per la finestra: `swift test` in
   `Packages/NamiConvert`.
 - Dentro Nami, `Tests/InAppChecks.swift` (`conversion`) controlla la voce di menu e la sua
-  scorciatoia, le voci dei menu contestuali e il loro destinatario, gli alias, l'elenco e gli
+  scorciatoia, `⌘,` e `⌘⏎` nella finestra di conversione, le voci dei menu contestuali e il loro destinatario, gli alias, l'elenco e gli
   elementi esclusi, la finestra grande quanto lo schermo, la lingua dei testi del modulo, due lotti
   veri riletti da ImageIO con un SVG disegnato a 2048 px, la selezione nuova dopo un lotto finito,
   l'uscita che aspetta i file in corso e i parametri che restano per la finestra successiva. Si

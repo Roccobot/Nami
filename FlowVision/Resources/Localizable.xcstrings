@@ -1616,19 +1616,19 @@
         }
       }
     },
-    "Convert Images…" : {
+    "Convert…" : {
       "comment" : "File menu and context menus: opens the batch conversion window on the selected files",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Convert Images…"
+            "value" : "Convert…"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Converti le immagini…"
+            "value" : "Converti…"
           }
         }
       }

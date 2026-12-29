@@ -274,7 +274,7 @@ enum InAppChecks {
         }
     }
 
-    /// File > Convert Images...: the menu items, the window on the selection, the language of its
+    /// File > Convert...: the menu items, the window on the selection, the language of its
     /// texts, photos and a drawing written as WebP and JPEG XL from inside the app, and the recipe
     /// left for the next window. The recipe NamiDbg had before is put back at the end.
     private static func conversion(_ pane: ViewController) async {
@@ -292,21 +292,23 @@ enum InAppChecks {
         }
 
         let item = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items).first { $0.action == #selector(BatchConvert.convertSelection(_:)) }
-        check(item?.title == BatchConvert.menuTitle, "File > Convert Images... is in the menu", item?.title ?? "no item")
-        check(item?.keyEquivalent == "u" && item?.keyEquivalentModifierMask == [.command], "File > Convert Images... has Command-U",
+        check(item?.title == BatchConvert.menuTitle, "File > Convert... is in the menu", item?.title ?? "no item")
+        check(item?.keyEquivalent == "u" && item?.keyEquivalentModifierMask == [.command], "File > Convert... has Command-U",
               "\(item?.keyEquivalent ?? "no key") with modifiers \(item?.keyEquivalentModifierMask.rawValue ?? 0)")
         // AppKit leaves a second item with the keys of another without any: the keys are of this item alone.
         let sameKeys = BatchConvert.everyItem(of: NSApp.mainMenu).filter { $0.keyEquivalent == "u" && $0.keyEquivalentModifierMask == [.command] }
         check(sameKeys.count == 1, "no other item of the menus has Command-U", sameKeys.map(\.title).joined(separator: ", "))
+        check(BatchConvert.menuTitle == (Bundle.main.preferredLocalizations.first == "it" ? "Converti…" : "Convert…"), "the menu item is short", BatchConvert.menuTitle)
         let below = item.flatMap { found in found.menu.flatMap { $0.item(at: $0.index(of: found) + 1) } }
-        check(below?.action == #selector(AppDelegate.filePrint(_:)), "File > Convert Images... is right above Print", below?.title ?? "nothing below")
+        check(below?.action == #selector(AppDelegate.filePrint(_:)), "File > Convert... is right above Print", below?.title ?? "nothing below")
 
         // A video and an SVG are selected with two photos: the list takes the photos and the drawing.
         let wanted = ["Clip.mp4", "Drawing.svg", "Photo 1.jpg", "Photo 2.jpg"]
         pane.collectionView.selectionIndexPaths = Set(wanted.compactMap { names(pane).firstIndex(of: $0) }.map { IndexPath(item: $0, section: 0) })
         let selected = pane.publicVar.selectedUrls()
         check(selected.map(\.lastPathComponent) == wanted, "the selection is read in the order of the grid", selected.map(\.lastPathComponent).joined(separator: ", "))
-        check(BatchConvert.shared.contextMenuItem(for: selected)?.isEnabled == true, "the context menu offers the conversion for photos")
+        let offered = BatchConvert.shared.contextMenuItem(for: selected)
+        check(offered?.isEnabled == true && offered?.title == BatchConvert.menuTitle, "the context menu offers the conversion for photos", offered?.title ?? "no item")
         check(BatchConvert.shared.contextMenuItem(for: selected.filter { $0.pathExtension == "mp4" }) == nil,
               "the context menu has no conversion for a video")
         check(BatchConvert.shared.contextMenuItem(for: selected.filter { $0.pathExtension == "svg" }) != nil,
@@ -349,6 +351,12 @@ enum InAppChecks {
         // The list shows the originals; the other tab, the files to come.
         check(model.tab == .origin && model.panel == .parameters, "the conversion window opens on the originals and on the parameters")
         check(controller.window?.tabbingMode == .disallowed && controller.window?.tabGroup?.windows.count ?? 1 == 1, "the conversion window is not a tab")
+
+        // Command-Return belongs to the window, where it starts the conversion.
+        let convertKey = key(36, "\r", .command, in: controller.window)
+        check(convertKey?.window === controller.window && convertKey.map { pane.KeyShortcutManager(event: $0) === $0 } == true && pane.largeImageView.isHidden,
+              "Command-Return in the conversion window goes through to it")
+        settingsFromTheKeyboard(controller.window, pane)
 
         // The texts of the module follow the language of Nami, whichever it is.
         let language = Bundle.main.preferredLocalizations.first ?? "none"
@@ -446,6 +454,30 @@ enum InAppChecks {
         await wait(0.3)
         check(controllers().isEmpty && !BatchConvert.shared.isWindowOpen && !pane.view.window!.isMiniaturized, "the conversion window closes and Nami stays open")
         pane.collectionView.deselectAll(nil)
+    }
+
+    /// Command-comma: from the conversion window the settings open on the pane of the converter,
+    /// from a browser window on the pane they had.
+    private static func settingsFromTheKeyboard(_ conversion: NSWindow?, _ pane: ViewController) {
+        guard let delegate = NSApp.delegate as? AppDelegate, let settings = delegate.settingsWindowController.window,
+              let item = BatchConvert.everyItem(of: NSApp.mainMenu).first(where: { $0.action == #selector(AppDelegate.settingsMenuItemActionHandler(_:)) })
+        else { return check(false, "settings: the menu item and the window are there") }
+        settings.alphaValue = 0
+        settings.ignoresMouseEvents = true
+        func shownPane() -> String { settings.toolbar?.selectedItemIdentifier?.rawValue ?? "none" }
+        check(item.keyEquivalent == "," && item.keyEquivalentModifierMask == [.command], "settings: Command-comma is on the menu item")
+        delegate.settingsWindowController.open(pane: .general)
+        settings.orderOut(nil)
+        withKeyWindow(conversion) {
+            check(delegate.validateMenuItem(item), "settings: the menu item works from the conversion window")
+            delegate.settingsMenuItemActionHandler(item)
+        }
+        check(settings.isVisible && shownPane() == "converter", "settings: from the conversion window they open on its pane", shownPane())
+        delegate.settingsWindowController.open(pane: .actions)
+        settings.orderOut(nil)
+        withKeyWindow(pane.view.window) { delegate.settingsMenuItemActionHandler(item) }
+        check(settings.isVisible && shownPane() == "actions", "settings: from a browser window they open on the pane they had", shownPane())
+        settings.orderOut(nil)
     }
 
     // MARK: Conversion window, on request

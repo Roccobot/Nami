@@ -70,7 +70,7 @@ Download the latest version from the [website](https://roccobot.github.io/Nami/)
  - ⌥← / ⌥→ in a video: one frame back / forward
  - ⇧Space in the image view: back to the thumbnails
  - ⌘Return: opens the selected image or video and closes it, whatever Return is set to do
- - ⌘U: `Convert Images…`, the `File conversion` window with the selected files
+ - ⌘U: `Convert…`, the `File conversion` window with the selected files
 
 ## Build
 
@@ -202,7 +202,7 @@ Scarica l'ultima versione dalla [pagina di download](https://roccobot.github.io/
  - ⌥← e ⌥→ in un video: un fotogramma indietro o avanti
  - ⇧Spazio nel visualizzatore: ritorno alle miniature
  - ⌘Invio: apre l'immagine o il video selezionato e lo chiude, qualunque sia la scelta per il tasto Invio
- - ⌘U: `Converti le immagini…`, la finestra `Conversione file` con gli elementi selezionati
+ - ⌘U: `Converti…`, la finestra `Conversione file` con gli elementi selezionati
 
 ### Build
 

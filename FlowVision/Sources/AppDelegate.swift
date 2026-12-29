@@ -283,7 +283,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         // Nami: About Nami in the middle of the screen, then Check for Updates (Updater.swift)
         installAboutAndUpdateMenuItems()
         installLanguageMenuItem()
-        // Nami: File > Convert Images... (BatchConvert.swift)
+        // Nami: File > Convert... (BatchConvert.swift)
         BatchConvert.shared.installMenuItem()
         // Nami: the Settings button of the conversion window opens the pane of the converter
         BatchConvert.shared.openConverterSettings = { [weak self] in self?.settingsWindowController.open(pane: .converter) }
@@ -824,6 +824,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         if menuItem.action == #selector(toggleOppositeTheme(_:)) {
             return true
         }
+        // Nami: the settings open from the conversion window too
+        if menuItem.action == #selector(settingsMenuItemActionHandler(_:)), BatchConvert.shared.isWindowKey {
+            return true
+        }
         // Nami: New Window works with no window too
         if menuItem.action == #selector(openNewWindow(_:)) {
             return true
@@ -996,7 +1000,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     
     @IBAction
     func settingsMenuItemActionHandler(_ sender: NSMenuItem) {
-        settingsWindowController.open()
+        // Nami: from the conversion window, on the pane of the converter
+        settingsWindowController.open(pane: BatchConvert.shared.isWindowKey ? .converter : nil)
     }
 
     @objc func pathClick(_ sender: NSMenuItem) {
