@@ -27,6 +27,7 @@ Nami is a fork of [FlowVision](https://github.com/netdcy/FlowVision) by netdcy.
  - Recursive mode
  - File conversion: resizing and an ordered chain of actions (crop, rotate, watermark, color, metadata and more) on many images at once, SVG included, saved as JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL or GIF; profiles keep the parameters you reuse; for JPEG, PNG, AVIF and HEIC you choose between the encoder from Apple (faster) and an open-source one (more options)
  - SVG preview from the Finder: with SVG files selected, 'Preview in Nami' (in the Services menu, or ⌘⇧V) shows them as Nami draws them; the arrow keys move between the files and Return opens one in Nami
+ - Videos macOS cannot open (MKV, WebM, FLV, WMV) in the Finder: their thumbnails, and with the space bar a preview that plays; of a long video it shows the beginning
 
 ## Installation and Usage
 
@@ -79,34 +80,23 @@ Xcode 26 or later: the code uses the macOS 26 SDK.
 
 ### Libraries
 
- - https://github.com/arthenica/ffmpeg-kit
  - https://github.com/attaswift/BTree, commit `407fda7`
  - https://github.com/sindresorhus/Settings, commit `f414757`
+
+FFmpeg and dav1d, for the videos macOS cannot open, are already in this repository as a small program for Apple Silicon, in `Vendor/ffmpeg`; `scripts/build-ffmpeg.sh` builds it again from the official sources.
 
 The file conversion module is in this repository, in `Packages/NamiConvert`: a Swift package with its own manual and tests, which Xcode builds with the app.
 
 ### Steps
 
 1. Clone the source code of the project and libraries.
-2. For ffmpeg-kit, it need to be built to binary first. If you want to save time, you can directly download its pre-built binary, named like `ffmpeg-kit-full-gpl-6.0-macos-xcframework.zip` (not LTS version). Unzip it, then execute this in terminal to remove its quarantine attribute:
-
-    ```
-    sudo xattr -rd com.apple.quarantine ./ffmpeg-kit-full-gpl-6.0-macos-xcframework
-    ```
-    
-    (Due to the project being discontinued and copyright reasons, the prebuilt binaries have been removed. Here is a [backup](https://github.com/netdcy/ffmpeg-kit/releases/download/v6.0/ffmpeg-kit-full-gpl-6.0-macos-xcframework.zip) of original file.)
-
-3. Organize the directory structure as shown below:
+2. Organize the directory structure as shown below:
 
     ```
     ├── Nami
     │   ├── FlowVision.xcodeproj
     │   └── FlowVision
     │       └── Sources
-    ├── ffmpeg-kit-build
-    │   └── bundle-apple-xcframework-macos
-    │       ├── ffmpegkit.xcframework
-    │       └── ...
     ├── BTree
     │   ├── Package.swift
     │   └── Sources
@@ -115,10 +105,8 @@ The file conversion module is in this repository, in `Packages/NamiConvert`: a S
         └── Sources
     ```
 
-    Nami is built for Apple Silicon only: run `scripts/thin-ffmpeg-kit.sh` once to keep only the arm64 part of ffmpeg-kit.
-
-4. Open `FlowVision.xcodeproj` by Xcode, click 'Product' -> 'Build For' -> 'Profiling' in menu bar.
-5. Then 'Product' -> 'Show Build Folder in Finder', and you will find the app is at `Products/Release/Nami.app`.
+3. Open `FlowVision.xcodeproj` by Xcode, click 'Product' -> 'Build For' -> 'Profiling' in menu bar.
+4. Then 'Product' -> 'Show Build Folder in Finder', and you will find the app is at `Products/Release/Nami.app`.
 
 `scripts/release.sh` builds the signed and notarized zip for a release.
 
@@ -150,6 +138,7 @@ Nami è un visualizzatore di immagini a cascata per macOS, fork di [FlowVision](
  - Modalità ricorsiva
  - Conversione file: ridimensionamento e una catena ordinata di azioni (ritaglia, ruota, filigrana, colore, metadati e altro) su molte immagini insieme, SVG compresi, salvate in JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL o GIF; i profili conservano i parametri che riusi; per JPEG, PNG, AVIF e HEIC scegli fra il codificatore di Apple (più veloce) e uno open source (più opzioni)
  - Anteprima degli SVG dal Finder: con uno o più SVG selezionati, 'Anteprima in Nami' (nel menu Servizi, o ⌘⇧V) li mostra come li disegna Nami; le frecce passano da un file all'altro e Invio ne apre uno in Nami
+ - I video che macOS non apre (MKV, WebM, FLV, WMV) nel Finder: le miniature e, con la barra spaziatrice, un'anteprima che si riproduce; di un video lungo mostra l'inizio
 
 ### Installazione e uso
 
@@ -210,34 +199,23 @@ Xcode 26 o successivo: il codice usa l'SDK di macOS 26.
 
 #### Librerie
 
- - https://github.com/arthenica/ffmpeg-kit
  - https://github.com/attaswift/BTree, commit `407fda7`
  - https://github.com/sindresorhus/Settings, commit `f414757`
+
+FFmpeg e dav1d, per i video che macOS non apre, sono già in questo repository come un piccolo programma per Apple Silicon, in `Vendor/ffmpeg`; `scripts/build-ffmpeg.sh` lo ricrea dai sorgenti ufficiali.
 
 Il modulo della conversione file è in questo repository, in `Packages/NamiConvert`: un pacchetto Swift col suo manuale e le sue prove, che Xcode compila insieme all'app.
 
 #### Passi
 
 1. Clona il codice del progetto e delle librerie.
-2. ffmpeg-kit va prima compilato in binario. Per fare prima puoi scaricare il binario già compilato, con un nome come `ffmpeg-kit-full-gpl-6.0-macos-xcframework.zip` (non la versione LTS). Decomprimilo e togli l'attributo di quarantena col Terminale:
-
-    ```
-    sudo xattr -rd com.apple.quarantine ./ffmpeg-kit-full-gpl-6.0-macos-xcframework
-    ```
-
-    (Il progetto è chiuso e, per motivi di copyright, i binari precompilati sono stati tolti. Qui c'è una [copia di riserva](https://github.com/netdcy/ffmpeg-kit/releases/download/v6.0/ffmpeg-kit-full-gpl-6.0-macos-xcframework.zip) del file originale.)
-
-3. Disponi le cartelle così:
+2. Disponi le cartelle così:
 
     ```
     ├── Nami
     │   ├── FlowVision.xcodeproj
     │   └── FlowVision
     │       └── Sources
-    ├── ffmpeg-kit-build
-    │   └── bundle-apple-xcframework-macos
-    │       ├── ffmpegkit.xcframework
-    │       └── ...
     ├── BTree
     │   ├── Package.swift
     │   └── Sources
@@ -246,10 +224,8 @@ Il modulo della conversione file è in questo repository, in `Packages/NamiConve
         └── Sources
     ```
 
-    Nami è solo per Apple Silicon: lancia una volta `scripts/thin-ffmpeg-kit.sh` per tenere solo la parte arm64 di ffmpeg-kit.
-
-4. Apri `FlowVision.xcodeproj` con Xcode e scegli 'Product' -> 'Build For' -> 'Profiling' nella barra dei menu.
-5. Poi scegli 'Product' -> 'Show Build Folder in Finder': l'app è in `Products/Release/Nami.app`.
+3. Apri `FlowVision.xcodeproj` con Xcode e scegli 'Product' -> 'Build For' -> 'Profiling' nella barra dei menu.
+4. Poi scegli 'Product' -> 'Show Build Folder in Finder': l'app è in `Products/Release/Nami.app`.
 
 `scripts/release.sh` crea lo zip firmato e notarizzato per una release.
 
