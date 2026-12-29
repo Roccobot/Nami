@@ -1,142 +1,165 @@
 # Feedback Nami
 
-Versione **1.6.0**: conversione file in una finestra sola, con profili, pillole per i nomi e SVG in ingresso; impostazioni con la scheda Conversione file e un file `.nami` da esportare; anteprima degli SVG dal Finder.
+Versione **1.7.0**: la finestra di conversione secondo il tuo mockup, con l'anteprima del risultato fino al 400% e le misure relative; sfondi a tinta uniforme e scacchiera su tutta l'area; il nome delle tavole da disegno; i video che macOS non apre, anche nell'anteprima del Finder.
 [il DF](https://nami-feedback.roccobot-b90.workers.dev/feedback).
-Commit prodotto su `main`: `3207b7b` (1.6.0), sopra `70f14cf` (1.5.0).
+Commit prodotto su `main`: `b534786` (1.7.0), sopra `3207b7b` (1.6.0).
 
 La [guida di manutenzione](Feedback-maintenance.md) spiega come prendere in carico il giro.
-Giro **1.6.0**: 18 prove sulle richieste del giro 1.5.0; la 7 e la 14 riprendono le due prove che avevi dato per accettabili.
+Giro **1.7.0**: 21 prove sulle richieste del giro 1.6.0; la 19 riprende la prova che avevi dato per accettabile.
 
 | Voce | Stato | Commento dell'utente | Azione successiva |
 |---|---|---|---|
-| 1.6.0-01 | Non provato | | Attendere il collaudo. |
-| 1.6.0-02 | Non provato | | Attendere il collaudo. |
-| 1.6.0-03 | Non provato | | Attendere il collaudo. |
-| 1.6.0-04 | Non provato | | Attendere il collaudo. |
-| 1.6.0-05 | Non provato | | Attendere il collaudo. |
-| 1.6.0-06 | Non provato | | Attendere il collaudo. |
-| 1.6.0-07 | Non provato | | Attendere il collaudo. |
-| 1.6.0-08 | Non provato | | Attendere il collaudo. |
-| 1.6.0-09 | Non provato | | Attendere il collaudo. |
-| 1.6.0-10 | Non provato | | Attendere il collaudo. |
-| 1.6.0-11 | Non provato | | Attendere il collaudo. |
-| 1.6.0-12 | Non provato | | Attendere il collaudo. |
-| 1.6.0-13 | Non provato | | Attendere il collaudo. |
-| 1.6.0-14 | Non provato | | Attendere il collaudo. |
-| 1.6.0-15 | Non provato | | Attendere il collaudo. |
-| 1.6.0-16 | Non provato | | Attendere il collaudo. |
-| 1.6.0-17 | Non provato | | Attendere il collaudo. |
-| 1.6.0-18 | Non provato | | Attendere il collaudo. |
+| 1.7.0-01 | Non provato | | Attendere il collaudo. |
+| 1.7.0-02 | Non provato | | Attendere il collaudo. |
+| 1.7.0-03 | Non provato | | Attendere il collaudo. |
+| 1.7.0-04 | Non provato | | Attendere il collaudo. |
+| 1.7.0-05 | Non provato | | Attendere il collaudo. |
+| 1.7.0-06 | Non provato | | Attendere il collaudo. |
+| 1.7.0-07 | Non provato | | Attendere il collaudo. |
+| 1.7.0-08 | Non provato | | Attendere il collaudo. |
+| 1.7.0-09 | Non provato | | Attendere il collaudo. |
+| 1.7.0-10 | Non provato | | Attendere il collaudo. |
+| 1.7.0-11 | Non provato | | Attendere il collaudo. |
+| 1.7.0-12 | Non provato | | Attendere il collaudo. |
+| 1.7.0-13 | Non provato | | Attendere il collaudo. |
+| 1.7.0-14 | Non provato | | Attendere il collaudo. |
+| 1.7.0-15 | Non provato | | Attendere il collaudo. |
+| 1.7.0-16 | Non provato | | Attendere il collaudo. |
+| 1.7.0-17 | Non provato | | Attendere il collaudo. |
+| 1.7.0-18 | Non provato | | Attendere il collaudo. |
+| 1.7.0-19 | Non provato | | Attendere il collaudo. |
+| 1.7.0-20 | Non provato | | Attendere il collaudo. |
+| 1.7.0-21 | Non provato | | Attendere il collaudo. |
 
-## 1. Aggiornamento alla 1.6.0
+## 1. Aggiornamento alla 1.7.0
 
-Apri la Nami che hai e scegli Nami › Controlla aggiornamenti…, oppure aspetta il controllo del giorno. **1.** La finestra propone la 1.6.0 con le note in italiano; scegli Installa, poi Installa e Riavvia. **2.** Nami › Informazioni su Nami dice Versione 1.6.0 (6).
+Apri la Nami che hai e scegli Nami › Controlla aggiornamenti…, oppure aspetta il controllo del giorno. **1.** La finestra propone la 1.7.0 con le note in italiano; scegli Installa, poi Installa e Riavvia. **2.** Nami › Informazioni su Nami dice Versione 1.7.0 (7).
 
-## 2. La finestra Conversione file
+## 2. La finestra nuova di Conversione file
 
-La prima volta, copia il percorso della cartella col pulsante Copia, poi nel Finder premi `⌘⇧G`, `⌘V` e Invio: `~/Developer/_TestFiles/Nami/Prove-1.6.0`. **1.** In Nami apri la cartella Miste, seleziona tutto (`⌘A`) e premi `⌘U`: si apre la finestra Conversione file, grande quanto lo schermo su cui è Nami, con tre file (le due foto e l'SVG); una riga dice che un file è escluso (il video). **2.** A sinistra ci sono in alto i parametri (Destinazione, Nomi dei file e Formato, poi i pulsanti Azioni… e Ridimensiona…) e in basso l'anteprima; a destra c'è l'elenco, con le schede Origine e Destinazione; in fondo la barra, col menu Profilo e i suoi pulsanti, Impostazioni e Converti, più largo degli altri. **3.** Rimpicciolisci la finestra: quando i parametri non entrano nel loro spazio, scorrono con la rotella o con due dita. **4.** Chiudi la finestra, seleziona il solo SVG e scegli Converti le immagini… col clic destro: la finestra si apre con l'SVG.
+La prima volta, copia il percorso della cartella col pulsante Copia, poi nel Finder premi `⌘⇧G`, `⌘V` e Invio: `~/Developer/_TestFiles/Nami/Prove-1.7.0`. **1.** In Nami apri la cartella Miste, seleziona tutto (`⌘A`) e premi `⌘U`: la finestra si apre sulla scheda Opzioni, coi tuoi tre blocchi in grande (Destinazione, Nomi dei file, Formato di destinazione). **2.** La parte sinistra occupa il 40% della larghezza: in alto Azioni e Ridimensiona, una delle due sempre aperta, sotto l'anteprima. La riga verticale non c'è più, e le liste a destra sono dentro un rettangolo arrotondato. **3.** Il pulsante a sinistra di Azioni nasconde l'anteprima, e i parametri arrivano fino in basso; premuto di nuovo la mostra. **4.** Passa col mouse su pulsanti, tendine, schede e righe: si schiariscono appena, come nella finestra principale.
 
-## 3. Origine e Destinazione
+## 3. Azioni e Ridimensiona, schede con la casella
 
-Con i tre file della cartella Miste nell'elenco: **1.** nella scheda Origine ci sono gli originali; seleziona Japan 041.jpg: l'anteprima in basso a sinistra mostra la foto, con sotto Originale, il nome e le dimensioni. **2.** Passa a Destinazione: l'elenco ha i file che la conversione creerà, col nome e la cartella previsti, e l'anteprima mostra il Risultato del file selezionato. **3.** Cambia il Formato: in Destinazione i nomi cambiano estensione. **4.** Le colonne Nome, Cartella e Stato sono larghe quanto la voce più lunga; con Aggiungi cartella… aggiungi `~/Developer/_TestFiles/Nami/Prove-1.6.0/Foto`: entrano sei foto e le colonne si adattano di nuovo.
+**1.** Fai clic su Azioni e su Ridimensiona: cambiano il pannello sotto, senza coprire l'anteprima. **2.** La casella accanto al nome attiva o disattiva quella parte senza aprirla, e il suo fondo è quasi dello stesso colore di quello del nome. **3.** In Ridimensiona cambia un valore con la casella disattivata: si attiva da sola. Dimmi se ti torna, o se preferisci attivarla sempre a mano.
 
-## 4. Ridimensiona, con la sua casella
+## 4. Aggiungi, Rimuovi e il clic destro
 
-Con qualche foto nell'elenco: **1.** fai clic su Ridimensiona…: il pannello Ridimensiona prende il posto dei parametri, e il tasto in alto a sinistra riporta ai parametri. **2.** Attiva l'interruttore Attivata, scegli come Modalità Lato lungo e scrivi 1200: nella scheda Destinazione l'anteprima dice che il risultato ha il lato lungo di 1200 px. **3.** Torna ai parametri: la casella accanto a Ridimensiona… è attiva. Disattivala: l'anteprima torna alle dimensioni dell'originale; riapri il pannello: i valori sono ancora lì. **4.** Valori predefiniti, in fondo al pannello, riporta i valori di partenza.
+Nella scheda Origine: **1.** in alto a sinistra, allineati alla lista, ci sono Aggiungi… e Rimuovi; a destra Rimuovi tutto. **2.** Aggiungi… apre una finestra sola, con in cima Seleziona dei file o una cartella.: scegli la cartella Foto e poi, di nuovo, due file della cartella Miste. **3.** Fai clic destro su un file: ci sono Converti solo questo file e Mostra nel Finder; il primo converte quel file e lascia gli altri in attesa. **4.** Nella scheda Destinazione, Mostra nel Finder apre la cartella del risultato, non quella dell'originale.
 
-## 5. Azioni
+## 5. Tutto o Selezione
 
-**1.** Fai clic su Azioni…: il pannello delle azioni prende il posto dei parametri, col tasto in alto a sinistra per tornare. **2.** Aggiungi un'azione elenca le categorie Geometria, Colore, Regolazioni, Filtri, Sovrapposizioni e Metadati; i nomi sono senza verbo (Rotazione, Testo, Maschera, Rimozione metadati) e in Geometria non c'è più il ridimensionamento. **3.** Aggiungi Colore › Scala di grigi e Colore › Inversione: Inversione non ha impostazioni e non ha il pulsante Valori predefiniti; le azioni con impostazioni lo hanno, al posto di Ripristina i valori. **4.** I tre pulsanti Sposta su, Sposta giù e Rimuovi l'azione hanno lo stesso aspetto e lo stesso spessore. **5.** Nella scheda Destinazione l'anteprima mostra la foto con le azioni applicate; disattiva l'interruttore Attivata del pannello, o la casella accanto ad Azioni…: le azioni restano in elenco e l'anteprima torna a colori.
+**1.** In basso a destra, prima di Converti, scegli fra Tutto e Selezione; durante il lavoro al loro posto c'è la barra di avanzamento, e nient'altro si sposta. **2.** Con Selezione, scegli due file della lista (`⌘` o `⇧` col clic) e premi Converti: sono convertiti solo quei due. **3.** Aggiungi un altro file: gli altri restano nell'elenco coi loro esiti. **4.** Nella scheda Opzioni è attiva Mostra la finestra di destinazione a conversione terminata: alla fine il Finder apre la cartella dei risultati.
 
-## 6. Testo e Filigrana
+## 6. L'anteprima mostra il risultato
 
-**1.** Nel pannello Azioni aggiungi Sovrapposizioni › Testo: il campo Carattere è un menu coi caratteri del Mac; scegline uno e scrivi qualcosa nel campo Testo: l'anteprima di Destinazione lo mostra con quel carattere. **2.** Aggiungi Sovrapposizioni › Filigrana: finché non scegli un file, l'anteprima dice La filigrana non ha un file. **3.** Con Scegli… prendi `~/Developer/_TestFiles/Nami/Prove-1.6.0/Firma.svg`: la firma bianca compare sulla foto, nell'angolo in basso a destra.
+Con le foto nell'elenco: **1.** in Opzioni e in Destinazione l'anteprima è sempre il risultato. **2.** In Origine fai clic su una foto: l'anteprima mostra l'originale; appena cambi un parametro o aggiungi un'azione torna al risultato. **3.** Fai clic nel vuoto della lista: senza una selezione l'anteprima è vuota, senza scritte. **4.** Aggiungi Filtri › Rumore e ingrandisci col trackpad, con la rotella del mouse o coi comandi sotto l'immagine: si arriva al 400% e la grana si vede pixel per pixel. L'anteprima non mostra la compressione del formato.
 
-## 7. Lo schema del nome con le pillole
+## 7. Trascinare i numeri
 
-Riprende la prova 1.5.0-07. **1.** Sotto il campo Schema del nome ci sono le pillole (Nome, Contatore 001, Data di scatto, Larghezza finale e le altre): un clic su una pillola la aggiunge dove è il cursore, o in fondo. **2.** Trascina una pillola dentro il campo: entra nel punto in cui la lasci. Il trascinamento col mouse l'ho provato solo dal codice: guarda che la pillola finisca proprio dove la lasci. **3.** Fra una pillola e l'altra scrivi un trattino: il testo resta com'è. **4.** Nella scheda Destinazione i nomi previsti seguono lo schema; con Larghezza finale o Altezza finale il nome previsto ha un `?` al posto del numero, finché il file non è convertito. **5.** Imposta come Cartella di destinazione la Cartella scelta, scegli `~/Developer/_TestFiles/Nami/Prove-1.6.0/Risultati` e premi Converti: i file hanno i nomi dello schema.
+In qualunque parametro numerico, nelle Azioni, in Ridimensiona e in Opzioni: **1.** tieni premuto sul nome dell'opzione e trascina a destra o a sinistra, il valore cambia; con `⇧` i passi sono dieci volte più grandi, con `⌥` dieci volte più piccoli. **2.** Lo stesso trascinando il numero, che chiedevi di confermare: un clic senza trascinare lo modifica come testo. **3.** Dimmi se il trascinamento sul numero ti serve davvero o se ti dà fastidio quando vuoi selezionarne le cifre.
 
-## 8. I profili
+## 8. L'elenco delle azioni
 
-**1.** Il menu Profilo ha due profili di serie, Predefinito e Web: con uno di questi selezionato, Aggiorna, Rinomina ed Elimina sono disattivati. **2.** Scegli Web: il formato diventa JPEG con qualità 80, e Ridimensiona si attiva col lato lungo a 2048 px, solo in riduzione. **3.** Cambia la qualità: accanto al menu compare modificato. Salva con nome… chiede un nome e crea un profilo tuo, che resta selezionato. **4.** Cambia un altro parametro e premi Aggiorna: il profilo prende i parametri correnti, senza chiedere conferma, e modificato sparisce. **5.** Rinomina gli dà un altro nome; Esporta › Profilo selezionato… lo salva in un file `.ncp`, Esporta › Tutti i profili… salva i tuoi profili in un file `.nconvert`. **6.** Elimina chiede conferma e lo toglie; Importa, col file `.ncp` appena salvato, lo riporta nel menu.
+**1.** Aggiungi un'azione ha quattro categorie: Geometria, Regolazioni, Filtri e Metadati, ognuna in ordine alfabetico. **2.** Le quaranta azioni che hai elencato non ci sono più. Un profilo salvato prima che le contiene continua a funzionare e le mostra. **3.** I nomi nuovi sono Elimina margini, Specchiatura e Dimensioni quadro; nella Cornice, Estensione quadro. **4.** Aggiungi Testo e Filigrana, poi una regolazione: la regolazione entra prima di loro, che restano in fondo. Trascinandole le sposti dove vuoi.
 
-## 9. Le impostazioni generali della conversione
+## 9. Più azioni insieme
 
-**1.** Nella barra della finestra Conversione file premi Impostazioni: si aprono le impostazioni di Nami sulla scheda Conversione file, con Metadati e colore, Opzioni e Profili. **2.** In Opzioni scegli un colore vistoso per Sfondo per i formati senza trasparenza, poi converti in JPEG Icona senza nuvole.svg della cartella Miste: le parti trasparenti del disegno hanno quel colore. **3.** Cambia profilo nella finestra di conversione: le impostazioni generali restano com'erano, perché valgono per tutti i profili. **4.** La sezione Profili della scheda ha gli stessi profili della finestra, con Di serie accanto ai due che non si toccano, e i pulsanti Importa, Esporta…, Rinomina, Elimina ed Esporta tutti….
+Con quattro o cinque azioni nell'elenco: **1.** `⌘` e clic aggiunge o toglie un'azione dalla selezione, `⇧` e clic prende un intervallo. **2.** Il pulsante col segno meno, o il tasto Backspace, elimina tutte quelle selezionate. **3.** Trascinandone una si spostano insieme.
 
-## 10. Gli SVG convertiti
+## 10. Cornice e Testo
 
-**1.** Con Icona senza nuvole.svg nell'elenco, il formato PNG e Ridimensiona disattivato, premi Converti: il PNG ha il lato lungo di 2048 px e lo sfondo trasparente (in Nami, sotto, si vede la scacchiera). **2.** Aggiungi Icona piccola.svg, che è nella cartella SVG delle prove, e converti: anche l'icona piccola diventa di 2048 px, coi bordi netti. **3.** Attiva Ridimensiona col lato lungo a 512: il risultato è di 512 px.
+Con una foto della cartella Foto: **1.** aggiungi Geometria › Cornice: lo spessore è una percentuale del lato lungo, uguale su tutti i lati, e la linea fra foto e bordo è sfumata di 0,5 px; al 400% si vede. **2.** Aggiungi Filtri › Testo e mettilo in basso al centro: nasce nero, perché si legga sulla cornice bianca, ed è centrato in altezza su di essa. **3.** Porta lo spessore della cornice dal 4 all'8%: il testo resta al centro. **4.** Converti la stessa foto a due dimensioni diverse: cornice e testo hanno le stesse proporzioni.
 
-## 11. L'avanzamento del lotto
+## 11. Filigrana
 
-**1.** Metti nell'elenco le sei foto della cartella Foto, scegli il formato AVIF (libavif), che è lento, e dalla scheda Origine premi Converti (o `⌘⏎`): la vista passa da sola a Destinazione. **2.** Nella colonna Stato ogni file in conversione ha la sua barra, poi la scritta Convertito; in basso avanza la barra generale, accanto a Interrompi. **3.** Alla fine la barra in basso ha il riepilogo: convertiti, saltati, errori e secondi.
+**1.** Aggiungi Filtri › Filigrana e scegli `~/Developer/_TestFiles/Nami/Prove-1.7.0/Firma.svg`. **2.** La posizione si sceglie sul riquadro coi nove punti. **3.** La distanza dai bordi è un numero solo, in percentuale, uguale sui due lati. **4.** I due scostamenti spostano la firma da lì, e a zero non fanno niente.
 
-## 12. Il file delle impostazioni
+## 12. Nomi, file esistenti e cartella
 
-**1.** In Nami › Impostazioni, scheda Avanzate, premi Esporta impostazioni… e salva il file `.nami` sulla Scrivania. **2.** Cambia due o tre opzioni in schede diverse, e nella scheda Conversione file elimina un profilo tuo. **3.** Premi Importa impostazioni… e scegli il file: Nami chiede se vuoi importare le impostazioni e avvisa che sostituiscono tutte quelle attuali; dopo Importa propone di riavviare. **4.** Dopo il riavvio le opzioni e il profilo sono quelli del file. **5.** Apri il file `.nami` con TextEdit: è un solo testo JSON, e i percorsi dentro la tua cartella Inizio cominciano con `~`. Pannelli di salvataggio, conferma e riavvio li ho provati solo dal codice: guarda che ogni passo dica quello che fa.
+Nella scheda Opzioni: **1.** File esistenti ha Nome + numero, Chiedi, Salta e Sostituisci. **2.** Con Sostituisci compare Sovrascrivi; attivandolo, accanto c'è ⚠️, col testo che hai scritto quando ci passi sopra. Lo stesso segno è accanto a Converti. **3.** Cartella ha Sottocartella dentro l'originale, Cartella di origine e Cartella specifica. **4.** Con Sostituisci e senza Sovrascrivi, converti un JPEG in JPEG nella sua cartella: l'originale resta com'è e il risultato prende un numero.
 
-## 13. La finestra delle impostazioni
+## 13. I profili
 
-**1.** Apri Nami › Impostazioni (`⌘,`): la finestra è più larga di prima ed è al centro dello schermo su cui stai lavorando. **2.** Trascina un bordo: la finestra si ridimensiona, e quando l'altezza non basta il contenuto scorre. **3.** Passa da una scheda all'altra, Conversione file compresa: il contenuto di ogni scheda si raggiunge tutto, scorrendo dove serve. **4.** Se hai un secondo schermo, sposta Nami lì e riapri le impostazioni: sono al centro di quello schermo.
+**1.** Profilo è scritto fuori, a sinistra della tendina, che ha sempre la stessa larghezza: passa da Predefinito a Web e i pulsanti accanto non si spostano. **2.** Un nome può avere al massimo 40 caratteri: oltre, il campo non ne accetta altri. È la misura che ti consiglio, perché il nome più lungo entra intero nella tendina. **3.** Salva un profilo tuo: nelle impostazioni, scheda Conversione file, accanto ai due di Nami c'è Predefinito di Nami, accanto al tuo c'è di e il tuo nome.
 
-## 14. Rinomina col solo titolo
+## 14. Il tuo nome e il file delle impostazioni
 
-Riprende la prova 1.4.0-14. Nella cartella `~/Developer/_TestFiles/Nami/Prove-1.6.0/Rinomina` seleziona Japan 001.jpg e rinominala. **1.** La finestra ha in alto il solo titolo Rinomina, centrato e un po' più grande del resto, senza l'icona grande. **2.** Sotto ci sono il campo del nome, l'estensione col lucchetto, Annulla e OK.
+**1.** In Nami › Impostazioni, scheda Generale, l'ultima voce è Il tuo nome, con la spiegazione sotto: scrivi il tuo. **2.** Nella scheda Avanzate premi Esporta impostazioni…: il nome proposto è il tuo nome, un trattino basso e la data, per esempio Rocco_20261229.nami. **3.** Svuota il campo: i profili salvati da te non hanno più la dicitura, e il nome proposto comincia con Nami.
 
-## 15. I due punti nei nomi
+## 15. Le impostazioni della conversione
 
-Nella cartella `~/Developer/_TestFiles/Nami/Prove-1.6.0/Rinomina` c'è un file che il Finder mostra come Kyoto 10/30.jpg (sul disco il nome ha i due punti). **1.** Nella griglia di Nami il nome è Kyoto 10/30.jpg, come nel Finder. **2.** Aprilo in grande: il titolo della finestra e la barra in basso lo scrivono allo stesso modo. **3.** Nella finestra di rinomina il nome ha la barra; cambialo in Kyoto 11/45 e conferma: nel Finder il file è Kyoto 11/45.jpg.
+**1.** Dalla finestra Conversione file premi `⌘,`: si aprono le impostazioni sulla scheda Conversione file. **2.** Le voci ora dicono Conserva i dati EXIF, IPTC e XMP: attive significa che i dati restano nel file. **3.** Profilo colore ha anche Adobe RGB, Display P3, grigio, nessun profilo e un profilo da file, che prima erano un'azione. **4.** Correzione orientamento (da EXIF) e Rimuovi la posizione GPS sono solo qui, e non più fra le azioni.
 
-## 16. Scacchiera e tavola da disegno
+## 16. ⌘⏎ apre e chiude
 
-**1.** Apri in grande `~/Developer/_TestFiles/Nami/Prove-1.6.0/SVG/07 Icona senza nuvole.svg` e rimpicciolisci finché attorno al disegno resta spazio: la scacchiera è piena dentro la tavola da disegno e appena accennata fuori, fino ai bordi della finestra; la tavola ha un contorno tratteggiato con gli angoli appena arrotondati. **2.** Apri in grande i tre PNG Disegno bianco, grigio e nero su trasparenza, nella stessa cartella: la scacchiera è quella delle miniature, chiara di norma e scura sotto il disegno chiaro, e ogni disegno si legge. **3.** Ripeti i due punti col tema opposto (`⌃⌘T`).
+Nelle impostazioni, scheda Azioni, l'opzione del tasto Invio può essere Apri / Chiudi o Rinomina. **1.** Con una e con l'altra, `⌘⏎` nella griglia apre l'immagine in grande, e in grande la chiude. **2.** Nella finestra Conversione file `⌘⏎` è sempre Converti.
 
-## 17. Icone delle viste e trackpad
+## 17. Lo sfondo delle immagini
 
-**1.** Nella barra degli strumenti il selettore della vista ha tre icone nuove, per la vista giustificata, per quella a cascata e per la griglia: si distinguono a colpo d'occhio, nei due temi. **2.** In Nami › Impostazioni, scheda Azioni, alla riga Trackpad c'è la casella Scorri con due dita per cambiare immagine: sul tuo Mac, dove le tre dita arrivano a Nami, è com'era. La nota sotto dice che dove macOS trattiene le tre dita l'opzione è attiva finché non la disattivi.
+In Nami › Impostazioni, scheda Vista: **1.** le voci dello sfondo sono Vetro satinato, Colore uniforme e Vetro nelle finestre, colore uniforme a schermo intero. **2.** Con Colore uniforme si attivano dieci pillole, dal grigio al 50% al nero puro; con Vetro satinato sono disattivate. **3.** Il colore cambia subito nell'immagine aperta. Immagini e video hanno ognuno la sua fila: dimmi se ne basta una.
 
-## 18. L'anteprima degli SVG dal Finder
+## 18. La scacchiera sotto le immagini trasparenti
 
-**1.** Nel Finder seleziona `~/Developer/_TestFiles/Nami/Prove-1.6.0/SVG/07 Icona senza nuvole.svg` e scegli Anteprima in Nami col clic destro (è fra i Servizi), oppure premi `⌘⇧V`: si apre un pannello al centro dello schermo, col disegno sulla scacchiera, nelle proporzioni della tavola. **2.** Con Icona piccola.svg, che misura 24 px, il pannello ha comunque il lato maggiore di almeno 640 px. **3.** Seleziona i tre SVG della cartella e ripeti: le frecce passano dall'uno all'altro. **4.** Esc o la barra spaziatrice chiudono il pannello; Invio apre il file in una finestra di Nami. **5.** Chiudi Nami (`⌘Q`) e ripeti il passo 1: compare solo il pannello, senza la finestra di Nami. Chiuso il pannello, Nami si chiude, se in Impostazioni, scheda Generale, è attiva Esci da Nami quando chiudi l'ultima finestra (lo è di serie). La voce nel menu del Finder, il tasto e l'avvio a Nami chiusa li ho provati solo dal codice: guarda che la voce ci sia e che Esc chiuda il pannello senza un clic prima. Se la voce manca, attivala in Impostazioni di Sistema, Tastiera, Abbreviazioni da tastiera, Servizi, sotto File e cartelle.
+Apri in grande le tre immagini della cartella Trasparenze di `~/Developer/_TestFiles/Nami/Prove-1.7.0`. **1.** La scacchiera riempie tutta l'area visibile, anche oltre i bordi dell'immagine. **2.** Sul Vetro satinato ha la stessa opacità che ha sotto gli SVG; sul Colore uniforme è all'85%. **3.** Prova il grigio più chiaro e il nero puro, nei due temi, e dimmi se una delle due opacità va cambiata. **4.** Una foto senza trasparenza non ha la scacchiera.
+
+## 19. Il nome della tavola da disegno
+
+Riprende la prova 1.6.0-16. Apri in grande i quattro SVG della cartella Tavole e rimpicciolisci finché attorno resta spazio. **1.** Il contorno tratteggiato non c'è più (il codice è rimasto, disattivato). **2.** Biglietto.svg ha il nome sopra l'angolo in alto a sinistra, fuori dalla tavola. **3.** In Locandina nome lungo.svg il nome è accorciato alla larghezza della tavola. **4.** Nome generico.svg (Artboard 1) e Senza nome.svg non hanno nessuna scritta. Prova anche con qualche SVG tuo, di Illustrator, Figma o Inkscape: il nome è dove l'ha messo il programma, e lì posso sbagliarmi.
+
+## 20. I video nel Finder
+
+Dopo l'aggiornamento apri Nami almeno una volta, poi nel Finder apri `~/Developer/_TestFiles/Nami/Prove-1.7.0/Video`. **1.** Seleziona Kyoto.mkv e premi la barra spaziatrice: il video si riproduce. Con le frecce passa a Kyoto.webm e a Kyoto lungo.webm. **2.** Kyoto lungo.webm dura cinque minuti: l'anteprima ne mostra solo l'inizio, e il titolo dice quanto. **3.** I tre file hanno la loro miniatura al posto dell'icona generica. Se compare dopo, anche un'ora, è macOS che ricorda di non averla avuta prima; dimmi se dopo un'ora manca ancora. **4.** Prova con un MKV, un WebM, un FLV o un WMV tuo, meglio se lungo e pesante, e dimmi quanto aspetti. L'anteprima si prepara in tre secondi al massimo.
+
+## 21. I video dentro Nami
+
+Riguarda i video che macOS non apre, che ora legge la versione ufficiale di FFmpeg. **1.** In Nami apri la cartella Video: i tre file hanno la miniatura. **2.** Seleziona Kyoto.webm e apri le informazioni del file: formato, dimensioni, durata e fotogrammi al secondo ci sono. **3.** Se hai una cartella con molti MKV o WebM, aprila: le miniature dovrebbero comparire in circa metà del tempo di prima. **4.** In Nami › Impostazioni, scheda Info, fra le librerie ci sono FFmpeg e dav1d al posto di FFmpegKit.
 
 ## Domande
 
-### d-ffmpeg · La libreria che legge i video
+### d-annota · I moduli di modifica di AIV in Nami
 
-Nami usa FFmpeg solo per le miniature e le informazioni dei 16 formati video che macOS non apre (MKV, WebM, AVI e gli altri), mai per riprodurre. La versione dentro Nami è la 6.0 del 2023, che non riceve più correzioni: l'archivio pubblico NVD le associa 229 vulnerabilità, tre delle quali gravi e su formati che Nami legge. Pesa 25,1 MB sui 62,9 dell'app. Dalla scelta dipende anche l'anteprima dei video nel Finder, che avevi approvato e che ho rinviato perché userebbe la stessa libreria.
+Ho riletto l'editor di AIV per Android. Il criterio che ti propongo: quello che dà lo stesso senso a cento foto è un'azione del convertitore; quello che dipende dal punto di una foto è una funzione a parte. Quindi: Luce, Colore, le otto fasce HSL, Vignettatura, Grana e Foschia come azioni, da regolare con l'anteprima; Grafica come funzione a parte, Annota, che si apre dal visualizzatore e salva sempre una copia in PNG o WebP; Ritaglio, Raddrizza, Prospettiva e Angoli nella stessa finestra di Annota, come seconda tappa. Resterebbero fuori, per ora, Maschere, Cielo e Rimuovi, che vogliono un modello AI da scaricare, e Fluidifica. In Nami c'è già, disattivato, un piccolo editor di annotazioni ereditato da FlowVision: è incompleto, ma dice dove inserire Annota. Da dove comincio?
 
-**C1**: FFmpeg ufficiale, compilato dal sorgente con la sola parte che serve a Nami e lanciato come programma a parte. Aggiornarlo vuol dire cambiare un numero; un file difettoso non chiude Nami. Il peso atteso è minore, ma non l'ho ancora misurato.
+**C1**: da Annota. Frecce, linee, forme, testo, pillola, pannello sfocato e un'altra immagine sopra, con la tavolozza e gli agganci di AIV.
 
-**C2**: FFmpegKitNext, il seguito della libreria di oggi (ARTHENICA, Regno Unito), compilato sul tuo Mac. Nel codice di Nami non cambia quasi niente, ma dipende da un solo autore, oggi in ritardo di due versioni su FFmpeg.
+**C2**: dalle azioni nuove del convertitore. Costano meno e si usano subito, ma non aggiungono la grafica.
 
-**C3**: togliere FFmpeg. Nami pesa 25 MB in meno; quei 16 formati restano senza miniatura e senza informazioni, e si aprono come oggi nell'app predefinita del Mac.
+**C3**: da un editor completo in una finestra sola, con ritaglio, luce, colore e grafica insieme. È il lavoro più lungo, e per diverse versioni sarebbe incompleto.
 
-Parere: **C1**, dopo una prova di compilazione e di peso su video veri, perché dipende solo dalla fonte ufficiale e riduce il codice esposto.
+Parere: **C1**, perché è la parte che oggi in Nami manca del tutto, e la finestra che crea serve poi anche al ritaglio.
 
-### d-voce-converti · Il nome della voce di menu
+### d-sovrascrivi · Il nome di Sovrascrivi
 
-La finestra si chiama Conversione file, come hai scelto. La voce che la apre, nel menu e col clic destro, è ancora Converti le immagini….
+Le due opzioni fanno cose diverse. Sostituisci riguarda i file con lo stesso nome che trova nella destinazione. Sovrascrivi riguarda i tuoi originali: permette al risultato di prendere il loro posto; se è disattivata, un originale non si tocca mai, nemmeno con Sostituisci. Adesso i due nomi sono quelli che hai scelto, ma uno accanto all'altro si somigliano ancora.
 
-**C1**: lasciarla. Dice che cosa converte: su un video la voce non c'è.
+**C1**: Sovrascrivi gli originali. Dice da solo che cosa si perde.
 
-**C2**: Converti i file…, come il titolo della finestra.
+**C2**: lasciare Sovrascrivi, col segno ⚠️ e il testo che compare al passaggio del mouse.
 
-Parere: **C1**, perché la voce compare solo dove c'è un'immagine da convertire.
+Parere: **C1**, perché è l'unica opzione che può far perdere una foto.
+
+### d-psd · Le tavole da disegno nei PSD
+
+Fra i formati bitmap che Nami apre, le tavole da disegno esistono solo nei PSD di Photoshop. Oggi Nami li mostra come un'immagine unica, con la scacchiera su tutta l'area se hanno parti trasparenti: le tavole non le distingue, perché macOS non le riporta. Per trattarle come negli SVG (scacchiera piena dentro ogni tavola, appena accennata fuori, il nome sopra) devo leggerle dal file.
+
+**C1**: farlo nella prossima versione. Mi serve un tuo PSD vero con due o tre tavole, da allegare qui: senza, proverei solo su file costruiti da me.
+
+**C2**: lasciare i PSD come sono.
+
+Parere: **C1**, se usi le tavole di Photoshop; se le usi solo in Illustrator, C2.
 
 ## Aggiornamenti recenti
 
 | Funzione | Voce | Richiesta | Riscontro | Esito |
 |---|---|---|---|---|
-| Conversione, impostazioni, SVG, trackpad | 1.5.0-01 | Finestra unica con profili e pillole, impostazioni esportabili, e le altre note del campo libero | 30 prove approvate su 32, due accettabili; cinque domande decise | Fatto nella 1.6.0, prove 2-18; l'anteprima dei video nel Finder aspetta la domanda d-ffmpeg |
-| Finestre, lingua, informazioni, icona, SVG | 1.3.0-01 | | Tredici prove approvate (tre con una richiesta), tre accettabili, due no | Riviste nella 1.4.0 e approvate nel giro 1.5.0 |
+| Convertitore, sfondi, tavole, video | 1.6.0-01 | Il redesign del mockup e le altre ventisei note del campo libero | 17 prove approvate su 18, una accettabile; la libreria dei video decisa | Fatto nella 1.7.0; i moduli di AIV aspettano la domanda d-annota |
+| Conversione, impostazioni, SVG, trackpad | 1.5.0-01 | Finestra unica con profili e pillole, impostazioni esportabili | 30 prove approvate su 32, due accettabili | Fatto nella 1.6.0 e approvato |
 
 ## Prossimi passi
 
-- **Adesso** lascia aggiornare Nami da sola (prova 1), poi apri la finestra Conversione file (prove 2-7): è il cuore della 1.6.0.
-- **Poi** profili e impostazioni (prove 8, 9, 12 e 13), e l'anteprima degli SVG dal Finder (prova 18).
-- **Da decidere**: la domanda d-ffmpeg, da cui dipende anche l'anteprima dei video nel Finder.
-- **I testi dell'app**, ora divisi in sezioni e coi testi della conversione, non sono in questo documento: si correggono, quando vuoi, nella pagina [Testi di Nami](https://claude.ai/code/artifact/d14591de-d08c-4b0e-9662-c45966907d90), che salva da sola.
+- **Adesso** lascia aggiornare Nami da sola (prova 1), poi apri la finestra Conversione file (prove 2-7): è la parte più cambiata.
+- **Poi** le azioni (prove 8-11), gli sfondi, la scacchiera e il nome delle tavole (prove 17-19), e i video (prove 20 e 21).
+- **Da decidere**: da dove cominciare coi moduli di AIV, il nome di Sovrascrivi, le tavole dei PSD.
+- **I testi dell'app** non sono in questo documento: si correggono, quando vuoi, nella pagina [Testi di Nami](https://claude.ai/code/artifact/d14591de-d08c-4b0e-9662-c45966907d90), che salva da sola.
 - **I testi del sito** aspettano il tuo sì nella pagina [Testi del sito di Nami](https://claude.ai/code/artifact/d55835fc-5ca3-48c4-9e29-5680f09df35e): online va solo quello che approvi.
-- **Da fare solo col tuo via**: Tavolozza, la modifica delle immagini.
-- **Dopo la 1.6.0**: gli altri rilievi della verifica del codice (Molo) e il glossario dei termini (Glossario).
