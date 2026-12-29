@@ -10,7 +10,42 @@ public final class ConverterStore: ObservableObject {
     /// Application Support folder.
     public static let shared = ConverterStore()
 
+    /// How the parts of the window are laid out.
+    public struct Layout: Codable, Hashable {
+        /// The share of the width of the left part.
+        public var columns = 0.4
+        /// The share of the height of the actions, over the picture.
+        public var panel = 0.5
+        public var showsPreview = true
+
+        public init() {}
+
+        private enum Keys: String, CodingKey { case columns, panel, showsPreview }
+
+        public init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: Keys.self)
+            func share(_ key: Keys, _ usual: Double) -> Double {
+                let value = (try? c.decode(Double.self, forKey: key)) ?? usual
+                return value.isFinite ? min(max(value, 0.1), 0.9) : usual
+            }
+            columns = share(.columns, 0.4)
+            panel = share(.panel, 0.5)
+            showsPreview = (try? c.decode(Bool.self, forKey: .showsPreview)) ?? true
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            var c = encoder.container(keyedBy: Keys.self)
+            try c.encode(columns, forKey: .columns)
+            try c.encode(panel, forKey: .panel)
+            try c.encode(showsPreview, forKey: .showsPreview)
+        }
+    }
+
     static let generalKey = "NamiConvert.general"
+    static let showsDestinationKey = "NamiConvert.showsDestination"
+    static let layoutKey = "NamiConvert.layout"
+    /// The name the app keeps of its user, in its own settings.
+    public static let userNameKey = "userName"
     static let selectedKey = "NamiConvert.selectedProfile"
     /// Identifier of the profile with the factory values.
     public static let defaultProfileID = "builtin:default"
@@ -18,6 +53,13 @@ public final class ConverterStore: ObservableObject {
     /// The settings that hold for every conversion, whatever the profile.
     @Published public var general: GeneralSettings {
         didSet { if general != oldValue { saveGeneral() } }
+    }
+    /// The folder of the results opens when a conversion ends.
+    @Published public var showsDestination: Bool {
+        didSet { if showsDestination != oldValue { defaults.set(showsDestination, forKey: Self.showsDestinationKey) } }
+    }
+    @Published public var layout: Layout {
+        didSet { if layout != oldValue, let data = try? JSONEncoder().encode(layout) { defaults.set(data, forKey: Self.layoutKey) } }
     }
     /// The profiles in the order of the menu: the ones of the module, then the ones of the person.
     @Published public private(set) var profiles: [ConversionProfile] = []
@@ -37,6 +79,8 @@ public final class ConverterStore: ObservableObject {
         } else {
             general = GeneralSettings()
         }
+        showsDestination = defaults.object(forKey: Self.showsDestinationKey) as? Bool ?? true
+        layout = defaults.data(forKey: Self.layoutKey).flatMap { try? JSONDecoder().decode(Layout.self, from: $0) } ?? Layout()
         let chosen = defaults.string(forKey: Self.selectedKey) ?? Self.defaultProfileID
         selectedProfileID = files.profile(chosen) == nil ? Self.defaultProfileID : chosen
         profiles = files.all
@@ -64,6 +108,29 @@ public final class ConverterStore: ObservableObject {
         saveGeneral()
     }
 
+    // MARK: Authors
+
+    /// The name of the person, as written in the settings of the app. Empty when there is none.
+    public var userName: String {
+        (defaults.string(forKey: Self.userNameKey) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Who made a profile. A profile that names nobody was made here: it follows the name of the person.
+    func author(of profile: ConversionProfile) -> String { profile.recipe.author ?? userName }
+
+    /// Whose profile it is, as the lists say it. Empty when nobody is known.
+    public func origin(of profile: ConversionProfile) -> String {
+        if profile.isBuiltIn { return L10n.t("profiles.builtIn") }
+        let author = self.author(of: profile)
+        return author.isEmpty ? "" : L10n.f("profiles.author", author)
+    }
+
+    private func signed(_ recipe: Recipe, by author: String?) -> Recipe {
+        var next = recipe
+        next.author = author ?? (userName.isEmpty ? nil : userName)
+        return next
+    }
+
     // MARK: Profiles
 
     public var selectedProfile: ConversionProfile { files.profile(selectedProfileID) ?? files.builtIns[0] }
@@ -78,18 +145,18 @@ public final class ConverterStore: ObservableObject {
         if files.profile(selectedProfileID) == nil { selectedProfileID = Self.defaultProfileID }
     }
 
-    /// Keeps a recipe as a new profile and chooses it.
+    /// Keeps a recipe as a new profile of the person, and chooses it.
     @discardableResult
     public func add(_ recipe: Recipe, named name: String) throws -> ConversionProfile {
-        let added = try files.add(recipe, named: name)
+        let added = try files.add(signed(recipe, by: nil), named: name)
         reload()
         selectedProfileID = added.id
         return added
     }
 
-    /// Gives a profile another recipe.
+    /// Gives a profile another recipe. A profile of someone else keeps its author.
     public func update(_ id: String, with recipe: Recipe) throws {
-        try files.update(id, with: recipe)
+        try files.update(id, with: signed(recipe, by: files.profile(id)?.recipe.author))
         reload()
     }
 
@@ -115,21 +182,30 @@ public final class ConverterStore: ObservableObject {
         return result
     }
 
-    public func export(_ profile: ConversionProfile, to url: URL) throws { try files.export(profile, to: url) }
-    public func export(_ profiles: [ConversionProfile], toList url: URL) throws { try files.export(profiles, toList: url) }
+    public func export(_ profile: ConversionProfile, to url: URL) throws { try files.export(leaving(profile), to: url) }
+    public func export(_ profiles: [ConversionProfile], toList url: URL) throws { try files.export(profiles.map(leaving), toList: url) }
+
+    /// A profile as it goes to someone else: with the name of who made it.
+    private func leaving(_ profile: ConversionProfile) -> ConversionProfile {
+        guard !profile.isBuiltIn else { return profile }
+        var next = profile
+        next.recipe = signed(profile.recipe, by: profile.recipe.author)
+        return next
+    }
 
     // MARK: Settings file of the app
 
-    /// What a settings file of the app keeps of the converter: the general settings and the
-    /// profiles of the person. The last recipe of the window and the profile chosen stay out.
+    /// What a settings file of the app keeps of the converter: the general settings and the profiles
+    /// of the person. The last recipe of the window, its layout and the profile chosen stay out.
     public func exportPayload() -> [String: Any] {
-        ["general": general.jsonObject(), "profiles": ProfileStore.objects(of: files.userProfiles)]
+        ["general": general.jsonObject(), "showsDestination": showsDestination, "profiles": ProfileStore.objects(of: files.userProfiles)]
     }
 
     /// Takes the settings and the profiles of a settings file. A profile with the name of one of
     /// the person's takes its place; the others are added.
     public func applyPayload(_ payload: [String: Any]) {
         if let object = payload["general"] as? [String: Any] { general = GeneralSettings(jsonObject: object) }
+        if let shows = payload["showsDestination"] as? Bool { showsDestination = shows }
         if let list = payload["profiles"] as? [[String: Any]] { files.restore(fromObjects: list) }
         reload()
     }

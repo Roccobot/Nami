@@ -13,7 +13,7 @@ enum L10n {
     /// A text with a count in it, in its singular or plural form.
     static func n(_ key: String, _ count: Int) -> String { f(count == 1 ? "\(key).one" : "\(key).other", count) }
     static func action(_ k: ActionKind) -> String { t("action.\(k.rawValue)") }
-    static func category(_ c: ActionCategory) -> String { t("category.\(c.rawValue)") }
+    static func group(_ g: ActionGroup) -> String { t("group.\(g.rawValue)") }
     static func param(_ key: String) -> String { t("param.\(key)") }
     static func choice(_ value: String) -> String {
         if Int(value) != nil { return value.count <= 2 && ["3", "5", "7", "9", "11", "13"].contains(value) ? "\(value) × \(value)" : value }
@@ -44,7 +44,9 @@ public struct InputItem: Identifiable, Hashable {
     public var progress = 0.0
     public var output: URL?
 
-    var statusText: String {
+    var statusText: String { Self.statusText(status) }
+
+    static func statusText(_ status: Status) -> String {
         switch status {
         case .waiting: return L10n.t("status.waiting")
         case .working: return L10n.t("status.working")
@@ -65,14 +67,21 @@ final class StopFlag {
 
 /// State of the window. It only uses the public API of NamiConvertCore.
 public final class ConversionModel: ObservableObject {
-    /// What the list shows: the originals, or the files the conversion writes.
-    public enum Tab: Hashable { case origin, destination }
-    /// What the column of the settings shows.
-    public enum Panel: Hashable { case parameters, actions, resize }
+    /// What the right part of the window shows: the options of the conversion, the originals, or the
+    /// files the conversion writes.
+    public enum Tab: Hashable { case options, origin, destination }
+    /// What the left part of the window shows over the picture.
+    public enum Panel: Hashable { case actions, resize }
+    /// The files the Convert button takes.
+    public enum Scope: Hashable { case all, selection }
 
-    /// The picture under the settings.
+    /// The picture of the selected file.
     struct Preview {
         var image: CGImage?
+        /// The picture lets the ground through.
+        var isTransparent = false
+        /// It is the original, not the result.
+        var isOriginal = false
         /// The file it comes from.
         var url: URL?
         /// Size in pixels of the original, or of the file the conversion would write.
@@ -91,10 +100,16 @@ public final class ConversionModel: ObservableObject {
 
     @Published public private(set) var inputs: [InputItem] = []
     @Published public var recipe: Recipe
-    @Published public var tab: Tab = .origin
-    @Published public var panel: Panel = .parameters
-    @Published var selectedInputs = Set<URL>()
-    @Published var selectedStep: UUID?
+    @Published public var tab: Tab = .options
+    @Published public var panel: Panel = .actions
+    @Published public var scope: Scope = .all
+    @Published public private(set) var selectedInputs = Set<URL>()
+    @Published public private(set) var selectedSteps = Set<UUID>()
+    /// The picture is the original: only for a file the person clicks in the Source list, until a
+    /// parameter changes. In every other case it is the result.
+    @Published private(set) var previewsOriginal = false
+    /// The zoom of the picture. Nil shows the whole picture.
+    @Published public var zoom: CGFloat?
     @Published public private(set) var isRunning = false
     /// Files and folders are being read: the list is not complete yet.
     @Published public private(set) var isScanning = false
@@ -107,7 +122,9 @@ public final class ConversionModel: ObservableObject {
     @Published public private(set) var ignoredCount = 0
 
     /// Folder and name of the file each original becomes, as known before the work.
-    @Published private(set) var planned: [URL: PlannedOutput] = [:]
+    @Published private(set) var planned: [URL: PlannedOutput] = [:] { didSet { plannedVersion += 1 } }
+    /// Tells the list that the planned names have changed.
+    private(set) var plannedVersion = 0
     @Published private(set) var preview = Preview()
     @Published private(set) var widths = ColumnWidths()
     /// The general settings are on screen, in the sheet of the window.
@@ -121,8 +138,17 @@ public final class ConversionModel: ObservableObject {
     /// Window the questions and the panels are attached to. Without one they are shown on their own.
     public weak var window: NSWindow?
 
-    /// Longest side of the picture under the settings, in pixels.
-    static let previewSide = 1_200
+    /// Opens the folder of the results when a conversion ends.
+    public var openFolder: (URL) -> Void = { NSWorkspace.shared.open($0) }
+    /// The last conversion took the whole list.
+    public private(set) var convertedWholeList = false
+
+    /// The longest sides a picture is made with, in pixels. A picture shown larger has all its pixels.
+    static let previewSides = [1_600, 3_200]
+    /// The longest side the picture has on the screen, in pixels.
+    private var shownSide = 0
+    /// The longest side asked for the picture on screen, or for the one being made. Nil is every pixel.
+    private var askedSide: Int?
 
     private var subscriptions = Set<AnyCancellable>()
     private let previewQueue = DispatchQueue(label: "NamiConvert.preview", qos: .userInitiated)
@@ -133,6 +159,8 @@ public final class ConversionModel: ObservableObject {
     private var textWidths: [String: CGFloat] = [:]
 
     private var handle: ConversionHandle?
+    /// The place in the list of the files being converted: the events count from the first of them.
+    private var runningRows: [Int] = []
     private let scanQueue = DispatchQueue(label: "NamiConvert.scan", qos: .userInitiated)
     private var scansInFlight = 0
     private var scanStop = StopFlag()
@@ -164,7 +192,12 @@ public final class ConversionModel: ObservableObject {
             .debounce(for: .milliseconds(250), scheduler: DispatchQueue.main)
             .sink { [weak self] _ in self?.plan() }
             .store(in: &subscriptions)
-        files.combineLatest($selectedInputs.removeDuplicates(), $tab.removeDuplicates(), $recipe.removeDuplicates())
+        // Whatever changes in the conversion, the picture goes back to the result.
+        $recipe.removeDuplicates().dropFirst().map { _ in () }
+            .merge(with: store.$general.removeDuplicates().dropFirst().map { _ in () }, $tab.removeDuplicates().dropFirst().map { _ in () })
+            .sink { [weak self] in if self?.previewsOriginal == true { self?.previewsOriginal = false } }
+            .store(in: &subscriptions)
+        files.combineLatest($selectedInputs.removeDuplicates(), $previewsOriginal.removeDuplicates(), $recipe.removeDuplicates())
             .map { _ in () }
             .merge(with: store.$general.removeDuplicates().map { _ in () })
             .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
@@ -199,6 +232,8 @@ public final class ConversionModel: ObservableObject {
                 var known = Set(self.inputs.map(\.url))
                 let fresh = found.images.filter { known.insert($0).inserted }
                 if !fresh.isEmpty {
+                    // The first file of a new list is selected: its picture shows what the parameters do.
+                    if self.inputs.isEmpty { self.selectedInputs = [fresh[0]] }
                     self.inputs.append(contentsOf: fresh.map { InputItem(url: $0) })
                     self.summary = nil
                 }
@@ -251,13 +286,30 @@ public final class ConversionModel: ObservableObject {
         return result
     }
 
-    func chooseFiles(folders: Bool) {
+    /// Lets the person choose files and folders together.
+    func chooseFiles() {
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = true
-        panel.canChooseDirectories = folders
-        panel.canChooseFiles = !folders
-        if !folders { panel.allowedContentTypes = convertibleContentTypes() }
-        present(panel) { [weak self] in self?.add(panel.urls) }
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = true
+        panel.message = L10n.t("input.addMessage")
+        // Folders stay available whatever the types.
+        panel.allowedContentTypes = convertibleContentTypes()
+        present(panel) { [weak self] in self?.addShowing(panel.urls) }
+    }
+
+    /// Adds what the person has chosen or dropped, and shows the list with it.
+    public func addShowing(_ urls: [URL]) {
+        guard !isRunning, !urls.isEmpty else { return }
+        tab = .origin
+        add(urls)
+    }
+
+    /// The files the person clicks in the list. In the Source list the picture becomes the original.
+    func chooseInputs(_ urls: Set<URL>) {
+        if selectedInputs != urls { selectedInputs = urls }
+        let original = tab == .origin && !urls.isEmpty
+        if previewsOriginal != original { previewsOriginal = original }
     }
 
     func removeSelectedInputs() {
@@ -279,35 +331,37 @@ public final class ConversionModel: ObservableObject {
 
     // MARK: Actions
 
-    /// Selects an action in the Actions tab.
-    public func selectStep(_ id: UUID?) { selectedStep = id }
+    /// Selects an action of the chain, or none.
+    public func selectStep(_ id: UUID?) { selectedSteps = id.map { [$0] } ?? [] }
+    func selectSteps(_ ids: Set<UUID>) { if selectedSteps != ids { selectedSteps = ids } }
+
+    /// The one action selected: the one whose values can be changed.
+    var selectedStep: UUID? { selectedSteps.count == 1 ? selectedSteps.first : nil }
+    private var selectedStepIndex: Int? { selectedStep.flatMap { id in recipe.actions.firstIndex { $0.id == id } } }
 
     func addAction(_ kind: ActionKind) {
         let step = ActionStep(kind)
-        if let id = selectedStep, let i = recipe.actions.firstIndex(where: { $0.id == id }) {
-            recipe.actions.insert(step, at: i + 1)
-        } else {
-            recipe.actions.append(step)
-        }
-        selectedStep = step.id
+        var next = recipe
+        next.add(step)
+        // An action is added to be applied.
+        next.actionsEnabled = true
+        recipe = next
+        selectStep(step.id)
     }
 
-    func removeSelectedAction() {
-        guard let id = selectedStep, let i = recipe.actions.firstIndex(where: { $0.id == id }) else { return }
-        recipe.actions.remove(at: i)
-        selectedStep = recipe.actions.indices.contains(i) ? recipe.actions[i].id : recipe.actions.last?.id
+    func removeSelectedActions() {
+        guard let first = recipe.actions.firstIndex(where: { selectedSteps.contains($0.id) }) else { return }
+        recipe.actions.removeAll { selectedSteps.contains($0.id) }
+        selectStep(recipe.actions.indices.contains(first) ? recipe.actions[first].id : recipe.actions.last?.id)
     }
 
     func moveSelectedAction(by delta: Int) {
-        guard let id = selectedStep, let i = recipe.actions.firstIndex(where: { $0.id == id }) else { return }
-        let j = i + delta
-        guard recipe.actions.indices.contains(j) else { return }
-        recipe.actions.swapAt(i, j)
+        guard let i = selectedStepIndex, recipe.actions.indices.contains(i + delta) else { return }
+        recipe.actions.swapAt(i, i + delta)
     }
 
     func canMoveSelectedAction(by delta: Int) -> Bool {
-        guard let id = selectedStep, let i = recipe.actions.firstIndex(where: { $0.id == id }) else { return false }
-        return recipe.actions.indices.contains(i + delta)
+        selectedStepIndex.map { recipe.actions.indices.contains($0 + delta) } ?? false
     }
 
     func toggleAction(_ id: UUID) {
@@ -315,8 +369,18 @@ public final class ConversionModel: ObservableObject {
     }
 
     func resetSelectedAction() {
-        guard let id = selectedStep, let i = recipe.actions.firstIndex(where: { $0.id == id }) else { return }
+        guard let i = selectedStepIndex else { return }
         recipe.actions[i].params = recipe.actions[i].kind.defaultParams
+    }
+
+    /// The resize, for its panel: a value changed there is a value to apply.
+    var resizeStep: Binding<ActionStep> {
+        Binding(get: { [weak self] in self?.recipe.resize ?? Recipe.noResize }, set: { [weak self] step in
+            guard let self = self else { return }
+            var next = step
+            if next.params != self.recipe.resize.params { next.isEnabled = true }
+            if next != self.recipe.resize { self.recipe.resize = next }
+        })
     }
 
     /// Lets the person choose a file for a parameter of an action.
@@ -365,58 +429,65 @@ public final class ConversionModel: ObservableObject {
 
     // MARK: Conversion
 
-    var canStart: Bool { !isRunning && !isScanning && !inputs.isEmpty }
+    /// The files the Convert button takes, in the order of the list.
+    var filesToConvert: [URL] {
+        let all = inputs.map(\.url)
+        return scope == .all ? all : all.filter(selectedInputs.contains)
+    }
+
+    var canStart: Bool { !isRunning && !isScanning && !inputs.isEmpty && (scope == .all || !selectedInputs.isEmpty) }
 
     /// Starts the batch, after the questions that have to come first.
     public func start() {
         guard canStart else { return }
-        let output = recipe.output
-        if output.destination == .folder && output.folderPath.trimmingCharacters(in: .whitespaces).isEmpty {
-            panel = .parameters
-            let a = NSAlert()
-            a.messageText = L10n.t("error.noFolder")
-            present(a) { _ in }
-            return
-        }
-        // The settings say that this Mac can't write the format.
-        guard output.format.isWritable else { panel = .parameters; return }
-        // The confirmation comes only when an original can really be replaced without a question.
-        guard converter.mayReplaceOriginals(inputs.map(\.url), recipe: effectiveRecipe) else {
-            start(askingConflicts: true)
-            return
-        }
-        let a = NSAlert()
-        a.alertStyle = .warning
-        a.messageText = L10n.t("confirm.originals")
-        a.informativeText = L10n.t("confirm.originalsDetail")
-        // The safe answer is the default one.
-        a.addButton(withTitle: L10n.t("confirm.cancel"))
-        a.addButton(withTitle: L10n.t("confirm.overwrite")).hasDestructiveAction = true
-        present(a) { [weak self] response in
-            if response == .alertSecondButtonReturn { self?.start(askingConflicts: true) }
-        }
+        begin(filesToConvert, askingConflicts: true)
     }
 
     /// Starts without questions (for the tests and the automatic mode): with the rule 'ask',
     /// the files that exist are skipped.
     public func start(askingConflicts: Bool) {
         guard canStart else { return }
+        begin(filesToConvert, askingConflicts: askingConflicts)
+    }
+
+    func canConvert(only url: URL) -> Bool { !isRunning && !isScanning && inputs.contains { $0.url == url } }
+
+    /// Converts one file of the list, whatever is selected.
+    public func convert(only url: URL) {
+        guard canConvert(only: url) else { return }
+        begin([url], askingConflicts: true)
+    }
+
+    private func begin(_ urls: [URL], askingConflicts: Bool) {
+        let output = recipe.output
+        if output.destination == .folder && output.folderPath.trimmingCharacters(in: .whitespaces).isEmpty {
+            tab = .options
+            let a = NSAlert()
+            a.messageText = L10n.t("error.noFolder")
+            present(a) { _ in }
+            return
+        }
+        // The options say that this Mac can't write the format.
+        guard output.format.isWritable else { tab = .options; return }
+        let wanted = Set(urls)
         // On a copy: every change of the published list updates the window.
         var items = inputs
-        for i in items.indices { items[i].status = .waiting; items[i].output = nil; items[i].progress = 0 }
+        runningRows = items.indices.filter { wanted.contains(items[$0].url) }
+        for i in runningRows { items[i].status = .waiting; items[i].output = nil; items[i].progress = 0 }
         inputs = items
-        isRunning = true; isStopping = false; completed = 0; total = inputs.count; summary = nil
+        convertedWholeList = runningRows.count == items.count
+        isRunning = true; isStopping = false; completed = 0; total = runningRows.count; summary = nil
         pendingEvents.removeAll()
         previewStop.set()
         preview.isLoading = false
         // The list shows the files being written, each with its progress.
         tab = .destination
-        let urls = inputs.map(\.url)
         let ask: ((ConflictQuestion, @escaping (ConflictDecision) -> Void) -> Void)? = askingConflicts ? { [weak self] question, reply in
             guard let self = self else { reply(ConflictDecision(.skip)); return }
             self.askConflict(question, reply: reply)
         } : nil
-        handle = converter.convert(urls, recipe: effectiveRecipe, conflictHandler: ask) { [weak self] event in
+        // A part of the list takes the names and the folders it has in the whole list.
+        handle = converter.convert(runningRows.map { items[$0].url }, among: items.map(\.url), recipe: effectiveRecipe, conflictHandler: ask) { [weak self] event in
             self?.enqueue(event)
         }
     }
@@ -452,24 +523,28 @@ public final class ConversionModel: ObservableObject {
         var done = completed
         var count = total
         var finished: BatchSummary?
+        func row(_ index: Int) -> Int? {
+            guard runningRows.indices.contains(index), items.indices.contains(runningRows[index]) else { return nil }
+            return runningRows[index]
+        }
         for event in pendingEvents {
             switch event {
             case .started(let n):
                 count = n
             case .fileStarted(let index, _):
-                if items.indices.contains(index) { items[index].status = .working; items[index].progress = 0 }
+                if let i = row(index) { items[i].status = .working; items[i].progress = 0 }
             case .fileProgress(let index, let fraction):
-                if items.indices.contains(index), items[index].status == .working { items[index].progress = min(max(fraction, 0), 1) }
+                if let i = row(index), items[i].status == .working { items[i].progress = min(max(fraction, 0), 1) }
             case .fileFinished(let r):
                 done += 1
-                guard items.indices.contains(r.index) else { continue }
+                guard let i = row(r.index) else { continue }
                 switch r.status {
-                case .converted: items[r.index].status = .done
-                case .skipped(let why): items[r.index].status = .skipped(why)
-                case .failed(let why): items[r.index].status = .failed(why)
+                case .converted: items[i].status = .done
+                case .skipped(let why): items[i].status = .skipped(why)
+                case .failed(let why): items[i].status = .failed(why)
                 }
-                items[r.index].output = r.outputs.first
-                items[r.index].progress = 1
+                items[i].output = r.outputs.first
+                items[i].progress = 1
             case .finished(let s):
                 finished = s
             }
@@ -484,7 +559,23 @@ public final class ConversionModel: ObservableObject {
             isStopping = false
             handle = nil
             refreshPreview()
+            if store.showsDestination, !s.cancelled,
+               let folder = Self.folderToShow(s.results.flatMap(\.outputs).map { $0.deletingLastPathComponent() }) { openFolder(folder) }
         }
+    }
+
+    /// The folder that shows the results: the one they are in, or the nearest folder that holds them
+    /// all. When that would be the whole home or the whole disk, the folder of the first result.
+    static func folderToShow(_ folders: [URL], home: URL = FileManager.default.homeDirectoryForCurrentUser) -> URL? {
+        guard let first = folders.first?.standardizedFileURL else { return nil }
+        var common = first.pathComponents
+        for folder in Set(folders) {
+            let parts = folder.standardizedFileURL.pathComponents
+            common = Array(zip(common, parts).prefix { $0 == $1 }.map(\.0))
+        }
+        let atHome = home.standardizedFileURL.pathComponents
+        let isTooWide = common.count <= 2 || atHome.starts(with: common) || (common.count == 3 && common[1] == "Volumes" && common != first.pathComponents)
+        return isTooWide ? first : URL(fileURLWithPath: NSString.path(withComponents: common), isDirectory: true)
     }
 
     private func askConflict(_ question: ConflictQuestion, reply: @escaping (ConflictDecision) -> Void) {
@@ -499,7 +590,7 @@ public final class ConversionModel: ObservableObject {
         // The answer that loses nothing is the default one.
         a.addButton(withTitle: L10n.t("conflict.button.rename"))
         a.addButton(withTitle: L10n.t("conflict.button.skip"))
-        a.addButton(withTitle: L10n.t("conflict.button.replace")).hasDestructiveAction = true
+        a.addButton(withTitle: L10n.t(question.replacesSource ? "conflict.button.overwrite" : "conflict.button.replace")).hasDestructiveAction = true
         a.showsSuppressionButton = true
         a.suppressionButton?.title = L10n.t(question.replacesSource ? "conflict.applyAllOriginals" : "conflict.applyAll")
         // The engine takes one answer: the one a stop gives comes before the alert is closed.
@@ -611,42 +702,60 @@ public final class ConversionModel: ObservableObject {
 
     // MARK: Picture
 
-    /// The file the picture shows: the first of the selected ones, or the first of the list.
-    var previewURL: URL? {
-        if selectedInputs.isEmpty { return inputs.first?.url }
-        return inputs.first { selectedInputs.contains($0.url) }?.url
+    /// The file the picture shows: the first of the selected ones.
+    var previewURL: URL? { inputs.first { selectedInputs.contains($0.url) }?.url }
+
+    /// The side to make the picture with, for the size it has on the screen.
+    static func previewSide(shown: Int) -> Int? { previewSides.first { $0 >= shown } }
+
+    /// The picture is on the screen with this longest side, in pixels: when that is more than the
+    /// picture has, a finer one is made.
+    func shows(side: Int) {
+        shownSide = side
+        guard let asked = askedSide, let image = preview.image, let whole = preview.pixelSize else { return }
+        let reduced = max(image.width, image.height) < Int(max(whole.width, whole.height))
+        guard reduced, side > asked else { return }
+        refreshPreview()
     }
 
-    /// Makes the picture again, away from the main thread: the original in the Source tab, what the
-    /// conversion makes of it in the Destination tab. A batch has the Mac to itself: it waits.
+    /// Makes the picture again, away from the main thread: what the conversion makes of the file, or
+    /// the original. A batch has the Mac to itself: it waits.
     private func refreshPreview() {
         previewStop.set()
         previewRequest += 1
         let request = previewRequest
-        guard let url = previewURL else { preview = Preview(); return }
+        guard let url = previewURL else {
+            preview = Preview()
+            zoom = nil
+            return
+        }
         guard !isRunning else { return }
         let stop = StopFlag()
         previewStop = stop
-        let showsResult = tab == .destination
+        let original = previewsOriginal
         let recipe = effectiveRecipe
         let index = inputs.firstIndex { $0.url == url } ?? 0
         let converter = self.converter
-        let side = Self.previewSide
+        // Another file starts from the whole picture.
+        let side = Self.previewSide(shown: preview.url == url ? shownSide : 0)
+        askedSide = side
         preview.isLoading = true
         previewQueue.async { [weak self] in
             // A newer request is already waiting: this one would be thrown away.
             guard !stop.isSet else { return }
-            let result = Result<PreviewImage, Error> {
-                try showsResult ? converter.resultPreview(of: url, recipe: recipe, index: index, maxSide: side)
-                                : converter.originalPreview(of: url, maxSide: side)
+            let result = Result<(PreviewImage, Bool), Error> {
+                let picture = try original ? converter.originalPreview(of: url, maxSide: side)
+                                           : converter.resultPreview(of: url, recipe: recipe, index: index, maxSide: side)
+                return (picture, picture.image.showsGround)
             }
             DispatchQueue.main.async {
                 guard let self = self, self.previewRequest == request else { return }
+                if self.preview.url != url { self.zoom = nil }
                 switch result {
-                case .success(let picture):
-                    self.preview = Preview(image: picture.image, url: url, pixelSize: picture.pixelSize)
+                case .success(let (picture, isTransparent)):
+                    self.preview = Preview(image: picture.image, isTransparent: isTransparent, isOriginal: original, url: url, pixelSize: picture.pixelSize)
                 case .failure(let error):
-                    self.preview = Preview(url: url, message: error.localizedDescription)
+                    self.preview = Preview(isOriginal: original, url: url, message: error.localizedDescription)
                 }
             }
         }
@@ -662,10 +771,12 @@ public final class ConversionModel: ObservableObject {
 
     static func shortPath(_ url: URL) -> String { (url.path as NSString).abbreviatingWithTildeInPath }
 
-    /// The name and the folder of a file in the tab on screen: the original in the Source tab; in
-    /// the Destination tab the file written, or before the work the one planned.
-    func row(_ item: InputItem) -> Row {
-        if tab == .origin {
+    /// The name and the folder of a file in the list on screen: the original in the Source list; in
+    /// the Destination list the file written, or before the work the one planned.
+    func row(_ item: InputItem) -> Row { row(item, original: tab == .origin) }
+
+    func row(_ item: InputItem, original: Bool) -> Row {
+        if original {
             return Row(name: item.url.lastPathComponent, folder: Self.shortPath(item.url.deletingLastPathComponent()))
         }
         if let written = item.output {
@@ -673,6 +784,13 @@ public final class ConversionModel: ObservableObject {
         }
         guard let plan = planned[item.url] else { return Row(name: "", folder: "") }
         return Row(name: plan.name, folder: plan.folder.map(Self.shortPath) ?? "")
+    }
+
+    /// The file to show in the Finder for a row of the list: the original in the Source list, the file
+    /// written in the Destination list. Nil when it does not exist.
+    func fileToReveal(of url: URL) -> URL? {
+        let file = tab == .origin ? url : inputs.first { $0.url == url }?.output
+        return file.flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }
     }
 
     /// Width of the bar that shows the progress of a file.

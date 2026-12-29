@@ -70,6 +70,8 @@ struct WorkingImage {
     var bitsPerComponent = 8
     /// Size of the original, for the placeholders.
     var sourceSize: CGSize
+    /// The frame an action has put around the picture. A text on it is centered on the band.
+    var frame: FrameBands?
 
     var width: Int { safeInt(image.extent.width.rounded()) }
     var height: Int { safeInt(image.extent.height.rounded()) }
@@ -77,6 +79,18 @@ struct WorkingImage {
 
     /// Space of the encoded values the actions work on: the one the file will have.
     var editingSpace: CGColorSpace { ColorSpaces.editing(for: outputColorSpace ?? sourceColorSpace) }
+}
+
+/// Thickness of a frame on each side, in pixels.
+struct FrameBands: Equatable {
+    var top: CGFloat
+    var bottom: CGFloat
+    var left: CGFloat
+    var right: CGFloat
+
+    func scaled(x: CGFloat, y: CGFloat) -> FrameBands {
+        FrameBands(top: top * y, bottom: bottom * y, left: left * x, right: right * x)
+    }
 }
 
 /// Largest images the module works on. The pixels of an image are in memory more than once (decoded, in the
@@ -352,6 +366,27 @@ final class ImageToolkit {
         ctx.setFillColor(gray: 1, alpha: 1)
         draw(ctx)
         return ctx.makeImage().map { CIImage(cgImage: $0) }
+    }
+
+    /// A picture inside a frame: `image` shows in the rectangle `inner` of `canvas`, `ground` around it.
+    /// The line between the two fades over `softness` pixels, half on each side of it; the picture
+    /// is continued with the colors of its edge for that.
+    func framed(_ image: CIImage, inner: CGRect, ground: CIImage, canvas: CGRect, softness: Double) -> CIImage {
+        guard !inner.isNull, inner.width >= 1, inner.height >= 1 else { return ground.cropped(to: canvas) }
+        let white = RGBAColor.white, black = RGBAColor.black
+        var mask = CIImage(color: ciColor(white)).cropped(to: inner).composited(over: CIImage(color: ciColor(black)))
+        if softness > 0 { mask = mask.applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: softness]) }
+        return image.clampedToExtent().cropped(to: canvas).applyingFilter("CIBlendWithMask", parameters: [
+            kCIInputBackgroundImageKey: ground, kCIInputMaskImageKey: mask.cropped(to: canvas)]).cropped(to: canvas)
+    }
+
+    /// The offset, in screen coordinates, that keeps an anchored object `x` and `y` away from the
+    /// edges it is anchored to. In the middle there is no edge to keep away from.
+    static func inset(_ anchor: String, x: CGFloat, y: CGFloat) -> CGSize {
+        let key = anchor.lowercased()
+        let dx = key.hasSuffix("right") ? -x : (key.hasSuffix("left") ? x : 0)
+        let dy = key.hasPrefix("bottom") ? -y : (key.hasPrefix("top") ? y : 0)
+        return CGSize(width: dx, height: dy)
     }
 
     /// Anchoring: origin (in Core Image coordinates, from the bottom left) of an object of size `item`

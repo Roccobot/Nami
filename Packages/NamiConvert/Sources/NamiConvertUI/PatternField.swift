@@ -120,6 +120,7 @@ struct PatternField: NSViewRepresentable {
         // Nothing typed turns into a pill on its own: a comma is a comma.
         field.tokenizingCharacterSet = CharacterSet()
         field.completionDelay = 3_600
+        field.bezelStyle = .roundedBezel
         field.cell?.wraps = false
         field.cell?.isScrollable = true
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
@@ -294,18 +295,18 @@ struct PatternEditor: View {
     @StateObject private var link = PatternFieldLink()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
                 Text(L10n.t("output.pattern"))
                 PatternField(pattern: $pattern, link: link)
                     .frame(minWidth: 150, maxWidth: .infinity, minHeight: 22)
             }
             if #available(macOS 13.0, *) {
-                FlowLayout(spacing: 5) { pills(filling: false) }
+                FlowLayout(spacing: 6) { pills(filling: false) }
             } else {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 118), spacing: 5)], alignment: .leading, spacing: 5) { pills(filling: true) }
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 118), spacing: 6)], alignment: .leading, spacing: 6) { pills(filling: true) }
             }
-            Text(L10n.t("output.patternHelp")).font(.caption).foregroundColor(.secondary)
+            Text(L10n.t("output.patternHelp")).font(.callout).foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -313,19 +314,33 @@ struct PatternEditor: View {
     /// The pills to add. `filling`: each as wide as its cell, for a grid.
     func pills(filling: Bool) -> some View {
         ForEach(PatternToken.palette, id: \.raw) { pill in
-            Text(pill.label)
-                .font(.system(size: 11))
-                .lineLimit(1)
-                .padding(.horizontal, 9)
-                .padding(.vertical, 3)
-                .frame(maxWidth: filling ? .infinity : nil)
-                .background(Capsule().fill(Color.accentColor.opacity(0.22)))
-                .overlay(Capsule().strokeBorder(Color.accentColor.opacity(0.6)))
-                .contentShape(Capsule())
-                .onDrag { NSItemProvider(object: pill.raw as NSString) }
-                .onTapGesture { link.insert?(pill.raw) }
-                .help(pill.raw)
-                .accessibilityAddTraits(.isButton)
+            PaletteToken(token: pill, fills: filling) { link.insert?(pill.raw) }
         }
+    }
+}
+
+/// A pill to drag into the field, or to click.
+private struct PaletteToken: View {
+    let token: PatternToken
+    let fills: Bool
+    let add: () -> Void
+    @State private var isHovering = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        Text(token.label)
+            .font(.system(size: 12))
+            .lineLimit(1)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .frame(maxWidth: fills ? .infinity : nil)
+            .background(Capsule().fill(Color.accentColor.opacity(isHovering && isEnabled ? 0.42 : 0.22)))
+            .overlay(Capsule().strokeBorder(Color.accentColor.opacity(isHovering && isEnabled ? 1 : 0.6)))
+            .contentShape(Capsule())
+            .onDrag { NSItemProvider(object: token.raw as NSString) }
+            .onTapGesture(perform: add)
+            .onHover { inside in withAnimation(.easeOut(duration: 0.12)) { isHovering = inside } }
+            .help(token.raw)
+            .accessibilityAddTraits(.isButton)
     }
 }

@@ -29,7 +29,7 @@ public final class NamiConvertWindowController: NSWindowController, NSWindowDele
         window.title = L10n.t("window.title")
         window.titlebarAppearsTransparent = true
         window.isReleasedWhenClosed = false
-        window.minSize = NSSize(width: 924, height: 640)
+        window.minSize = NSSize(width: 1_060, height: 640)
         window.isOpaque = false
         window.backgroundColor = .clear
         // A window of its own in any app: never a tab of the windows of the app that opens it.

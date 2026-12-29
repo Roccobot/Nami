@@ -34,6 +34,24 @@ final class ActionRunner {
             try kit.limits.check(width: e.width, height: e.height)
             w.image = kit.normalized(w.image)
             guard w.width >= 1, w.height >= 1 else { throw NamiConvertError.emptyResult }
+            keepFrame(of: &w, after: step.kind, before: before.size)
+        }
+    }
+}
+
+extension ActionRunner {
+    /// The frame around the picture follows a resize. An action that changes the edges of the
+    /// picture leaves none: what was a frame is a part of the picture from there on.
+    private func keepFrame(of w: inout WorkingImage, after kind: ActionKind, before: CGSize) {
+        guard let frame = w.frame else { return }
+        switch kind {
+        case .addBorder, .blurredFrame:
+            break
+        case .resize, .setResolution:
+            guard before.width > 0, before.height > 0 else { return }
+            w.frame = frame.scaled(x: w.size.width / before.width, y: w.size.height / before.height)
+        default:
+            if kind.category == .geometry { w.frame = nil }
         }
     }
 }
@@ -189,12 +207,15 @@ struct FileJob {
         guard let t = src.typeIdentifier, t == format.typeIdentifier, [.jpeg, .tiff].contains(format.appleTwin) else { return false }
         guard src.frameCount == 1, output.colorProfile != .remove else { return false }
         if steps.contains(where: { $0.kind == .removeMetadata && $0.bool("colorProfile") }) { return false }
-        if output.colorProfile == .convertToSRGB {
-            // When the original is not sRGB already, the pixels would need a conversion.
-            let name = (src.properties[kCGImagePropertyProfileName] as? String) ?? "sRGB"
-            if !name.contains("sRGB") { return false }
+        // When the original does not have the profile asked for already, its pixels need a conversion.
+        let name = (src.properties[kCGImagePropertyProfileName] as? String) ?? "sRGB"
+        switch output.colorProfile {
+        case .keep, .remove: return true
+        case .convertToSRGB: return name.contains("sRGB")
+        case .displayP3: return name.contains("Display P3")
+        case .adobeRGB: return name.contains("Adobe RGB")
+        case .gray, .file: return false
         }
-        return true
     }
 
     /// Part of the work on a file that is over when its pixels are ready; the rest is the encoding.
@@ -260,7 +281,7 @@ struct FileJob {
                 } else if sharedCanvas, w.width != safeInt(canvas.width) || w.height != safeInt(canvas.height) {
                     w.image = fitted(w.image, to: canvas)
                 }
-                let plan = sharedCanvas && !plans.isEmpty ? plans[0] : self.plan(for: w, format: format)
+                let plan = sharedCanvas && !plans.isEmpty ? plans[0] : try self.plan(for: w, format: format)
                 let raw = try renderRaw(w, format: format, plan: plan)
                 // The frames stay in memory together until the file is written.
                 frameBytes += UInt64(raw.byteCount)
@@ -363,16 +384,20 @@ struct FileJob {
     // MARK: Rendering
 
     /// How a frame becomes pixels: color space, depth and kind of pixel.
-    func plan(for w: WorkingImage, format: OutputFormat) -> RenderPlan {
+    func plan(for w: WorkingImage, format: OutputFormat) throws -> RenderPlan {
         let strip = (w.stripProfile || output.colorProfile == .remove) && w.outputColorSpace == nil
+        // The profile an action asks for comes before the one of the settings.
+        let asked = try w.outputColorSpace ?? (strip ? nil : output.chosenColorSpace())
+        var intent = w.renderingIntent
+        if w.outputColorSpace == nil, output.colorProfile == .file { intent = output.renderingIntent.coreGraphics }
         var target: CGColorSpace
-        if let cs = w.outputColorSpace {
+        if let cs = asked {
             target = cs
         } else if strip {
             // A file without a profile is read as sRGB: the colors are converted to it. A gray image stays gray.
             target = w.sourceColorSpace.model == .monochrome ? ColorSpaces.gray : ColorSpaces.sRGB
         } else {
-            target = output.colorProfile == .convertToSRGB ? ColorSpaces.sRGB : w.sourceColorSpace
+            target = w.sourceColorSpace
         }
         // The pixels are written as RGB or gray, in a space that can be rendered to.
         if !(target.model == .rgb || target.model == .monochrome) || !target.supportsOutput { target = ColorSpaces.sRGB }
@@ -380,13 +405,13 @@ struct FileJob {
         var lightOnly = false
         if gray && !format.writesGray {
             // The gray asked with a profile is kept in a format written as RGB.
-            lightOnly = w.outputColorSpace?.model == .monochrome
+            lightOnly = asked?.model == .monochrome
             target = ColorSpaces.sRGB
             gray = false
         }
         let deep = w.bitsPerComponent > 8 && format.writesSixteenBits
         let label = strip ? (gray ? CGColorSpaceCreateDeviceGray() : CGColorSpaceCreateDeviceRGB()) : target
-        return RenderPlan(space: target, label: label, deep: deep, gray: gray, intent: w.renderingIntent, lightOnly: lightOnly)
+        return RenderPlan(space: target, label: label, deep: deep, gray: gray, intent: intent, lightOnly: lightOnly)
     }
 
     /// Renders the working image into a buffer of the module. Transparency is looked for in the pixels,
@@ -430,7 +455,7 @@ struct FileJob {
 
     /// Turns the working image into pixels ready for the format.
     func render(_ w: WorkingImage, format: OutputFormat) throws -> CGImage {
-        let plan = self.plan(for: w, format: format)
+        let plan = try self.plan(for: w, format: format)
         let raw = try renderRaw(w, format: format, plan: plan)
         return try raw.makeImage(space: plan.label, opaque: raw.isOpaque)
     }

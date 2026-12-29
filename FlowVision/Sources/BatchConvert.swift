@@ -128,10 +128,12 @@ final class BatchConvert: NSObject {
     // MARK: - Window
 
     /// Opens the window on these files and folders, or brings it to the front and adds them to
-    /// its list. The files of a batch that has ended leave the list first: what the person
+    /// its list. A new window opens on its options; one already open shows the list with the files
+    /// that come in. The files of a batch that took the whole list leave it first: what the person
     /// selects now is what the next batch converts. They stay, with their results, when the
     /// selection has nothing to convert. While a batch is running the list stays as it is.
     func show(adding urls: [URL] = []) {
+        let wasOpen = isWindowOpen
         let controller = self.controller ?? makeController()
         isWindowOpen = true
         batchEnd = nil
@@ -139,9 +141,8 @@ final class BatchConvert: NSObject {
         let urls = Self.resolvingAliases(urls)
         let keepsResults = model.summary != nil && !Self.hasSomethingToConvert(urls)
         if !urls.isEmpty && !model.isRunning && !keepsResults {
-            if model.summary != nil { model.removeAllInputs() }
-            model.tab = .origin
-            model.add(urls)
+            if model.summary != nil && model.convertedWholeList { model.removeAllInputs() }
+            if wasOpen { model.addShowing(urls) } else { model.add(urls) }
         }
         if controller.window?.isMiniaturized == true { controller.window?.deminiaturize(nil) }
         controller.showWindow(nil)

@@ -3,214 +3,214 @@ import SwiftUI
 import UniformTypeIdentifiers
 import NamiConvertCore
 
-// MARK: - Parameters of the conversion
+// MARK: - Options of the conversion
 
-/// The parameters of the conversion: destination, names, format. Under them the two buttons that
-/// open the actions and the resize.
-struct ParametersPanel: View {
+/// The options of the conversion: where the files go, how they are called, their format.
+struct OptionsPanel: View {
     @ObservedObject var model: ConversionModel
+    @ObservedObject var store: ConverterStore
 
     var o: Binding<OutputSettings> { $model.recipe.output }
 
     var body: some View {
-        VStack(spacing: 10) {
-            Form {
-                Section(header: Text(L10n.t("output.section.destination"))) {
-                    Picker(L10n.t("output.destination"), selection: o.destination) {
-                        ForEach(Destination.allCases, id: \.self) { Text(L10n.t("destination.\($0.rawValue)")).tag($0) }
-                    }
-                    if model.recipe.output.destination == .subfolder {
-                        TextField(L10n.t("output.subfolderName"), text: o.subfolderName)
-                    }
-                    if model.recipe.output.destination == .folder {
-                        HStack {
-                            TextField(L10n.t("output.folder"), text: o.folderPath)
-                            Button(L10n.t("output.choose")) { model.chooseOutputFolder() }
-                        }
-                        Toggle(L10n.t("output.keepStructure"), isOn: o.keepFolderStructure)
-                    }
-                    Picker(L10n.t("output.conflict"), selection: o.conflictPolicy) {
-                        ForEach(ConflictPolicy.allCases, id: \.self) { Text(L10n.t("conflict.\($0.rawValue)")).tag($0) }
-                    }
-                    // The other rules never write over a file.
-                    if [.replace, .ask].contains(model.recipe.output.conflictPolicy) {
-                        Toggle(L10n.t("output.allowOriginals"), isOn: o.allowOverwritingOriginals)
-                    }
-                }
-                Section(header: Text(L10n.t("output.section.name"))) {
-                    PatternEditor(pattern: o.filenamePattern)
-                    Picker(L10n.t("output.case"), selection: o.letterCase) {
-                        ForEach(LetterCase.allCases, id: \.self) { Text(L10n.t("case.\($0.rawValue)")).tag($0) }
-                    }
-                    NumberRow(label: L10n.t("output.counterStart"),
-                              range: Double(OutputSettings.counterRange.lowerBound)...Double(OutputSettings.counterRange.upperBound),
-                              step: 1, integer: true,
-                              value: Binding(get: { Double(model.recipe.output.counterStart) },
-                                             set: { model.recipe.output.counterStart = Int($0) }))
-                    Text(L10n.f("output.example", model.exampleName)).font(.callout).foregroundColor(.secondary)
-                }
-                Section(header: Text(L10n.t("output.section.format"))) {
-                    Picker(L10n.t("output.format"), selection: o.format) {
-                        ForEach(OutputFormat.allCases, id: \.self) { f in
-                            Text(L10n.t("format.\(f.rawValue)")).tag(f)
-                        }
-                    }
-                    if model.recipe.output.format == .sameAsSource {
-                        // The settings of the formats in the list are the ones in use.
-                        ForEach(model.formatsOfInputs, id: \.self) { f in
-                            Text(f.displayName).font(.headline)
-                            FormatOptions(format: f, settings: o.formats)
-                        }
-                    } else {
-                        FormatOptions(format: model.recipe.output.format, settings: o.formats)
-                    }
-                    if !model.recipe.output.format.isWritable {
-                        Text(L10n.t("output.unavailable")).foregroundColor(.orange)
-                    }
-                }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                OptionSection(title: L10n.t("output.section.destination"), symbol: "folder") { destination }
+                OptionSection(title: L10n.t("output.section.name"), symbol: "character.cursor.ibeam") { names }
+                OptionSection(title: L10n.t("output.section.format"), symbol: "photo") { format }
+                RowGroup { SwitchRow(label: L10n.t("output.showDestination"), isOn: $store.showsDestination) }
             }
-            .modifier(GroupedForm())
-            HStack(spacing: 14) {
-                SwitchButton(title: L10n.t("panel.actions"), name: L10n.t("panel.actionsTitle"), help: L10n.t("panel.actionsToggle"),
-                             isOn: $model.recipe.actionsEnabled) { model.panel = .actions }
-                SwitchButton(title: L10n.t("panel.resize"), name: L10n.t("panel.resizeTitle"), help: L10n.t("panel.resizeToggle"),
-                             isOn: $model.recipe.resize.isEnabled) { model.panel = .resize }
-            }
-            .padding(.bottom, 8)
+            .frame(maxWidth: 820)
+            .padding(20)
+            .frame(maxWidth: .infinity)
+            .environment(\.menuWidth, 260)
         }
         .disabled(model.isRunning)
     }
-}
 
-/// A button that opens the settings of a function, with the checkbox of the function attached:
-/// the settings stay saved while the function is not applied.
-struct SwitchButton: View {
-    let title: String
-    /// Name of the function, for the checkbox.
-    let name: String
-    /// What the checkbox does.
-    let help: String
-    @Binding var isOn: Bool
-    let action: () -> Void
-
-    var body: some View {
-        HStack(spacing: 0) {
-            Button(action: action) {
-                Text(title)
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 16)
-                    .frame(minWidth: 104, minHeight: 28)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .background(Color.accentColor.opacity(isOn ? 1 : 0.55))
-            Toggle(name, isOn: $isOn)
-                .toggleStyle(.checkbox)
-                .labelsHidden()
-                .padding(.horizontal, 8)
-                .frame(minHeight: 28)
-                .background(Color.accentColor.opacity(0.3))
-                .help(help)
+    @ViewBuilder var destination: some View {
+        ChoiceRow(label: L10n.t("output.destination"),
+                  options: Destination.allCases.map { ($0, L10n.t("destination.\($0.rawValue)")) }, selection: o.destination)
+        if model.recipe.output.destination == .subfolder {
+            TextRow(label: L10n.t("output.subfolderName"), text: o.subfolderName)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+        if model.recipe.output.destination == .folder {
+            PathRow(label: L10n.t("output.folder"), path: o.folderPath, button: L10n.t("output.choose"), choose: model.chooseOutputFolder)
+            SwitchRow(label: L10n.t("output.keepStructure"), isOn: o.keepFolderStructure)
+        }
+        ChoiceRow(label: L10n.t("output.conflict"),
+                  options: ConflictPolicy.allCases.map { ($0, L10n.t("conflict.\($0.rawValue)")) }, selection: o.conflictPolicy)
+        // The other rules never write over a file.
+        if [.replace, .ask].contains(model.recipe.output.conflictPolicy) {
+            HStack(spacing: 7) {
+                Text(L10n.t("output.allowOriginals"))
+                // With the rule 'ask' a question comes before every file.
+                if model.recipe.output.conflictPolicy == .replace { OverwriteSign() }
+                Spacer(minLength: 0)
+                SwitchControl(label: L10n.t("output.allowOriginals"), isOn: o.allowOverwritingOriginals)
+            }
+            .rowFrame()
+        }
+    }
+
+    @ViewBuilder var names: some View {
+        PatternEditor(pattern: o.filenamePattern).padding(.vertical, 6).rowFrame()
+        ChoiceRow(label: L10n.t("output.case"),
+                  options: LetterCase.allCases.map { ($0, L10n.t("case.\($0.rawValue)")) }, selection: o.letterCase)
+        NumberRow(label: L10n.t("output.counterStart"),
+                  range: Double(OutputSettings.counterRange.lowerBound)...Double(OutputSettings.counterRange.upperBound),
+                  step: 1, integer: true,
+                  value: Binding(get: { Double(model.recipe.output.counterStart) },
+                                 set: { model.recipe.output.counterStart = Int($0) }))
+        Text(L10n.f("output.example", model.exampleName)).foregroundColor(.secondary).rowFrame()
+    }
+
+    @ViewBuilder var format: some View {
+        ChoiceRow(label: L10n.t("output.format"),
+                  options: OutputFormat.allCases.map { ($0, L10n.t("format.\($0.rawValue)")) }, selection: o.format)
+        if !model.recipe.output.format.isWritable {
+            Text(L10n.t("output.unavailable")).foregroundColor(.orange).rowFrame()
+        }
+        if model.recipe.output.format == .sameAsSource {
+            // The settings of the formats in the list are the ones in use.
+            ForEach(model.formatsOfInputs, id: \.self) { f in
+                Text(f.displayName).font(.headline).rowFrame()
+                FormatOptions(format: f, settings: o.formats)
+            }
+        } else {
+            FormatOptions(format: model.recipe.output.format, settings: o.formats)
+        }
     }
 }
 
-/// The top of a panel that took the place of the parameters: the way back, the name, the switch.
-struct PanelHeader: View {
+/// A part of the options, under a title that stands out.
+struct OptionSection<Content: View>: View {
     let title: String
-    @Binding var isOn: Bool
-    let back: () -> Void
+    let symbol: String
+    @ViewBuilder var rows: Content
 
     var body: some View {
-        HStack(spacing: 10) {
-            Button(action: back) { Image(systemName: "chevron.left").frame(width: 14, height: 16) }
-                .help(L10n.t("panel.back"))
-                .accessibilityLabel(L10n.t("panel.back"))
-            Text(title).font(.title3.weight(.semibold))
-            Spacer()
-            Toggle(L10n.t("actions.enabled"), isOn: $isOn).toggleStyle(.switch).controlSize(.small)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 9) {
+                Image(systemName: symbol).foregroundColor(.accentColor).frame(width: 24)
+                Text(title)
+            }
+            .font(.system(size: 18, weight: .bold))
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            RowGroup { rows }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
+    }
+}
+
+/// The conversion can write over the originals without a question.
+struct OverwriteSign: View {
+    var body: some View {
+        Text("⚠️").help(L10n.t("output.overwriteWarning")).accessibilityLabel(L10n.t("output.overwriteWarning"))
     }
 }
 
 // MARK: - Actions
 
-/// The chain of actions, in the place of the parameters: the list, and under it the values of the
-/// selected action.
+/// The chain of actions, and the values of the one selected: side by side where there is room, one
+/// under the other in a narrow column.
 struct ActionsPanel: View {
     @ObservedObject var model: ConversionModel
+    @State private var share = 0.38
 
     var body: some View {
-        VStack(spacing: 0) {
-            PanelHeader(title: L10n.t("panel.actionsTitle"), isOn: $model.recipe.actionsEnabled) { model.panel = .parameters }
-            List(selection: $model.selectedStep) {
+        GeometryReader { space in
+            let isWide = space.size.width >= 530
+            Split(axis: isWide ? .horizontal : .vertical, fraction: $share, minFirst: isWide ? 200 : 110, minSecond: isWide ? 320 : 120, gap: 9) {
+                GeometryReader { column in chain(isShort: column.size.width < 272) }
+            } second: {
+                editor
+            }
+        }
+        .padding(8)
+        .opacity(model.recipe.actionsEnabled ? 1 : 0.6)
+        .disabled(model.isRunning)
+    }
+
+    func chain(isShort: Bool) -> some View {
+        VStack(spacing: 7) {
+            List(selection: Binding(get: { model.selectedSteps }, set: { model.selectSteps($0) })) {
                 ForEach(model.recipe.actions) { step in
                     HStack(spacing: 8) {
                         Toggle(L10n.t("actions.enabled"),
                                isOn: Binding(get: { step.isEnabled }, set: { _ in model.toggleAction(step.id) }))
                             .toggleStyle(.checkbox)
                             .labelsHidden()
+                            .hoverVeil(5, outset: 3)
                             .accessibilityLabel(L10n.action(step.kind))
                         VStack(alignment: .leading, spacing: 1) {
                             Text(L10n.action(step.kind)).lineLimit(1)
-                            Text(L10n.category(step.kind.category)).font(.caption).foregroundColor(.secondary)
+                            Text(L10n.group(step.kind.group)).font(.caption).foregroundColor(.secondary)
                         }
                     }
+                    .padding(.vertical, 1)
                     .tag(step.id)
                     .opacity(step.isEnabled ? 1 : 0.55)
                 }
                 .onMove { from, to in model.recipe.actions.move(fromOffsets: from, toOffset: to) }
             }
-            .onDeleteCommand { model.removeSelectedAction() }
+            .modifier(PlainListGround())
+            .onDeleteCommand { model.removeSelectedActions() }
             .overlay(Group {
                 if model.recipe.actions.isEmpty {
                     Text(L10n.t("actions.empty")).foregroundColor(.secondary).multilineTextAlignment(.center).padding()
                 }
             })
-            .frame(minHeight: 96, idealHeight: 150, maxHeight: 210)
-            HStack(spacing: 6) {
-                Menu {
-                    ForEach(ActionCategory.allCases, id: \.self) { cat in
-                        Menu(L10n.category(cat)) {
-                            // The resize is a parameter of the conversion, with a panel of its own.
-                            ForEach(ActionKind.allCases.filter { $0.category == cat && $0 != .resize }, id: \.self) { kind in
-                                Button(L10n.action(kind)) { model.addAction(kind) }
-                            }
-                        }
+            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.primary.opacity(0.045)))
+            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+            HStack(spacing: 4) {
+                PopMenu(label: L10n.t("actions.add")) {
+                    ActionGroup.allCases.map { group in
+                        .submenu(L10n.group(group), group.actions(name: L10n.action).map { kind in .item(L10n.action(kind)) { model.addAction(kind) } })
                     }
-                } label: { Label(L10n.t("actions.add"), systemImage: "plus") }
-                .fixedSize()
-                Spacer()
+                } face: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "plus")
+                        // Where the column is narrow, the button says the word only.
+                        Text(L10n.t(isShort ? "actions.addShort" : "actions.add"))
+                    }
+                }
+                Spacer(minLength: 0)
                 iconButton("chevron.up", "actions.moveUp") { model.moveSelectedAction(by: -1) }
                     .disabled(!model.canMoveSelectedAction(by: -1))
                 iconButton("chevron.down", "actions.moveDown") { model.moveSelectedAction(by: 1) }
                     .disabled(!model.canMoveSelectedAction(by: 1))
-                iconButton("minus", "actions.remove") { model.removeSelectedAction() }
-                    .disabled(model.selectedStep == nil)
-            }
-            .padding(8)
-            Divider()
-            if let id = model.selectedStep, let binding = model.stepBinding(id) {
-                StepEditor(step: binding, reset: model.resetSelectedAction, chooseFile: model.chooseFile)
-                    // An editor of its own for each action: a text being typed never moves to another one.
-                    .id(id)
-            } else {
-                Text(L10n.t("actions.selectHint")).foregroundColor(.secondary).multilineTextAlignment(.center)
-                    .padding().frame(maxWidth: .infinity, maxHeight: .infinity)
+                iconButton("minus", "actions.remove") { model.removeSelectedActions() }
+                    .disabled(model.selectedSteps.isEmpty)
             }
         }
-        .disabled(model.isRunning)
     }
 
-    /// A button with an icon only: the name is its tooltip and what VoiceOver reads. The icons share
-    /// one frame, so that the three buttons have the same size whatever the shape of the symbol.
+    @ViewBuilder var editor: some View {
+        if let id = model.selectedStep, let binding = model.stepBinding(id) {
+            StepEditor(step: binding, reset: model.resetSelectedAction, chooseFile: model.chooseFile)
+                // An editor of its own for each action: a text being typed never moves to another one.
+                .id(id)
+        } else {
+            Text(model.selectedSteps.count > 1 ? L10n.f("actions.several", model.selectedSteps.count) : L10n.t("actions.selectHint"))
+                .foregroundColor(.secondary).multilineTextAlignment(.center)
+                .padding().frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    /// A button with an icon only: the name is its tooltip and what VoiceOver reads.
     func iconButton(_ symbol: String, _ key: String, action: @escaping () -> Void) -> some View {
         Button(action: action) { Image(systemName: symbol).frame(width: 16, height: 16) }
+            .buttonStyle(HoverIconStyle())
             .help(L10n.t(key))
             .accessibilityLabel(L10n.t(key))
+    }
+}
+
+/// A list on the ground of the view that holds it.
+struct PlainListGround: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 13.0, *) { content.listStyle(.inset).scrollContentBackground(.hidden) } else { content.listStyle(.inset) }
     }
 }
 
@@ -221,32 +221,31 @@ struct StepEditor: View {
     var chooseFile: (@escaping (URL) -> Void) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
                 Text(L10n.action(step.kind)).font(.headline).lineLimit(2)
-                HStack {
-                    Text(L10n.category(step.kind.category)).font(.caption).foregroundColor(.secondary)
-                    Spacer()
-                    Toggle(L10n.t("actions.enabled"), isOn: $step.isEnabled)
-                    // Nothing to bring back where there is nothing to set.
-                    if !step.kind.paramSpecs.isEmpty {
-                        Button(L10n.t("actions.reset"), action: reset)
-                    }
+                Spacer(minLength: 0)
+                // Nothing to bring back where there is nothing to set.
+                if !step.kind.paramSpecs.isEmpty {
+                    Button(L10n.t("actions.reset"), action: reset).buttonStyle(HoverButtonStyle()).fixedSize()
+                        .disabled(step.params == step.kind.defaultParams)
                 }
             }
-            .padding([.horizontal, .top], 12)
-            Form {
-                if step.kind.paramSpecs.isEmpty {
-                    Text(L10n.t("actions.noParams")).foregroundColor(.secondary)
+            .padding(.horizontal, 4)
+            .frame(minHeight: Look.controlHeight)
+            if step.kind.paramSpecs.isEmpty {
+                Text(L10n.t("actions.noParams")).foregroundColor(.secondary).padding(.horizontal, 4)
+                Spacer(minLength: 0)
+            } else {
+                ScrollView {
+                    RowGroup { ParamRows(step: $step, chooseFile: chooseFile) }.environment(\.menuWidth, 170)
                 }
-                ParamRows(step: $step, chooseFile: chooseFile)
             }
-            .modifier(GroupedForm())
         }
     }
 }
 
-/// The rows of the values of an action, for a form.
+/// The rows of the values of an action.
 struct ParamRows: View {
     @Binding var step: ActionStep
     var chooseFile: (@escaping (URL) -> Void) -> Void
@@ -268,12 +267,7 @@ struct ParamRows: View {
     }
 
     var visibleSpecs: [ParamSpec] {
-        step.kind.paramSpecs.filter { spec in
-            guard let cond = spec.visibleWhen else { return true }
-            let v = step.params[cond.key]
-            let s = v?.text ?? v?.bool.map { $0 ? "true" : "false" } ?? ""
-            return cond.values.contains(s)
-        }
+        step.kind.paramSpecs.filter { $0.isShown(in: step) }
     }
 
     func binding(_ spec: ParamSpec) -> Binding<ParamValue> {
@@ -283,26 +277,29 @@ struct ParamRows: View {
 
 // MARK: - Resize
 
-/// The resize of the conversion, in the place of the parameters.
+/// The resize of the conversion.
 struct ResizePanel: View {
     @ObservedObject var model: ConversionModel
 
+    private var isUsual: Bool { model.recipe.resize.params == ActionKind.resize.defaultParams && !model.recipe.resizeAfterActions }
+
     var body: some View {
-        VStack(spacing: 0) {
-            PanelHeader(title: L10n.t("panel.resizeTitle"), isOn: $model.recipe.resize.isEnabled) { model.panel = .parameters }
-            Form {
-                ParamRows(step: $model.recipe.resize, chooseFile: model.chooseFile)
-                Toggle(L10n.t("resize.afterActions"), isOn: $model.recipe.resizeAfterActions)
-                    .help(L10n.t("resize.afterActionsHelp"))
-            }
-            .modifier(GroupedForm())
-            HStack {
-                Spacer()
+        ScrollView {
+            VStack(alignment: .trailing, spacing: 10) {
+                RowGroup {
+                    ParamRows(step: model.resizeStep, chooseFile: model.chooseFile)
+                    SwitchRow(label: L10n.t("resize.afterActions"), help: L10n.t("resize.afterActionsHelp"), isOn: $model.recipe.resizeAfterActions)
+                }
+                .opacity(model.recipe.resize.isEnabled ? 1 : 0.6)
                 Button(L10n.t("actions.reset")) {
                     model.recipe.resize.params = ActionKind.resize.defaultParams
                     model.recipe.resizeAfterActions = false
                 }
+                .buttonStyle(HoverButtonStyle())
+                .disabled(isUsual)
             }
+            .frame(maxWidth: 620)
+            .frame(maxWidth: .infinity)
             .padding(8)
         }
         .disabled(model.isRunning)
@@ -322,6 +319,9 @@ struct ParamRow: View {
     let supportsOpacity: Bool
     @Binding var value: ParamValue
     var chooseFile: (@escaping (URL) -> Void) -> Void
+    @Environment(\.menuWidth) private var menuWidth
+
+    private var text: Binding<String> { Binding(get: { value.text ?? "" }, set: { value = .text($0) }) }
 
     var body: some View {
         switch spec.kind {
@@ -332,107 +332,125 @@ struct ParamRow: View {
             NumberRow(label: label, range: range, step: step, integer: false,
                       value: Binding(get: { value.number ?? 0 }, set: { value = .number($0) }))
         case .toggle:
-            Toggle(label, isOn: Binding(get: { value.bool ?? false }, set: { value = .bool($0) }))
+            SwitchRow(label: label, isOn: Binding(get: { value.bool ?? false }, set: { value = .bool($0) }))
+        case .anchor:
+            SettingRow(label: label) { AnchorPicker(label: label, anchor: text).padding(.vertical, 5) }
         case .choice(let options):
-            Picker(label, selection: Binding(get: { value.text ?? options.first ?? "" }, set: { value = .text($0) })) {
-                ForEach(options, id: \.self) { Text(L10n.choice($0)).tag($0) }
-            }
+            ChoiceRow(label: label, options: options.map { ($0, L10n.choice($0)) },
+                      selection: Binding(get: { value.text ?? options.first ?? "" }, set: { value = .text($0) }))
         case .color:
-            ColorPicker(label, selection: Binding(get: { value.color ?? .black }, set: { value = .color($0) }).cgColor,
-                        supportsOpacity: supportsOpacity)
+            ColorRow(label: label, supportsOpacity: supportsOpacity,
+                     color: Binding(get: { value.color ?? .black }, set: { value = .color($0) }))
         case .text:
-            TextField(label, text: Binding(get: { value.text ?? "" }, set: { value = .text($0) }))
+            TextRow(label: label, text: text)
         case .font:
-            Picker(label, selection: Binding(get: { value.text ?? "" }, set: { value = .text($0) })) {
-                Text(L10n.t("font.default")).tag("")
-                Divider()
-                // A recipe can name a font this Mac does not have: it stays in the menu.
-                if let named = value.text, !named.isEmpty, !FontFamilies.all.contains(named) { Text(named).tag(named) }
-                ForEach(FontFamilies.all, id: \.self) { Text($0).tag($0) }
-            }
+            SettingRow(label: label) { FontMenu(label: label, family: text, width: menuWidth) }
         case .file:
-            HStack {
-                TextField(label, text: Binding(get: { value.text ?? "" }, set: { value = .text($0) }))
-                Button(L10n.t("actions.choose")) {
-                    chooseFile { value = .text(Recipe.portable($0.path)) }
+            PathRow(label: label, path: text, button: L10n.t("actions.choose")) {
+                chooseFile { value = .text(Recipe.portable($0.path)) }
+            }
+        }
+    }
+}
+
+/// The families of fonts, with the one of the system first.
+struct FontMenu: View {
+    let label: String
+    @Binding var family: String
+    let width: CGFloat
+
+    var body: some View {
+        let title = family.isEmpty ? L10n.t("font.default") : family
+        PopMenu(label: label, value: title, isChoice: true, fills: true, entries: entries) { Text(title).truncationMode(.tail) }
+            .frame(width: width)
+    }
+
+    func entries() -> [MenuEntry] {
+        func item(_ name: String) -> MenuEntry { .item(name, isOn: family == name) { family = name } }
+        // A recipe can name a font this Mac does not have: it stays in the menu.
+        let missing = family.isEmpty || FontFamilies.all.contains(family) ? [] : [item(family)]
+        return [.item(L10n.t("font.default"), isOn: family.isEmpty) { family = "" }, .divider] + missing + FontFamilies.all.map(item)
+    }
+}
+
+// MARK: - Position
+
+/// A small picture with a mark in each of the nine places something can go.
+struct AnchorPicker: View {
+    let label: String
+    @Binding var anchor: String
+
+    static let size = CGSize(width: 132, height: 88)
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(0..<3, id: \.self) { row in
+                HStack(spacing: 0) {
+                    ForEach(0..<3, id: \.self) { column in
+                        Place(row: row, column: column, isSelected: anchor == anchorKeys[row * 3 + column]) { anchor = anchorKeys[row * 3 + column] }
+                            .help(L10n.choice(anchorKeys[row * 3 + column]))
+                            .accessibilityLabel(L10n.choice(anchorKeys[row * 3 + column]))
+                    }
                 }
             }
         }
+        .padding(5)
+        .frame(width: Self.size.width, height: Self.size.height)
+        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Look.ground(hovering: false)))
+        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Look.outline).allowsHitTesting(false))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(label)
     }
-}
 
-struct NumberRow: View {
-    let label: String
-    let range: ClosedRange<Double>
-    let step: Double
-    let integer: Bool
-    @Binding var value: Double
+    /// One of the nine places: a corner has the two sides of its corner, the middle of a side a line
+    /// along it, the center a dot.
+    private struct Place: View {
+        let row: Int
+        let column: Int
+        let isSelected: Bool
+        let action: () -> Void
+        @State private var isHovering = false
 
-    var body: some View {
-        HStack {
-            // In a narrow column a long name goes on two lines, and the controls keep their place.
-            Text(label).fixedSize(horizontal: false, vertical: true).layoutPriority(1)
-            Spacer(minLength: 12)
-            if range.upperBound - range.lowerBound <= 1_000 {
-                Slider(value: Binding(get: { min(max(value, range.lowerBound), range.upperBound) },
-                                      set: { value = integer ? $0.rounded() : ($0 / step).rounded() * step }), in: range)
-                    .frame(minWidth: 70, maxWidth: 180)
-                    .accessibilityLabel(label)
+        var body: some View {
+            Button(action: action) {
+                Mark(row: row, column: column)
+                    .stroke(isSelected ? Color.accentColor : Color.primary.opacity(isHovering ? 0.75 : 0.34),
+                            style: StrokeStyle(lineWidth: isSelected ? 4 : 3, lineCap: .round, lineJoin: .round))
+                    .padding(6)
+                    .background(RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Color.primary.opacity(isHovering ? 0.1 : 0)))
+                    .contentShape(Rectangle())
             }
-            NumberField(range: range, integer: integer, value: $value)
-                .frame(width: range.upperBound > 99_999 ? 110 : 72)
-                .multilineTextAlignment(.trailing)
-                .accessibilityLabel(label)
+            .buttonStyle(.plain)
+            .onHover { inside in withAnimation(.easeOut(duration: 0.12)) { isHovering = inside } }
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
     }
-}
 
-/// A number written by hand. The value follows every key, so that Convert, a profile or another action
-/// find it even when the field is still being edited; the text is put in order when the field is left.
-struct NumberField: View {
-    let range: ClosedRange<Double>
-    let integer: Bool
-    @Binding var value: Double
-    /// What is being typed; nil while the field shows the value.
-    @State private var typed: String?
-    @FocusState private var focused: Bool
+    private struct Mark: Shape {
+        let row: Int
+        let column: Int
 
-    var body: some View {
-        TextField("", text: Binding(get: { typed ?? Self.text(value, integer: integer) }, set: { text in
-            guard text != typed ?? Self.text(value, integer: integer) else { return }
-            typed = text
-            if let number = Self.number(text, in: range, integer: integer) { value = number }
-        }))
-        .focused($focused)
-        .onSubmit { typed = nil }
-        .onChange(of: focused) { if !$0 { typed = nil } }
-        // The value changed from elsewhere (the slider, the default values, a profile): what was typed no longer holds.
-        .onChange(of: value) { if let t = typed, Self.number(t, in: range, integer: integer) != $0 { typed = nil } }
-    }
-
-    static func text(_ value: Double, integer: Bool, locale: Locale = .current) -> String {
-        let f = NumberFormatter()
-        f.locale = locale
-        f.numberStyle = .decimal
-        f.usesGroupingSeparator = false
-        f.maximumFractionDigits = integer ? 0 : 3
-        return f.string(from: NSNumber(value: value)) ?? "\(value)"
-    }
-
-    /// The number a text says, inside the range, or nil when it is not a number. A point or a comma is
-    /// a decimal separator, except where it can only group thousands in this language (1.920 in Italian).
-    static func number(_ text: String, in range: ClosedRange<Double>, integer: Bool, locale: Locale = .current) -> Double? {
-        var s = text.filter { !$0.isWhitespace }
-        let decimal = locale.decimalSeparator ?? "."
-        let group = decimal == "," ? "." : ","
-        let pieces = s.components(separatedBy: group)
-        let isGrouped = pieces.count > 1 && (1...3).contains(pieces[0].count) && !pieces[0].hasPrefix("0")
-            && pieces.dropFirst().allSatisfy { $0.components(separatedBy: decimal)[0].count == 3 }
-        if isGrouped { s = pieces.joined() }
-        s = s.replacingOccurrences(of: ",", with: ".")
-        guard let v = Double(s), v.isFinite else { return nil }
-        let clamped = min(max(v, range.lowerBound), range.upperBound)
-        return integer ? clamped.rounded() : clamped
+        func path(in rect: CGRect) -> Path {
+            var path = Path()
+            let arm = min(rect.width, rect.height) * 0.62
+            let x = column == 0 ? rect.minX : column == 2 ? rect.maxX : rect.midX
+            let y = row == 0 ? rect.minY : row == 2 ? rect.maxY : rect.midY
+            switch (row == 1, column == 1) {
+            case (true, true):
+                path.addEllipse(in: CGRect(x: x - 1.5, y: y - 1.5, width: 3, height: 3))
+            case (true, false):
+                path.move(to: CGPoint(x: x, y: y - arm / 2))
+                path.addLine(to: CGPoint(x: x, y: y + arm / 2))
+            case (false, true):
+                path.move(to: CGPoint(x: x - arm / 2, y: y))
+                path.addLine(to: CGPoint(x: x + arm / 2, y: y))
+            case (false, false):
+                path.move(to: CGPoint(x: x, y: y + (row == 0 ? arm : -arm)))
+                path.addLine(to: CGPoint(x: x, y: y))
+                path.addLine(to: CGPoint(x: x + (column == 0 ? arm : -arm), y: y))
+            }
+            return path
+        }
     }
 }
 
@@ -446,25 +464,25 @@ struct FormatOptions: View {
         switch format {
         case .jpeg:
             quality($settings.jpeg.quality)
-            Toggle(L10n.t("output.progressive"), isOn: $settings.jpeg.progressive)
+            SwitchRow(label: L10n.t("output.progressive"), isOn: $settings.jpeg.progressive)
         case .jpegli:
             quality($settings.jpegli.quality)
             choice("output.chroma", "chroma", $settings.jpegli.chroma)
-            Toggle(L10n.t("output.progressive"), isOn: $settings.jpegli.progressive)
+            SwitchRow(label: L10n.t("output.progressive"), isOn: $settings.jpegli.progressive)
             // A progressive JPEG always has optimized tables.
             if !settings.jpegli.progressive {
-                Toggle(L10n.t("output.optimizeHuffman"), isOn: $settings.jpegli.optimizeHuffman)
+                SwitchRow(label: L10n.t("output.optimizeHuffman"), isOn: $settings.jpegli.optimizeHuffman)
             }
-            Toggle(L10n.t("output.adaptiveQuantization"), isOn: $settings.jpegli.adaptiveQuantization)
+            SwitchRow(label: L10n.t("output.adaptiveQuantization"), isOn: $settings.jpegli.adaptiveQuantization)
             intRow("output.smoothing", $settings.jpegli.smoothing, 0...100)
         case .png:
-            Toggle(L10n.t("output.interlaced"), isOn: $settings.png.interlaced)
+            SwitchRow(label: L10n.t("output.interlaced"), isOn: $settings.png.interlaced)
         case .libpng:
             intRow("output.pngLevel", $settings.libpng.level, 0...9)
             choice("output.filter", "pngFilter", $settings.libpng.filter)
-            Toggle(L10n.t("output.interlaced"), isOn: $settings.libpng.interlaced)
+            SwitchRow(label: L10n.t("output.interlaced"), isOn: $settings.libpng.interlaced)
         case .webp:
-            Toggle(L10n.t("output.lossless"), isOn: $settings.webp.lossless)
+            SwitchRow(label: L10n.t("output.lossless"), isOn: $settings.webp.lossless)
             if !settings.webp.lossless { quality($settings.webp.quality) }
             intRow("output.method", $settings.webp.method, 0...6)
             if !settings.webp.lossless {
@@ -472,13 +490,13 @@ struct FormatOptions: View {
                        Binding(get: { settings.webp.preset }, set: { settings.webp.choose($0) }))
                 intRow("output.filterStrength", $settings.webp.filterStrength, 0...100)
                 intRow("output.filterSharpness", $settings.webp.filterSharpness, 0...7)
-                Toggle(L10n.t("output.sharpYUV"), isOn: $settings.webp.sharpYUV)
+                SwitchRow(label: L10n.t("output.sharpYUV"), isOn: $settings.webp.sharpYUV)
                 intRow("output.targetSize", $settings.webp.targetSize, WebPSettings.targetSizeRange)
             }
         case .avif:
             quality($settings.avif.quality)
         case .libavif:
-            Toggle(L10n.t("output.lossless"), isOn: $settings.libavif.lossless)
+            SwitchRow(label: L10n.t("output.lossless"), isOn: $settings.libavif.lossless)
             if !settings.libavif.lossless {
                 quality($settings.libavif.quality)
                 choice("output.chroma", "chroma", $settings.libavif.chroma)
@@ -488,7 +506,7 @@ struct FormatOptions: View {
         case .heic:
             quality($settings.heic.quality)
         case .libheif:
-            Toggle(L10n.t("output.lossless"), isOn: $settings.libheif.lossless)
+            SwitchRow(label: L10n.t("output.lossless"), isOn: $settings.libheif.lossless)
             if !settings.libheif.lossless {
                 quality($settings.libheif.quality)
                 choice("output.chroma", "chroma", $settings.libheif.chroma)
@@ -497,7 +515,7 @@ struct FormatOptions: View {
             choice("output.x265Preset", "x265Preset", $settings.libheif.preset)
             if !settings.libheif.lossless { choice("output.x265Tune", "x265Tune", $settings.libheif.tune) }
         case .jpegXL:
-            Toggle(L10n.t("output.lossless"), isOn: $settings.jpegXL.lossless)
+            SwitchRow(label: L10n.t("output.lossless"), isOn: $settings.jpegXL.lossless)
             if !settings.jpegXL.lossless { quality($settings.jpegXL.quality) }
             intRow("output.effort", $settings.jpegXL.effort, 1...10)
         case .tiff:
@@ -514,9 +532,7 @@ struct FormatOptions: View {
     /// A menu with every value of the type; the texts are under `prefix`.
     func choice<T: RawRepresentable & CaseIterable & Hashable>(_ key: String, _ prefix: String, _ v: Binding<T>) -> some View
     where T.RawValue == String, T.AllCases: RandomAccessCollection {
-        Picker(L10n.t(key), selection: v) {
-            ForEach(T.allCases, id: \.self) { Text(L10n.t("\(prefix).\($0.rawValue)")).tag($0) }
-        }
+        ChoiceRow(label: L10n.t(key), options: T.allCases.map { ($0, L10n.t("\(prefix).\($0.rawValue)")) }, selection: v)
     }
 
     func intRow(_ key: String, _ v: Binding<Int>, _ r: ClosedRange<Int>) -> some View {

@@ -60,6 +60,8 @@ extension ActionRunner {
             let fg = kit.resize(img, width: max(1, safeInt(W * fit)), height: max(1, safeInt(H * fit)), filter: .lanczos, linearLight: false)
             let o = kit.anchoredOrigin("center", item: fg.extent.size, canvas: canvas)
             w.image = fg.transformed(by: CGAffineTransform(translationX: o.x, y: o.y)).composited(over: bg).cropped(to: rect)
+            w.frame = FrameBands(top: canvas.height - o.y - fg.extent.height, bottom: o.y,
+                                 left: o.x, right: canvas.width - o.x - fg.extent.width)
 
         case .desaturate:
             w.image = kit.inEncoding(img, space: space) { $0.applyingFilter("CIColorControls", parameters: [kCIInputSaturationKey: 0]) }
@@ -150,9 +152,8 @@ extension ActionRunner {
             let scale = max(1, (side / qr.extent.width).rounded(.down))
             qr = qr.samplingNearest().transformed(by: CGAffineTransform(scaleX: scale, y: scale))
             let anchor = step.text("anchor"), m = CGFloat(step.number("margin"))
-            let dx: CGFloat = anchor.lowercased().contains("right") ? -m : (anchor.lowercased().contains("left") ? m : 0)
-            let dy: CGFloat = anchor.hasPrefix("bottom") ? -m : (anchor.hasPrefix("top") ? m : 0)
-            let o = kit.anchoredOrigin(anchor, item: qr.extent.size, canvas: w.size, dx: dx, dy: dy)
+            let d = ImageToolkit.inset(anchor, x: m, y: m)
+            let o = kit.anchoredOrigin(anchor, item: qr.extent.size, canvas: w.size, dx: d.width, dy: d.height)
             w.image = qr.transformed(by: CGAffineTransform(translationX: o.x, y: o.y)).composited(over: img).cropped(to: img.extent)
 
         default:

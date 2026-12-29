@@ -105,7 +105,7 @@ public struct ActionStep: Codable, Hashable, Identifiable, Sendable {
 
     public init(_ kind: ActionKind, params: [String: ParamValue] = [:], isEnabled: Bool = true, id: UUID = UUID()) {
         self.id = id; self.kind = kind; self.isEnabled = isEnabled
-        self.params = kind.defaultParams.merging(params) { _, new in new }
+        self.params = kind.defaultParams.merging(kind.withUnits(params)) { _, new in new }
     }
 
     private enum Keys: String, CodingKey { case id, kind, enabled, params }
@@ -117,7 +117,7 @@ public struct ActionStep: Codable, Hashable, Identifiable, Sendable {
         id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
         isEnabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
         let stored = try c.decodeIfPresent([String: ParamValue].self, forKey: .params) ?? [:]
-        params = kind.defaultParams.merging(stored) { _, new in new }
+        params = kind.defaultParams.merging(kind.withUnits(stored)) { _, new in new }
         repair()
     }
 
@@ -128,7 +128,7 @@ public struct ActionStep: Codable, Hashable, Identifiable, Sendable {
             case .integer: params[spec.key] = .number(number(spec.key).rounded())
             case .decimal: params[spec.key] = .number(number(spec.key))
             case .toggle: params[spec.key] = .bool(bool(spec.key))
-            case .choice, .text, .file, .font: params[spec.key] = .text(text(spec.key))
+            case .choice, .anchor, .text, .file, .font: params[spec.key] = .text(text(spec.key))
             case .color: params[spec.key] = .color(color(spec.key))
             }
         }
@@ -182,6 +182,8 @@ public struct Recipe: Codable, Hashable, Sendable {
 
     public var version: Int
     public var name: String
+    /// Who made the recipe, as a profile states it. Nil: not stated.
+    public var author: String?
     /// The chain of actions.
     public var actions: [ActionStep]
     /// The chain is applied. Off, the actions stay in the recipe and are left out of the work.
@@ -204,6 +206,16 @@ public struct Recipe: Codable, Hashable, Sendable {
     /// The resize a new recipe has: the default values, not applied.
     public static var noResize: ActionStep { ActionStep(.resize, isEnabled: false) }
 
+    /// Adds an action where it belongs: a text and a watermark at the end, the others before the
+    /// texts and the watermarks that close the chain. Returns its position.
+    @discardableResult
+    public mutating func add(_ step: ActionStep) -> Int {
+        var i = actions.count
+        if !step.kind.goesLast { while i > 0, actions[i - 1].kind.goesLast { i -= 1 } }
+        actions.insert(step, at: i)
+        return i
+    }
+
     /// What the converter runs on every file, in order: the resize and the chain, each when it is on.
     public var steps: [ActionStep] {
         let chain = actionsEnabled ? actions : []
@@ -211,13 +223,14 @@ public struct Recipe: Codable, Hashable, Sendable {
         return resizeAfterActions ? chain + [resize] : [resize] + chain
     }
 
-    private enum Keys: String, CodingKey { case version, name, actions, actionsEnabled, resize, resizeAfterActions, output }
+    private enum Keys: String, CodingKey { case version, name, author, actions, actionsEnabled, resize, resizeAfterActions, output }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
         version = try c.decodeIfPresent(Int.self, forKey: .version) ?? Recipe.currentVersion
         guard version <= Recipe.currentVersion else { throw NamiConvertError.unsupportedPresetVersion(version) }
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        author = (try? c.decodeIfPresent(String.self, forKey: .author)) ?? nil
         actions = try c.decodeIfPresent([ActionStep].self, forKey: .actions) ?? []
         // A preset written by hand can repeat an identifier: an editor finds the actions by it.
         var known = Set<UUID>()

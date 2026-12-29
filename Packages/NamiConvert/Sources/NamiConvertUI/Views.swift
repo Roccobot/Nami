@@ -26,12 +26,6 @@ struct VisualEffect: NSViewRepresentable {
     func updateNSView(_ v: NSVisualEffectView, context: Context) { v.material = material }
 }
 
-struct ProminentButton: ViewModifier {
-    func body(content: Content) -> some View {
-        if #available(macOS 26.0, *) { content.buttonStyle(.glassProminent) } else { content.buttonStyle(.borderedProminent) }
-    }
-}
-
 struct GroupedForm: ViewModifier {
     /// False where the form is part of a page that scrolls already: the form is then as tall
     /// as its rows and has the background of the page.
@@ -88,42 +82,34 @@ final class DropBox {
     }
 }
 
-/// Icons of the files of the list, one for each extension.
-enum FileIcons {
-    private static var cache: [String: NSImage] = [:]
-
-    /// The icon of the type a file name says. Asked from the main thread.
-    static func icon(forName name: String) -> NSImage {
-        let ext = (name as NSString).pathExtension.lowercased()
-        if let known = cache[ext] { return known }
-        let icon = NSWorkspace.shared.icon(for: UTType(filenameExtension: ext) ?? .data)
-        cache[ext] = icon
-        return icon
-    }
-}
-
 // MARK: - Window
 
-/// The window. On the left the parameters of the conversion, over the picture of the selected file;
-/// on the right the list of the files; at the bottom the profiles and the Convert button.
+/// The window. On the left the actions and the resize, over the picture of the selected file; on the
+/// right the options of the conversion or the list of the files; at the bottom the profiles and the
+/// Convert button.
 public struct NamiConvertView: View {
     @ObservedObject var model: ConversionModel
+    @ObservedObject var store: ConverterStore
 
-    public init(model: ConversionModel) { self.model = model }
+    public init(model: ConversionModel) {
+        self.model = model
+        store = model.store
+    }
 
     public var body: some View {
         VStack(spacing: 10) {
-            HSplitView {
-                SideColumn(model: model)
-                    .frame(minWidth: 420, idealWidth: 480, maxWidth: 680)
-                ListArea(model: model)
-                    .frame(minWidth: 440, maxWidth: .infinity)
-                    .layoutPriority(1)
+            Split(axis: .horizontal, fraction: $store.layout.columns, minFirst: 380, minSecond: 630) {
+                LeftColumn(model: model, store: store)
+            } second: {
+                RightColumn(model: model, store: store)
             }
-            BottomBar(model: model, store: model.store)
+            BottomBar(model: model, store: store)
         }
-        .padding(12)
-        .frame(minWidth: 900, minHeight: 580)
+        .padding([.horizontal, .bottom], 12)
+        .padding(.top, 4)
+        .frame(minWidth: 1_060, minHeight: 580)
+        // On glass a text without a color of its own does not follow the appearance.
+        .foregroundColor(.primary)
         .sheet(isPresented: $model.showsSettings) { SettingsSheet(model: model) }
     }
 }
@@ -146,93 +132,165 @@ struct SettingsSheet: View {
     }
 }
 
-/// The left column: the panel of the settings over the picture.
-struct SideColumn: View {
+// MARK: - Left part
+
+/// The actions or the resize, always on screen, over the picture. Without the picture they go down
+/// to the bottom of the window.
+struct LeftColumn: View {
     @ObservedObject var model: ConversionModel
+    @ObservedObject var store: ConverterStore
 
     var body: some View {
-        VSplitView {
-            VStack(spacing: 0) {
-                switch model.panel {
-                case .parameters: ParametersPanel(model: model)
-                case .actions: ActionsPanel(model: model)
-                case .resize: ResizePanel(model: model)
+        VStack(spacing: 10) {
+            HStack(spacing: 12) {
+                eye
+                HStack(spacing: 0) {
+                    SwitchTab(title: L10n.t("panel.actionsTitle"), help: L10n.t("panel.actionsToggle"), isSelected: model.panel == .actions,
+                              isOn: $model.recipe.actionsEnabled) { model.panel = .actions }
+                    SwitchTab(title: L10n.t("panel.resizeTitle"), help: L10n.t("panel.resizeToggle"), isSelected: model.panel == .resize,
+                              isOn: $model.recipe.resize.isEnabled) { model.panel = .resize }
                 }
+                .stripGround()
+                .fixedSize()
+                .disabled(model.isRunning)
+                Spacer(minLength: 0)
             }
-            .frame(minHeight: 240, idealHeight: 560, maxHeight: .infinity)
-            .layoutPriority(1)
-            PreviewPane(model: model)
-                .frame(minHeight: 230, idealHeight: 320, maxHeight: .infinity)
+            if store.layout.showsPreview {
+                Split(axis: .vertical, fraction: $store.layout.panel, minFirst: 190, minSecond: 170, gap: 10) {
+                    panel
+                } second: {
+                    PreviewPane(model: model)
+                }
+            } else {
+                panel
+            }
         }
+    }
+
+    var eye: some View {
+        let help = L10n.t(store.layout.showsPreview ? "preview.hide" : "preview.show")
+        return Button { store.layout.showsPreview.toggle() } label: {
+            Image(systemName: store.layout.showsPreview ? "eye" : "eye.slash").frame(width: 20)
+        }
+        .buttonStyle(HoverButtonStyle())
+        .fixedSize()
+        .help(help)
+        .accessibilityLabel(help)
+    }
+
+    var panel: some View {
+        Group {
+            switch model.panel {
+            case .actions: ActionsPanel(model: model)
+            case .resize: ResizePanel(model: model)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .card()
     }
 }
 
 // MARK: - Picture
 
-/// The squares shown behind the transparent parts of a picture.
-struct Checkerboard: View {
-    var body: some View {
-        Canvas { context, size in
-            let side: CGFloat = 8
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(white: 0.93)))
-            var dark = Path()
-            for row in 0..<Int((size.height / side).rounded(.up)) {
-                for column in 0..<Int((size.width / side).rounded(.up)) where (row + column) % 2 == 1 {
-                    dark.addRect(CGRect(x: CGFloat(column) * side, y: CGFloat(row) * side, width: side, height: side))
-                }
-            }
-            context.fill(dark, with: .color(Color(white: 0.8)))
-        }
-    }
-}
-
-/// The picture of the selected file: the original, or what the conversion makes of it.
+/// The picture of the selected file: what the conversion makes of it, or the original.
 struct PreviewPane: View {
     @ObservedObject var model: ConversionModel
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
-        VStack(spacing: 6) {
-            ZStack {
-                if let image = model.preview.image {
-                    Image(decorative: image, scale: 1)
-                        .resizable()
-                        .interpolation(.high)
-                        .aspectRatio(contentMode: .fit)
-                        .background(Checkerboard())
-                        .accessibilityLabel(caption)
-                } else if let message = model.preview.message {
-                    Text(message).foregroundColor(.secondary).multilineTextAlignment(.center).padding()
-                } else if !model.preview.isLoading {
-                    Text(L10n.t("preview.empty")).foregroundColor(.secondary)
+        GeometryReader { space in
+            let bar: CGFloat = 34
+            let area = CGSize(width: space.size.width, height: max(space.size.height - bar, 0))
+            VStack(spacing: 0) {
+                picture(area).frame(width: area.width, height: area.height)
+                HStack(spacing: 4) {
+                    Text(caption)
+                        .font(.callout)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .help(model.preview.isOriginal ? caption : L10n.t("preview.resultHelp"))
+                    Spacer(minLength: 8)
+                    if model.preview.image != nil { zoomControls(geometry(area)) }
                 }
-                if model.preview.isLoading {
-                    ProgressView().controlSize(.small)
-                        .padding(6)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            if model.preview.url != nil {
-                Text(caption)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .help(model.tab == .destination ? L10n.t("preview.resultHelp") : caption)
+                .padding(.horizontal, 10)
+                .frame(height: bar)
             }
         }
-        .padding(10)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.black.opacity(0.16)))
-        .padding(.top, 8)
+        .card()
     }
+
+    func geometry(_ area: CGSize) -> PictureGeometry {
+        PictureGeometry(picture: model.preview.pixelSize ?? .zero, area: area, backing: displayScale)
+    }
+
+    func picture(_ area: CGSize) -> some View {
+        ZStack {
+            if let image = model.preview.image, let size = model.preview.pixelSize {
+                let g = geometry(area)
+                let zoom = model.zoom.map(g.clamped) ?? g.fit
+                PictureView(image: image, source: model.preview.url, pixelSize: size, isTransparent: model.preview.isTransparent,
+                            zoom: $model.zoom, label: caption)
+                    .background(SizeReader(shown: SizeReader.Shown(side: Int((max(size.width, size.height) * zoom).rounded()),
+                                                                   url: model.preview.url, pixels: max(image.width, image.height)),
+                                           tell: model.shows(side:)))
+            } else if let message = model.preview.message {
+                Text(message).foregroundColor(.secondary).multilineTextAlignment(.center).padding()
+            }
+            if model.preview.isLoading {
+                ProgressView().controlSize(.small)
+                    .padding(8)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            }
+        }
+    }
+
+    /// Tells the model how large the picture is on the screen.
+    private struct SizeReader: View {
+        struct Shown: Equatable {
+            let side: Int
+            let url: URL?
+            let pixels: Int
+        }
+        let shown: Shown
+        let tell: (Int) -> Void
+
+        var body: some View {
+            Color.clear.onAppear { tell(shown.side) }.onChange(of: shown) { tell($0.side) }
+        }
+    }
+
+    func zoomControls(_ g: PictureGeometry) -> some View {
+        let zoom = model.zoom.map(g.clamped) ?? g.fit
+        return HStack(spacing: 2) {
+            zoomButton("minus", "zoom.out") { model.zoom = g.step(from: zoom, up: false) }.disabled(zoom <= g.minZoom * 1.001)
+            PopMenu(label: L10n.t("zoom.label"), value: Self.percent(zoom)) {
+                [.item(L10n.t("zoom.fit"), isOn: model.zoom == nil) { model.zoom = nil }, .divider]
+                    + PictureGeometry.steps.filter { $0 >= g.minZoom }.map { step in .item(Self.percent(step), isOn: model.zoom == step) { model.zoom = step } }
+            } face: {
+                Text(Self.percent(zoom)).font(.callout.monospacedDigit()).frame(minWidth: 38, alignment: .trailing)
+            }
+            .help(L10n.t("zoom.label"))
+            zoomButton("plus", "zoom.in") { model.zoom = g.step(from: zoom, up: true) }.disabled(zoom >= PictureGeometry.maxZoom * 0.999)
+        }
+    }
+
+    func zoomButton(_ symbol: String, _ key: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) { Image(systemName: symbol).frame(width: 14, height: 14) }
+            .buttonStyle(HoverIconStyle())
+            .help(L10n.t(key))
+            .accessibilityLabel(L10n.t(key))
+    }
+
+    static func percent(_ zoom: CGFloat) -> String { "\(Int((zoom * 100).rounded()))%" }
 
     /// What the picture is: original or result, the name of the file, its size in pixels.
     var caption: String {
         guard let url = model.preview.url else { return "" }
-        var parts = [L10n.t(model.tab == .destination ? "preview.result" : "preview.original")]
+        let original = model.preview.isOriginal
+        var parts = [L10n.t(original ? "preview.original" : "preview.result")]
         let item = model.inputs.first { $0.url == url }
-        parts.append(item.map { model.row($0).name }.flatMap { $0.isEmpty ? nil : $0 } ?? url.lastPathComponent)
+        parts.append(item.map { model.row($0, original: original).name }.flatMap { $0.isEmpty ? nil : $0 } ?? url.lastPathComponent)
         if let size = model.preview.pixelSize {
             parts.append("\(Int(size.width)) × \(Int(size.height)) px")
         }
@@ -240,121 +298,107 @@ struct PreviewPane: View {
     }
 }
 
-// MARK: - List
+// MARK: - Right part
 
-/// The right part of the window: the files, as they are or as the conversion writes them.
-struct ListArea: View {
+/// The options of the conversion or the files, as they are or as the conversion writes them. Files
+/// can be dropped on all of it.
+struct RightColumn: View {
     @ObservedObject var model: ConversionModel
+    @ObservedObject var store: ConverterStore
 
     var body: some View {
-        VStack(spacing: 8) {
-            Picker(L10n.t("tab.label"), selection: $model.tab) {
-                Text(L10n.t("tab.origin")).tag(ConversionModel.Tab.origin)
-                Text(L10n.t("tab.destination")).tag(ConversionModel.Tab.destination)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .fixedSize()
-            ZStack {
-                Table(model.inputs, selection: $model.selectedInputs) {
-                    TableColumn(L10n.t("input.name")) { item in
-                        let name = model.row(item).name
-                        HStack(spacing: 6) {
-                            Image(nsImage: FileIcons.icon(forName: name.isEmpty ? item.url.lastPathComponent : name))
-                                .resizable().frame(width: 16, height: 16)
-                            Text(name).lineLimit(1)
-                        }
-                    }
-                    .width(model.widths.name)
-                    TableColumn(L10n.t("input.folder")) { item in
-                        Text(model.row(item).folder).lineLimit(1).truncationMode(.head).foregroundColor(.secondary)
-                    }
-                    .width(model.widths.folder)
-                    TableColumn(L10n.t("input.status")) { item in
-                        if item.status == .working {
-                            ProgressView(value: item.progress)
-                                .progressViewStyle(.linear)
-                                .frame(width: ConversionModel.progressWidth)
-                                .accessibilityLabel(item.statusText)
-                        } else {
-                            Text(item.statusText).lineLimit(1).foregroundColor(color(item.status)).help(item.statusText)
-                        }
-                    }
-                    .width(model.widths.status)
+        VStack(spacing: 10) {
+            HStack(spacing: 10) {
+                HStack(spacing: 6) {
+                    Button(L10n.t("input.add")) { model.chooseFiles() }
+                    Button(L10n.t("input.remove")) { model.removeSelectedInputs() }
+                        .disabled(model.tab == .options || model.selectedInputs.isEmpty)
                 }
-                // A table keeps the widths it was made with: new widths make a new table.
-                .id(model.widths)
-                .onDeleteCommand { model.removeSelectedInputs() }
-                if model.inputs.isEmpty {
-                    Text(L10n.t("input.empty")).foregroundColor(.secondary).multilineTextAlignment(.center).padding()
-                }
-            }
-            .onDrop(of: [UTType.fileURL], isTargeted: nil) { providers in
-                guard !model.isRunning else { return false }
-                let box = DropBox(count: providers.count)
-                let group = DispatchGroup()
-                for (i, p) in providers.enumerated() {
-                    group.enter()
-                    _ = p.loadObject(ofClass: URL.self) { url, _ in
-                        box.set(url, at: i)
-                        group.leave()
-                    }
-                }
-                group.notify(queue: .main) { model.add(box.all) }
-                return true
-            }
-            if model.ignoredCount > 0 {
-                Label(L10n.n("input.ignored", model.ignoredCount), systemImage: "info.circle")
-                    .font(.callout)
-                    .foregroundColor(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            HStack {
-                Group {
-                    Button(L10n.t("input.addFiles")) { model.chooseFiles(folders: false) }
-                    Button(L10n.t("input.addFolder")) { model.chooseFiles(folders: true) }
-                    Button(L10n.t("input.remove")) { model.removeSelectedInputs() }.disabled(model.selectedInputs.isEmpty)
-                    Button(L10n.t("input.removeAll")) { model.removeAllInputs() }.disabled(model.inputs.isEmpty)
-                }
+                .buttonStyle(HoverButtonStyle())
+                .fixedSize()
                 .disabled(model.isRunning || model.isScanning)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 18) {
+                    TabStrip(label: L10n.t("tab.options"), tabs: [(ConversionModel.Tab.options, L10n.t("tab.options"))], selection: $model.tab)
+                    TabStrip(label: L10n.t("tab.label"), tabs: [(.origin, L10n.t("tab.origin")), (.destination, L10n.t("tab.destination"))],
+                             selection: $model.tab)
+                }
+                Button(L10n.t("input.removeAll")) { model.removeAllInputs() }
+                    .buttonStyle(HoverButtonStyle())
+                    .fixedSize()
+                    .disabled(model.tab == .options || model.inputs.isEmpty || model.isRunning || model.isScanning)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            ZStack {
+                if model.tab == .options {
+                    OptionsPanel(model: model, store: store)
+                } else {
+                    FileTable(model: model)
+                    if model.inputs.isEmpty {
+                        Text(L10n.t("input.empty")).foregroundColor(.secondary).multilineTextAlignment(.center).padding().allowsHitTesting(false)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .card()
+            HStack(spacing: 8) {
+                if model.ignoredCount > 0 {
+                    Label(L10n.n("input.ignored", model.ignoredCount), systemImage: "info.circle").lineLimit(1)
+                }
                 Spacer(minLength: 8)
                 if model.isScanning { ProgressView().controlSize(.small) }
-                Text(model.progressText)
-                    .font(.callout)
-                    .foregroundColor(.secondary)
-                    .lineLimit(1)
-                    .accessibilityIdentifier("progress")
+                Text(model.progressText).lineLimit(1).layoutPriority(1).accessibilityIdentifier("progress")
             }
+            .font(.callout)
+            .foregroundColor(.secondary)
+            .frame(height: 16)
         }
-        .padding(.leading, 10)
-    }
-
-    func color(_ s: InputItem.Status) -> Color {
-        switch s {
-        case .done: return .green
-        case .failed: return .red
-        case .skipped: return .orange
-        default: return .secondary
+        .onDrop(of: [UTType.fileURL], isTargeted: nil) { providers in
+            guard !model.isRunning else { return false }
+            let box = DropBox(count: providers.count)
+            let group = DispatchGroup()
+            for (i, p) in providers.enumerated() {
+                group.enter()
+                _ = p.loadObject(ofClass: URL.self) { url, _ in
+                    box.set(url, at: i)
+                    group.leave()
+                }
+            }
+            group.notify(queue: .main) { model.addShowing(box.all) }
+            return true
         }
     }
 }
 
 // MARK: - Bottom bar
 
-/// The bar at the bottom: the profiles on the left, the settings in the middle, Convert on the right.
+/// The bar at the bottom: the profiles on the left, the settings in the middle, the files to take
+/// and Convert on the right.
 struct BottomBar: View {
     @ObservedObject var model: ConversionModel
     @ObservedObject var store: ConverterStore
+
+    /// How much of the bar is written out, from the widest window to the narrowest.
+    enum Room { case full, close, compact, tight }
+
+    /// Width of the menu of the profiles: the one of the longest name.
+    static let profileWidth: CGFloat = {
+        let font = NSFont.systemFont(ofSize: NSFont.systemFontSize)
+        let sample = String(repeating: "n", count: ProfileStore.maxNameLength) as NSString
+        return ceil(sample.size(withAttributes: [.font: font]).width) + 44
+    }()
 
     var body: some View {
         Group {
             if #available(macOS 13.0, *) {
                 ViewThatFits(in: .horizontal) {
-                    bar(compact: false)
-                    bar(compact: true)
+                    bar(.full)
+                    bar(.close)
+                    bar(.compact)
+                    bar(.tight)
                 }
             } else {
-                bar(compact: true)
+                bar(.tight)
             }
         }
         .padding(.horizontal, 14)
@@ -362,25 +406,39 @@ struct BottomBar: View {
         .glassPanel(18)
     }
 
-    func bar(compact: Bool) -> some View {
-        HStack(spacing: 10) {
+    func bar(_ room: Room) -> some View {
+        HStack(spacing: 8) {
             Group {
-                profileMenu
-                if model.isProfileModified {
-                    Text(L10n.t("profiles.edited")).font(.callout).foregroundColor(.secondary).fixedSize()
-                }
-                if compact { manageMenu } else { profileButtons }
+                Text(L10n.t("profiles.label")).fixedSize()
+                profileMenu(width: room == .full || room == .compact ? Self.profileWidth : 200)
+                // Its place is kept: the buttons after it do not move when the profile changes.
+                Text(L10n.t("profiles.edited")).font(.callout).foregroundColor(.secondary).fixedSize()
+                    .opacity(model.isProfileModified ? 1 : 0)
+                    .accessibilityHidden(!model.isProfileModified)
+                if room == .full || room == .close { profileButtons } else { manageMenu }
             }
             .disabled(model.isRunning)
             Spacer(minLength: 8)
-            Button { model.openSettings() } label: { Label(L10n.t("bar.settings"), systemImage: "gearshape") }
-                .help(L10n.t("bar.settingsHelp"))
-                .fixedSize()
+            Button { model.openSettings() } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "gearshape")
+                    if room != .tight { Text(L10n.t("bar.settings")) }
+                }
+            }
+            .buttonStyle(HoverButtonStyle())
+            .help(L10n.t("bar.settingsHelp"))
+            .accessibilityLabel(L10n.t("bar.settings"))
+            .fixedSize()
             Spacer(minLength: 8)
             if model.isRunning {
                 ProgressView(value: Double(model.completed), total: Double(max(model.total, 1)))
                     .frame(width: 180)
                     .accessibilityLabel(model.progressText)
+            } else {
+                if model.recipe.output.overwritesOriginals { OverwriteSign() }
+                TabStrip(label: L10n.t("scope.label"), tabs: [(ConversionModel.Scope.all, L10n.t("scope.all")), (.selection, L10n.t("scope.selection"))],
+                         selection: $model.scope, minWidth: 64)
+                    .help(L10n.t("scope.label"))
             }
             convertButton
         }
@@ -389,78 +447,77 @@ struct BottomBar: View {
     var selected: ConversionProfile { store.selectedProfile }
 
     /// The profiles: choosing one gives its parameters to the window, also when it is the one in use.
-    var profileMenu: some View {
-        Menu {
-            ForEach(store.profiles.filter(\.isBuiltIn)) { item($0) }
-            if !store.userProfiles.isEmpty { Divider() }
-            ForEach(store.userProfiles) { item($0) }
-        } label: {
-            Text(L10n.f("bar.profile", selected.name))
+    func profileMenu(width: CGFloat) -> some View {
+        PopMenu(label: L10n.t("profiles.label"), value: selected.name, identifier: "profile", isChoice: true, fills: true) {
+            store.profiles.filter(\.isBuiltIn).map(item) + (store.userProfiles.isEmpty ? [] : [.divider]) + store.userProfiles.map(item)
+        } face: {
+            Text(selected.name).truncationMode(.tail)
         }
-        .fixedSize()
-        .accessibilityIdentifier("profile")
+        .frame(width: width)
+        .help([selected.name, store.origin(of: selected)].filter { !$0.isEmpty }.joined(separator: ", "))
     }
 
-    func item(_ profile: ConversionProfile) -> some View {
-        Button { model.selectProfile(profile.id) } label: {
-            if profile.id == store.selectedProfileID {
-                Label(profile.name, systemImage: "checkmark")
-            } else {
-                Text(profile.name)
-            }
-        }
+    func item(_ profile: ConversionProfile) -> MenuEntry {
+        .item(profile.name, isOn: profile.id == store.selectedProfileID) { model.selectProfile(profile.id) }
     }
 
     @ViewBuilder var profileButtons: some View {
-        Button(L10n.t("profiles.import")) { model.profilePanels.importProfiles() }
-        Menu(L10n.t("profiles.export")) { exportItems }.fixedSize()
-        Button(L10n.t("profiles.saveAs")) { model.saveProfileAs() }
-        Button(L10n.t("profiles.update")) { model.updateProfile() }
-            .disabled(selected.isBuiltIn || !model.isProfileModified)
-            .help(L10n.t("profiles.updateHelp"))
-        Button(L10n.t("profiles.rename")) { model.renameProfile() }.disabled(selected.isBuiltIn)
-        Button(L10n.t("profiles.delete")) { model.deleteProfile() }.disabled(selected.isBuiltIn)
+        Group {
+            Button(L10n.t("profiles.import")) { model.profilePanels.importProfiles() }
+            PopMenu(label: L10n.t("profiles.export"), entries: exportItems) { Text(L10n.t("profiles.export")) }
+            Button(L10n.t("profiles.saveAs")) { model.saveProfileAs() }
+            Button(L10n.t("profiles.update")) { model.updateProfile() }
+                .disabled(selected.isBuiltIn || !model.isProfileModified)
+                .help(L10n.t("profiles.updateHelp"))
+            Button(L10n.t("profiles.rename")) { model.renameProfile() }.disabled(selected.isBuiltIn)
+            Button(L10n.t("profiles.delete")) { model.deleteProfile() }.disabled(selected.isBuiltIn)
+        }
+        .buttonStyle(HoverButtonStyle())
+        .fixedSize()
     }
 
-    @ViewBuilder var exportItems: some View {
-        Button(L10n.t("profiles.exportOne")) { model.profilePanels.export(selected) }
-        Button(L10n.t("profiles.exportAll")) { model.profilePanels.exportAll() }.disabled(store.userProfiles.isEmpty)
+    func exportItems() -> [MenuEntry] {
+        [.item(L10n.t("profiles.exportOne")) { model.profilePanels.export(selected) },
+         .item(L10n.t("profiles.exportAll"), isEnabled: !store.userProfiles.isEmpty) { model.profilePanels.exportAll() }]
     }
 
     /// The commands of the profiles in one menu, for a window too narrow for their buttons.
     var manageMenu: some View {
-        Menu {
-            Button(L10n.t("profiles.import")) { model.profilePanels.importProfiles() }
-            Menu(L10n.t("profiles.export")) { exportItems }
-            Divider()
-            Button(L10n.t("profiles.saveAs")) { model.saveProfileAs() }
-            Button(L10n.t("profiles.update")) { model.updateProfile() }.disabled(selected.isBuiltIn || !model.isProfileModified)
-            Button(L10n.t("profiles.rename")) { model.renameProfile() }.disabled(selected.isBuiltIn)
-            Button(L10n.t("profiles.delete")) { model.deleteProfile() }.disabled(selected.isBuiltIn)
-        } label: {
-            Label(L10n.t("profiles.manage"), systemImage: "ellipsis.circle")
+        PopMenu(label: L10n.t("profiles.manage")) {
+            [.item(L10n.t("profiles.import")) { model.profilePanels.importProfiles() },
+             .submenu(L10n.t("profiles.export"), exportItems()),
+             .divider,
+             .item(L10n.t("profiles.saveAs")) { model.saveProfileAs() },
+             .item(L10n.t("profiles.update"), isEnabled: !selected.isBuiltIn && model.isProfileModified) { model.updateProfile() },
+             .item(L10n.t("profiles.rename"), isEnabled: !selected.isBuiltIn) { model.renameProfile() },
+             .item(L10n.t("profiles.delete"), isEnabled: !selected.isBuiltIn) { model.deleteProfile() }]
+        } face: {
+            Text(L10n.t("profiles.manage"))
         }
-        .fixedSize()
     }
 
     @ViewBuilder var convertButton: some View {
         if model.isRunning {
-            Button { model.stop() } label: { Text(L10n.t("bar.stop")).frame(minWidth: 120) }
-                .controlSize(.large)
+            Button { model.stop() } label: { Text(L10n.t("bar.stop")).frame(minWidth: 100) }
+                .buttonStyle(HoverButtonStyle())
                 .keyboardShortcut(.cancelAction)
                 .disabled(model.isStopping)
         } else if model.isScanning {
-            Button { model.stopScan() } label: { Text(L10n.t("bar.stop")).frame(minWidth: 120) }
-                .controlSize(.large)
+            Button { model.stopScan() } label: { Text(L10n.t("bar.stop")).frame(minWidth: 100) }
+                .buttonStyle(HoverButtonStyle())
                 .keyboardShortcut(.cancelAction)
         } else {
             // Return alone would start the batch from any text field.
-            Button { model.start() } label: { Text(L10n.t("bar.convert")).fontWeight(.semibold).frame(minWidth: 120) }
-                .controlSize(.large)
+            Button { model.start() } label: { Text(L10n.t("bar.convert")).fontWeight(.semibold).frame(minWidth: 100) }
+                .buttonStyle(ProminentStyle())
                 .keyboardShortcut(.return, modifiers: .command)
-                .modifier(ProminentButton())
                 .disabled(!model.canStart)
                 .help(L10n.t("bar.convertHelp"))
         }
     }
+}
+
+extension OutputSettings {
+    /// These settings write over an original without a question.
+    var overwritesOriginals: Bool { conflictPolicy == .replace && allowOverwritingOriginals }
 }

@@ -5,6 +5,8 @@ import Foundation
 public struct GeneralSettings: Codable, Hashable, Sendable {
     public var metadata = MetadataPolicy()
     public var colorProfile: ColorProfilePolicy = .keep
+    public var colorProfilePath = ""
+    public var renderingIntent: RenderingIntent = .perceptual
     public var autoOrient = true
     public var keepFileDates = false
     public var keepAnimation = true
@@ -15,19 +17,25 @@ public struct GeneralSettings: Codable, Hashable, Sendable {
     /// The general settings a set of output settings holds.
     public init(of output: OutputSettings) {
         metadata = output.metadata; colorProfile = output.colorProfile; autoOrient = output.autoOrient
+        colorProfilePath = output.colorProfilePath; renderingIntent = output.renderingIntent
         keepFileDates = output.keepFileDates; keepAnimation = output.keepAnimation; flattenColor = output.flattenColor
     }
 
     /// The keys of these settings in the JSON of the output settings.
-    static let outputKeys = ["metadata", "colorProfile", "autoOrient", "keepFileDates", "keepAnimation", "flattenColor"]
+    static let outputKeys = ["metadata", "colorProfile", "colorProfilePath", "renderingIntent", "autoOrient", "keepFileDates",
+                             "keepAnimation", "flattenColor"]
 
-    private enum Keys: String, CodingKey { case metadata, colorProfile, autoOrient, keepFileDates, keepAnimation, flattenColor }
+    private enum Keys: String, CodingKey {
+        case metadata, colorProfile, colorProfilePath, renderingIntent, autoOrient, keepFileDates, keepAnimation, flattenColor
+    }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
         let d = GeneralSettings()
         metadata = c.value(.metadata, d.metadata)
         colorProfile = c.value(.colorProfile, d.colorProfile)
+        colorProfilePath = c.value(.colorProfilePath, d.colorProfilePath)
+        renderingIntent = c.value(.renderingIntent, d.renderingIntent)
         autoOrient = c.value(.autoOrient, d.autoOrient)
         keepFileDates = c.value(.keepFileDates, d.keepFileDates)
         keepAnimation = c.value(.keepAnimation, d.keepAnimation)
@@ -37,6 +45,7 @@ public struct GeneralSettings: Codable, Hashable, Sendable {
     /// Writes these settings into a set of output settings.
     public func apply(to output: inout OutputSettings) {
         output.metadata = metadata; output.colorProfile = colorProfile; output.autoOrient = autoOrient
+        output.colorProfilePath = colorProfilePath; output.renderingIntent = renderingIntent
         output.keepFileDates = keepFileDates; output.keepAnimation = keepAnimation; output.flattenColor = flattenColor.clamped
     }
 
@@ -99,13 +108,14 @@ extension Recipe {
         return try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
     }
 
-    /// The two recipes are the same profile: the name and the general settings are not compared.
+    /// The two recipes are the same profile: the name, the author and the general settings are not compared.
     /// The identifiers of the actions are not compared either: they only tell the rows of an editor apart.
     public func isSameProfile(as other: Recipe) -> Bool {
         func plain(_ recipe: Recipe) -> Recipe {
             var r = recipe.asProfile(named: "")
             let none = UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
             r.version = Recipe.currentVersion
+            r.author = nil
             r.resize.id = none
             for i in r.actions.indices { r.actions[i].id = none }
             return r
@@ -203,15 +213,24 @@ public final class ProfileStore {
 
     /// The name, or the name with the first number that makes it free: `Web 2`, `Web 3`...
     public func freeName(_ name: String) -> String {
-        let base = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let base = Self.trimmed(name)
         if isNameFree(base) { return base }
         var n = 2
-        while !isNameFree("\(base) \(n)") { n += 1 }
-        return "\(base) \(n)"
+        func numbered() -> String { Self.trimmed(base, to: Self.maxNameLength - " \(n)".count) + " \(n)" }
+        while !isNameFree(numbered()) { n += 1 }
+        return numbered()
+    }
+
+    /// Longest name of a profile, in characters. A menu of a fixed width shows it whole.
+    public static let maxNameLength = 40
+
+    /// A name without spaces around it and within the longest length.
+    public static func trimmed(_ name: String, to length: Int = maxNameLength) -> String {
+        String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(length)).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private func checked(_ name: String, except id: String? = nil) throws -> String {
-        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let clean = Self.trimmed(name)
         guard !clean.isEmpty else { throw ProfileError.emptyName }
         guard isNameFree(clean, except: id) else { throw ProfileError.nameTaken(clean) }
         return clean
@@ -314,8 +333,10 @@ public final class ProfileStore {
         var result = ImportResult()
         for url in urls {
             guard let recipes = try? Self.recipes(in: url) else { result.unreadable.append(url); continue }
-            for recipe in recipes {
+            for var recipe in recipes {
                 let name = recipe.name.trimmingCharacters(in: .whitespacesAndNewlines)
+                // A file that names no author could come from anyone: it stays without one.
+                if recipe.author == nil { recipe.author = "" }
                 if let added = try? add(recipe, named: freeName(name.isEmpty ? url.deletingPathExtension().lastPathComponent : name)) {
                     result.added.append(added)
                 }

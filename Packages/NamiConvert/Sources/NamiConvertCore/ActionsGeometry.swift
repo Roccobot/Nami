@@ -103,6 +103,13 @@ public enum ResizeMath {
         return r
     }
 
+    /// Thickness in pixels of the frame of the Border action: a share of the longest side, the same
+    /// on the four sides, never less than a pixel.
+    static func borderWidth(_ step: ActionStep, width: Double, height: Double) -> Int {
+        guard step.text("unit") == "percent" else { return step.int("width") }
+        return max(1, safeInt((max(width, height) * step.number("thickness") / 100).rounded()))
+    }
+
     /// Factor of the automatic crop after a rotation: a centered rectangle with the original proportions.
     public static func rotationCropScale(width W: Double, height H: Double, degrees: Double) -> Double {
         let t = degrees * .pi / 180
@@ -166,16 +173,20 @@ extension ActionRunner {
         case .crop:
             let W = CGFloat(w.width), H = CGFloat(w.height)
             var rectTop: CGRect
+            /// A measure of the crop in pixels, along a side of the picture.
+            func measure(_ key: String, of side: CGFloat) -> CGFloat {
+                step.text("unit") == "percent" ? (side * CGFloat(step.number(key + "Percent")) / 100).rounded() : CGFloat(step.int(key))
+            }
             if step.text("method") == "edges" {
-                let t = CGFloat(step.int("top")), b = CGFloat(step.int("bottom"))
-                let l = CGFloat(step.int("left")), r = CGFloat(step.int("right"))
+                let t = measure("top", of: H), b = measure("bottom", of: H)
+                let l = measure("left", of: W), r = measure("right", of: W)
                 // Cuts that meet leave nothing: a rectangle of negative size would be read backwards.
                 guard W - l - r >= 1, H - t - b >= 1 else { throw NamiConvertError.emptyResult }
                 rectTop = CGRect(x: l, y: t, width: W - l - r, height: H - t - b)
             } else {
-                let cw = CGFloat(step.int("width")), ch = CGFloat(step.int("height"))
+                let cw = measure("width", of: W), ch = measure("height", of: H)
                 let o = kit.anchoredOrigin(step.text("anchor"), item: CGSize(width: cw, height: ch), canvas: CGSize(width: W, height: H),
-                                           dx: CGFloat(step.int("x")), dy: CGFloat(step.int("y")))
+                                           dx: measure("x", of: W), dy: measure("y", of: H))
                 // anchoredOrigin returns Core Image coordinates: here they are measured from the top.
                 rectTop = CGRect(x: o.x, y: H - o.y - ch, width: cw, height: ch)
             }
@@ -295,24 +306,28 @@ extension ActionRunner {
             w.image = kit.normalized(turned)
 
         case .addBorder:
-            let b = CGFloat(step.int("width"))
-            let color = step.color("color")
+            let b = CGFloat(ResizeMath.borderWidth(step, width: Double(w.width), height: Double(w.height)))
+            let color = step.color("color"), e = img.extent
+            let soft = step.number("softEdge")
+            let old = w.frame ?? FrameBands(top: 0, bottom: 0, left: 0, right: 0)
             if step.bool("enlargeCanvas") {
-                let rect = CGRect(x: 0, y: 0, width: img.extent.width + 2 * b, height: img.extent.height + 2 * b)
+                let rect = CGRect(x: 0, y: 0, width: e.width + 2 * b, height: e.height + 2 * b)
+                let ground = kit.solid(color, rect)
+                // The color of the frame fills the transparent parts of the picture too.
                 let placed = img.transformed(by: CGAffineTransform(translationX: b, y: b))
-                w.image = placed.composited(over: kit.solid(color, rect)).cropped(to: rect)
+                w.image = kit.framed(placed.clampedToExtent().cropped(to: rect).composited(over: ground), inner: e.offsetBy(dx: b, dy: b),
+                                     ground: ground, canvas: rect, softness: soft)
+                w.frame = FrameBands(top: old.top + b, bottom: old.bottom + b, left: old.left + b, right: old.right + b)
             } else {
-                let e = img.extent
-                guard let mask = kit.shapeMask(width: w.width, height: w.height, draw: { ctx in
-                    ctx.fill(e); ctx.setFillColor(gray: 0, alpha: 1); ctx.fill(e.insetBy(dx: b, dy: b))
-                }) else { return }
-                w.image = kit.solid(color, e).applyingFilter("CIBlendWithMask", parameters: [
-                    kCIInputBackgroundImageKey: img, kCIInputMaskImageKey: mask]).cropped(to: e)
+                w.image = kit.framed(img, inner: e.insetBy(dx: b, dy: b), ground: kit.solid(color, e), canvas: e, softness: soft)
+                w.frame = FrameBands(top: max(old.top, b), bottom: max(old.bottom, b), left: max(old.left, b), right: max(old.right, b))
             }
 
         case .roundCorners:
             let e = img.extent
-            let r = min(CGFloat(step.int("radius")), min(e.width, e.height) / 2)
+            let short = min(e.width, e.height)
+            let asked = step.text("unit") == "percent" ? short * CGFloat(step.number("radiusPercent")) / 100 : CGFloat(step.int("radius"))
+            let r = min(asked, short / 2)
             guard let mask = kit.shapeMask(width: w.width, height: w.height, draw: { ctx in
                 ctx.addPath(CGPath(roundedRect: e, cornerWidth: r, cornerHeight: r, transform: nil)); ctx.fillPath()
             }) else { return }

@@ -22,12 +22,23 @@ public struct PlannedOutput: Hashable, Sendable {
 }
 
 extension NamiConverter {
-    /// The original as it enters the chain, straightened, no larger than `maxSide` pixels.
-    public func originalPreview(of url: URL, maxSide: Int) throws -> PreviewImage {
+    /// Largest picture a preview holds in memory. A larger one is shown reduced to this area.
+    public static let largestPreview = 120_000_000.0
+
+    /// The longest side of a preview of a picture of this size: `maxSide`, or every pixel within the largest area.
+    private static func side(_ size: CGSize, maxSide: Int?) -> Int {
+        let longest = max(size.width, size.height), area = Double(size.width) * Double(size.height)
+        let whole = area > largestPreview ? Double(longest) * (largestPreview / area).squareRoot() : Double(longest)
+        return max(16, min(maxSide ?? .max, safeInt(whole.rounded(.up))))
+    }
+
+    /// The original as it enters the chain, straightened, no larger than `maxSide` pixels. Without
+    /// `maxSide` it has all its pixels.
+    public func originalPreview(of url: URL, maxSide: Int?) throws -> PreviewImage {
         let src = try SourceImage(url: url, vector: kit.vector)
         let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true,
                                         kCGImageSourceCreateThumbnailWithTransform: true,
-                                        kCGImageSourceThumbnailMaxPixelSize: max(16, maxSide),
+                                        kCGImageSourceThumbnailMaxPixelSize: Self.side(src.displaySize, maxSide: maxSide),
                                         kCGImageSourceShouldCacheImmediately: true]
         guard let image = CGImageSourceCreateThumbnailAtIndex(src.source, src.primaryIndex, options as CFDictionary) else {
             throw NamiConvertError.unreadableImage
@@ -37,8 +48,8 @@ extension NamiConverter {
 
     /// What the recipe makes of a file, no larger than `maxSide` pixels, without writing anything:
     /// the first frame after the resize and the chain, on the ground of a format without
-    /// transparency. The compression of the format is not applied.
-    public func resultPreview(of url: URL, recipe unchecked: Recipe, index: Int = 0, maxSide: Int) throws -> PreviewImage {
+    /// transparency. Without `maxSide` it has all its pixels. The compression of the format is not applied.
+    public func resultPreview(of url: URL, recipe unchecked: Recipe, index: Int = 0, maxSide: Int?) throws -> PreviewImage {
         let recipe = unchecked.sanitized()
         let output = recipe.output
         let job = FileJob(kit: kit, recipe: recipe)
@@ -51,7 +62,7 @@ extension NamiConverter {
             let file = FileContext(url: url, index: index, sourceSize: src.displaySize, metadata: src.metadata, batchDate: Date())
             let runner = ActionRunner(kit: kit, namer: FileNamer(counterStart: output.counterStart))
             try runner.run(recipe.steps, on: &w, file: file)
-            let plan = job.plan(for: w, format: format)
+            let plan = try job.plan(for: w, format: format)
             var image = kit.normalized(w.image)
             // An orientation left in the file is the way a viewer shows it.
             if w.orientation != .up { image = kit.normalized(image.oriented(w.orientation)) }
@@ -66,7 +77,7 @@ extension NamiConverter {
                 ground.alpha = 1
                 image = image.composited(over: kit.solid(ground, full)).cropped(to: full)
             }
-            let scale = min(1, CGFloat(max(16, maxSide)) / max(full.width, full.height))
+            let scale = min(1, CGFloat(Self.side(full.size, maxSide: maxSide)) / max(full.width, full.height))
             if scale < 1 {
                 image = kit.resize(image, width: max(1, safeInt((full.width * scale).rounded())),
                                    height: max(1, safeInt((full.height * scale).rounded())), filter: .lanczos, linearLight: false)

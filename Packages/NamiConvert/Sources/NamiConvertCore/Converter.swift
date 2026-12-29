@@ -124,7 +124,10 @@ public final class NamiConverter: @unchecked Sendable {
 
     /// Converts the files and returns the summary. Cancelling the Task stops the batch:
     /// files in progress finish, the others do not start. An error on a file does not stop the others.
-    public func run(_ urls: [URL], recipe unchecked: Recipe, conflictHandler: ConflictHandler? = nil,
+    ///
+    /// `list` is the whole list the files are taken from, when only some of it is converted: the counter
+    /// of a name and the folders kept from the originals are then the ones of the whole list.
+    public func run(_ urls: [URL], among list: [URL]? = nil, recipe unchecked: Recipe, conflictHandler: ConflictHandler? = nil,
                     onEvent: (@Sendable (ConversionEvent) -> Void)? = nil) async -> BatchSummary {
         let start = Date()
         // A preset can hold anything: the batch works on a copy with every value inside its range.
@@ -133,7 +136,8 @@ public final class NamiConverter: @unchecked Sendable {
         let registry = OutputRegistry(inputs: urls, policy: recipe.output.conflictPolicy,
                                       allowOriginals: recipe.output.allowOverwritingOriginals, handler: conflictHandler)
         let gate = MemoryGate(budget: options.memoryBudget)
-        let commonBase = Self.commonDirectory(urls)
+        let commonBase = Self.commonDirectory(list ?? urls)
+        let places = list.map { Dictionary($0.enumerated().map { ($0.element, $0.offset) }, uniquingKeysWith: { first, _ in first }) }
         var summary = BatchSummary(total: urls.count)
         let limit = min(options.maxConcurrentFiles, max(urls.count, 1))
         // The JPEG XL encoder gets the cores the other files leave free.
@@ -143,7 +147,7 @@ public final class NamiConverter: @unchecked Sendable {
             var next = 0
             while next < limit && next < urls.count {
                 let i = next; next += 1
-                group.addTask { await self.processFile(index: i, url: urls[i], recipe: recipe, base: commonBase, batchDate: start,
+                group.addTask { await self.processFile(index: i, place: places?[urls[i]] ?? i, url: urls[i], recipe: recipe, base: commonBase, batchDate: start,
                                                        threads: threads, registry: registry, gate: gate, onEvent: onEvent) }
             }
             while let result = await group.next() {
@@ -151,7 +155,7 @@ public final class NamiConverter: @unchecked Sendable {
                 onEvent?(.fileFinished(result))
                 if !Task.isCancelled && next < urls.count {
                     let i = next; next += 1
-                    group.addTask { await self.processFile(index: i, url: urls[i], recipe: recipe, base: commonBase, batchDate: start,
+                    group.addTask { await self.processFile(index: i, place: places?[urls[i]] ?? i, url: urls[i], recipe: recipe, base: commonBase, batchDate: start,
                                                            threads: threads, registry: registry, gate: gate, onEvent: onEvent) }
                 }
             }
@@ -186,7 +190,7 @@ public final class NamiConverter: @unchecked Sendable {
 
     /// Version for AppKit: the events arrive on the main thread. Returns an object to cancel with.
     @discardableResult
-    public func convert(_ urls: [URL], recipe: Recipe,
+    public func convert(_ urls: [URL], among list: [URL]? = nil, recipe: Recipe,
                         conflictHandler: ((ConflictQuestion, @escaping (ConflictDecision) -> Void) -> Void)? = nil,
                         onEvent: @escaping (ConversionEvent) -> Void) -> ConversionHandle {
         let box = MainCallbacks(onEvent: onEvent, conflict: conflictHandler)
@@ -196,7 +200,7 @@ public final class NamiConverter: @unchecked Sendable {
         }
         let finalHandler = handler
         let task = Task.detached {
-            _ = await self.run(urls, recipe: recipe, conflictHandler: finalHandler) { event in box.send(event) }
+            _ = await self.run(urls, among: list, recipe: recipe, conflictHandler: finalHandler) { event in box.send(event) }
         }
         return ConversionHandle(task: task)
     }
@@ -220,7 +224,8 @@ public final class NamiConverter: @unchecked Sendable {
 
     // MARK: Single file
 
-    private func processFile(index: Int, url: URL, recipe: Recipe, base: URL?, batchDate: Date, threads: Int,
+    /// `index` is the place of the file in the batch, `place` the one in the whole list.
+    private func processFile(index: Int, place: Int, url: URL, recipe: Recipe, base: URL?, batchDate: Date, threads: Int,
                              registry: OutputRegistry, gate: MemoryGate,
                              onEvent: (@Sendable (ConversionEvent) -> Void)?) async -> FileResult {
         let t0 = Date()
@@ -244,7 +249,7 @@ public final class NamiConverter: @unchecked Sendable {
         let format = OutputFormat.resolved(output.format, sourceType: src.typeIdentifier)
         // A file that keeps the format of its original keeps its extension as well (`.jpeg`, `.JPG`, `.heif`).
         let ext = output.format == .sameAsSource ? format.fileExtension(keeping: url.pathExtension) : format.fileExtension
-        let file = FileContext(url: url, index: index, sourceSize: src.displaySize, metadata: src.metadata, batchDate: batchDate)
+        let file = FileContext(url: url, index: place, sourceSize: src.displaySize, metadata: src.metadata, batchDate: batchDate)
         let namer = FileNamer(counterStart: output.counterStart)
         func name(_ size: CGSize) -> String {
             namer.fileName(pattern: output.filenamePattern, file: file, outputSize: size, ext: ext, letterCase: output.letterCase)

@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 
 // Small helper to decode with default values.
 extension KeyedDecodingContainer {
@@ -44,12 +45,38 @@ public enum LetterCase: String, Codable, CaseIterable, Sendable {
 
 /// Color profile of the output files.
 public enum ColorProfilePolicy: String, Codable, CaseIterable, Sendable {
-    /// Converts the colors to sRGB and embeds the sRGB profile.
-    case convertToSRGB
     /// Keeps the color space of the original (default).
     case keep
+    /// Converts the colors to sRGB and embeds the sRGB profile.
+    case convertToSRGB
+    /// Converts the colors to Display P3 and embeds its profile.
+    case displayP3
+    /// Converts the colors to Adobe RGB (1998) and embeds its profile.
+    case adobeRGB
+    /// Converts the picture to gray, with a gamma of 2.2.
+    case gray
+    /// Converts the colors to the profile of a file, `OutputSettings.colorProfilePath`.
+    case file
     /// Pixels in sRGB, no embedded profile.
     case remove
+}
+
+/// How the colors outside a profile are brought into it. It matters for the profiles read from a file
+/// that hold tables, as those of printers and papers do.
+public enum RenderingIntent: String, Codable, CaseIterable, Sendable {
+    case perceptual
+    case relativeColorimetric
+    case saturation
+    case absoluteColorimetric
+
+    var coreGraphics: CGColorRenderingIntent {
+        switch self {
+        case .perceptual: return .perceptual
+        case .relativeColorimetric: return .relativeColorimetric
+        case .saturation: return .saturation
+        case .absoluteColorimetric: return .absoluteColorimetric
+        }
+    }
 }
 
 /// Which metadata the output files keep.
@@ -96,6 +123,10 @@ public struct OutputSettings: Codable, Hashable, Sendable {
 
     public var metadata = MetadataPolicy()
     public var colorProfile: ColorProfilePolicy = .keep
+    /// The ICC file of the profile, for `.file`.
+    public var colorProfilePath = ""
+    /// For `.file`.
+    public var renderingIntent: RenderingIntent = .perceptual
     /// Straightens the images by their EXIF orientation when they are opened.
     public var autoOrient = true
     /// Copies the creation and modification dates of the original.
@@ -110,7 +141,7 @@ public struct OutputSettings: Codable, Hashable, Sendable {
     private enum Keys: String, CodingKey {
         case format, formats, destination, subfolderName, folderPath, keepFolderStructure
         case filenamePattern, letterCase, counterStart, conflictPolicy, allowOverwritingOriginals
-        case metadata, colorProfile, autoOrient, keepFileDates, keepAnimation, flattenColor
+        case metadata, colorProfile, colorProfilePath, renderingIntent, autoOrient, keepFileDates, keepAnimation, flattenColor
     }
 
     public init(from decoder: Decoder) throws {
@@ -129,6 +160,8 @@ public struct OutputSettings: Codable, Hashable, Sendable {
         allowOverwritingOriginals = c.value(.allowOverwritingOriginals, d.allowOverwritingOriginals)
         metadata = c.value(.metadata, d.metadata)
         colorProfile = c.value(.colorProfile, d.colorProfile)
+        colorProfilePath = c.value(.colorProfilePath, d.colorProfilePath)
+        renderingIntent = c.value(.renderingIntent, d.renderingIntent)
         autoOrient = c.value(.autoOrient, d.autoOrient)
         keepFileDates = c.value(.keepFileDates, d.keepFileDates)
         keepAnimation = c.value(.keepAnimation, d.keepAnimation)
@@ -136,6 +169,18 @@ public struct OutputSettings: Codable, Hashable, Sendable {
     }
 
     private static let defaults = OutputSettings()
+
+    /// The color space every file is converted to, or nil when each keeps its own.
+    func chosenColorSpace() throws -> CGColorSpace? {
+        switch colorProfile {
+        case .keep, .remove: return nil
+        case .convertToSRGB: return ColorSpaces.sRGB
+        case .displayP3: return ColorSpaces.displayP3
+        case .adobeRGB: return ColorSpaces.adobeRGB
+        case .gray: return ColorSpaces.gray
+        case .file: return try ColorSpaces.named("file", path: colorProfilePath)
+        }
+    }
 
     /// Highest first value of the counter: the names stay short and the sums never overflow.
     public static let counterRange = 0...999_999_999

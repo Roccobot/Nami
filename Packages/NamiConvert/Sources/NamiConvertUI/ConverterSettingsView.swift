@@ -1,11 +1,14 @@
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 import NamiConvertCore
 
 /// The general settings of the converter and its profiles: a tab of the settings of the app that
 /// hosts the module, or the sheet of the window of the converter.
 public struct ConverterSettingsView: View {
     @ObservedObject var store: ConverterStore
+    /// Watched, so that the authors in the list follow the name while it is being typed.
+    @AppStorage(ConverterStore.userNameKey) private var userName = ""
     let scrolls: Bool
 
     /// `scrolls` is false where the app that hosts the view scrolls it with the rest of a page:
@@ -27,6 +30,15 @@ public struct ConverterSettingsView: View {
                 Picker(L10n.t("output.profile"), selection: $store.general.colorProfile) {
                     ForEach(ColorProfilePolicy.allCases, id: \.self) { Text(L10n.t("profile.\($0.rawValue)")).tag($0) }
                 }
+                if store.general.colorProfile == .file {
+                    HStack {
+                        TextField(L10n.t("output.profileFile"), text: $store.general.colorProfilePath)
+                        Button(L10n.t("output.choose")) { chooseColorProfile() }
+                    }
+                    Picker(L10n.t("param.intent"), selection: $store.general.renderingIntent) {
+                        ForEach(RenderingIntent.allCases, id: \.self) { Text(L10n.choice($0.rawValue)).tag($0) }
+                    }
+                }
             }
             Section(header: Text(L10n.t("output.section.options"))) {
                 Toggle(L10n.t("output.autoOrient"), isOn: $store.general.autoOrient)
@@ -38,9 +50,8 @@ public struct ConverterSettingsView: View {
                 ForEach(store.profiles) { profile in
                     HStack {
                         Text(profile.name)
-                        if profile.isBuiltIn {
-                            Text(L10n.t("profiles.builtIn")).font(.caption).foregroundColor(.secondary)
-                        }
+                            .lineLimit(1).truncationMode(.tail)
+                        Text(store.origin(of: profile)).font(.caption).foregroundColor(.secondary).lineLimit(1)
                         Spacer()
                         Button(L10n.t("profiles.exportItem")) { panels.export(profile) }
                         if !profile.isBuiltIn {
@@ -58,5 +69,12 @@ public struct ConverterSettingsView: View {
             }
         }
         .modifier(GroupedForm(scrolls: scrolls))
+    }
+
+    func chooseColorProfile() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = false
+        panel.allowedContentTypes = ["icc", "icm"].compactMap { UTType(filenameExtension: $0) }
+        panels.presentPanel(panel) { if let url = panel.url { store.general.colorProfilePath = Recipe.portable(url.path) } }
     }
 }

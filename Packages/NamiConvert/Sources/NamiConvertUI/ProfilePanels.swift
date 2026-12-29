@@ -133,6 +133,8 @@ struct ProfilePanels {
         let alert = NSAlert()
         alert.messageText = title
         let field = NSTextField(string: initial)
+        let limit = NameLimit()
+        field.delegate = limit
         field.frame = NSRect(x: 0, y: 0, width: 280, height: 24)
         field.setAccessibilityLabel(title)
         alert.accessoryView = field
@@ -140,6 +142,8 @@ struct ProfilePanels {
         alert.addButton(withTitle: L10n.t("confirm.cancel"))
         alert.window.initialFirstResponder = field
         presentAlert(alert) { response in
+            // The field does not keep its delegate alive.
+            withExtendedLifetime(limit) {}
             guard response == .alertFirstButtonReturn else { return }
             let name = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !name.isEmpty else {
@@ -154,6 +158,18 @@ struct ProfilePanels {
             }
             then(name)
         }
+    }
+}
+
+/// Keeps the name being written within the longest one a profile can have.
+final class NameLimit: NSObject, NSTextFieldDelegate {
+    func controlTextDidChange(_ note: Notification) {
+        guard let field = note.object as? NSTextField else { return }
+        // A letter still being composed is left alone.
+        if let editor = field.currentEditor() as? NSTextView, editor.hasMarkedText() { return }
+        guard field.stringValue.count > ProfileStore.maxNameLength else { return }
+        field.stringValue = String(field.stringValue.prefix(ProfileStore.maxNameLength))
+        NSSound.beep()
     }
 }
 

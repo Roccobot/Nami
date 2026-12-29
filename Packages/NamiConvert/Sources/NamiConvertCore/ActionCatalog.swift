@@ -1,8 +1,22 @@
 import Foundation
 
-/// Groups of actions.
+/// Families of actions, by the part of the engine that runs them.
 public enum ActionCategory: String, CaseIterable, Codable, Sendable {
     case geometry, color, adjustments, filters, overlays, metadata
+}
+
+/// The groups in which an editor offers the actions.
+public enum ActionGroup: String, CaseIterable, Codable, Sendable {
+    case geometry, adjustments, filters, metadata
+
+    /// The actions an editor offers in this group. `name` gives the name shown: the list follows its
+    /// alphabetical order.
+    public func actions(name: (ActionKind) -> String) -> [ActionKind] {
+        ActionKind.allCases.filter { $0.isOffered && $0.group == self }
+            .map { ($0, name($0)) }
+            .sorted { $0.1.localizedStandardCompare($1.1) == .orderedAscending }
+            .map(\.0)
+    }
 }
 
 /// Kind of a parameter: the interface is built from it and its values are checked against it.
@@ -14,6 +28,8 @@ public enum ParamKind: Hashable, Sendable {
     case choice([String])
     case color
     case text
+    /// A place in the picture: one of nine, by a corner, by a side or in the middle.
+    case anchor
     /// Path of a file (an image or a profile).
     case file
     /// Name of a font family. Empty: the font of the action.
@@ -25,21 +41,33 @@ public struct ParamSpec: Hashable, Sendable {
     public let key: String
     public let kind: ParamKind
     public let defaultValue: ParamValue
-    /// The parameter only matters when another parameter has one of these values.
-    public let visibleWhen: (key: String, values: [String])?
+    /// The parameter only matters when every one of these holds.
+    public let conditions: [Condition]
 
-    init(_ key: String, _ kind: ParamKind, _ def: ParamValue, when: (String, [String])? = nil) {
-        self.key = key; self.kind = kind; self.defaultValue = def
-        self.visibleWhen = when.map { (key: $0.0, values: $0.1) }
+    /// Another parameter has one of these values.
+    public struct Condition: Hashable, Sendable {
+        public let key: String
+        public let values: [String]
     }
 
-    public static func == (a: ParamSpec, b: ParamSpec) -> Bool { a.key == b.key && a.kind == b.kind && a.defaultValue == b.defaultValue }
-    public func hash(into h: inout Hasher) { h.combine(key); h.combine(kind); h.combine(defaultValue) }
+    init(_ key: String, _ kind: ParamKind, _ def: ParamValue, when: (String, [String])? = nil, and: (String, [String])? = nil) {
+        self.key = key; self.kind = kind; self.defaultValue = def
+        conditions = [when, and].compactMap { $0 }.map { Condition(key: $0.0, values: $0.1) }
+    }
+
+    /// The parameter matters for the values this action has now: an editor shows it only then.
+    public func isShown(in step: ActionStep) -> Bool {
+        conditions.allSatisfy { condition in
+            if case .bool(let on)? = step.params[condition.key] { return condition.values.contains(on ? "true" : "false") }
+            return condition.values.contains(step.text(condition.key))
+        }
+    }
 }
 
-private let anchors = ["topLeft", "top", "topRight", "left", "center", "right", "bottomLeft", "bottom", "bottomRight"]
+/// The nine places of `ParamKind.anchor`, row by row.
+public let anchorKeys = ["topLeft", "top", "topRight", "left", "center", "right", "bottomLeft", "bottom", "bottomRight"]
 
-/// Every available action.
+/// Every action of the engine.
 public enum ActionKind: String, Codable, CaseIterable, Sendable {
     // Geometry
     case resize, crop, autoCrop, canvasResize, rotate, mirror, autoOrient, losslessRotate, addBorder, roundCorners
@@ -83,6 +111,66 @@ public enum ActionKind: String, Codable, CaseIterable, Sendable {
         }
     }
 
+    /// The group in which an editor shows the action.
+    public var group: ActionGroup {
+        switch category {
+        case .geometry: return .geometry
+        case .color, .adjustments: return .adjustments
+        case .filters, .overlays: return .filters
+        case .metadata: return .metadata
+        }
+    }
+
+    /// An editor offers the action for the chain. The resize is a setting of the conversion, and the
+    /// others left out stay in the engine for the recipes that already hold them.
+    public var isOffered: Bool {
+        switch self {
+        case .resize, .autoOrient,
+             .replaceColor, .colorToTransparent, .swapChannels, .invert, .sepia, .threshold, .desaturate, .extractChannel,
+             .removeAlpha, .monoMixer, .convertProfile,
+             .brightnessContrast, .gamma, .hueSaturationLightness, .levels, .autoLevels, .autoContrast, .equalize, .colorBalance,
+             .temperatureTint, .shadowsHighlights, .posterize, .solarize, .normalize, .blackWhitePoints, .autoWhiteBalance,
+             .gaussianBlur, .boxBlur, .motionBlur, .sharpen, .soften, .enhanceDetails, .emboss, .edgeDetect, .customMatrix,
+             .mask, .qrCode, .removeMetadata, .removeGPS:
+            return false
+        default:
+            return true
+        }
+    }
+
+    /// The action belongs on the finished picture: it is added after the others.
+    public var goesLast: Bool { self == .text || self == .watermark }
+
+    /// The parameters with what tells apart a measure in pixels from one that follows the size of
+    /// the picture. The measures were all in pixels once: an action that holds those keys and no
+    /// unit keeps them, and gives the result it gave.
+    func withUnits(_ params: [String: ParamValue]) -> [String: ParamValue] {
+        var p = params
+        func holds(_ keys: String...) -> Bool { keys.contains { params[$0] != nil } }
+        if self == .text, holds("size") {
+            if params["sizeUnit"] == nil {
+                p["sizeUnit"] = .text("points")
+            } else if params["sizePercent"] == nil, params["sizeUnit"]?.text != "points" {
+                p["sizePercent"] = params["size"]
+            }
+        }
+        guard params["unit"] == nil else { return p }
+        let inPixels: Bool
+        switch self {
+        case .crop:
+            inPixels = holds("x", "y", "width", "height", "top", "bottom", "left", "right")
+            if inPixels, params["anchor"] == nil { p["anchor"] = .text("topLeft") }
+        case .canvasResize: inPixels = holds("width", "height")
+        case .addBorder: inPixels = holds("width")
+        case .roundCorners: inPixels = holds("radius")
+        case .watermark: inPixels = holds("offsetX", "offsetY")
+        case .text: inPixels = holds("marginX", "marginY", "shadowBlur")
+        default: inPixels = false
+        }
+        if inPixels { p["unit"] = .text("pixels") }
+        return p
+    }
+
     /// The action only changes the metadata, not the pixels.
     public var isMetadataOnly: Bool { category == .metadata && self != .setResolution }
 
@@ -119,6 +207,8 @@ public enum ActionKind: String, Codable, CaseIterable, Sendable {
                 table[spec.key] = isAngle ? .wrap(r) : .range(r)
             case .choice(let list):
                 table[spec.key] = .choices(Set(list))
+            case .anchor:
+                table[spec.key] = .choices(Set(anchorKeys))
             case .toggle, .color, .text, .file, .font:
                 break
             }
@@ -132,6 +222,12 @@ public enum ActionKind: String, Codable, CaseIterable, Sendable {
         let px = ParamKind.integer(0...99_999)
         let offset = ParamKind.integer(-9_999...9_999)
         let position = ParamKind.integer(-99_999...99_999)
+        let share = ParamKind.decimal(0...100, step: 0.1)
+        let shift = ParamKind.decimal(-100...100, step: 0.1)
+        let units = ParamKind.choice(["percent", "pixels"])
+        let inPercent = ("unit", ["percent"]), inPixels = ("unit", ["pixels"])
+        /// For the measures that follow the size of the picture: shown only in an action that still has pixels.
+        let oldUnit = P("unit", units, .text("percent"), when: inPixels)
         switch self {
         // MARK: Geometry
         case .resize:
@@ -149,17 +245,27 @@ public enum ActionKind: String, Codable, CaseIterable, Sendable {
                 P("linearLight", .toggle, .bool(false))
             ]
         case .crop:
+            let rectangle = ("method", ["rectangle"]), edges = ("method", ["edges"])
             return [
                 P("method", .choice(["rectangle", "edges"]), .text("rectangle")),
-                P("anchor", .choice(anchors), .text("topLeft"), when: ("method", ["rectangle"])),
-                P("x", position, .number(0), when: ("method", ["rectangle"])),
-                P("y", position, .number(0), when: ("method", ["rectangle"])),
-                P("width", px, .number(800), when: ("method", ["rectangle"])),
-                P("height", px, .number(600), when: ("method", ["rectangle"])),
-                P("top", px, .number(0), when: ("method", ["edges"])),
-                P("bottom", px, .number(0), when: ("method", ["edges"])),
-                P("left", px, .number(0), when: ("method", ["edges"])),
-                P("right", px, .number(0), when: ("method", ["edges"]))
+                P("unit", units, .text("percent")),
+                P("anchor", .anchor, .text("center"), when: rectangle),
+                P("widthPercent", share, .number(80), when: rectangle, and: inPercent),
+                P("heightPercent", share, .number(80), when: rectangle, and: inPercent),
+                P("xPercent", shift, .number(0), when: rectangle, and: inPercent),
+                P("yPercent", shift, .number(0), when: rectangle, and: inPercent),
+                P("topPercent", share, .number(0), when: edges, and: inPercent),
+                P("bottomPercent", share, .number(0), when: edges, and: inPercent),
+                P("leftPercent", share, .number(0), when: edges, and: inPercent),
+                P("rightPercent", share, .number(0), when: edges, and: inPercent),
+                P("width", px, .number(800), when: rectangle, and: inPixels),
+                P("height", px, .number(600), when: rectangle, and: inPixels),
+                P("x", position, .number(0), when: rectangle, and: inPixels),
+                P("y", position, .number(0), when: rectangle, and: inPixels),
+                P("top", px, .number(0), when: edges, and: inPixels),
+                P("bottom", px, .number(0), when: edges, and: inPixels),
+                P("left", px, .number(0), when: edges, and: inPixels),
+                P("right", px, .number(0), when: edges, and: inPixels)
             ]
         case .autoCrop:
             return [
@@ -170,10 +276,10 @@ public enum ActionKind: String, Codable, CaseIterable, Sendable {
         case .canvasResize:
             return [
                 P("mode", .choice(["absolute", "relative", "squareLongest", "squareShortest"]), .text("relative")),
-                P("unit", .choice(["pixels", "percent"]), .text("pixels"), when: ("mode", ["absolute", "relative"])),
-                P("width", .integer(-99_999...99_999), .number(100), when: ("mode", ["absolute", "relative"])),
-                P("height", .integer(-99_999...99_999), .number(100), when: ("mode", ["absolute", "relative"])),
-                P("anchor", .choice(anchors), .text("center")),
+                P("unit", units, .text("percent"), when: ("mode", ["absolute", "relative"])),
+                P("width", .decimal(-99_999...99_999, step: 1), .number(10), when: ("mode", ["absolute", "relative"])),
+                P("height", .decimal(-99_999...99_999, step: 1), .number(10), when: ("mode", ["absolute", "relative"])),
+                P("anchor", .anchor, .text("center")),
                 P("color", .color, .color(.white))
             ]
         case .rotate:
@@ -192,13 +298,18 @@ public enum ActionKind: String, Codable, CaseIterable, Sendable {
             return [P("transform", .choice(["rotate90", "rotate180", "rotate270", "flipHorizontal", "flipVertical"]), .text("rotate90"))]
         case .addBorder:
             return [
-                P("width", .integer(1...999), .number(10)),
+                P("thickness", .decimal(0.1...50, step: 0.1), .number(4), when: inPercent),
+                oldUnit,
+                P("width", .integer(1...999), .number(10), when: inPixels),
+                P("softEdge", .decimal(0...20, step: 0.1), .number(0.5)),
                 P("color", .color, .color(.white)),
                 P("enlargeCanvas", .toggle, .bool(true))
             ]
         case .roundCorners:
             return [
-                P("radius", .integer(1...9_999), .number(32)),
+                P("radiusPercent", .decimal(0.1...50, step: 0.1), .number(5), when: inPercent),
+                oldUnit,
+                P("radius", .integer(1...9_999), .number(32), when: inPixels),
                 P("fill", .choice(["transparent", "color"]), .text("transparent")),
                 P("color", .color, .color(.white), when: ("fill", ["color"]))
             ]
@@ -390,7 +501,7 @@ public enum ActionKind: String, Codable, CaseIterable, Sendable {
         case .qrCode:
             return [
                 P("text", .text, .text("https://maps.apple.com/?ll={latitude},{longitude}")),
-                P("anchor", .choice(anchors), .text("bottomRight")),
+                P("anchor", .anchor, .text("bottomRight")),
                 P("margin", .integer(0...9_999), .number(16)),
                 P("percent", .integer(1...100), .number(15)),
                 P("correction", .choice(["L", "M", "Q", "H"]), .text("M")),
@@ -398,33 +509,46 @@ public enum ActionKind: String, Codable, CaseIterable, Sendable {
                 P("background", .color, .color(.white))
             ]
         case .watermark:
+            let placed = ("sizing", ["relative", "original"])
             return [
                 P("path", .file, .text("")),
                 P("opacity", .integer(1...100), .number(50)),
-                P("anchor", .choice(anchors), .text("bottomRight"), when: ("sizing", ["relative", "original"])),
-                P("offsetX", offset, .number(-16), when: ("sizing", ["relative", "original"])),
-                P("offsetY", offset, .number(-16), when: ("sizing", ["relative", "original"])),
                 P("sizing", .choice(["relative", "original", "tile", "stretch"]), .text("relative")),
                 P("percent", .integer(1...100), .number(20), when: ("sizing", ["relative"])),
-                P("reference", .choice(["longestSide", "shortestSide", "width", "height"]), .text("longestSide"), when: ("sizing", ["relative"]))
+                P("reference", .choice(["longestSide", "shortestSide", "width", "height"]), .text("longestSide"), when: ("sizing", ["relative"])),
+                P("anchor", .anchor, .text("bottomRight"), when: placed),
+                P("distance", .decimal(0...50, step: 0.1), .number(2), when: placed, and: inPercent),
+                P("shiftX", shift, .number(0), when: placed, and: inPercent),
+                P("shiftY", shift, .number(0), when: placed, and: inPercent),
+                P("unit", units, .text("percent"), when: placed, and: inPixels),
+                P("offsetX", offset, .number(-16), when: placed, and: inPixels),
+                P("offsetY", offset, .number(-16), when: placed, and: inPixels)
             ]
         case .text:
+            let shadow = ("shadow", ["true"])
             return [
                 P("text", .text, .text("{name}")),
-                P("anchor", .choice(anchors), .text("bottomRight")),
-                P("marginX", offset, .number(16)),
-                P("marginY", offset, .number(16)),
+                P("anchor", .anchor, .text("bottomRight")),
+                P("distance", .decimal(0...50, step: 0.1), .number(2), when: inPercent),
+                P("shiftX", shift, .number(0), when: inPercent),
+                P("shiftY", shift, .number(0), when: inPercent),
+                oldUnit,
+                P("marginX", offset, .number(16), when: inPixels),
+                P("marginY", offset, .number(16), when: inPixels),
                 P("angle", .integer(0...360), .number(0)),
                 P("font", .font, .text("")),
-                P("size", .decimal(1...9_999, step: 1), .number(32)),
-                P("sizeUnit", .choice(["points", "percentHeight", "percentWidth", "percentShortest"]), .text("points")),
+                P("sizeUnit", .choice(["percentLongest", "percentShortest", "percentWidth", "percentHeight", "points"]), .text("percentLongest")),
+                P("sizePercent", .decimal(0.1...100, step: 0.1), .number(2.5),
+                  when: ("sizeUnit", ["percentLongest", "percentShortest", "percentWidth", "percentHeight"])),
+                P("size", .decimal(1...9_999, step: 1), .number(32), when: ("sizeUnit", ["points"])),
                 P("bold", .toggle, .bool(false)),
                 P("italic", .toggle, .bool(false)),
                 P("color", .color, .color(.white)),
                 P("opacity", .integer(0...100), .number(100)),
                 P("shadow", .toggle, .bool(true)),
-                P("shadowColor", .color, .color(RGBAColor(red: 0, green: 0, blue: 0, alpha: 0.6)), when: ("shadow", ["true"])),
-                P("shadowBlur", .integer(0...20), .number(4), when: ("shadow", ["true"])),
+                P("shadowColor", .color, .color(RGBAColor(red: 0, green: 0, blue: 0, alpha: 0.6)), when: shadow),
+                P("shadowSoftness", .integer(0...100), .number(12), when: shadow, and: inPercent),
+                P("shadowBlur", .integer(0...20), .number(4), when: shadow, and: inPixels),
                 P("background", .toggle, .bool(false)),
                 P("backgroundColor", .color, .color(RGBAColor(red: 0, green: 0, blue: 0, alpha: 0.5)), when: ("background", ["true"]))
             ]

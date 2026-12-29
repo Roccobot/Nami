@@ -1,8 +1,11 @@
 // Small demo app: opens the NamiConvert window with a few generated images.
 //   NamiConvertDemo [file...]              normal window
 //   NamiConvertDemo --screenshot out.png   saves a picture of the window and quits; with it:
-//       --panel actions|resize             the panel shown in the place of the parameters
-//       --tab destination                  the list of the files the conversion writes
+//       --panel actions|resize             the panel over the picture
+//       --tab options|origin|destination   what the right part shows
+//       --action <kind>                    the action selected, added when the chain does not have it
+//       --zoom 2                           the zoom of the picture
+//       --dark, --light                    the appearance
 //       --size 1440x900                    the size of the window
 //       --settings                         the sheet of the general settings
 //   NamiConvertDemo --self-test out.json   tests input, conversion and progress, then quits
@@ -28,7 +31,7 @@ final class DemoController: NSObject, NSApplicationDelegate {
     var automated: Bool { screenshotPath != nil || selfTestPath != nil }
 
     func applicationDidFinishLaunching(_ note: Notification) {
-        let values = Set(["--screenshot", "--self-test", "--panel", "--tab", "--size"].compactMap { value(after: $0) })
+        let values = Set(["--screenshot", "--self-test", "--panel", "--tab", "--size", "--action", "--zoom"].compactMap { value(after: $0) })
         // An option of the system (-AppleLanguages "(it)") and its value are not files.
         let system = Set(args.indices.filter { args[$0].hasPrefix("-") && !args[$0].hasPrefix("--") }.flatMap { [$0, $0 + 1] })
         let files = args.enumerated().filter { !system.contains($0.offset) && !$0.element.hasPrefix("--") && !values.contains($0.element) }
@@ -36,7 +39,7 @@ final class DemoController: NSObject, NSApplicationDelegate {
         let urls = files.isEmpty ? makeSamples() : files
 
         var recipe = Recipe(name: "Demo", actions: [
-            ActionStep(.autoLevels),
+            ActionStep(.addBorder),
             ActionStep(.text, params: ["text": .text("{name}"), "size": .number(4), "sizeUnit": .text("percentShortest")])
         ], resize: ActionStep(.resize, params: ["mode": .text("longestSide"), "width": .number(800)]))
         if automated {
@@ -47,12 +50,23 @@ final class DemoController: NSObject, NSApplicationDelegate {
             ? ConverterStore(defaults: UserDefaults(suiteName: "NamiConvertDemo-\(UUID().uuidString)") ?? .standard,
                              directory: workDir.appendingPathComponent("profiles", isDirectory: true))
             : ConverterStore.shared
+        if let kind = value(after: "--action").flatMap(ActionKind.init(rawValue:)), !recipe.actions.contains(where: { $0.kind == kind }) {
+            recipe.add(ActionStep(kind))
+        }
+        if args.contains("--dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
+        if args.contains("--light") { NSApp.appearance = NSAppearance(named: .aqua) }
         let wc = NamiConvertWindowController(urls: urls, recipe: recipe, store: store)
-        wc.model.selectStep(recipe.actions.first?.id)
+        wc.model.selectStep(recipe.actions.first { $0.kind.rawValue == value(after: "--action") ?? "text" }?.id)
+        if automated { wc.model.openFolder = { _ in } }
         wc.onClose = { if !self.automated { NSApp.terminate(nil) } }
         window = wc
 
         if automated {
+            // The colors a text has on glass are made on the screen: a picture of the window has none.
+            if #available(macOS 26.0, *), let glass = wc.window?.contentView as? NSGlassEffectView, let content = glass.contentView {
+                glass.contentView = nil
+                wc.window?.contentView = content
+            }
             // Without taking the focus away from the user, and away from the screens: the window
             // is drawn for the picture only.
             wc.window?.orderFrontRegardless()
@@ -73,7 +87,14 @@ final class DemoController: NSObject, NSApplicationDelegate {
             case "resize": wc.model.panel = .resize
             default: break
             }
-            if value(after: "--tab") == "destination" { wc.model.tab = .destination }
+            switch value(after: "--tab") {
+            case "origin": wc.model.tab = .origin
+            case "destination": wc.model.tab = .destination
+            default: break
+            }
+            if let zoom = value(after: "--zoom").flatMap(Double.init) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { wc.model.zoom = CGFloat(zoom) }
+            }
             if args.contains("--settings") { wc.model.openSettings() }
             // The list and the picture are ready a moment after the window.
             DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
@@ -114,7 +135,8 @@ final class DemoController: NSObject, NSApplicationDelegate {
         view.layoutSubtreeIfNeeded()
         let bounds = view.bounds
         guard let rep = view.bitmapImageRepForCachingDisplay(in: bounds) else { return false }
-        view.cacheDisplay(in: bounds, to: rep)
+        // The colors of the texts follow the appearance of the window, not the one of the system.
+        view.effectiveAppearance.performAsCurrentDrawingAppearance { view.cacheDisplay(in: bounds, to: rep) }
         // The glass is transparent: it is composed on a solid background, as a viewer would see it.
         guard let final = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: rep.pixelsWide, pixelsHigh: rep.pixelsHigh,
                                            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
@@ -122,8 +144,10 @@ final class DemoController: NSObject, NSApplicationDelegate {
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: final)
         let rect = NSRect(x: 0, y: 0, width: rep.pixelsWide, height: rep.pixelsHigh)
-        NSColor.windowBackgroundColor.setFill()
-        rect.fill()
+        view.effectiveAppearance.performAsCurrentDrawingAppearance {
+            NSColor.windowBackgroundColor.setFill()
+            rect.fill()
+        }
         rep.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
         NSGraphicsContext.restoreGraphicsState()
         guard let png = final.representation(using: .png, properties: [:]) else { return false }
@@ -144,14 +168,14 @@ final class DemoController: NSObject, NSApplicationDelegate {
         var steps: [[String: Any]] = []
         let inputCount = model.inputs.count
         // 1. Input and actions: the files are there, the panel changes and an action is added.
-        model.panel = .actions
+        model.panel = .resize
         let before = model.recipe.actions.count
-        model.recipe.actions.append(ActionStep(.addBorder, params: ["width": .number(12)]))
-        let moved = inputCount > 0 && model.recipe.actions.count == before + 1 && model.panel == .actions
+        model.recipe.add(ActionStep(.sharpen))
+        let moved = inputCount > 0 && model.recipe.actions.count == before + 1 && model.panel == .resize && model.tab == .options
         steps.append(["step": "move", "passed": moved,
-                      "detail": "\(inputCount) files in the list, actions panel open, actions \(before) -> \(model.recipe.actions.count)"])
+                      "detail": "\(inputCount) files in the list, resize panel open, actions \(before) -> \(model.recipe.actions.count)"])
         // 2. Conversion: the list moves to the files being written.
-        model.panel = .parameters
+        model.panel = .actions
         let t0 = Date()
         model.start(askingConflicts: false)
         func poll() {

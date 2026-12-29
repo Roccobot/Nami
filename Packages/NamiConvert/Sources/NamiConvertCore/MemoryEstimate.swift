@@ -43,10 +43,13 @@ enum MemoryEstimate {
                 }
 
             case .crop:
+                func measure(_ key: String, _ side: Double) -> Double {
+                    step.text("unit") == "percent" ? (side * step.number(key + "Percent") / 100).rounded() : Double(step.int(key))
+                }
                 if step.text("method") == "edges" {
-                    set(W - Double(step.int("left")) - Double(step.int("right")), H - Double(step.int("top")) - Double(step.int("bottom")))
+                    set(W - measure("left", W) - measure("right", W), H - measure("top", H) - measure("bottom", H))
                 } else {
-                    set(min(W, Double(step.int("width"))), min(H, Double(step.int("height"))))
+                    set(min(W, measure("width", W)), min(H, measure("height", H)))
                 }
 
             case .canvasResize:
@@ -79,7 +82,7 @@ enum MemoryEstimate {
 
             case .addBorder:
                 if step.bool("enlargeCanvas") {
-                    let b = Double(step.int("width"))
+                    let b = Double(ResizeMath.borderWidth(step, width: W, height: H))
                     set(W + 2 * b, H + 2 * b)
                 }
 

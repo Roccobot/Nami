@@ -191,19 +191,28 @@ extension ActionRunner {
                 mark = kit.resize(mark, width: nw, height: nh, filter: .lanczos, linearLight: true)
             default: break
             }
-            let o = kit.anchoredOrigin(step.text("anchor"), item: mark.extent.size, canvas: canvas,
-                                       dx: CGFloat(step.number("offsetX")), dy: CGFloat(step.number("offsetY")))
+            let d = distance(step, canvas: canvas, inPixels: { CGSize(width: step.number("offsetX"), height: step.number("offsetY")) })
+            let o = kit.anchoredOrigin(step.text("anchor"), item: mark.extent.size, canvas: canvas, dx: d.width, dy: d.height)
             w.image = faded(mark).transformed(by: CGAffineTransform(translationX: o.x, y: o.y)).composited(over: img).cropped(to: img.extent)
 
         case .text:
             let content = namer.expand(step.text("text"), file: file, outputSize: canvas)
-            guard !content.isEmpty, let layer = try renderText(content, step: step, canvas: canvas) else { return }
-            let mx = CGFloat(step.number("marginX")), my = CGFloat(step.number("marginY"))
+            guard !content.isEmpty, let text = try renderText(content, step: step, canvas: canvas) else { return }
             let anchor = step.text("anchor")
-            let dx: CGFloat = anchor.hasSuffix("Right") || anchor == "right" ? -mx : (anchor.hasSuffix("Left") || anchor == "left" ? mx : 0)
-            let dy: CGFloat = anchor.hasPrefix("bottom") ? -my : (anchor.hasPrefix("top") ? my : 0)
-            let o = kit.anchoredOrigin(anchor, item: layer.extent.size, canvas: canvas, dx: dx, dy: dy)
-            w.image = layer.transformed(by: CGAffineTransform(translationX: o.x - layer.extent.minX, y: o.y - layer.extent.minY))
+            let d = distance(step, canvas: canvas, inPixels: {
+                ImageToolkit.inset(anchor, x: CGFloat(step.number("marginX")), y: CGFloat(step.number("marginY")))
+            })
+            var o = kit.anchoredOrigin(anchor, item: text.box.size, canvas: canvas, dx: d.width, dy: d.height)
+            let top = anchor.hasPrefix("top"), bottom = anchor.hasPrefix("bottom")
+            if let band = top ? w.frame?.top : bottom ? w.frame?.bottom : nil, band >= 1 {
+                // On a frame, a text at the top or at the bottom is in the middle of the band.
+                let middle = top ? canvas.height - band / 2 : band / 2
+                o.y = (middle - text.box.height / 2 - CGFloat(shift(step, "shiftY", canvas: canvas))).rounded()
+            } else if bottom, step.text("unit") == "percent" {
+                // The text stands on its baseline: the letters that go below it stay in the picture.
+                o.y = max(o.y, text.below.rounded(.up))
+            }
+            w.image = text.layer.transformed(by: CGAffineTransform(translationX: o.x - text.box.minX, y: o.y - text.box.minY))
                 .composited(over: img).cropped(to: img.extent)
 
         case .mask:
@@ -241,16 +250,46 @@ extension ActionRunner {
         }
     }
 
-    /// Draws the text with Core Text in a transparent layer.
-    private func renderText(_ string: String, step: ActionStep, canvas: CGSize) throws -> CIImage? {
-        var size = CGFloat(step.number("size"))
+    /// A fine adjustment of a position, in pixels: a share of the longest side.
+    private func shift(_ step: ActionStep, _ key: String, canvas: CGSize) -> Double {
+        step.text("unit") == "percent" ? Double(max(canvas.width, canvas.height)) * step.number(key) / 100 : 0
+    }
+
+    /// How far an anchored object is moved, in screen coordinates: away from the edges by one share
+    /// of the longest side, the same on both axes, then by the two adjustments. An action that still
+    /// has its measures in pixels gives them itself.
+    private func distance(_ step: ActionStep, canvas: CGSize, inPixels: () -> CGSize) -> CGSize {
+        guard step.text("unit") == "percent" else { return inPixels() }
+        let away = max(canvas.width, canvas.height) * CGFloat(step.number("distance")) / 100
+        let d = ImageToolkit.inset(step.text("anchor"), x: away, y: away)
+        return CGSize(width: d.width + CGFloat(shift(step, "shiftX", canvas: canvas)),
+                      height: d.height + CGFloat(shift(step, "shiftY", canvas: canvas)))
+    }
+
+    /// A text drawn in a transparent layer.
+    private struct TextLayer {
+        var layer: CIImage
+        /// The part of the layer that is placed: from the baseline of the last line to the height of
+        /// the capitals of the first, or the background when there is one. The shadow is outside.
+        var box: CGRect
+        /// How far the letters go below the box.
+        var below: CGFloat = 0
+    }
+
+    /// Draws the text with Core Text.
+    private func renderText(_ string: String, step: ActionStep, canvas: CGSize) throws -> TextLayer? {
+        let share = CGFloat(step.number("sizePercent")) / 100
+        var size: CGFloat
         switch step.text("sizeUnit") {
-        case "percentHeight": size = canvas.height * size / 100
-        case "percentWidth": size = canvas.width * size / 100
-        case "percentShortest": size = min(canvas.width, canvas.height) * size / 100
-        default: break
+        case "percentHeight": size = canvas.height * share
+        case "percentWidth": size = canvas.width * share
+        case "percentShortest": size = min(canvas.width, canvas.height) * share
+        case "percentLongest": size = max(canvas.width, canvas.height) * share
+        default: size = CGFloat(step.number("size"))
         }
         size = max(size, 1)
+        let relative = step.text("unit") == "percent"
+        let blur = relative ? size * CGFloat(step.number("shadowSoftness")) / 100 : CGFloat(step.number("shadowBlur"))
         let name = step.text("font")
         var font = CTFontCreateWithName((name.isEmpty ? "HelveticaNeue" : name) as CFString, size, nil)
         var traits: CTFontSymbolicTraits = []
@@ -271,7 +310,7 @@ extension ActionRunner {
         let widths = lines.map { CTLineGetTypographicBounds($0, nil, nil, nil) }
         let textW = CGFloat(widths.max() ?? 0), textH = lineHeight * CGFloat(lines.count)
         let pad: CGFloat = step.bool("background") ? size * 0.3 : 0
-        let shadowPad: CGFloat = step.bool("shadow") ? CGFloat(step.number("shadowBlur")) * 2 + size * 0.1 : 0
+        let shadowPad: CGFloat = step.bool("shadow") ? blur * 2 + size * 0.1 : 0
         let layerW = ceil(textW + 2 * (pad + shadowPad)), layerH = ceil(textH + 2 * (pad + shadowPad))
         guard layerW >= 1, layerH >= 1 else { return nil }
         // The layer is drawn in memory: a text too large for it is an error to show, not a text to leave out.
@@ -288,20 +327,33 @@ extension ActionRunner {
         }
         if step.bool("shadow") {
             let s = step.color("shadowColor")
-            ctx.setShadow(offset: CGSize(width: size * 0.05, height: -size * 0.05), blur: CGFloat(step.number("shadowBlur")),
+            ctx.setShadow(offset: CGSize(width: size * 0.05, height: -size * 0.05), blur: blur,
                           color: CGColor(srgbRed: s.red, green: s.green, blue: s.blue, alpha: s.alpha))
         }
+        // The lines of a text on the right or in the middle are aligned the same way.
+        let anchor = step.text("anchor").lowercased()
+        let column: CGFloat = !relative || anchor.hasSuffix("left") ? 0 : (anchor.hasSuffix("right") ? 1 : 0.5)
+        func baseline(_ i: Int) -> CGFloat { CGFloat(hPx) - shadowPad - pad - ascent - CGFloat(i) * lineHeight }
         for (i, line) in lines.enumerated() {
-            let y = CGFloat(hPx) - shadowPad - pad - ascent - CGFloat(i) * lineHeight
-            ctx.textPosition = CGPoint(x: shadowPad + pad, y: y)
+            ctx.textPosition = CGPoint(x: shadowPad + pad + (textW - CGFloat(widths[i])) * column, y: baseline(i))
             CTLineDraw(line, ctx)
         }
         guard let cg = ctx.makeImage() else { return nil }
-        var layer = CIImage(cgImage: cg)
+        var text = TextLayer(layer: CIImage(cgImage: cg), box: CGRect(x: 0, y: 0, width: wPx, height: hPx))
+        if relative {
+            if step.bool("background") {
+                text.box = CGRect(x: shadowPad, y: shadowPad, width: textW + 2 * pad, height: textH + 2 * pad)
+            } else {
+                let low = baseline(lines.count - 1)
+                text.box = CGRect(x: shadowPad, y: low, width: textW, height: baseline(0) + CTFontGetCapHeight(font) - low)
+                text.below = descent
+            }
+        }
         let angle = step.number("angle")
         if angle != 0 {
-            layer = layer.transformed(by: CGAffineTransform(rotationAngle: -CGFloat(angle) * .pi / 180))
+            let turn = CGAffineTransform(rotationAngle: -CGFloat(angle) * .pi / 180)
+            text = TextLayer(layer: text.layer.transformed(by: turn), box: text.box.applying(turn))
         }
-        return layer
+        return text
     }
 }

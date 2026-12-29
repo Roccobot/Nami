@@ -1,6 +1,8 @@
 import XCTest
+import AppKit
 import CoreGraphics
 import ImageIO
+import SwiftUI
 @testable import NamiConvertCore
 @testable import NamiConvertUI
 
@@ -53,7 +55,10 @@ final class InterfaceTests: XCTestCase {
         for language in ["en", "it"] {
             let texts = try table(L10n.bundle, language)
             func check(_ key: String, _ why: String) { XCTAssertNotNil(texts[key], "\(language): no text for \(key) (\(why))") }
-            for category in ActionCategory.allCases { check("category.\(category.rawValue)", "category") }
+            for group in ActionGroup.allCases { check("group.\(group.rawValue)", "group") }
+            for policy in ColorProfilePolicy.allCases { check("profile.\(policy.rawValue)", "color profile") }
+            for intent in RenderingIntent.allCases { check("choice.\(intent.rawValue)", "rendering intent") }
+            for key in anchorKeys { check("choice.\(key)", "position") }
             for kind in ActionKind.allCases {
                 check("action.\(kind.rawValue)", "action")
                 for spec in kind.paramSpecs {
@@ -314,6 +319,7 @@ final class InterfaceTests: XCTestCase {
     func testTheSettingsFileOfTheAppTakesTheSettingsAndTheProfiles() throws {
         let source = temporaryStore("payload-source").store
         source.general.keepAnimation = false
+        source.showsDestination = false
         source.general.flattenColor = RGBAColor(red: 0.2, green: 0.4, blue: 0.6)
         var r = Recipe(actions: [ActionStep(.invert)])
         r.output.format = .tiff
@@ -321,7 +327,7 @@ final class InterfaceTests: XCTestCase {
         try source.add(r, named: "Print")
         let payload = source.exportPayload()
         // Only what makes sense on another Mac: no last recipe, no profile chosen.
-        XCTAssertEqual(Set(payload.keys), ["general", "profiles"])
+        XCTAssertEqual(Set(payload.keys), ["general", "profiles", "showsDestination"])
         XCTAssertTrue(JSONSerialization.isValidJSONObject(payload))
         let text = String(decoding: try JSONSerialization.data(withJSONObject: payload), as: UTF8.self)
         XCTAssertFalse(text.contains(NSHomeDirectory()), "a path of this Mac is in the settings file")
@@ -330,6 +336,7 @@ final class InterfaceTests: XCTestCase {
         let target = temporaryStore("payload-target").store
         target.applyPayload(read)
         XCTAssertEqual(target.general, source.general)
+        XCTAssertFalse(target.showsDestination)
         XCTAssertEqual(target.userProfiles.map(\.name), ["Print"])
         XCTAssertTrue(target.userProfiles[0].recipe.isSameProfile(as: r))
         XCTAssertEqual(target.selectedProfileID, ConverterStore.defaultProfileID)
@@ -393,6 +400,7 @@ final class InterfaceTests: XCTestCase {
         model.add([short]) { added.fulfill() }
         wait(for: [added], timeout: 10)
         let item = try XCTUnwrap(model.inputs.first)
+        model.tab = .origin
         XCTAssertEqual(model.row(item).name, "a.png")
         XCTAssertEqual(model.row(item).folder, ConversionModel.shortPath(short.deletingLastPathComponent()))
         // The other tab: the file the conversion will write, known before the work.
@@ -402,9 +410,10 @@ final class InterfaceTests: XCTestCase {
         // The name follows the parameters.
         model.recipe.output.format = .webp
         waitUntil("the names follow the format") { model.row(item).name == "a_web.webp" }
-        // The picture is the one of the file selected, or of the first.
-        XCTAssertEqual(model.previewURL, short)
-        waitUntil("the picture is made") { model.preview.image != nil && model.preview.url == short }
+        // The first file of a new list is the one selected, and the one in the picture.
+        XCTAssertEqual(model.selectedInputs, [short.standardizedFileURL])
+        XCTAssertEqual(model.previewURL, short.standardizedFileURL)
+        waitUntil("the picture is made") { model.preview.image != nil && model.preview.url == short.standardizedFileURL }
         XCTAssertEqual(model.preview.pixelSize, CGSize(width: 40, height: 30))
         // A column is as wide as its longest text, and follows the files that are added.
         let narrow = model.widths
@@ -415,7 +424,7 @@ final class InterfaceTests: XCTestCase {
         model.add([long]) { more.fulfill() }
         wait(for: [more], timeout: 10)
         waitUntil("the columns follow the list") { model.widths.name > narrow.name + 200 }
-        model.selectedInputs = [long]
+        model.chooseInputs([long.standardizedFileURL])
         XCTAssertEqual(model.previewURL, long.standardizedFileURL)
         model.removeAllInputs()
         waitUntil("the columns go back") { model.widths.name < narrow.name + 50 }
@@ -434,10 +443,13 @@ final class InterfaceTests: XCTestCase {
         let model = ConversionModel(store: store)
         model.recipe.output.format = .jpeg
         model.recipe.output.folderPath = dir.appendingPathComponent("out").path
+        var opened: [URL] = []
+        model.openFolder = { opened.append($0) }
         let added = expectation(description: "added")
         model.add([dir.appendingPathComponent("in")]) { added.fulfill() }
         wait(for: [added], timeout: 10)
-        XCTAssertEqual(model.tab, .origin)
+        // The options are the first thing the window shows.
+        XCTAssertEqual(model.tab, .options)
         model.start(askingConflicts: false)
         XCTAssertEqual(model.tab, .destination)
         XCTAssertTrue(model.isRunning)
@@ -445,10 +457,345 @@ final class InterfaceTests: XCTestCase {
         XCTAssertEqual(model.summary?.converted, 2)
         XCTAssertEqual(model.inputs.map(\.status), [.done, .done])
         XCTAssertEqual(model.inputs.map(\.progress), [1, 1])
-        // The list shows the files written.
+        XCTAssertTrue(model.convertedWholeList)
+        // The list shows the files written, and the Finder their folder.
         XCTAssertEqual(model.inputs.map { model.row($0).name }, ["one.jpg", "two.jpg"])
+        XCTAssertEqual(opened.map(\.lastPathComponent), ["out"])
+        XCTAssertEqual(model.fileToReveal(of: model.inputs[0].url)?.lastPathComponent, "one.jpg")
         let written = try XCTUnwrap(FileManager.default.attributesOfItem(atPath: dir.appendingPathComponent("out/one.jpg").path)[.modificationDate] as? Date)
         XCTAssertEqual(written.timeIntervalSince1970, then.timeIntervalSince1970, accuracy: 1)
+    }
+
+    // MARK: A part of the list
+
+    /// A list of pictures, read by a model that opens no folder.
+    private func model(_ names: [String], in dir: URL, size: CGSize = CGSize(width: 40, height: 30)) throws -> ConversionModel {
+        for name in names { try picture(dir.appendingPathComponent("in/\(name).png"), width: Int(size.width), height: Int(size.height)) }
+        let model = ConversionModel(store: temporaryStore().store)
+        model.openFolder = { _ in }
+        model.recipe.output.format = .jpeg
+        model.recipe.output.folderPath = dir.appendingPathComponent("out").path
+        let added = expectation(description: "added")
+        model.add([dir.appendingPathComponent("in")]) { added.fulfill() }
+        wait(for: [added], timeout: 10)
+        XCTAssertEqual(model.inputs.count, names.count)
+        return model
+    }
+
+    private func temporaryFolder() -> URL {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("NamiConvertTests-\(UUID().uuidString)", isDirectory: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
+        return dir
+    }
+
+    private func written(_ dir: URL) -> [String] {
+        ((try? FileManager.default.contentsOfDirectory(atPath: dir.appendingPathComponent("out").path)) ?? []).sorted()
+    }
+
+    func testTheSelectionIsConvertedWithTheNamesOfTheWholeList() throws {
+        let dir = temporaryFolder()
+        let model = try self.model(["a", "b", "c"], in: dir)
+        model.recipe.output.filenamePattern = "{name}_##"
+        let urls = model.inputs.map(\.url)
+        XCTAssertEqual(model.filesToConvert, urls)
+        model.scope = .selection
+        model.chooseInputs([urls[2], urls[1]])
+        XCTAssertEqual(model.filesToConvert, [urls[1], urls[2]])
+        model.start(askingConflicts: false)
+        XCTAssertEqual(model.total, 2)
+        waitUntil("the selection ends", timeout: 60) { model.summary != nil }
+        // The second and the third file keep the numbers they have in the list.
+        XCTAssertEqual(written(dir), ["b_02.jpg", "c_03.jpg"])
+        XCTAssertEqual(model.inputs.map(\.status), [.waiting, .done, .done])
+        XCTAssertFalse(model.convertedWholeList)
+        // With no file selected there is nothing to convert.
+        model.chooseInputs([])
+        XCTAssertFalse(model.canStart)
+        model.scope = .all
+        XCTAssertTrue(model.canStart)
+    }
+
+    func testOneFileIsConvertedWhateverIsSelected() throws {
+        let dir = temporaryFolder()
+        let model = try self.model(["a", "b"], in: dir)
+        let urls = model.inputs.map(\.url)
+        model.chooseInputs([urls[0]])
+        XCTAssertFalse(model.canConvert(only: dir.appendingPathComponent("in/z.png")))
+        XCTAssertNil({ model.tab = .destination; return model.fileToReveal(of: urls[1]) }())
+        model.convert(only: urls[1])
+        waitUntil("the file ends", timeout: 60) { model.summary != nil }
+        XCTAssertEqual(written(dir), ["b.jpg"])
+        XCTAssertEqual(model.inputs.map(\.status), [.waiting, .done])
+        XCTAssertEqual(model.fileToReveal(of: urls[1])?.lastPathComponent, "b.jpg")
+        model.tab = .origin
+        XCTAssertEqual(model.fileToReveal(of: urls[1]), urls[1])
+    }
+
+    func testTheFolderOfTheResultsIsTheOneThatHoldsThemAll() {
+        let home = URL(fileURLWithPath: "/Users/me", isDirectory: true)
+        func folder(_ paths: String...) -> String? {
+            ConversionModel.folderToShow(paths.map { URL(fileURLWithPath: $0, isDirectory: true) }, home: home)?.path
+        }
+        XCTAssertNil(folder())
+        XCTAssertEqual(folder("/Users/me/Pictures/out"), "/Users/me/Pictures/out")
+        XCTAssertEqual(folder("/Users/me/Pictures/out/a", "/Users/me/Pictures/out/b"), "/Users/me/Pictures/out")
+        // Two places with nothing in common but the home or the disk: the first one.
+        XCTAssertEqual(folder("/Users/me/Pictures/a", "/Users/me/Desktop/b"), "/Users/me/Pictures/a")
+        XCTAssertEqual(folder("/Volumes/One/a", "/Volumes/Two/b"), "/Volumes/One/a")
+        XCTAssertEqual(folder("/Volumes/One/a", "/Volumes/One/b"), "/Volumes/One/a")
+        XCTAssertEqual(folder("/Volumes/One", "/Volumes/One"), "/Volumes/One")
+    }
+
+    // MARK: Picture
+
+    func testThePictureIsTheResultUnlessAnOriginalIsClicked() throws {
+        let dir = temporaryFolder()
+        let model = try self.model(["a", "b"], in: dir)
+        let urls = model.inputs.map(\.url)
+        model.recipe.resize = ActionStep(.resize, params: ["mode": .text("width"), "unit": .text("percent"), "width": .number(50)])
+        func isShown(_ original: Bool, _ size: CGSize, _ url: URL) -> Bool {
+            model.preview.image != nil && !model.preview.isLoading && model.preview.isOriginal == original && model.preview.pixelSize == size && model.preview.url == url
+        }
+        let whole = CGSize(width: 40, height: 30), half = CGSize(width: 20, height: 15)
+        waitUntil("the result") { isShown(false, half, urls[0]) }
+        // A click in the options or in the Destination list leaves the result.
+        model.tab = .destination
+        model.chooseInputs([urls[1]])
+        waitUntil("the result of another file") { isShown(false, half, urls[1]) }
+        // A click in the Source list shows the original.
+        model.tab = .origin
+        XCTAssertFalse(model.previewsOriginal)
+        model.chooseInputs([urls[1]])
+        waitUntil("the original") { isShown(true, whole, urls[1]) }
+        // A parameter changed brings the result back, and so do an action added and another tab.
+        model.recipe.resize.params["width"] = .number(25)
+        waitUntil("the result again") { model.preview.isOriginal == false && model.preview.pixelSize?.width == 10 }
+        model.chooseInputs([urls[0]])
+        XCTAssertTrue(model.previewsOriginal)
+        model.addAction(.invert)
+        XCTAssertFalse(model.previewsOriginal)
+        model.chooseInputs([urls[0]])
+        XCTAssertTrue(model.previewsOriginal)
+        model.tab = .options
+        XCTAssertFalse(model.previewsOriginal)
+        // Nothing selected, nothing shown: no picture and no message.
+        model.chooseInputs([])
+        waitUntil("nothing") { model.preview.url == nil && model.preview.image == nil }
+        XCTAssertNil(model.preview.message)
+    }
+
+    func testThePictureHasThePixelsItIsShownWith() {
+        XCTAssertEqual(ConversionModel.previewSide(shown: 0), 1_600)
+        XCTAssertEqual(ConversionModel.previewSide(shown: 1_600), 1_600)
+        XCTAssertEqual(ConversionModel.previewSide(shown: 1_601), 3_200)
+        XCTAssertNil(ConversionModel.previewSide(shown: 3_201))
+    }
+
+    func testTheZoomKeepsThePictureInItsArea() {
+        // 1000 x 500 pixels in 420 x 420 points of a Retina screen: 400 points of room, 800 pixels.
+        let g = PictureGeometry(picture: CGSize(width: 1_000, height: 500), area: CGSize(width: 420, height: 420), backing: 2)
+        XCTAssertEqual(g.fit, 0.8, accuracy: 0.001)
+        XCTAssertEqual(g.frame(zoom: g.fit, center: CGPoint(x: 0.5, y: 0.5)), CGRect(x: 10, y: 110, width: 400, height: 200))
+        XCTAssertEqual(g.clamped(9), 4)
+        XCTAssertEqual(g.clamped(0.01), g.fit, accuracy: 0.001)
+        // Dragged beyond its side the picture stops there: no empty strip.
+        let corner = g.frame(zoom: 4, center: CGPoint(x: 0, y: 0))
+        XCTAssertEqual(corner.origin, .zero)
+        XCTAssertEqual(corner.size, CGSize(width: 2_000, height: 1_000))
+        XCTAssertEqual(g.frame(zoom: 4, center: CGPoint(x: 1, y: 1)).maxX, 420, accuracy: 0.001)
+        // The point under the pointer stays where it is.
+        let point = CGPoint(x: 250, y: 200), center = CGPoint(x: 0.5, y: 0.5)
+        let before = g.frame(zoom: 2, center: center)
+        let after = g.frame(zoom: 4, center: g.center(center, from: 2, to: 4, keeping: point))
+        XCTAssertEqual((point.x - before.minX) / before.width, (point.x - after.minX) / after.width, accuracy: 0.001)
+        XCTAssertEqual((point.y - before.minY) / before.height, (point.y - after.minY) / after.height, accuracy: 0.001)
+        // The buttons go through the choices of the menu, from the whole picture to 400%.
+        XCTAssertEqual(g.step(from: 0.8, up: true), 1)
+        XCTAssertEqual(g.step(from: 1, up: true), 2)
+        XCTAssertEqual(g.step(from: 4, up: true), 4)
+        XCTAssertEqual(g.step(from: 1, up: false), 0.8, accuracy: 0.001)
+        // A picture smaller than its area can be seen at its real size; an empty area breaks nothing.
+        let small = PictureGeometry(picture: CGSize(width: 40, height: 30), area: CGSize(width: 420, height: 420), backing: 2)
+        XCTAssertEqual([small.fit, small.minZoom], [4, 1])
+        let none = PictureGeometry(picture: .zero, area: .zero, backing: 2)
+        XCTAssertEqual(none.frame(zoom: 1, center: center).size, .zero)
+    }
+
+    func testOnlyAPictureWithHolesShowsTheGround() throws {
+        func image(_ info: CGImageAlphaInfo, _ draw: (CGContext) -> Void) throws -> CGImage {
+            let ctx = try XCTUnwrap(CGContext(data: nil, width: 64, height: 48, bitsPerComponent: 8, bytesPerRow: 0,
+                                              space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: info.rawValue))
+            draw(ctx)
+            return try XCTUnwrap(ctx.makeImage())
+        }
+        let whole = CGRect(x: 0, y: 0, width: 64, height: 48)
+        let paint: (CGContext) -> Void = { $0.setFillColor(CGColor(red: 1, green: 0, blue: 0, alpha: 1)); $0.fill(whole) }
+        XCTAssertFalse(try image(.noneSkipLast, paint).showsGround)
+        // An alpha channel that is full everywhere hides the ground all the same.
+        XCTAssertFalse(try image(.premultipliedLast, paint).showsGround)
+        XCTAssertTrue(try image(.premultipliedLast) { ctx in paint(ctx); ctx.clear(CGRect(x: 20, y: 10, width: 24, height: 20)) }.showsGround)
+    }
+
+    /// A reduced copy of an opaque picture has no transparent rim: the checkerboard would show for it.
+    func testAReducedOpaquePictureHidesTheGround() throws {
+        let dir = temporaryFolder()
+        let url = dir.appendingPathComponent("wide.png")
+        try picture(url, width: 2_501, height: 1_333)
+        let converter = NamiConverter()
+        XCTAssertFalse(try converter.originalPreview(of: url, maxSide: 1_600).image.showsGround)
+        XCTAssertFalse(try converter.resultPreview(of: url, recipe: Recipe(), index: 0, maxSide: 1_600).image.showsGround)
+    }
+
+    // MARK: Actions
+
+    func testSeveralActionsAreRemovedTogether() {
+        let model = ConversionModel(store: temporaryStore().store)
+        model.recipe.actionsEnabled = false
+        for kind in [ActionKind.addBorder, .invert, .sharpen, .text] { model.addAction(kind) }
+        // An action is added to be applied, and it is the one whose values are shown.
+        XCTAssertTrue(model.recipe.actionsEnabled)
+        XCTAssertEqual(model.selectedStep, model.recipe.actions.last?.id)
+        // The text stays last.
+        model.addAction(.rotate)
+        XCTAssertEqual(model.recipe.actions.map(\.kind), [.addBorder, .invert, .sharpen, .rotate, .text])
+        let ids = model.recipe.actions.map(\.id)
+        model.selectSteps([ids[1], ids[3]])
+        // With more than one there are no values to show, and nothing to move.
+        XCTAssertNil(model.selectedStep)
+        XCTAssertFalse(model.canMoveSelectedAction(by: 1))
+        model.removeSelectedActions()
+        XCTAssertEqual(model.recipe.actions.map(\.kind), [.addBorder, .sharpen, .text])
+        XCTAssertEqual(model.selectedStep, ids[2])
+        model.selectSteps(Set(ids))
+        model.removeSelectedActions()
+        XCTAssertTrue(model.recipe.actions.isEmpty)
+        XCTAssertNil(model.selectedStep)
+    }
+
+    func testAValueOfTheResizeTurnsItOn() {
+        let model = ConversionModel(store: temporaryStore().store)
+        XCTAssertFalse(model.recipe.resize.isEnabled)
+        model.resizeStep.wrappedValue.params["width"] = .number(800)
+        XCTAssertTrue(model.recipe.resize.isEnabled)
+        model.recipe.resize.isEnabled = false
+        // The same values again change nothing.
+        model.resizeStep.wrappedValue = model.recipe.resize
+        XCTAssertFalse(model.recipe.resize.isEnabled)
+    }
+
+    // MARK: Authors of the profiles
+
+    func testAProfileSaysWhoseItIs() throws {
+        let (store, defaults, dir) = temporaryStore("authors")
+        XCTAssertEqual(store.origin(of: store.profiles[0]), L10n.t("profiles.builtIn"))
+        // Nobody has written a name yet: the profile says nothing.
+        let mine = try store.add(Recipe(), named: "Mine")
+        XCTAssertEqual(store.origin(of: mine), "")
+        // Once written, the name is the one of the profiles made here.
+        defaults.set("  Ada  ", forKey: ConverterStore.userNameKey)
+        XCTAssertEqual(store.origin(of: mine), L10n.f("profiles.author", "Ada"))
+        let signed = try store.add(Recipe(actions: [ActionStep(.invert)]), named: "Signed")
+        XCTAssertEqual(signed.recipe.author, "Ada")
+        // It goes with the file, and stays the one of who made the profile.
+        let file = dir.appendingPathComponent("out/mine.json")
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try store.export(mine, to: file)
+        let other = temporaryStore("authors-other")
+        other.defaults.set("Bob", forKey: ConverterStore.userNameKey)
+        other.store.importFiles([file])
+        let received = try XCTUnwrap(other.store.userProfiles.first)
+        XCTAssertEqual(other.store.origin(of: received), L10n.f("profiles.author", "Ada"))
+        try other.store.update(received.id, with: Recipe(actions: [ActionStep(.addBorder)]))
+        XCTAssertEqual(other.store.userProfiles.first?.recipe.author, "Ada")
+        // The author is not a parameter: it does not make a profile look changed.
+        let model = ConversionModel(store: other.store)
+        model.selectProfile(received.id)
+        XCTAssertFalse(model.isProfileModified)
+    }
+
+    func testAProfileNeverWritesOverTheOriginals() throws {
+        let store = temporaryStore().store
+        let model = ConversionModel(store: store)
+        model.recipe.output.conflictPolicy = .replace
+        model.recipe.output.allowOverwritingOriginals = true
+        XCTAssertTrue(model.recipe.output.overwritesOriginals)
+        let saved = try store.add(model.recipe, named: "Careful")
+        XCTAssertFalse(try XCTUnwrap(store.profile(saved.id)).recipe.output.overwritesOriginals)
+        // With the question before each file nothing is lost without an answer.
+        model.recipe.output.conflictPolicy = .ask
+        XCTAssertFalse(model.recipe.output.overwritesOriginals)
+    }
+
+    func testTheWindowKeepsItsParts() {
+        let first = temporaryStore("layout")
+        XCTAssertEqual(first.store.layout.columns, 0.4)
+        XCTAssertTrue(first.store.layout.showsPreview)
+        first.store.layout.columns = 0.35
+        first.store.layout.showsPreview = false
+        first.store.showsDestination = false
+        let second = ConverterStore(defaults: first.defaults, directory: first.dir)
+        XCTAssertEqual(second.layout, first.store.layout)
+        XCTAssertFalse(second.showsDestination)
+    }
+
+    // MARK: Controls
+
+    func testADragChangesANumber() {
+        // A short range is crossed in 400 points, one step at a time.
+        var percent = Scrubber(range: 0...100, step: 1, integer: false, value: 50)
+        XCTAssertEqual(percent.move(by: 4), 51)
+        // A slow drag adds up.
+        XCTAssertEqual((0..<4).map { _ in percent.move(by: 1) }.last, 52)
+        XCTAssertEqual(percent.move(by: 4_000), 100)
+        XCTAssertEqual(percent.move(by: -4, factor: 10), 90)
+        XCTAssertEqual(percent.move(by: -9_000), 0)
+        // In a long range a point is a step.
+        var pixels = Scrubber(range: 1...100_000, step: 1, integer: true, value: 1_920)
+        XCTAssertEqual(pixels.move(by: 30), 1_950)
+        XCTAssertEqual(pixels.move(by: 1, factor: 0.1), 1_950)
+        // No leftovers of the multiplication.
+        XCTAssertEqual(Scrubber.rounded(0.30000000000000004, step: 0.1, integer: false), 0.3)
+        XCTAssertEqual(Scrubber.rounded(7.4, step: 5, integer: false), 5)
+        XCTAssertEqual(Scrubber.rounded(2.6, step: 0.5, integer: true), 3)
+        XCTAssertEqual([Scrubber.factor([]), Scrubber.factor(.shift), Scrubber.factor(.option)], [1, 10, 0.1])
+    }
+
+    func testAUnitNeverGoesOnALineOfItsOwn() {
+        XCTAssertEqual(NumberRow.wrapped("Distanza dai bordi (%)"), "Distanza dai bordi\u{00A0}(%)")
+        XCTAssertEqual(NumberRow.wrapped("Velocità (10 = massima)"), "Velocità (10 = massima)")
+        XCTAssertEqual(NumberRow.wrapped("Angolo"), "Angolo")
+    }
+
+    func testTheTwoPartsKeepTheirSmallestLength() {
+        func first(_ fraction: Double, _ total: CGFloat) -> CGFloat {
+            Split<Color, Color>.length(fraction, total: total, gap: 10, minFirst: 200, minSecond: 300)
+        }
+        XCTAssertEqual(first(0.4, 1_010), 400)
+        XCTAssertEqual(first(0.05, 1_010), 200)
+        XCTAssertEqual(first(0.99, 1_010), 700)
+        // Not enough for both: each gives up its share.
+        XCTAssertEqual(first(0.4, 260), 100)
+        XCTAssertEqual(first(0.4, 0), 0)
+    }
+
+    func testAMenuHasTheEntriesOfTheMoment() throws {
+        var chosen = ""
+        let menu = MenuAreaView.menu([.item("One", isOn: true) { chosen = "One" }, .divider,
+                                      .submenu("More", [.item("Two", isEnabled: false) {}, .item("Three") { chosen = "Three" }])])
+        XCTAssertEqual(menu.items.map(\.title), ["One", "", "More"])
+        XCTAssertEqual(menu.items.map(\.isSeparatorItem), [false, true, false])
+        XCTAssertEqual(menu.items[0].state, .on)
+        let more = try XCTUnwrap(menu.items[2].submenu)
+        XCTAssertEqual(more.items.map(\.isEnabled), [false, true])
+        _ = more.items[1].target?.perform(try XCTUnwrap(more.items[1].action))
+        XCTAssertEqual(chosen, "Three")
+    }
+
+    func testANameOfAProfileStopsAtItsLimit() {
+        let field = NSTextField(string: String(repeating: "x", count: 60))
+        NameLimit().controlTextDidChange(Notification(name: NSControl.textDidChangeNotification, object: field))
+        XCTAssertEqual(field.stringValue.count, ProfileStore.maxNameLength)
+        XCTAssertEqual(ProfileStore.maxNameLength, 40)
     }
 
     // MARK: Pills of the pattern
