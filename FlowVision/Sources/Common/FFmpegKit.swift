@@ -2,191 +2,92 @@
 //  FFmpegKit.swift
 //  FlowVision
 //
+//  Nami: ffmpeg and ffprobe for the videos macOS cannot open, as a program apart, launched once for
+//  each file (FFmpegProgram.swift). The callers write the arguments as on a command line, with the
+//  paths.
+//
 
 import Foundation
 
 class FFmpegKitWrapper {
     static let shared = FFmpegKitWrapper()
 
-    private var isFFmpegKitLoaded = false
-    private var handle: UnsafeMutableRawPointer?
-    // private let syncQueue = DispatchQueue(label: "com.ffmpegkit.wrapper.syncQueue")
-    private let lock = NSLock()
-    var countBeforeLoaded = 0
-    
-    // 是否使用时立即加载
-    // Whether to load immediately when used
-    private let LOAD_WHEN_USE=true
+    /// What a run leaves: how it ended (0 is a success) and what it printed. When it fails without
+    /// an output, `output` holds the last lines of its errors.
+    final class Session {
+        let returnCode: Int32
+        let output: String
+
+        init(returnCode: Int32, output: String) {
+            self.returnCode = returnCode
+            self.output = output
+        }
+    }
+
+    /// The program, inside the service of the Finder preview: from its sandbox that can launch no other.
+    var helper = Bundle.main.bundleURL
+        .appendingPathComponent("Contents/PlugIns/NamiVideoPreview.appex/Contents/XPCServices/NamiVideoService.xpc/Contents/Helpers/nami-ffmpeg")
+    /// Seconds before a run is stopped, whatever it is doing.
+    var thumbnailLimit: TimeInterval = 30
+    var probeLimit: TimeInterval = 15
+
+    /// More runs than these at once would not end sooner: each uses more than one core.
+    private let slots = DispatchSemaphore(value: 4)
 
     private init() {}
-    
+
+    /// Whether FFmpeg can be used: the user has not turned it off, and the program is there.
     func getIfLoaded() -> Bool {
-        
-        if globalVar.doNotUseFFmpeg {
-            return false
-        }
-        
-        if LOAD_WHEN_USE{
-            loadFFmpegKitIfNeeded()
-        }
-
-        if !isFFmpegKitLoaded{
-            countBeforeLoaded += 1
-        }
-        return isFFmpegKitLoaded
+        !globalVar.doNotUseFFmpeg && FileManager.default.isExecutableFile(atPath: helper.path)
     }
 
-    func loadFFmpegKitIfNeeded() {
-        lock.lock()
-        defer {lock.unlock()}
-        if !isFFmpegKitLoaded {
-//            loadFFmpegKit("libavcodec.framework/Versions/A/libavcodec")
-//            loadFFmpegKit("libavdevice.framework/Versions/A/libavdevice")
-//            loadFFmpegKit("libavfilter.framework/Versions/A/libavfilter")
-//            loadFFmpegKit("libavformat.framework/Versions/A/libavformat")
-//            loadFFmpegKit("libavutil.framework/Versions/A/libavutil")
-//            loadFFmpegKit("libswresample.framework/Versions/A/libswresample")
-//            loadFFmpegKit("libswscale.framework/Versions/A/libswscale")
-            loadFFmpegKit("ffmpegkit.framework/Versions/A/ffmpegkit")
-            isFFmpegKitLoaded = true
-        }
-    }
-    
-    private func loadFFmpegKit(_ path: String) {
-        let ffmpegKitPath = path
-        handle = dlopen(ffmpegKitPath, RTLD_NOW)
-        if handle == nil {
-            let error = String(cString: dlerror())
-            log("Error loading FFmpegKit: \(error)")
-        } else {
-            log("FFmpegKit loaded successfully")
-        }
-    }
-    
+    /// Runs `ffmpeg` with one input, `-i <path>`, and one picture as output, the last argument.
     func executeFFmpegCommand(_ command: [String]) -> Any? {
-        loadFFmpegKitIfNeeded()
-        lock.lock()
-        defer {lock.unlock()}
+        guard getIfLoaded() else { return nil }
+        guard let flag = command.firstIndex(of: "-i"), command.count > flag + 2, let picture = command.last else { return nil }
+        var arguments = command
+        arguments[flag + 1] = "fd:"
+        arguments.removeLast()
+        let run = launch(["ffmpeg", "-v", "error", "-nostdin", "-threads", "2"] + arguments + ["-f", "image2pipe", "pipe:1"], on: command[flag + 1], limit: thumbnailLimit)
+        guard run.code == 0, !run.output.isEmpty else {
+            return Session(returnCode: run.code == 0 ? 1 : run.code, output: run.errors)
+        }
+        do {
+            try run.output.write(to: URL(fileURLWithPath: picture))
+            return Session(returnCode: 0, output: "")
+        } catch {
+            return Session(returnCode: 1, output: error.localizedDescription)
+        }
+    }
 
-        let className = "FFmpegKit"
-        let selectorName = "executeWithArguments:"
-        guard let ffmpegKitClass = objc_getClass(className) as? AnyClass else {
-            log("Could not find class \(className)")
-            return nil
-        }
-        
-        let selector = sel_registerName(selectorName)
-        guard ffmpegKitClass.responds(to: selector) else {
-            log("Could not find selector \(selectorName)")
-            return nil
-        }
-        
-        let methodIMP = ffmpegKitClass.method(for: selector)
-        typealias ExecuteFunctionType = @convention(c) (AnyClass, Selector, NSArray) -> Any
-        let executeFunction = unsafeBitCast(methodIMP, to: ExecuteFunctionType.self)
-        
-        let args = NSArray(array: command)
-        
-        return executeFunction(ffmpegKitClass, selector, args)
-    }
-    
+    /// Runs `ffprobe` on the file that is the last argument.
     func executeFFprobeCommand(_ command: [String]) -> Any? {
-        loadFFmpegKitIfNeeded()
-        lock.lock()
-        defer {lock.unlock()}
-        
-        let className = "FFprobeKit"
-        let selectorName = "executeWithArguments:"
-        guard let ffprobeKitClass = objc_getClass(className) as? AnyClass else {
-            log("Could not find class \(className)")
-            return nil
-        }
-        
-        let selector = sel_registerName(selectorName)
-        guard ffprobeKitClass.responds(to: selector) else {
-            log("Could not find selector \(selectorName)")
-            return nil
-        }
-        
-        let methodIMP = ffprobeKitClass.method(for: selector)
-        typealias ExecuteFunctionType = @convention(c) (AnyClass, Selector, NSArray) -> Any
-        let executeFunction = unsafeBitCast(methodIMP, to: ExecuteFunctionType.self)
-        
-        let args = NSArray(array: command)
-        
-        return executeFunction(ffprobeKitClass, selector, args)
+        guard getIfLoaded(), let path = command.last else { return nil }
+        let run = launch(["ffprobe"] + command.dropLast() + ["-print_filename", path, "fd:"], on: path, limit: probeLimit)
+        return Session(returnCode: run.code, output: String(decoding: run.output, as: UTF8.self))
     }
-    
+
     func getReturnCode(from session: Any) -> Any? {
-        loadFFmpegKitIfNeeded()
-        lock.lock()
-        defer {lock.unlock()}
-        
-        let selectorName = "getReturnCode"
-        let selector = sel_registerName(selectorName)
-        guard let sessionClass = object_getClass(session) else {
-            log("Could not get class of session object")
-            return nil
-        }
-        
-        guard sessionClass.instancesRespond(to: selector) else {
-            log("Session class does not respond to selector \(selectorName)")
-            return nil
-        }
-        
-        let methodIMP = sessionClass.instanceMethod(for: selector)
-        typealias GetReturnCodeFunctionType = @convention(c) (AnyObject, Selector) -> Any?
-        let getReturnCodeFunction = unsafeBitCast(methodIMP, to: GetReturnCodeFunctionType.self)
-        
-        return getReturnCodeFunction(session as AnyObject, selector)
+        (session as? Session)?.returnCode
     }
-    
+
     func getOutput(from session: Any) -> String? {
-        loadFFmpegKitIfNeeded()
-        lock.lock()
-        defer {lock.unlock()}
-        
-        let selectorName = "getOutput"
-        let selector = sel_registerName(selectorName)
-        guard let sessionClass = object_getClass(session) else {
-            log("Could not get class of session object")
-            return nil
-        }
-        
-        guard sessionClass.instancesRespond(to: selector) else {
-            log("Session class does not respond to selector \(selectorName)")
-            return nil
-        }
-        
-        let methodIMP = sessionClass.instanceMethod(for: selector)
-        typealias GetOutputFunctionType = @convention(c) (AnyObject, Selector) -> String?
-        let getOutputFunction = unsafeBitCast(methodIMP, to: GetOutputFunctionType.self)
-        
-        return getOutputFunction(session as AnyObject, selector)
+        (session as? Session)?.output
     }
-    
+
     func isSuccess(_ returnCode: Any?) -> Bool {
-        loadFFmpegKitIfNeeded()
-        lock.lock()
-        defer {lock.unlock()}
-        
-        let className = "ReturnCode"
-        let selectorName = "isSuccess:"
-        guard let returnCodeClass = objc_getClass(className) as? AnyClass else {
-            log("Could not find class \(className)")
-            return false
+        returnCode as? Int32 == 0
+    }
+
+    private func launch(_ arguments: [String], on path: String, limit: TimeInterval) -> FFmpegProgram.Run {
+        slots.wait()
+        defer { slots.signal() }
+        let run: FFmpegProgram.Run
+        switch FFmpegProgram.open(path) {
+        case .success(let file): run = FFmpegProgram.run(helper, arguments, on: file, limit: limit)
+        case .failure(let failure): run = FFmpegProgram.Run(errors: failure.reason)
         }
-        
-        let selector = sel_registerName(selectorName)
-        guard returnCodeClass.responds(to: selector) else {
-            log("Could not find selector \(selectorName)")
-            return false
-        }
-        
-        let methodIMP = returnCodeClass.method(for: selector)
-        typealias IsSuccessFunctionType = @convention(c) (AnyClass, Selector, Any) -> Bool
-        let isSuccessFunction = unsafeBitCast(methodIMP, to: IsSuccessFunctionType.self)
-        
-        return isSuccessFunction(returnCodeClass, selector, returnCode as Any)
+        if run.code != 0 { log("FFmpeg: \(run.errors)", level: .warn) }
+        return run
     }
 }

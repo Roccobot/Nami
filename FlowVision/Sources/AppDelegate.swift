@@ -304,11 +304,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
             _ = createNewWindow()
         }
 
-//        DispatchQueue.global(qos: .userInitiated).async {
-//            Thread.sleep(forTimeInterval: 8)
-//            FFmpegKitWrapper.shared.loadFFmpegKitIfNeeded()
-//        }
-        
         log("End applicationDidFinishLaunching")
         // End applicationDidFinishLaunching
     }

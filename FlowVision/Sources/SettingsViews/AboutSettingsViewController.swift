@@ -27,7 +27,8 @@ final class AboutSettingsViewController: NSViewController, SettingsPane {
     /// What Nami is made with: the project it comes from, then the libraries it ships.
     static let credits: [(title: String, license: String)] = [
         ("FlowVision, netdcy", "GPL-3.0"),
-        ("FFmpegKit", "GPL-3.0"),
+        ("FFmpeg", "GPL-2.0"),
+        ("dav1d", "BSD-2-Clause"),
         ("Sparkle", "MIT"),
         ("SDWebImage", "MIT"),
         ("SDWebImageWebPCoder", "MIT"),
