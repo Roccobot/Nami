@@ -121,6 +121,24 @@ section("Round trip to another Mac") {
     equal(same.settings.count, 11, "all of them")
 }
 
+section("The name proposed for the file") {
+    let rome = TimeZone(identifier: "Europe/Rome")!, date = ISO8601DateFormatter()
+    let evening = date.date(from: "2026-12-31T22:30:00Z")!, afterMidnight = date.date(from: "2026-12-31T23:30:00Z")!
+    func name(_ person: String, _ day: Date = evening) -> String { SettingsFile.proposedName(for: person, on: day, timeZone: rome) }
+    equal(name("Ada"), "Ada_20261231.nami", "the name and the day")
+    equal(name("Ada", afterMidnight), "Ada_20270101.nami", "the day is the one of this Mac")
+    equal(name(""), "Nami_20261231.nami", "without a name")
+    equal(name("  "), "Nami_20261231.nami", "with spaces alone")
+    equal(name(" Ada Lovelace "), "Ada Lovelace_20261231.nami", "the spaces inside stay, the ones around go")
+    equal(name("Ada/Grace: \"A\\B\""), "Ada-Grace- -A-B-_20261231.nami", "what a file name can't have becomes a hyphen")
+    equal(name("Ada\nGrace"), "Ada-Grace_20261231.nami", "and so does a new line")
+    equal(name(".ada"), "ada_20261231.nami", "no full stop in front")
+    equal(name(" . . "), "Nami_20261231.nami", "a name of full stops is no name")
+    equal(name("Zoë 👩‍🚀"), "Zoë 👩‍🚀_20261231.nami", "accents and emoji stay")
+    let long = name(String(repeating: "è", count: 400))
+    check(long.utf8.count <= 255 && long.hasSuffix("è_20261231.nami"), "a very long name is cut to what the disk takes", "\(long.utf8.count) bytes")
+}
+
 section("Numbers in single precision") {
     // What the preferences give back after a launch for a volume of 0.8 set as a Float
     let kept = NSNumber(value: Double(Float(0.8)))

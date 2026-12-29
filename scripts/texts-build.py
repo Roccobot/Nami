@@ -36,7 +36,7 @@ FINDER = 'Anteprima dal Finder'
 DEBUG_ONLY = {('ServicesMenu', 'Preview in NamiDbg')}
 PARTS = [
     (r'^(?:NameMangler|Rename)', 'Impostazioni › Azioni'),
-    (r'^WindowOptions', 'Impostazioni › Generale'),
+    (r'^(?:WindowOptions|UserName)', 'Impostazioni › Generale'),
     (r'^WindowController', 'Barra degli strumenti'),
     (r'^(?:Scandaglio|FileInfoWindow)', 'Informazioni sul file'),
     (r'^ImageProcess', 'Dati EXIF e dei video'),

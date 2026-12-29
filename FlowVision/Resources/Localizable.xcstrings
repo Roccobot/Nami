@@ -2381,6 +2381,23 @@
         }
       }
     },
+    "Enter your name or nickname: it will be included in the conversion profiles you save." : {
+      "comment" : "General settings: note under the field Your Name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your name or nickname: it will be included in the conversion profiles you save."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi qui il tuo nome o soprannome: sarà riportato nei profili di conversione che salverai."
+          }
+        }
+      }
+    },
     "Equalize Panes" : {
       "comment" : "均分窗格",
       "localizations" : {
@@ -4774,23 +4791,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nami non riesce a mostrare questo file."
-          }
-        }
-      }
-    },
-    "Nami settings" : {
-      "comment" : "Settings > Advanced > Export settings: the name proposed for the file, without extension",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nami settings"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impostazioni di Nami"
           }
         }
       }
@@ -9534,6 +9534,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non hai i permessi per questo elemento o per la sua cartella."
+          }
+        }
+      }
+    },
+    "Your Name:" : {
+      "comment" : "General settings: label of the field with the name of the person who uses Nami",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Name:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo nome:"
           }
         }
       }

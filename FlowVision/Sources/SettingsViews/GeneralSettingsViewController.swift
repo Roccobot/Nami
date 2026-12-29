@@ -26,6 +26,8 @@ final class GeneralSettingsViewController: NSViewController, SettingsPane {
 
     @IBOutlet weak var labelHomeFolder: NSTextField!
     @IBOutlet weak var buttonSelectHomeFolder: NSButton!
+    /// Nami: the field of UserName.swift
+    weak var userNameField: NSTextField?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -50,6 +52,8 @@ final class GeneralSettingsViewController: NSViewController, SettingsPane {
         // Nami: window settings, and open behavior buttons as wide as their titles (WindowOptions.swift)
         addWindowOptions()
         fitToTitles(radioHomeFolder, radioLastFolder)
+        // Nami: the name of the person, last in the pane (UserName.swift)
+        addUserName()
 
         // MARK: RTL support
         if let container = radioHomeFolder.superview {

@@ -166,6 +166,8 @@ momento e l'immagine non si muove. Poi scegliere una scheda col clic e una con `
 - La scheda `Conversione file` (`ConverterSettingsViewController.swift`) mostra la vista del modulo
   di conversione, descritta in [`Convert.md`](Convert.md). `⌘,` premuto nella finestra di conversione
   apre le impostazioni su questa scheda.
+- `Il tuo nome:`, l'ultima voce della scheda Generale (`SettingsViews/UserName.swift`), è salvato
+  mentre si scrive, nella chiave `userName`. Il modulo di conversione lo riporta nei profili.
 
 **Collaudo**: aprire le impostazioni da una finestra su ogni schermo collegato: la finestra è al
 centro di quello schermo; su uno schermo basso le schede lunghe scorrono e nessun pulsante resta
@@ -182,6 +184,9 @@ controlli) e `SettingsViews/SettingsTransfer.swift` (pulsanti, pannelli e avvisi
   solo file JSON con estensione `.nami`, col valore in uso anche per quelle mai cambiate.
   `Importa impostazioni…` le sostituisce con quelle di un file, dopo una conferma, e propone il
   riavvio.
+- Il nome proposto per il file è quello scritto in `Il tuo nome:` con la data del giorno, come in
+  `Ada_20261231.nami`; senza un nome, `Nami_20261231.nami`. Un carattere che un nome di file non può
+  avere diventa un trattino (`SettingsFile.proposedName`).
 - Restano fuori le cose che valgono solo per quel Mac: cartelle e file recenti, posizioni delle
   finestre, schede da riaprire, i parametri dell'ultima conversione.
 - Un percorso dentro la cartella Inizio è scritto a partire da `~`, e chi importa lo ritrova nella

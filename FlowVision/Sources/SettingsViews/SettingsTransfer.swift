@@ -68,6 +68,7 @@ enum SettingsTransfer {
         values[WindowOpeningSettings.createsTabsOnTheFlyKey] = WindowOpeningSettings.createsTabsOnTheFly
         values[WindowOpeningSettings.multipleFilesKey] = WindowOpeningSettings.multipleFiles.rawValue
         values[WindowOpeningSettings.newWindowSizeKey] = WindowOpeningSettings.newWindowSize.rawValue
+        values[UserName.key] = UserName.typed
         return values
     }
 
@@ -157,7 +158,7 @@ extension AdvancedSettingsViewController {
         guard let window = view.window else { return }
         let panel = NSSavePanel()
         panel.allowedContentTypes = [SettingsTransfer.fileType]
-        panel.nameFieldStringValue = NSLocalizedString("Nami settings", comment: "Settings > Advanced > Export settings: the name proposed for the file, without extension") + "." + SettingsFile.fileExtension
+        panel.nameFieldStringValue = SettingsFile.proposedName(for: UserName.current)
         panel.beginSheetModal(for: window) { [weak self] answer in
             guard answer == .OK, let url = panel.url else { return }
             do {

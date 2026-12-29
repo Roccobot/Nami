@@ -19,6 +19,7 @@ extension InAppChecks {
         await checkerboards(pane)
         viewIcons(pane)
         settingsWindow()
+        userName()
         settingsFile()
         await finderPreview(pane)
     }
@@ -364,6 +365,37 @@ extension InAppChecks {
         show(first)
     }
 
+    // MARK: The name of the person
+
+    /// The last setting of the General pane: what is typed is kept at every key, and the file of
+    /// the exported settings takes its name from it.
+    private static func userName() {
+        let defaults = UserDefaults.standard, key = "userName", kept = defaults.object(forKey: key)
+        defer { defaults.set(kept, forKey: key) }
+        guard let controller = (NSApp.delegate as? AppDelegate)?.settingsWindowController, let window = controller.window
+        else { return check(false, "your name: the settings window is there") }
+        controller.open(pane: .general)
+        defer { window.orderOut(nil) }
+        guard let pane = every(window.contentView).compactMap({ $0.nextResponder as? GeneralSettingsViewController }).first,
+              let field = pane.userNameField, let grid = every(pane.view).compactMap({ $0 as? NSGridView }).first
+        else { return check(false, "your name: the field is in the General pane") }
+        let last = (0..<grid.numberOfRows).last { grid.cell(atColumnIndex: 1, rowIndex: $0).contentView === field }
+        let note = grid.cell(atColumnIndex: 1, rowIndex: grid.numberOfRows - 1).contentView as? NSTextField
+        check(last == grid.numberOfRows - 2 && note?.stringValue == NSLocalizedString("Enter your name or nickname: it will be included in the conversion profiles you save.", comment: ""),
+              "your name: the last setting of the General pane, with its explanation right below", "row \(last ?? -1) of \(grid.numberOfRows)")
+        guard window.makeFirstResponder(field), let editor = field.currentEditor() as? NSTextView else { return check(false, "your name: the field takes the keys") }
+        editor.selectAll(nil)
+        editor.insertText(" Ada", replacementRange: editor.selectedRange())
+        check(defaults.string(forKey: key) == " Ada" && UserName.current == "Ada", "your name: kept while it is typed, used without the spaces around it", "\(defaults.string(forKey: key) ?? "nothing")")
+        editor.insertText(" L", replacementRange: NSRange(location: 4, length: 0))
+        check(UserName.current == "Ada L" && SettingsFile.proposedName(for: UserName.current).hasPrefix("Ada L_20"), "your name: every key counts", UserName.current)
+        picture(window.contentView, "settings-general-name")
+        editor.selectAll(nil)
+        editor.insertText("", replacementRange: editor.selectedRange())
+        check(defaults.object(forKey: key) == nil && UserName.current.isEmpty, "your name: an empty field leaves no name")
+        window.makeFirstResponder(nil)
+    }
+
     // MARK: Settings file
 
     /// Export, change, import and compare, on the preferences of this copy of the app, which
@@ -388,6 +420,7 @@ extension InAppChecks {
         defaults.set(6.5, forKey: "scrollSensitivity")
         defaults.set(Float(0.8), forKey: "videoVolume")
         defaults.set(pictures + "/Renamer.app", forKey: "renameAppPath")
+        defaults.set("Ada", forKey: "userName")
         defaults.set(URL(fileURLWithPath: pictures, isDirectory: true).absoluteString, forKey: "homeFolder")
         defaults.set([home + "/Movies", "/Volumes/Elsewhere"], forKey: "thumbnailExcludeList")
         defaults.set([["name": "Check", "colorIndex": 3]], forKey: "customLabels")
@@ -407,6 +440,7 @@ extension InAppChecks {
               "settings file: options never changed are in the file too, with the value at work", "\(written.count) settings")
         check(!text.contains(home + "/") && text.contains("~/Pictures/Nami check/Renamer.app") && text.contains("file://~/Pictures/Nami%20check/"),
               "settings file: paths in the home folder are written with ~")
+        check(written["userName"] as? String == "Ada", "settings file: the name of the person is in the file")
         check(!["lastFolder", "windowFrame", "NSWindow Frame", "hasNormalExit", "NamiConvert.lastRecipe", "settingsWindowWidth"].contains { text.contains("\"\($0)") },
               "settings file: what belongs to this Mac is not in the file")
         let converter = ((try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any])?["converter"] as? [String: Any]
@@ -422,6 +456,7 @@ extension InAppChecks {
         defaults.set(Float(0.25), forKey: "videoVolume")
         defaults.set(["/elsewhere"], forKey: "thumbnailExcludeList")
         defaults.removeObject(forKey: "homeFolder")
+        defaults.removeObject(forKey: "userName")
         defaults.removeObject(forKey: "customLabels")
         defaults.removeObject(forKey: "CustomStyle_v2_NamiCheck")
         defaults.set(Data("{}".utf8), forKey: "CustomStyle_v2_NamiOther")

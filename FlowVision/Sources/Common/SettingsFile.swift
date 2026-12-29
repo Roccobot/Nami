@@ -56,7 +56,7 @@ enum SettingsFile {
         "autoHideToolbar": .bool, "autoHideCursorWhenFullscreen": .bool, "collectionViewItemShowTooltip": .bool,
         "scrollSensitivity": .number, "appearance": .string, "portableMode": .bool,
         "createTabsOnTheFly": .bool, "openMultipleFilesAs": .string, "newWindowSize": .string,
-        "highlightActivePane": .bool, "showPaneCloseButtons": .bool,
+        "highlightActivePane": .bool, "showPaneCloseButtons": .bool, "userName": .string,
         // The language: English in place of the one of macOS (LanguageSwitch.swift)
         "AppleLanguages": .strings, "languagesBeforeEnglish": .strings,
         // View and browsing
@@ -119,6 +119,27 @@ enum SettingsFile {
     static func kind(of key: String) -> Kind? {
         if let kind = kinds[key] { return kind }
         return families.first { key.hasPrefix($0.key) && key.count > $0.key.count }?.value
+    }
+
+    // MARK: The name of the file
+
+    /// The name proposed for the file: the name of the person, or Nami without one, and the day,
+    /// as in Ada_20261231.nami. A character that a file name can't have, on this Mac or on a disk
+    /// shared with others, becomes a hyphen; a full stop in front, which would hide the file, goes.
+    static func proposedName(for person: String, on day: Date = Date(), timeZone: TimeZone = .current) -> String {
+        let refused = CharacterSet(charactersIn: "/\\:*?\"<>|").union(.newlines)
+        var name = String(String.UnicodeScalarView(person.unicodeScalars.map {
+            refused.contains($0) || $0.properties.generalCategory == .control ? "-" : $0
+        }))
+        name = String(name.drop { $0 == "." || $0.isWhitespace }).trimmingCharacters(in: .whitespaces)
+        // The file system takes 255 bytes, date and extension included
+        while name.utf8.count > 200 { name.removeLast() }
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.calendar = Calendar(identifier: .gregorian)
+        format.timeZone = timeZone
+        format.dateFormat = "yyyyMMdd"
+        return "\(name.isEmpty ? "Nami" : name)_\(format.string(from: day)).\(fileExtension)"
     }
 
     // MARK: Paths
