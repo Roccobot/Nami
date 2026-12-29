@@ -27,11 +27,15 @@ CATALOGS = {
     'ServicesMenu': APP / 'Resources/ServicesMenu.xcstrings',
     **{name: APP / f'Sources/SettingsViews/mul.lproj/{name}SettingsViewController.xcstrings'
        for name in ('General', 'Actions', 'Tagging', 'Custom', 'Advanced', 'Demo')},
+    'VideoPreview': ROOT / 'QuickLookVideo/Preview/Localizable.xcstrings',
+    'VideoPreviewName': ROOT / 'QuickLookVideo/Preview/InfoPlist.xcstrings',
+    'VideoThumbnailName': ROOT / 'QuickLookVideo/Thumbnail/InfoPlist.xcstrings',
 }
 PANES = {'General': 'Generale', 'Actions': 'Azioni', 'Tagging': 'Tag', 'Custom': 'Vista',
          'Advanced': 'Avanzate', 'Demo': 'Demo', 'About': 'Info', 'Converter': 'Conversione file'}
 # Part of the app where the texts of a source file appear: first match wins.
 FINDER = 'Anteprima dal Finder'
+VIDEOS = 'Video nel Finder'
 # The Debug app has a service of its own, which the released app never shows.
 DEBUG_ONLY = {('ServicesMenu', 'Preview in NamiDbg')}
 PARTS = [
@@ -85,7 +89,7 @@ CONVERT_ERRORS = (f'{CONVERT} › Errori', '')
 MODULES = [
     ('Menu', r'^(?:Menu |Barra dei menu$)', r'^Menu '),
     ('Finestra principale', r'^(?:Barra degli strumenti|Griglia|Cartelle|Ricerca|Finestre e schede|Tag$|Profili e aspetto)', None),
-    ('Immagine e file', rf"^(?:Immagine grande|Barra sotto|Annotazioni|Informazioni sul file|Dati EXIF|Operazioni sui file|{FINDER}$)", None),
+    ('Immagine e file', rf"^(?:Immagine grande|Barra sotto|Annotazioni|Informazioni sul file|Dati EXIF|Operazioni sui file|{FINDER}$|{VIDEOS}$)", None),
     ('Impostazioni', r'^Impostazioni › ', r'^Impostazioni › '),
     (CONVERT, rf'^{CONVERT} › ', rf'^{CONVERT} › '),
     ('Avvisi e richieste', r'', None),
@@ -155,6 +159,8 @@ def main():
             return 'Richieste di macOS', ''
         if table == 'ServicesMenu':
             return FINDER, ''
+        if table.startswith('Video'):
+            return VIDEOS, '' if table == 'VideoPreview' else 'Nomi in Impostazioni di Sistema'
         if table == 'Main':
             path = [italian_menu.get(t, t) for t in paths.get(key.split('.')[0], [])]
             if not path:
