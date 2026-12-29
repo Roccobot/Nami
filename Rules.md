@@ -30,11 +30,15 @@ In OAM: [`regole-di-progetto/nami/rules-01.md`](https://one-ai-memory.roccobot-b
 
 ## 🖼️ Gli SVG
 
-In OAM: [`regole-di-progetto/nami/rules-01.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-01.md).
+In OAM: [`regole-di-progetto/nami/rules-03.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-03.md).
+
+## 🎬 I video che macOS non apre
+
+In OAM: [`regole-di-progetto/nami/rules-03.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-03.md).
 
 ## 🔁 La conversione in lotto
 
-In OAM: [`regole-di-progetto/nami/rules-01.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-01.md).
+In OAM: [`regole-di-progetto/nami/rules-03.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-03.md).
 
 ## 🖱️ Comportamenti scelti dal titolare o diversi da FlowVision
 
