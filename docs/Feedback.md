@@ -71,7 +71,7 @@ In Impostazioni, scheda Funzionalità, Mouse a rotella. **1.** Con Sfoglia le im
 
 ## 7. Il Magic Mouse
 
-In Impostazioni, scheda Funzionalità, Magic Mouse. **1.** Con lo scorrimento touch disattivato, su e giù fanno zoom: attiva Inverti lo scorrimento ↑ ↓ e il verso cambia. **2.** Attiva Usa lo scorrimento touch per sfogliare le immagini e scegli Cambia immagine con ← →: ora Inverti lo scorrimento ← → riguarda le foto, e Inverti lo scorrimento ↑ ↓ lo zoom. **3.** Scegli Cambia immagine con ↑ ↓: le caselle cambiano ancora, perché ogni modalità ricorda la sua inversione. **4.** Torna alla prima modalità: la tua scelta è rimasta.
+In Impostazioni, scheda Funzionalità, Magic Mouse. **1.** Con lo scorrimento touch disattivato, su e giù fanno zoom: attiva Inverti lo scorrimento ↑ ↓ e il verso cambia. **2.** Attiva Usa lo scorrimento touch per sfogliare le immagini e scegli Cambia immagine con ← → come direzione: ora Inverti lo scorrimento ← → riguarda le foto, e Inverti lo scorrimento ↑ ↓ lo zoom. **3.** Scegli Cambia immagine con ↑ ↓: le caselle cambiano ancora, perché ogni modalità ricorda la sua inversione. **4.** Torna alla prima modalità: la tua scelta è rimasta.
 
 ## 8. Immagini piccole e pixel netti
 
