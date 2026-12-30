@@ -47,7 +47,7 @@ Download the latest version from the [website](https://roccobot.github.io/Nami/)
 ## Instructions:
 ### In Image View:
  - Double-click to open/close the image
- - Hold down the right/left mouse button and scroll the wheel to zoom
+ - Scroll up or down with the mouse, or pinch on the trackpad, to zoom
  - Hold down the middle mouse button and drag to move the window
  - Long press the left mouse button to switch to 100% zoom
  - Long press the right mouse button to fit the image to the view
@@ -55,6 +55,10 @@ Download the latest version from the [website](https://roccobot.github.io/Nami/)
  - Two fingers move a zoomed image; three fingers go to the previous/next image
  - Two fingers change image too, when the whole image is in view, where macOS keeps the three-finger swipe for itself; the option is in Settings, under Actions
  - For the three-finger swipe, macOS must leave it to apps: System Settings, Trackpad, More Gestures, 'Swipe between pages' set to 'Swipe with Three Fingers'
+### With a Mouse:
+ - A wheel zooms in steps, one for each click; a Magic Mouse zooms smoothly, following your finger
+ - In Settings, under Actions, you can use the wheel or the Magic Mouse to change image instead. If up and down change image, scrolling moves a zoomed image: useful for comics and long screenshots
+ - Hold down a mouse button, or Command, while you scroll to zoom in any case
 ### Right-Click Gestures:
  - Right/Left: Switch to the next/previous folder with images/videos (logically equivalent to the next folder when sorting all folders on the disk)
  - Up: Switch to the parent directory
@@ -161,7 +165,7 @@ Scarica l'ultima versione dalla [pagina di download](https://roccobot.github.io/
 #### Nel visualizzatore
 
  - Doppio clic per aprire o chiudere l'immagine
- - Tieni premuto il tasto destro o sinistro del mouse e gira la rotella per lo zoom
+ - Scorri su o giù con il mouse, o pizzica sul trackpad, per ingrandire o ridurre
  - Tieni premuto il tasto centrale e trascina per spostare la finestra
  - Pressione lunga del tasto sinistro: zoom al 100%
  - Pressione lunga del tasto destro: immagine adattata alla vista
@@ -171,6 +175,12 @@ Scarica l'ultima versione dalla [pagina di download](https://roccobot.github.io/
  - Due dita spostano un'immagine ingrandita, tre dita passano alla precedente o alla successiva
  - Anche due dita cambiano immagine, quando si vede per intero, dove macOS tiene per sé il gesto con tre dita; l'opzione è nelle impostazioni, scheda Azioni
  - Per le tre dita, macOS deve lasciare il gesto alle app: Impostazioni di Sistema, Trackpad, Altre azioni, 'Scorri tra le pagine' impostato su 'Scorri con tre dita'
+
+#### Con il mouse
+
+ - La rotella ingrandisce e riduce a scatti, uno per ogni clic; il Magic Mouse lo fa in modo continuo, seguendo il dito
+ - Nelle impostazioni, scheda Azioni, puoi scegliere di cambiare immagine con la rotella o con il Magic Mouse. Se la cambi scorrendo su o giù, un'immagine ingrandita si sposta: è utile per fumetti e schermate lunghe
+ - Tenendo premuto un tasto del mouse, o Comando, mentre scorri, lo zoom funziona sempre
 
 #### Gesti col tasto destro
 

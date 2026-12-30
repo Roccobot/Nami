@@ -7,7 +7,7 @@
 //  with its row in the Actions settings and the reading of what macOS does with three fingers.
 //  macOS hands the three-finger swipe to the apps only when 'Swipe between pages' (System Settings,
 //  Trackpad, More Gestures) includes three fingers; as macOS comes, three fingers change Space.
-//  A Magic Mouse sends the same events as a trackpad, and is treated as one.
+//  A Magic Mouse sends the same events as a trackpad: MouseScroll.swift tells them apart.
 //
 
 import Cocoa
@@ -52,41 +52,17 @@ enum TrackpadOptions {
 
 extension ViewController {
 
-    private func isTouch(_ event: NSEvent) -> Bool {
-        LargeImagePan.isTouch(precise: event.hasPreciseScrollingDeltas, phase: event.phase, momentum: event.momentumPhase)
-    }
-
-    /// Whether a scroll over the large image zooms it, with no mouse button down.
-    func scrollZooms(_ event: NSEvent) -> Bool {
-        LargeImagePan.zooms(wheelOption: globalVar.scrollMouseWheelToZoom, command: isCommandKeyPressed(), isTouch: isTouch(event))
-    }
-
-    /// Handles a two-finger scroll over the large image. False for a mouse wheel, which goes on
-    /// as in FlowVision.
-    func handleTrackpadScroll(_ event: NSEvent) -> Bool {
-        guard isTouch(event), let largeImageView, let imageView = largeImageView.imageView else { return false }
-        // With a button down the same scroll zooms (LargeImageView.scrollWheel)
-        if publicVar.isLeftMouseDown || publicVar.isRightMouseDown {
-            trackpadScroll.spend()
-            return true
+    /// What a scroll of the trackpad does: it moves an image larger than the view and, with the
+    /// option on, changes one in view as a whole.
+    func trackpadPlan(for event: NSEvent, isLarger: Bool) -> ScrollPlan {
+        switch trackpadScroll.step(deltaX: event.scrollingDeltaX, deltaY: event.scrollingDeltaY,
+                                   phase: event.phase, momentum: event.momentumPhase,
+                                   canPan: isLarger, canSwitch: !isLarger && TrackpadOptions.twoFingersChangeImage) {
+        case .none: return .none
+        case .pan(let delta): return .pan(delta)
+        case .showLeft: return .showLeft
+        case .showRight: return .showRight
         }
-        let isImage = largeImageView.file.type == .image
-        let frame = imageView.frame, view = largeImageView.bounds.size
-        let isLarger = isImage && LargeImagePan.overflows(image: frame.size, view: view)
-        let step = trackpadScroll.step(deltaX: event.scrollingDeltaX, deltaY: event.scrollingDeltaY,
-                                       phase: event.phase, momentum: event.momentumPhase,
-                                       canPan: isLarger, canSwitch: !isLarger && TrackpadOptions.twoFingersChangeImage)
-        switch step {
-        case .none:
-            break
-        case .pan(let delta):
-            imageView.frame.origin = LargeImagePan.origin(from: frame.origin, size: frame.size, view: view, delta: delta)
-        case .showLeft:
-            showNeighborImage(towardsLeft: true)
-        case .showRight:
-            showNeighborImage(towardsLeft: false)
-        }
-        return true
     }
 
     /// The image on the left is the previous one, on the right in right-to-left languages.
@@ -99,35 +75,33 @@ extension ViewController {
 extension ActionsSettingsViewController {
 
     /// Adds the option, with a note under it, as a grid row right after the notes on image
-    /// viewing. Built in code so the pane's xib stays as in FlowVision. To be called once, from
-    /// viewDidLoad.
+    /// viewing, and the rows of the mouse below it. Built in code so the pane's xib stays as in
+    /// FlowVision. To be called once, from viewDidLoad.
     func addTrackpadOption() {
         guard let grid = view.subviews.first(where: { $0 is NSGridView }) as? NSGridView else { return }
         // The separators split the pane in groups: keys, image viewing, gestures and so on
         let separators = (0..<grid.numberOfRows).filter { grid.cell(atColumnIndex: 0, rowIndex: $0).contentView is NSBox }
         let index = separators.count > 1 ? separators[1] : grid.numberOfRows
 
-        let label = NSTextField(labelWithString: NSLocalizedString("Trackpad:", comment: "Actions settings: label of the trackpad option"))
-        label.alignment = .right
+        let label = deviceLabel(NSLocalizedString("Trackpad:", comment: "Actions settings: label of the trackpad option"))
 
         let checkbox = NSButton(checkboxWithTitle: NSLocalizedString("Swipe with two fingers to change image", comment: "Actions settings: checkbox; in the large view a horizontal swipe with two fingers goes to the previous or the next image, only while the whole image is in view"),
                                 target: self, action: #selector(twoFingersChangeImageToggled(_:)))
         checkbox.state = TrackpadOptions.twoFingersChangeImage ? .on : .off
 
-        let note = NSTextField(wrappingLabelWithString: NSLocalizedString("Three fingers change image if 'Swipe between pages' in macOS includes three fingers; where it doesn't, this option is on until you turn it off. On a zoomed image, two fingers move it.", comment: "Actions settings: note under the checkbox Swipe with two fingers to change image"))
-        note.font = .systemFont(ofSize: 11)
-        note.textColor = .systemGray
-        // As the notes of the xib: it wraps in the width of its column, which follows the window
-        note.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let note = Self.note(NSLocalizedString("Three fingers change image if 'Swipe between pages' in macOS includes three fingers; where it doesn't, this option is on until you turn it off. On a zoomed image, two fingers move it.", comment: "Actions settings: note under the checkbox Swipe with two fingers to change image"))
 
         let stack = NSStackView(views: [checkbox, note])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 4
         stack.translatesAutoresizingMaskIntoConstraints = false
-        let row = grid.insertRow(at: index, with: [label, stack])
-        row.yPlacement = .top
-        row.rowAlignment = .firstBaseline
+        // Then the mouse (MouseScroll.swift)
+        for (offset, views) in ([[label, stack]] + mouseRows()).enumerated() {
+            let row = grid.insertRow(at: index + offset, with: views)
+            row.yPlacement = .top
+            row.rowAlignment = .firstBaseline
+        }
     }
 
     @objc func twoFingersChangeImageToggled(_ sender: NSButton) {

@@ -229,9 +229,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         if let clickEdgeToSwitchImage = UserDefaults.standard.value(forKey: "clickEdgeToSwitchImage") as? Bool {
             globalVar.clickEdgeToSwitchImage = clickEdgeToSwitchImage
         }
-        if let scrollMouseWheelToZoom = UserDefaults.standard.value(forKey: "scrollMouseWheelToZoom") as? Bool {
-            globalVar.scrollMouseWheelToZoom = scrollMouseWheelToZoom
-        }
         if let scrollSensitivity = UserDefaults.standard.value(forKey: "scrollSensitivity") as? Double {
             globalVar.scrollSensitivity = scrollSensitivity
         }
@@ -289,6 +286,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         // Nami: About Nami in the middle of the screen, then Check for Updates (Updater.swift)
         installAboutAndUpdateMenuItems()
         installLanguageMenuItem()
+        // Nami: no 'Activate Pan Scrolling After Zoom': a mouse that changes image does it by itself (MouseScroll.swift)
+        removePanOption()
         // Nami: File > Convert... (BatchConvert.swift)
         BatchConvert.shared.installMenuItem()
         // Nami: the Settings button of the conversion window opens the pane of the converter
@@ -796,14 +795,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
             lockRotationMenuItem.state = mainViewController.publicVar.isRotationLocked ? .on : .off
             lockZoomMenuItem.state = mainViewController.publicVar.isZoomLocked ? .on : .off
             lockMirrorMenuItem.state = mainViewController.publicVar.isMirrorLocked ? .on : .off
-            activatePanScrollMenuItem.state = mainViewController.publicVar.isPanWhenZoomed ? .on : .off
             toggleRawUseEmbeddedThumbMenuItem.state = mainViewController.publicVar.isRawUseEmbeddedThumb ? .on : .off
 
             lockRotationMenuItem.isHidden = !mainViewController.publicVar.isInLargeView
             lockZoomMenuItem.isHidden = !mainViewController.publicVar.isInLargeView
             lockMirrorMenuItem.isHidden = !mainViewController.publicVar.isInLargeView
-            activatePanScrollMenuItem.isHidden = !(mainViewController.publicVar.isInLargeView && mainViewController.largeImageView.file.type == .image)
-            activatePanScrollReadmeMenuItem.isHidden = !(mainViewController.publicVar.isInLargeView && mainViewController.largeImageView.file.type == .image)
             toggleRawUseEmbeddedThumbMenuItem.isHidden = !(mainViewController.publicVar.isInLargeView && mainViewController.largeImageView.file.type == .image)
             toggleRawUseEmbeddedThumbReadmeMenuItem.isHidden = !(mainViewController.publicVar.isInLargeView && mainViewController.largeImageView.file.type == .image)
 
@@ -1309,14 +1305,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
 
     @IBAction func toggleLockMirror(_ sender: NSMenuItem){
         getMainViewController()?.toggleLockMirror()
-    }
-
-    @IBAction func toggleActivatePanScroll(_ sender: NSMenuItem){
-        getMainViewController()?.togglePanWhenZoomed()
-    }
-    
-    @IBAction func toggleActivatePanScrollReadme(_ sender: NSMenuItem){
-        showInformationLong(title: NSLocalizedString("Info", comment: "说明"), message: NSLocalizedString("pan-zoom-info", comment: "对于缩放后平移的说明..."), width: 300)
     }
 
     @IBAction func toggleRawUseEmbeddedThumb(_ sender: NSMenuItem){

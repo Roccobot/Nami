@@ -65,14 +65,15 @@ enum SettingsFile {
         "blackBgInFullScreenForVideo": .bool, "blackBgAlwaysForVideo": .bool,
         "solidBgLevel": .number, "solidBgLevelForVideo": .number,
         "usePinyinSearch": .bool, "usePinyinInitialSearch": .bool, "keepFilterStateWhenSwitchFolder": .bool,
-        "dirTreeAutoExpand": .bool, "clickEdgeToSwitchImage": .bool, "scrollMouseWheelToZoom": .bool,
-        "twoFingersChangeImage": .bool, "ScandaglioExtended": .bool,
+        "dirTreeAutoExpand": .bool, "clickEdgeToSwitchImage": .bool,
+        "twoFingersChangeImage": .bool, "wheelChangesImage": .bool, "magicMouseChangesImage": .bool, "magicMouseAxis": .string,
+        "ScandaglioExtended": .bool,
         // What a window shows and how, as chosen in its menus
         "isLargeImageFitWindow": .bool, "isShowHiddenFile": .bool, "isShowImageFile": .bool,
         "isShowRawFile": .bool, "isShowVideoFile": .bool, "isShowAllTypeFile": .bool,
         "isGenHdThumb": .bool, "isPreferInternalThumb": .bool, "isRawUseEmbeddedThumb": .bool,
         "isRecursiveContainFolder": .bool, "isEnableHDR": .bool, "isRotationLocked": .bool,
-        "isZoomLocked": .bool, "isMirrorLocked": .bool, "isPanWhenZoomed": .bool,
+        "isZoomLocked": .bool, "isMirrorLocked": .bool,
         // Video
         "useInternalPlayer": .bool, "videoPlayRememberPosition": .bool, "videoPlaySequentialPlay": .bool,
         "videoVolume": .number, "videoPlaybackRate": .number, "autoPlayVisibleVideo": .bool, "autoPlaySelectedVideo": .bool,

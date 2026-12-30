@@ -209,6 +209,9 @@ class LargeImageView: NSView {
             openExternalView.bottomAnchor.constraint(equalTo: unsupportedVideoOverlay.bottomAnchor, constant: -20),
         ])
         
+        // Nami: to tell the trackpad from a Magic Mouse (MouseScroll.swift)
+        TrackpadFingers.watch(over: self, imageView)
+        
         magnificationGesture = NSMagnificationGestureRecognizer(target: self, action: #selector(handleMagnification(_:)))
         if let gesture = magnificationGesture {
             self.addGestureRecognizer(gesture)
@@ -2070,52 +2073,14 @@ class LargeImageView: NSView {
             doNotPopRightMenu=true
         }
 
-        // Nami: the option that lets the wheel zoom leaves the trackpad alone (TrackpadPan.swift)
-        if viewController.publicVar.isRightMouseDown || viewController.publicVar.isLeftMouseDown || viewController.scrollZooms(event) {
-            
-            do {
-                wheelZoomRegenTimer?.invalidate()
-                wheelZoomRegenTimer = nil
-                wheelZoomRegenTimer = Timer.scheduledTimer(withTimeInterval: 0.4, repeats: false) { [weak self] _ in
-                    guard let self=self else{return}
-                    viewController.changeLargeImage(firstShowThumb: false, resetSize: false, triggeredByLongPress: false, isByZoom: true)
-                    hasZoomedByWheel=false
-                }
-            }
-
-            let zoomFactor: CGFloat = 1.0 + (0.1 * globalVar.scrollSensitivityRatio)
-            let locationInView = self.convert(event.locationInWindow, from: nil)
-            let locationInImageView = imageView.convert(locationInView, from: self)
-            
-            if event.deltaY > 0 {
-                if isExceedZoomLimit(enlarge: true, width: imageView.frame.size.width, height: imageView.frame.size.height){
-                    return
-                }
-                hasZoomedByWheel=true
-                
-                imageView.frame.size.width *= zoomFactor
-                imageView.frame.size.height *= zoomFactor
-                imageView.frame.origin.x -= (locationInImageView.x * (zoomFactor - 1))
-                imageView.frame.origin.y -= (locationInImageView.y * (zoomFactor - 1))
-            } else if event.deltaY < 0 {
-                if isExceedZoomLimit(enlarge: false, width: imageView.frame.size.width, height: imageView.frame.size.height){
-                    return
-                }
-                hasZoomedByWheel=true
-                
-                imageView.frame.size.width /= zoomFactor
-                imageView.frame.size.height /= zoomFactor
-                imageView.frame.origin.x += (locationInImageView.x * (1 - 1/zoomFactor))
-                imageView.frame.origin.y += (locationInImageView.y * (1 - 1/zoomFactor))
-            }
-            // log(imageView.frame.size,imageView.frame.origin)
-            
-            // 同步编辑画布位置和大小
-            // Sync editing canvas position and size
-            syncEditingCanvasFrame()
-            
-            if abs(event.deltaY) > 0 {
-                calcRatio(isShowPrompt: true)
+        // Nami: how much each device zooms, and when, is in MouseScroll.swift
+        if viewController.zoomAsScrolled(event) {
+            hasZoomedByWheel=true
+            wheelZoomRegenTimer?.invalidate()
+            wheelZoomRegenTimer = Timer.scheduledTimer(withTimeInterval: 0.4, repeats: false) { [weak self] _ in
+                guard let self=self else{return}
+                viewController.changeLargeImage(firstShowThumb: false, resetSize: false, triggeredByLongPress: false, isByZoom: true)
+                hasZoomedByWheel=false
             }
         }
     }

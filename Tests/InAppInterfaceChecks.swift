@@ -16,6 +16,7 @@ extension InAppChecks {
         renameWindow()
         await namesOnScreen(pane)
         trackpad()
+        mouse()
         // Over the glass, whatever the preferences of the copy say
         let isSolid = globalVar.blackBgAlways
         globalVar.blackBgAlways = false
@@ -198,6 +199,36 @@ extension InAppChecks {
         check(TrackpadOptions.chosen == true && TrackpadOptions.twoFingersChangeImage, "trackpad: turned on, it stays on")
     }
 
+    // MARK: Mouse
+
+    /// The rows of the Magic Mouse and of the wheel write their choices, and the two options of
+    /// FlowVision they replace are gone from the settings and from the menu.
+    private static func mouse() {
+        let keys = [MouseOptions.wheelKey, MouseOptions.magicMouseKey, MouseOptions.magicMouseAxisKey]
+        let defaults = UserDefaults.standard, kept = keys.map { defaults.object(forKey: $0) }
+        defer { for (key, value) in zip(keys, kept) { value == nil ? defaults.removeObject(forKey: key) : defaults.set(value, forKey: key) } }
+        keys.forEach(defaults.removeObject)
+        let actions = ActionsSettingsViewController(), view = CustomSettingsViewController()
+        guard let magicMouse = every(actions.view).compactMap({ $0 as? MagicMouseSettings }).first, let wheel = every(actions.view).compactMap({ $0 as? WheelSettings }).first
+        else { return check(false, "mouse: its rows are in the Actions settings") }
+        func buttons(_ view: NSView) -> [NSButton] { every(view).compactMap { $0 as? NSButton } }
+        let wheelBox = buttons(wheel), mouseBox = buttons(magicMouse)
+        guard wheelBox.count == 1, mouseBox.count == 3 else { return check(false, "mouse: one checkbox for the wheel, one and two radio buttons for the Magic Mouse", "\(wheelBox.count), \(mouseBox.count)") }
+        check(wheelBox[0].state == .off && mouseBox.map(\.state) == [.off, .on, .off] && mouseBox.map(\.isEnabled) == [true, false, false],
+              "mouse: both options off, left and right chosen, the directions wait for the checkbox")
+        wheelBox[0].performClick(nil)
+        mouseBox[0].performClick(nil)
+        check(MouseOptions.wheelChangesImage && MouseOptions.magicMouseUse == .sideways && mouseBox.allSatisfy(\.isEnabled), "mouse: the checkboxes write the choice")
+        mouseBox[2].performClick(nil)
+        check(MouseOptions.magicMouseUse == .upAndDown && mouseBox.map(\.state) == [.on, .off, .on], "mouse: up and down chosen")
+        let old = NSSelectorFromString("scrollMouseWheelToZoomToggled:")
+        check(!buttons(view.view).contains { $0.action == old }, "mouse: no option that lets the wheel zoom")
+        func items(_ menu: NSMenu?) -> [NSMenuItem] { (menu?.items ?? []).flatMap { [$0] + items($0.submenu) } }
+        let names = ["toggleActivatePanScroll:", "toggleActivatePanScrollReadme:"].map(NSSelectorFromString)
+        let left = items(NSApp.mainMenu).filter { item in names.contains { $0 == item.action } }
+        check(left.isEmpty, "mouse: no 'Activate Pan Scrolling After Zoom' in the menu", left.map(\.title).joined(separator: ", "))
+    }
+
     // MARK: Icons of the view switcher
 
     /// The three layouts have Nami's own icons in the toolbar: template images that keep their
@@ -296,6 +327,11 @@ extension InAppChecks {
             guard let scroll = window.contentView?.subviews.last as? NSScrollView, let pane = scroll.documentView else { return nil }
             return (scroll, pane)
         }
+        /// The labels on the left that wrap or are cut.
+        func squeezed(_ grid: NSGridView) -> [String] {
+            (0..<grid.numberOfRows).compactMap { grid.cell(atColumnIndex: 0, rowIndex: $0).contentView as? NSTextField }
+                .filter { $0.frame.height > 20 || $0.frame.width < $0.attributedStringValue.size().width.rounded(.down) }.map(\.stringValue)
+        }
         func bars() -> CGFloat { window.frame.height - (window.contentView?.frame.height ?? 0) }
 
         // The visible part of a small laptop screen and of a full HD monitor, without menu bar and Dock
@@ -305,7 +341,7 @@ extension InAppChecks {
         for screen in screens where screen.size.width <= real.width && screen.size.height <= real.height {
             let area = NSRect(origin: real.origin, size: screen.size)
             fit.screenArea = area
-            var report: [String] = [], inPlace = true, sized = true, scrolls = true, grids = true, fromTop = true
+            var report: [String] = [], inPlace = true, sized = true, scrolls = true, grids = true, fromTop = true, tall: [String] = []
             for item in toolbar.items {
                 show(item)
                 fit.place(inTheMiddleOf: nil)
@@ -321,6 +357,7 @@ extension InAppChecks {
                 fromTop = fromTop && abs(scroll.contentView.bounds.minY) <= 0.5
                 for grid in pane.subviews.compactMap({ $0 as? NSGridView }) {
                     grids = grids && abs(grid.frame.width - (frame.width - 60)) <= 1
+                    if name.lowercased().contains("custom") { tall += squeezed(grid) }
                 }
                 report.append("\(name) \(Int(frame.width))x\(Int(frame.height)), pane \(Int(whole))\(whole > tallest ? ", scrolls" : "")")
                 paneHeights[name, default: []].append(Int(whole))
@@ -332,6 +369,7 @@ extension InAppChecks {
             check(scrolls, "settings, screen \(screen.name): a pane scrolls only where the screen is lower than it")
             check(grids, "settings, screen \(screen.name): the grid of a pane follows the width of the window")
             check(fromTop, "settings, screen \(screen.name): every pane begins from its top")
+            check(tall.isEmpty, "settings, screen \(screen.name): the labels on the left of the View pane take one line, uncut", tall.joined(separator: ", "))
         }
         // The first time a pane is shown its notes have already wrapped for the width of the window
         let unsettled = paneHeights.filter { Set($0.value).count > 1 }
@@ -358,6 +396,8 @@ extension InAppChecks {
             let pills = every(pane).compactMap { $0 as? TintPill }
             let inside = pills.filter { room.contains($0.convert($0.bounds, to: pane)) }
             check(pills.count == 20 && inside.count == 20, "settings: the color pills fit in the narrowest window", "\(inside.count) of \(pills.count)")
+            let cut = (pane?.subviews.compactMap { $0 as? NSGridView } ?? []).flatMap(squeezed)
+            check(cut.isEmpty, "settings: the labels of the View pane take one line in the narrowest window", cut.joined(separator: ", "))
             picture(window.contentView, "settings-narrowest-view", themes: [.aqua])
             show(first)
             fit.place(inTheMiddleOf: nil)

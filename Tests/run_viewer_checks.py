@@ -2,7 +2,7 @@
 """macOS: python3 Tests/run_viewer_checks.py [image ...]
 
 Compile the app's own files for the large view that need no window (ImageFacts, LargeImagePan,
-TransparencyChecker, HistoryMenuDelegate) with Tests/ViewerChecks.swift, and run the checks. Images given on the
+LargeImageZoom, TransparencyChecker, HistoryMenuDelegate) with Tests/ViewerChecks.swift, and run the checks. Images given on the
 command line are read too, to see which checkerboard they get. No app, window or network.
 """
 from pathlib import Path
@@ -12,7 +12,7 @@ import tempfile
 
 root = Path(__file__).resolve().parents[1]
 sources = [root / 'FlowVision/Sources' / name for name in
-           ('Common/ImageFacts.swift', 'Common/LargeImagePan.swift', 'Views/TransparencyChecker.swift',
+           ('Common/ImageFacts.swift', 'Common/LargeImagePan.swift', 'Common/LargeImageZoom.swift', 'Views/TransparencyChecker.swift',
             'ViewControllerExtension/HistoryMenuDelegate.swift')]
 with tempfile.TemporaryDirectory(prefix='nami-viewer-checks-') as directory:
     directory = Path(directory)

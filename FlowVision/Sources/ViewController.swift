@@ -152,7 +152,6 @@ class PublicVar{
     var isZoomLocked = false
     var zoomLock: Double? = nil
     var isMirrorLocked = false
-    var isPanWhenZoomed = false
     var customZoomRatio: Double = 1.0
     var customZoomStep: Double = 0.1
     var currentTag:String? = nil
@@ -461,6 +460,8 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
     
     // Nami: the gesture under way on the trackpad (TrackpadPan.swift)
     var trackpadScroll = TrackpadScroll()
+    // Nami: what the mouse has done so far (MouseScroll.swift)
+    var mouseScroll = MouseScroll()
     
     override func swipe(with event: NSEvent) {
         // Nami: in the large view the swipe goes to the previous or the next image (TrackpadPan.swift)
@@ -625,9 +626,6 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
         }
         if let isMirrorLocked = UserDefaults.standard.value(forKey: "isMirrorLocked") as? Bool {
             publicVar.isMirrorLocked = isMirrorLocked
-        }
-        if let isPanWhenZoomed = UserDefaults.standard.value(forKey: "isPanWhenZoomed") as? Bool {
-            publicVar.isPanWhenZoomed = isPanWhenZoomed
         }
         if let currentTag = UserDefaults.standard.value(forKey: "currentTag") as? String {
             publicVar.currentTag = currentTag
@@ -2145,51 +2143,8 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
         // Do not respond in edit mode
         if largeImageView.isInEditMode {return}
         
-        // 滚轮用作缩放时
-        // When scroll wheel is used for zooming
-        // Nami: the option is for the wheel alone, the trackpad goes on moving the image (TrackpadPan.swift)
-        if scrollZooms(event) {
-            trackpadScroll.spend()
-            return
-        }
-        
-        // Nami: the trackpad moves the image and never gets to the wheel's path below (TrackpadPan.swift)
-        if handleTrackpadScroll(event) {return}
-        
-        // 滚动滚轮或者双指操作触控板来移动图像
-        // Scroll wheel or double finger operation on trackpad to move image
-        if publicVar.isPanWhenZoomed && !publicVar.isLeftMouseDown && !publicVar.isRightMouseDown {
-            let isTrackPad = abs(event.scrollingDeltaY)+abs(event.scrollingDeltaX) > abs(event.deltaY)
-            if largeImageView.imageView.frame.height > largeImageView.frame.height || (isTrackPad && largeImageView.imageView.frame.width > largeImageView.frame.width) {
-                if isTrackPad {
-                    largeImageView.imageView.frame.origin.x += event.scrollingDeltaX
-                    largeImageView.imageView.frame.origin.y -= event.scrollingDeltaY
-                } else {
-                    largeImageView.imageView.frame.origin.x += event.deltaX * 10
-                    largeImageView.imageView.frame.origin.y -= event.deltaY * 10
-                }
-                // 限制图片不能完全移出视野范围
-                // Limit image from being completely moved out of view
-                let imageFrame = largeImageView.imageView.frame
-                let viewFrame = largeImageView.frame
-                
-                // 检查是否完全超出视野
-                // Check if completely out of view
-                if imageFrame.maxX < 0 {
-                    largeImageView.imageView.frame.origin.x = -imageFrame.width
-                }
-                if imageFrame.minX > viewFrame.width {
-                    largeImageView.imageView.frame.origin.x = viewFrame.width
-                }
-                if imageFrame.maxY < 0 {
-                    largeImageView.imageView.frame.origin.y = -imageFrame.height
-                }
-                if imageFrame.minY > viewFrame.height {
-                    largeImageView.imageView.frame.origin.y = viewFrame.height
-                }
-                return
-            }
-        }
+        // Nami: only a wheel that changes image goes on to the path below (MouseScroll.swift)
+        if handleScrollPlan(event) {return}
         
         // 屏蔽惯性阶段的滚动
         // Prevent scrolling in the inertia phase

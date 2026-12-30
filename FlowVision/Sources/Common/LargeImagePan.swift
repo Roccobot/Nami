@@ -5,7 +5,8 @@
 //  Two fingers on the trackpad over the large image: they move an image larger than the view, in
 //  every direction and with momentum, up to its edges. They never change image, unless the option
 //  in the Actions settings is on and the whole image is in view: then a horizontal gesture goes
-//  to the next or the previous one, once per gesture. The wheel of a mouse is not handled here.
+//  to the next or the previous one, once per gesture. The mouse is in LargeImageZoom.swift, but
+//  the movement it gives an image larger than the view is here too.
 //  Until someone chooses, that option follows macOS: it is on where three fingers don't reach the apps.
 //  No app types, so Tests/run_viewer_checks.py compiles it alone.
 //
@@ -17,17 +18,13 @@ enum LargeImagePan {
     /// A difference in size below this is rounding, not an image larger than the view.
     static let slack: CGFloat = 1
 
+    /// How far one line of a wheel moves the image, as in FlowVision and in the scroll views of macOS.
+    static let pointsPerLine: CGFloat = 10
+
     /// Whether a scroll event comes from a surface touched with the fingers: only those have
     /// phases. A wheel has none, even when a driver sends precise deltas.
     static func isTouch(precise: Bool, phase: NSEvent.Phase, momentum: NSEvent.Phase) -> Bool {
         precise && !(phase.isEmpty && momentum.isEmpty)
-    }
-
-    /// Whether a scroll with no mouse button down zooms. The option of the Custom settings that
-    /// lets the wheel zoom is for a wheel alone: two fingers go on moving the image, or changing
-    /// it. Command zooms with both.
-    static func zooms(wheelOption: Bool, command: Bool, isTouch: Bool) -> Bool {
-        command || (wheelOption && !isTouch)
     }
 
     static func overflows(image: CGSize, view: CGSize) -> Bool {
@@ -47,6 +44,34 @@ enum LargeImagePan {
         guard image > view + slack, delta.isFinite else { return position }
         let low = min(view - image, position), high = max(0, position)
         return min(max(position + delta, low), high)
+    }
+
+    /// How far a wheel that changes image moves one larger than the view, in points of the view (y
+    /// upwards): nil when it has to change image, as the image doesn't go further the way it turns.
+    static func wheelDelta(deltaX: CGFloat, deltaY: CGFloat, isPrecise: Bool, image: CGSize, view: CGSize) -> CGVector? {
+        let isSideways = abs(deltaX) > abs(deltaY)
+        guard isSideways ? image.width > view.width + slack : image.height > view.height + slack else { return nil }
+        let scale = isPrecise ? 1 : pointsPerLine
+        return CGVector(dx: deltaX * scale, dy: -deltaY * scale)
+    }
+
+    /// The new origin of an image that takes another size, with the point under the pointer kept
+    /// still. As long as the image is where Nami puts it, it stays there: in the middle on an axis
+    /// on which it fits, and without a gap at the edges of the view on the others. One dragged
+    /// elsewhere is left where it is.
+    static func origin(zooming old: CGRect, to size: CGSize, around point: CGPoint, view: CGSize) -> CGPoint {
+        CGPoint(x: zoomed(old.minX, from: old.width, to: size.width, around: point.x, view: view.width),
+                y: zoomed(old.minY, from: old.height, to: size.height, around: point.y, view: view.height))
+    }
+
+    private static func zoomed(_ position: CGFloat, from old: CGFloat, to new: CGFloat, around point: CGFloat, view: CGFloat) -> CGFloat {
+        guard old > 0 else { return position }
+        let anchored = point - (point - position) * new / old
+        let isInPlace = old > view + slack
+            ? position <= slack && position + old >= view - slack
+            : abs(position + (old - view) / 2) <= slack
+        guard isInPlace else { return anchored }
+        return new > view ? min(max(anchored, view - new), 0) : (view - new) / 2
     }
 }
 

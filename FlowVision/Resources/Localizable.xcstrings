@@ -1378,6 +1378,40 @@
         }
       }
     },
+    "Change image with ← →" : {
+      "comment" : "Actions settings: radio button; the direction in which a finger on a Magic Mouse changes image. No-break space between the arrows",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change image with ← →"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia immagine con ← →"
+          }
+        }
+      }
+    },
+    "Change image with ↑ ↓" : {
+      "comment" : "Actions settings: radio button; the direction in which a finger on a Magic Mouse changes image. No-break space between the arrows",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change image with ↑ ↓"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia immagine con ↑ ↓"
+          }
+        }
+      }
+    },
     "Change Theme" : {
       "comment" : "View menu: switches between the macOS theme and the opposite one",
       "localizations" : {
@@ -3407,13 +3441,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Double-click the left button to close.\nImage: Hold the right or left button and scroll the wheel to zoom in or out.\nVideo: Hold down the right mouse button and drag to adjust playback progress."
+            "value" : "Double-click the left button to close.\nImage: Scroll up or down with the mouse, or pinch on the trackpad, to zoom in or out.\nVideo: Hold down the right mouse button and drag to adjust playback progress."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fai doppio clic con il tasto sinistro per chiudere.\nImmagine: tieni premuto il tasto destro o sinistro e scorri la rotella per ingrandire o ridurre.\nVideo: tieni premuto il tasto destro del mouse e trascina per spostarti nella riproduzione."
+            "value" : "Fai doppio clic con il tasto sinistro per chiudere.\nImmagine: scorri su o giù con il mouse, o pizzica sul trackpad, per ingrandire o ridurre.\nVideo: tieni premuto il tasto destro del mouse e trascina per spostarti nella riproduzione."
           }
         }
       }
@@ -4438,6 +4472,23 @@
         }
       }
     },
+    "Magic Mouse:" : {
+      "comment" : "Actions settings: label of the options of the Magic Mouse",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magic Mouse:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magic Mouse:"
+          }
+        }
+      }
+    },
     "Match All (AND)" : {
       "comment" : "匹配全部 (AND)",
       "localizations" : {
@@ -4621,6 +4672,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altro"
+          }
+        }
+      }
+    },
+    "Mouse wheel:" : {
+      "comment" : "Actions settings: label of the option of a mouse with a wheel",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mouse wheel:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mouse a rotella:"
           }
         }
       }
@@ -5471,40 +5539,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altri"
-          }
-        }
-      }
-    },
-    "pan-zoom" : {
-      "comment" : "(放大后滚动变为平移)",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activate Pan Scrolling After Zoom"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sposta l'immagine con lo scorrimento dopo lo zoom"
-          }
-        }
-      }
-    },
-    "pan-zoom-info" : {
-      "comment" : "Explanation of the option 'pan-zoom': it now concerns only the mouse wheel",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "By default, the mouse wheel changes image. With this option on, when the image is zoomed in, the wheel moves it: useful for long screenshots or comics. On a trackpad, two fingers always move a zoomed image."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Di serie, la rotella del mouse cambia immagine. Con questa opzione attiva, quando l'immagine è ingrandita la rotella la sposta: serve per guardare schermate lunghe o fumetti. Sul trackpad, due dita spostano sempre un'immagine ingrandita."
           }
         }
       }
@@ -6661,6 +6695,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scansione in corso..."
+          }
+        }
+      }
+    },
+    "Scroll up or down to browse images" : {
+      "comment" : "Actions settings: checkbox; a mouse with a wheel changes image, and doesn't zoom, when the wheel turns",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll up or down to browse images"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sfoglia le immagini scorrendo su o giù"
           }
         }
       }
@@ -8943,6 +8994,23 @@
         }
       }
     },
+    "Use touch scrolling to browse images" : {
+      "comment" : "Actions settings: checkbox; a finger that scrolls on a Magic Mouse changes image",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use touch scrolling to browse images"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa lo scorrimento touch per sfogliare le immagini"
+          }
+        }
+      }
+    },
     "Value copied" : {
       "comment" : "Notice after clicking a value in the information panel",
       "localizations" : {
@@ -9517,6 +9585,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Con più elementi selezionati, 'Rinomina' li apre in %@."
+          }
+        }
+      }
+    },
+    "With this option off, each click of the wheel zooms in or out. With it on, the wheel moves a zoomed image; to zoom, turn the wheel while holding a mouse button." : {
+      "comment" : "Actions settings: note under the checkbox 'Scroll up or down to browse images'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With this option off, each click of the wheel zooms in or out. With it on, the wheel moves a zoomed image; to zoom, turn the wheel while holding a mouse button."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se l'opzione è disattivata, ogni scatto della rotella ingrandisce o riduce l'immagine. Se è attiva, la rotella sposta un'immagine ingrandita; per ingrandire o ridurre, gira la rotella tenendo premuto un tasto del mouse."
+          }
+        }
+      }
+    },
+    "With this option off, or with ← →, scroll up or down to zoom. With ↑ ↓, scrolling moves a zoomed image." : {
+      "comment" : "Actions settings: note under the options of the Magic Mouse. No-break space between the arrows",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With this option off, or with ← →, scroll up or down to zoom. With ↑ ↓, scrolling moves a zoomed image."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se l'opzione è disattivata, o con ← →, scorri su o giù per ingrandire o ridurre. Con ↑ ↓, se l'immagine è ingrandita la sposti."
           }
         }
       }

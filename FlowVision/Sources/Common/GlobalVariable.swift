@@ -103,7 +103,6 @@ class GlobalVar{
     var isEnterKeyToOpen = false
     var isEscKeyToGoBack = true
     var clickEdgeToSwitchImage = false
-    var scrollMouseWheelToZoom = false
     var openLastFolder = true
     var homeFolder = "file:///"
     var keepFilterStateWhenSwitchFolder = false

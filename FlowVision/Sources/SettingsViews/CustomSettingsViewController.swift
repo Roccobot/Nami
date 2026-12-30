@@ -41,7 +41,6 @@ final class CustomSettingsViewController: NSViewController, SettingsPane {
         thumbnailOfFolderUseStackingCheckbox.state = globalVar.thumbnailOfFolderUseStacking ? .on : .off
         loopBrowsingCheckbox.state = globalVar.loopBrowsing ? .on : .off
         clickEdgeToSwitchImageCheckbox.state = globalVar.clickEdgeToSwitchImage ? .on : .off
-        scrollMouseWheelToZoomCheckbox.state = globalVar.scrollMouseWheelToZoom ? .on : .off
         useInternalPlayerCheckbox.state = globalVar.useInternalPlayer ? .on : .off
         usePinyinSearchCheckbox.state = globalVar.usePinyinSearch ? .on : .off
         usePinyinInitialSearchCheckbox.state = globalVar.usePinyinInitialSearch ? .on : .off
@@ -56,6 +55,8 @@ final class CustomSettingsViewController: NSViewController, SettingsPane {
         radioBlackForVideo.state = globalVar.blackBgAlwaysForVideo ? .on : .off
         radioFullscreenForVideo.state = (!globalVar.blackBgAlwaysForVideo && globalVar.blackBgInFullScreenForVideo) ? .on : .off
 
+        // Nami: this option is gone, its checkbox stays in the xib alone (MouseScroll.swift)
+        removeWheelOption()
         // Nami: the choices in a column, with the color pills below (BackgroundOptions.swift)
         addBackgroundOptions()
     }
@@ -78,11 +79,6 @@ final class CustomSettingsViewController: NSViewController, SettingsPane {
     @IBAction func clickEdgeToSwitchImageToggled(_ sender: NSButton) {
         globalVar.clickEdgeToSwitchImage = (sender.state == .on)
         UserDefaults.standard.set(globalVar.clickEdgeToSwitchImage, forKey: "clickEdgeToSwitchImage")
-    }
-
-    @IBAction func scrollMouseWheelToZoomToggled(_ sender: NSButton) {
-        globalVar.scrollMouseWheelToZoom = (sender.state == .on)
-        UserDefaults.standard.set(globalVar.scrollMouseWheelToZoom, forKey: "scrollMouseWheelToZoom")
     }
 
     @IBAction func useInternalPlayerToggled(_ sender: NSButton) {

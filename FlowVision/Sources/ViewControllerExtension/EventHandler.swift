@@ -187,11 +187,6 @@ extension ViewController {
         refreshCollectionView(needLoadThumbPriority: true)
     }
 
-    func togglePanWhenZoomed(){
-        publicVar.isPanWhenZoomed.toggle()
-        UserDefaults.standard.set(publicVar.isPanWhenZoomed, forKey: "isPanWhenZoomed")
-    }
-
     func toggleLockRotation(){
         publicVar.isRotationLocked.toggle()
         UserDefaults.standard.set(publicVar.isRotationLocked, forKey: "isRotationLocked")

@@ -2,8 +2,8 @@
 
 Il comportamento che il titolare vuole per Nami per macOS: una finestra sola, riusata per ogni file
 aperto, che torna dov'era e adatta l'immagine mentre cambia misura. Ogni voce ha una sigla del blocco
-`Approdo`, dove vive nel codice e i criteri con cui si collauda. Seguono lo sfondo del visualizzatore,
-le impostazioni e l'anteprima dal Finder.
+`Approdo`, dove vive nel codice e i criteri con cui si collauda. Seguono lo scorrimento sull'immagine,
+lo sfondo del visualizzatore, le impostazioni e l'anteprima dal Finder.
 
 ## Approdo-01: una finestra sola, riusata per ogni file
 
@@ -149,6 +149,45 @@ mostra la cartella iniziale.
 **Collaudo**: con due o più schede e un'immagine aperta, portare il puntatore in cima e poi
 allontanarlo, in finestra e a tutto schermo: testata e schede compaiono e spariscono nello stesso
 momento e l'immagine non si muove. Poi scegliere una scheda col clic e una con `⌃⇥`.
+
+## Lo scorrimento sull'immagine: rotella, Magic Mouse e trackpad
+
+**Nel codice**: le regole in `Common/LargeImageZoom.swift` (mouse) e `Common/LargeImagePan.swift`
+(trackpad e spostamento), il collegamento e le opzioni in `ViewControllerExtension/MouseScroll.swift`
+e `TrackpadPan.swift`.
+
+**Come funziona**: il modello è [Decent Image Viewer](https://github.com/Roccobot/userscripts#decent-image-viewer),
+tranne che per le due dita sul trackpad.
+
+- **Trackpad**: il pizzico ingrandisce e riduce. Due dita spostano un'immagine più grande della
+  finestra e non ingrandiscono mai. Si cambia immagine con la strisciata di tre dita, o di due
+  secondo l'opzione `Trackpad:`.
+- **Magic Mouse**: su e giù ingrandiscono e riducono in modo continuo, inerzia compresa. Al 100%
+  l'immagine resta ferma per un tratto della strisciata, così quella misura si raggiunge senza mira.
+- **Rotella**: ogni scatto è un passo di circa il 10%, istantaneo, su percentuali tonde; il 100%
+  non è mai saltato.
+- Lo zoom tiene fermo il punto sotto il puntatore. L'immagine che sta tutta nella finestra resta al
+  centro, quella più grande non lascia vuoti ai bordi.
+- Con un tasto del mouse premuto, o con `⌘`, ogni dispositivo ingrandisce e riduce.
+- Sui video lo scorrimento non fa zoom.
+
+**Le opzioni** (Impostazioni, scheda Azioni), tutte e due disattivate di serie:
+
+- `Magic Mouse:` `Usa lo scorrimento touch per sfogliare le immagini`, con la direzione. Con
+  `← →` su e giù continuano a fare lo zoom; con `↑ ↓` si cambia immagine, una per strisciata.
+- `Mouse a rotella:` `Sfoglia le immagini scorrendo su o giù`.
+- **Quando su e giù cambiano immagine, un'immagine ingrandita si sposta**: vale per la rotella con la
+  sua opzione e per il Magic Mouse con `↑ ↓`, e serve per fumetti e schermate lunghe. Non c'è
+  un'opzione a parte. Con la rotella conta l'altezza: un'immagine soltanto più larga della finestra
+  lascia il posto alla successiva.
+
+**Come si riconosce il dispositivo**: la rotella non dà a macOS le fasi del gesto; il trackpad le dà
+insieme ai tocchi delle dita, il Magic Mouse le dà senza tocchi. È il metodo di Chrome.
+
+**Collaudo**: da un'immagine intera al 74%, cinque scatti della rotella danno 80, 90, 100, 110 e
+125%; col Magic Mouse la stessa immagine cresce seguendo il dito e si ferma al 100%; sul trackpad due
+dita su un'immagine ingrandita la spostano e non ne cambiano la misura. Con le due opzioni attivate,
+la prima immagine intera lascia il posto alla successiva e una ingrandita si sposta.
 
 ## Lo sfondo del visualizzatore
 

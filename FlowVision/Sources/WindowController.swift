@@ -1818,14 +1818,6 @@ extension WindowController: NSToolbarDelegate {
 
             if viewController.largeImageView.file.type == .image {
 
-                menu.addItem(NSMenuItem.separator())
-            
-                let panWhenZoomed = menu.addItem(withTitle: NSLocalizedString("pan-zoom", comment: "(放大后滚动变为平移)"), action: #selector(togglePanWhenZoomed), keyEquivalent: "")
-                panWhenZoomed.keyEquivalentModifierMask = []
-                panWhenZoomed.state = viewController.publicVar.isPanWhenZoomed ? .on : .off
-                
-                let panZoomInfo = menu.addItem(withTitle: NSLocalizedString("Readme...", comment: "说明..."), action: #selector(panZoomInfo), keyEquivalent: "")
-                
                 // let customZoomRatio = menu.addItem(withTitle: NSLocalizedString("Custom Zoom Ratio...", comment: "自定义缩放比例..."), action: #selector(showCustomZoomRatioDialog), keyEquivalent: "")
                 // customZoomRatio.keyEquivalentModifierMask = []
                 
@@ -1964,15 +1956,6 @@ extension WindowController: NSToolbarDelegate {
     @objc func showCustomZoomStepDialog(_ sender: NSMenuItem){
         guard let viewController = mainViewController else {return}
         viewController.showCustomZoomStepDialog()
-    }
-    
-    @objc func panZoomInfo(_ sender: NSMenuItem){
-        showInformationLong(title: NSLocalizedString("Info", comment: "说明"), message: NSLocalizedString("pan-zoom-info", comment: "对于缩放后平移的说明..."), width: 300)
-    }
-    
-    @objc func togglePanWhenZoomed(_ sender: NSMenuItem){
-        guard let viewController = mainViewController else {return}
-        viewController.togglePanWhenZoomed()
     }
     
     @objc func toggleRawUseEmbeddedThumb(_ sender: NSMenuItem){

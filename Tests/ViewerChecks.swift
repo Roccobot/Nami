@@ -1,5 +1,5 @@
 // Checks of the parts of the large view that need no window: aspect ratio, bytes, whole numbers
-// from damaged files, trackpad movement, room of the information panel, contrast and choice of
+// from damaged files, movement of trackpad and mouse, room of the information panel, contrast and choice of
 // the checkerboard tiles. Compiled by run_viewer_checks.py with the app's own source files.
 
 import Cocoa
@@ -58,10 +58,6 @@ check(!LargeImagePan.overflows(image: CGSize(width: 1000.4, height: 700), view: 
 check(!LargeImagePan.isTouch(precise: false, phase: [], momentum: []), "a wheel is not a trackpad")
 check(!LargeImagePan.isTouch(precise: true, phase: [], momentum: []), "a wheel with precise deltas is not a trackpad")
 check(LargeImagePan.isTouch(precise: true, phase: .changed, momentum: []) && LargeImagePan.isTouch(precise: true, phase: [], momentum: .changed), "fingers and momentum are")
-check(LargeImagePan.zooms(wheelOption: true, command: false, isTouch: false), "'wheel zooms' on: the wheel zooms")
-check(!LargeImagePan.zooms(wheelOption: true, command: false, isTouch: true), "'wheel zooms' on: two fingers don't")
-check(!LargeImagePan.zooms(wheelOption: false, command: false, isTouch: false), "'wheel zooms' off: the wheel doesn't")
-check([true, false].allSatisfy { LargeImagePan.zooms(wheelOption: $0, command: true, isTouch: true) && LargeImagePan.zooms(wheelOption: $0, command: true, isTouch: false) }, "Command zooms with both, whatever the option")
 
 func run(_ moves: [(CGFloat, CGFloat, NSEvent.Phase, NSEvent.Phase)], canPan: Bool, canSwitch: Bool) -> [TrackpadScroll.Step] {
     var scroll = TrackpadScroll()
@@ -79,6 +75,118 @@ _ = zooming.step(deltaX: 0, deltaY: 5, phase: .began, momentum: [], canPan: true
 zooming.spend()
 check(zooming.step(deltaX: 0, deltaY: 9, phase: [], momentum: .changed, canPan: true, canSwitch: false) == .none, "momentum of a zoom does not move the image")
 check(zooming.step(deltaX: 0, deltaY: 9, phase: .began, momentum: [], canPan: true, canSwitch: false) != .none, "the next gesture moves it")
+
+print("Which device scrolls")
+var fingers = TrackpadTouches()
+check(!fingers.areThere(at: 10), "no news of fingers: none")
+fingers.read(count: 2, at: 10)
+check(fingers.areThere(at: 10.5) && !fingers.areThere(at: 11.5), "two fingers are there, until the news is a second old")
+fingers.read(count: 0, at: 10.6)
+check(!fingers.areThere(at: 10.7), "lifted fingers are not")
+func devices(_ events: [(NSEvent.Phase, NSEvent.Phase, Bool)]) -> [ScrollDevice] {
+    var reader = ScrollDeviceReader()
+    return events.map { reader.device(isTouch: LargeImagePan.isTouch(precise: true, phase: $0.0, momentum: $0.1), phase: $0.0, momentum: $0.1, hasFingers: $0.2) }
+}
+same(devices([(.mayBegin, [], true), (.began, [], true), (.changed, [], true), (.ended, [], false), ([], .began, false), ([], .changed, false)]),
+     Array(repeating: .trackpad, count: 6), "scroll with touches, momentum included")
+same(devices([(.began, [], false), (.changed, [], false), (.ended, [], false), ([], .began, false), ([], .changed, false)]),
+     Array(repeating: .magicMouse, count: 5), "scroll with no touches, momentum included")
+same(devices([(.began, [], false), (.changed, [], true), (.ended, [], false)]), [.magicMouse, .trackpad, .trackpad], "touches that arrive after the first event")
+same(devices([([], [], false), ([], [], true)]), [.wheel, .wheel], "precise deltas with no phase")
+
+print("Clicks of a wheel")
+var wheel = WheelClicks()
+same([1, 2, 4, 1].map { wheel.count(deltaY: 0.1 * $0, raw: $0, isPrecise: false, at: 1) }, [1, 2, 4, 1], "one step for each click, however fast macOS says it goes")
+same(wheel.count(deltaY: -7, raw: -1, isPrecise: false, at: 1), -1, "one click down, accelerated")
+var heavy = WheelClicks()
+same([3, 3, 6].map { heavy.count(deltaY: $0, raw: Double($0), isPrecise: false, at: 1) }, [1, 1, 2], "a mouse that counts three for each click")
+var unknown = WheelClicks()
+same([12, -5, 0].map { unknown.count(deltaY: $0, raw: 0, isPrecise: false, at: 1) }, [1, -1, 0], "no raw movement: one step for each event")
+var smooth = WheelClicks()
+let slide = (0..<20).map { smooth.count(deltaY: 6, raw: 0, isPrecise: true, at: 5 + Double($0) / 60) }
+same(slide.first, 1, "smooth driver: the first event is a step")
+same(slide.reduce(0, +), 3, "smooth driver: 120 points are three steps")
+same(smooth.count(deltaY: -2, raw: 0, isPrecise: true, at: 5.4), -1, "smooth driver: turned back, a step at once")
+
+print("Steps of the zoom")
+let range: ClosedRange<CGFloat> = 0.05...10
+func steps(_ ratio: CGFloat, _ clicks: [Int]) -> [Int] {
+    var now = ratio
+    return clicks.map { now = ZoomSteps.ratio(after: $0, from: now, in: range); return Int((now * 100).rounded()) }
+}
+same(steps(0.74, [1, 1, 1, 1, 1]), [80, 90, 100, 110, 125], "from 74%, up")
+same(steps(1.5, [-1, -1, -1, -1]), [140, 125, 110, 100], "from 150%, down")
+same(steps(0.985, [1]), [100], "from 98.5%, up: 100% is never jumped over")
+same(steps(0.9, [3]), [100], "three clicks at once stop at 100%")
+same(steps(1, [3]), [140], "three clicks at once from 100%")
+same(steps(9.9, [1, 1]), [1000, 1000], "stops at the largest zoom")
+same(steps(0.05, [-1]), [5], "stops at the smallest zoom")
+same(ZoomSteps.ratio(after: 1, from: 14, in: range), 14, "already beyond the largest zoom: no jump back")
+
+print("Zoom that follows a finger")
+var glide = GlideZoom()
+let start: CGFloat = 0.74
+var now = start
+now = glide.move(by: 10, from: now, in: range)
+check(abs(now / start - exp(0.018)) < 1e-9, "no jump at the first movement: \(now)")
+for _ in 0..<200 where now < 1 { now = glide.move(by: 10, from: now, in: range) }
+same(now, 1, "it stops at exactly 100%")
+var held = 0
+while now == 1, held < 100 { now = glide.move(by: 10, from: now, in: range); held += 1 }
+check((14...20).contains(held), "about 180 points of the stroke go by at 100%: \(held * 10)")
+for _ in 0..<1000 { now = glide.move(by: 30, from: now, in: range) }
+check(abs(now - 10) < 1e-9, "stops at the largest zoom: \(now)")
+now = glide.move(by: -10, from: now, in: range)
+check(now < 10, "and comes back at once")
+var there = GlideZoom()
+var back: CGFloat = 2
+for points in [40, 70, -30, -80] as [CGFloat] { back = there.move(by: points, from: back, in: range) }
+check(abs(back - 2) < 1e-9, "the same stroke back gives the same zoom: \(back)")
+now = glide.move(by: 10, from: 0.5, in: range)
+check(abs(now / 0.5 - exp(0.018)) < 1e-9, "a zoom changed elsewhere is the new start: \(now)")
+
+print("Finger on a Magic Mouse")
+typealias Move = (CGFloat, CGFloat, NSEvent.Phase, NSEvent.Phase)
+func finger(_ moves: [Move], _ use: MagicMouseUse, canPan: Bool = false) -> [ScrollPlan] {
+    var scroll = MagicMouseScroll()
+    return moves.map { scroll.step(deltaX: $0.0, deltaY: $0.1, phase: $0.2, momentum: $0.3, use: use, canPan: canPan) }.filter { $0 != .none }
+}
+let across: [Move] = [(2, 0, .began, [])] + Array(repeating: (12, 1, .changed, []), count: 10) + [(0, 0, .ended, [])] + Array(repeating: (20, 1, [], .changed), count: 10)
+let upwards: [Move] = across.map { ($0.1, $0.0, $0.2, $0.3) }
+func zoom(_ plans: [ScrollPlan]) -> CGFloat? {
+    plans.reduce(0) { sum, plan in if case .glide(let points) = plan, let sum { return sum + points } else { return nil } }
+}
+same(zoom(finger(upwards, .zoom)), 322, "options off: every point up zooms, momentum included")
+same(zoom(finger(upwards, .sideways)), 322, "left and right change image: up and down zoom just the same")
+same(finger(across, .sideways), [.showLeft], "one image for each stroke, and no zoom")
+same(finger(across.map { (-$0.0, $0.1, $0.2, $0.3) }, .sideways), [.showRight], "the other way")
+same(finger(upwards, .upAndDown), [.showPrevious], "up and down change image: one for each stroke, and no zoom")
+same(finger(upwards.map { ($0.0, -$0.1, $0.2, $0.3) }, .upAndDown), [.showNext], "the other way")
+same(finger(across, .upAndDown).count, 0, "up and down change image, sideways stroke: nothing")
+check(finger(upwards, .upAndDown, canPan: true).allSatisfy { if case .pan(let delta) = $0 { return delta.dy <= 0 } else { return false } }, "larger image: it moves")
+var command = MagicMouseScroll()
+_ = command.step(deltaX: 0, deltaY: 5, phase: .began, momentum: [], use: .upAndDown, canPan: true)
+command.spend()
+check(command.step(deltaX: 0, deltaY: 9, phase: [], momentum: .changed, use: .upAndDown, canPan: true) == .none, "momentum of a zoom does not move the image")
+
+print("Wheel that changes image")
+func turn(_ dx: CGFloat, _ dy: CGFloat, _ image: CGSize, isPrecise: Bool = false) -> CGVector? {
+    LargeImagePan.wheelDelta(deltaX: dx, deltaY: dy, isPrecise: isPrecise, image: image, view: view)
+}
+same(turn(0, -3, big), CGVector(dx: 0, dy: 30), "taller image: three lines down move it by 30 points")
+same(turn(0, -3, big, isPrecise: true), CGVector(dx: 0, dy: 3), "smooth driver: the points it gives")
+check(turn(0, -3, CGSize(width: 900, height: 700)) == nil, "image in view: it changes image")
+check(turn(0, -3, CGSize(width: 3000, height: 500)) == nil, "wider image: up and down change image")
+same(turn(2, 0, CGSize(width: 3000, height: 500)), CGVector(dx: 20, dy: 0), "wider image: sideways moves it")
+
+print("Place of a zoomed image")
+func grow(_ old: CGRect, _ factor: CGFloat, around point: CGPoint) -> CGPoint {
+    LargeImagePan.origin(zooming: old, to: CGSize(width: old.width * factor, height: old.height * factor), around: point, view: view)
+}
+same(grow(CGRect(x: 300, y: 250, width: 400, height: 200), 2, around: CGPoint(x: 310, y: 260)), CGPoint(x: 100, y: 150), "still in view: it stays in the middle")
+same(grow(CGRect(x: -1000, y: -600, width: 3000, height: 2000), 1.5, around: CGPoint(x: 200, y: 400)), CGPoint(x: -1600, y: -1100), "larger: the point under the pointer stays still")
+same(grow(CGRect(x: 0, y: -600, width: 3000, height: 2000), 0.5, around: CGPoint(x: 1000, y: 0)), CGPoint(x: 0, y: -300), "larger, smaller again: no gap at the edges")
+same(grow(CGRect(x: 600, y: 500, width: 400, height: 200), 2, around: CGPoint(x: 600, y: 500)), CGPoint(x: 600, y: 500), "dragged elsewhere: it stays there")
 
 print("Two fingers before any choice")
 check(TrackpadDefault.threeFingersReachApps(settings: [1, 1]) && TrackpadDefault.threeFingersReachApps(settings: [1, nil]), "'Swipe between pages' with three fingers: they reach the apps")
