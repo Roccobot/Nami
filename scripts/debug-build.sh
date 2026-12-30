@@ -8,12 +8,14 @@
 # The Debug identifier keeps test builds apart from the installed Nami (com.roccobot.nami): their
 # settings, caches and permissions never mix.
 # Run it under the build lock of the hub: buildlock.sh scripts/debug-build.sh [BUILD_SETTING=value ...]
+# Packages come from public places: without netrc Xcode would ask for the passwords of the keychain,
+# and the build would wait for an answer.
 # The packages too are built for Apple silicon alone, as the app is: the encoders have no Intel code.
 set -eu
 cd "$(dirname "$0")/.."
 DD=build/DerivedData
 xcodebuild -jobs 4 -project FlowVision.xcodeproj -scheme FlowVision -configuration Debug \
-  -derivedDataPath "$DD" -destination 'generic/platform=macOS' \
+  -derivedDataPath "$DD" -destination 'generic/platform=macOS' -packageAuthorizationProvider netrc \
   CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Developer ID Application" DEVELOPMENT_TEAM=J6SM3AC6V9 \
   PROVISIONING_PROFILE_SPECIFIER= ARCHS=arm64 "$@" build -quiet
 APP="$DD/Build/Products/Debug/NamiDbg.app"

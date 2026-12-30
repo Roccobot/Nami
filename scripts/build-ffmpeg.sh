@@ -16,8 +16,9 @@ FFMPEG=9.1
 FFMPEG_SHA=1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
 DAV1D=1.6.0
 DAV1D_SHA=bf6e056c1260cd0de03bacc41a49c738809750c7c3544ec2629070dc512562b7
-# meson and ninja, with the SHA-256 of the packages of PyPI.
-TOOLS='meson==1.10.2 --hash=sha256:5f84ef186e6e788d9154db63620fc61b3ece69f643b94b43c8b9203c43d89b36
+# meson and ninja, with the SHA-256 of the packages of PyPI. From 1.12 meson asks for Python 3.10,
+# and the one of Xcode is 3.9.
+TOOLS='meson==1.11.2 --hash=sha256:7e4f6e83fec83e3eaac928e058b073c7557b282c35b6a2024cea143a39926a39
 ninja==1.13.2 --hash=sha256:fd82e26c0706ad4ab88e5fdd26f3fab0a987a90f810160f6c322e752c6af298b'
 
 # What Nami reads. FFmpeg tells a format from the content of a file and not from its name, so

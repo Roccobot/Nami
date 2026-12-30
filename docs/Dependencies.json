@@ -6,7 +6,7 @@
       "kind": "ported",
       "source": "github-release",
       "repo": "netdcy/FlowVision",
-      "version": "1.7.6",
+      "version": "1.8.0",
       "into": "the whole app: Nami is its fork. A newer version is read commit by commit (git fetch upstream) and merged where it serves; here goes the last version read"
     },
     {
@@ -41,11 +41,8 @@
       "source": "listing",
       "url": "https://pypi.org/rss/project/meson/releases.xml",
       "pattern": "<title>(?P<version>\\d[\\d.]*)</title>[\\s\\S]*?<pubDate>(?P<date>[^<]+)</pubDate>",
-      "in_use": {
-        "file": "scripts/build-ffmpeg.sh",
-        "pattern": "meson==([\\d.]+)"
-      },
-      "into": "scripts/build-ffmpeg.sh, the build of dav1d; not in the app"
+      "version": "1.13.1",
+      "into": "scripts/build-ffmpeg.sh, the build of dav1d; not in the app. The script uses 1.11.2, the last one for the Python 3.9 of Xcode; here goes the last version read"
     },
     {
       "name": "Ninja",

@@ -14,8 +14,9 @@ set -eu
 cd "$(dirname "$0")/.."
 PROFILE=${NOTARY_PROFILE:-difform-notary}
 DD=build/DerivedData
+# netrc: the packages are public, and Xcode would ask for the passwords of the keychain
 xcodebuild -project FlowVision.xcodeproj -scheme FlowVision -configuration Release \
-  -derivedDataPath "$DD" -destination 'generic/platform=macOS' \
+  -derivedDataPath "$DD" -destination 'generic/platform=macOS' -packageAuthorizationProvider netrc \
   CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Developer ID Application" DEVELOPMENT_TEAM=J6SM3AC6V9 \
   PROVISIONING_PROFILE_SPECIFIER= OTHER_CODE_SIGN_FLAGS=--timestamp \
   CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO ARCHS=arm64 clean build -quiet
