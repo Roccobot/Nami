@@ -505,6 +505,16 @@ def check_keyboard_focus(path):
             || (el.tagName === 'INPUT' && !['checkbox', 'radio', 'file', 'button', 'submit'].includes(el.type));
         return {box: [box.left, box.top, box.width, box.height], ring, shadow: getComputedStyle(shown).boxShadow,
                 field, visible: el.matches(':focus-visible')}; }"""
+    settle = """async (el) => { const frames = () => new Promise((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(done)));
+        await frames();
+        for (let turn = 0, last = null; turn < 10; turn += 1) {
+            el.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            await frames();
+            const top = el.getBoundingClientRect().top;
+            if (top === last) return;
+            last = top;
+        } }"""
     margin = 8
 
     def walk(scheme, width):
@@ -536,8 +546,10 @@ def check_keyboard_focus(path):
                 name = reached['name']
                 focused = page.evaluate_handle('document.activeElement')
                 # The page answers a scroll on the next frame (Altro's height, the keys of the
-                # pill): two frames, or the two shots below catch it moving.
-                page.evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))')
+                # pill): two frames, or the two shots below catch it moving. Near the end of a short
+                # page Altro gets shorter and can leave the control under its edge, so the control
+                # is brought back until it holds still.
+                focused.evaluate(settle)
                 now = focused.evaluate(state)
                 if not now['visible']:
                     problems.append(f'{name}: raggiunto col Tab ma senza :focus-visible')
@@ -3823,8 +3835,20 @@ def check_attachments(page, temporary):
         expect(notes_card.locator('img')).to_have_count(count)
     pasted = page.evaluate('draft.extra.images.slice(-2).map(image => [image.name, image.type])')
     assert pasted == [['appunti-1.jpg', 'image/jpeg'], ['appunti-2.gif', 'image/gif']], pasted
+    # Two images pasted one right after the other are both taken, each with its number.
+    notes_card.locator('.rich-editor').first.evaluate('''(box) => {
+        const gif = Uint8Array.from(atob('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=='), c => c.charCodeAt(0));
+        for (let time = 0; time < 2; time++) {
+            const data = new DataTransfer(); data.items.add(new File([gif], 'image.gif', {type: 'image/gif'}));
+            box.focus();
+            box.dispatchEvent(new ClipboardEvent('paste', {bubbles: true, cancelable: true, clipboardData: data}));
+        }
+    }''')
+    expect(notes_card.locator('img')).to_have_count(6)
+    pasted = page.evaluate('draft.extra.images.slice(-2).map(image => image.name)')
+    assert pasted == ['appunti-3.gif', 'appunti-4.gif'], pasted
     # Out again, so the counts further down stay the ones they were written for.
-    for count in [3, 2]:
+    for count in [5, 4, 3, 2]:
         notes_card.locator('.image-list figure').last.get_by_role('button', name='Elimina', exact=True).click()
         expect(notes_card.locator('img')).to_have_count(count)
     notes_card.locator('.images').set_input_files({'name': 'notes.zip', 'mimeType': 'application/x-zip-compressed', 'buffer': archive.read_bytes()})
