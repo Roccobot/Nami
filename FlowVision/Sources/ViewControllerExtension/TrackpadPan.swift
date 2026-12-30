@@ -52,11 +52,19 @@ enum TrackpadOptions {
 
 extension ViewController {
 
+    private func isTouch(_ event: NSEvent) -> Bool {
+        LargeImagePan.isTouch(precise: event.hasPreciseScrollingDeltas, phase: event.phase, momentum: event.momentumPhase)
+    }
+
+    /// Whether a scroll over the large image zooms it, with no mouse button down.
+    func scrollZooms(_ event: NSEvent) -> Bool {
+        LargeImagePan.zooms(wheelOption: globalVar.scrollMouseWheelToZoom, command: isCommandKeyPressed(), isTouch: isTouch(event))
+    }
+
     /// Handles a two-finger scroll over the large image. False for a mouse wheel, which goes on
     /// as in FlowVision.
     func handleTrackpadScroll(_ event: NSEvent) -> Bool {
-        guard LargeImagePan.isTouch(precise: event.hasPreciseScrollingDeltas, phase: event.phase, momentum: event.momentumPhase),
-              let largeImageView, let imageView = largeImageView.imageView else { return false }
+        guard isTouch(event), let largeImageView, let imageView = largeImageView.imageView else { return false }
         // With a button down the same scroll zooms (LargeImageView.scrollWheel)
         if publicVar.isLeftMouseDown || publicVar.isRightMouseDown {
             trackpadScroll.spend()

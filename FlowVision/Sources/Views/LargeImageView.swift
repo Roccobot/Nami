@@ -2070,7 +2070,8 @@ class LargeImageView: NSView {
             doNotPopRightMenu=true
         }
 
-        if viewController.publicVar.isRightMouseDown || viewController.publicVar.isLeftMouseDown || globalVar.scrollMouseWheelToZoom || isCommandKeyPressed() {
+        // Nami: the option that lets the wheel zoom leaves the trackpad alone (TrackpadPan.swift)
+        if viewController.publicVar.isRightMouseDown || viewController.publicVar.isLeftMouseDown || viewController.scrollZooms(event) {
             
             do {
                 wheelZoomRegenTimer?.invalidate()

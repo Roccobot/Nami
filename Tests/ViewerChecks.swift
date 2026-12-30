@@ -58,6 +58,10 @@ check(!LargeImagePan.overflows(image: CGSize(width: 1000.4, height: 700), view: 
 check(!LargeImagePan.isTouch(precise: false, phase: [], momentum: []), "a wheel is not a trackpad")
 check(!LargeImagePan.isTouch(precise: true, phase: [], momentum: []), "a wheel with precise deltas is not a trackpad")
 check(LargeImagePan.isTouch(precise: true, phase: .changed, momentum: []) && LargeImagePan.isTouch(precise: true, phase: [], momentum: .changed), "fingers and momentum are")
+check(LargeImagePan.zooms(wheelOption: true, command: false, isTouch: false), "'wheel zooms' on: the wheel zooms")
+check(!LargeImagePan.zooms(wheelOption: true, command: false, isTouch: true), "'wheel zooms' on: two fingers don't")
+check(!LargeImagePan.zooms(wheelOption: false, command: false, isTouch: false), "'wheel zooms' off: the wheel doesn't")
+check([true, false].allSatisfy { LargeImagePan.zooms(wheelOption: $0, command: true, isTouch: true) && LargeImagePan.zooms(wheelOption: $0, command: true, isTouch: false) }, "Command zooms with both, whatever the option")
 
 func run(_ moves: [(CGFloat, CGFloat, NSEvent.Phase, NSEvent.Phase)], canPan: Bool, canSwitch: Bool) -> [TrackpadScroll.Step] {
     var scroll = TrackpadScroll()

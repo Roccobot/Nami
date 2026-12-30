@@ -2147,7 +2147,8 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
         
         // 滚轮用作缩放时
         // When scroll wheel is used for zooming
-        if globalVar.scrollMouseWheelToZoom || isCommandKeyPressed() {
+        // Nami: the option is for the wheel alone, the trackpad goes on moving the image (TrackpadPan.swift)
+        if scrollZooms(event) {
             trackpadScroll.spend()
             return
         }

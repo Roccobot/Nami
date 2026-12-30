@@ -23,6 +23,13 @@ enum LargeImagePan {
         precise && !(phase.isEmpty && momentum.isEmpty)
     }
 
+    /// Whether a scroll with no mouse button down zooms. The option of the Custom settings that
+    /// lets the wheel zoom is for a wheel alone: two fingers go on moving the image, or changing
+    /// it. Command zooms with both.
+    static func zooms(wheelOption: Bool, command: Bool, isTouch: Bool) -> Bool {
+        command || (wheelOption && !isTouch)
+    }
+
     static func overflows(image: CGSize, view: CGSize) -> Bool {
         image.width > view.width + slack || image.height > view.height + slack
     }

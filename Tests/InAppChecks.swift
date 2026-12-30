@@ -233,6 +233,7 @@ enum InAppChecks {
                     await photo(pane)
                     await savedAgain(pane)
                     await stillLoading(pane)
+                    await scrolls(pane)
                     await video(pane)
                     otherVideo()
                     await vector(pane)
@@ -728,6 +729,37 @@ enum InAppChecks {
             check(look(pane).size == whole && pane.largeImageView.imageView.image !== pane.largeImageView.file.image, "\(event): then the photo itself", "\(look(pane).size)")
             check(pane.currLargeImagePos == names(pane).firstIndex(of: name), "\(event): right place in the list")
         }
+    }
+
+    /// Two fingers and the wheel on a zoomed photo, with the option that lets the wheel zoom off
+    /// and on: the events take the same two steps as in the window.
+    private static func scrolls(_ pane: ViewController) async {
+        let kept = globalVar.scrollMouseWheelToZoom
+        defer { globalVar.scrollMouseWheelToZoom = kept }
+        /// One event up: a stroke of two fingers has a phase and precise deltas, a wheel has lines.
+        func scroll(fingers: Bool, phase: Int64 = 0) {
+            guard let source = CGEvent(scrollWheelEvent2Source: nil, units: fingers ? .pixel : .line, wheelCount: 1, wheel1: fingers ? 24 : 3, wheel2: 0, wheel3: 0) else { return }
+            source.setIntegerValueField(.scrollWheelEventScrollPhase, value: phase)
+            guard let event = NSEvent(cgEvent: source) else { return }
+            pane.handleScrollWheel(event)
+            pane.largeImageView.scrollWheel(with: event)
+        }
+        await open("Large 1.jpg", in: pane)
+        guard let picture = pane.largeImageView.imageView else { return check(false, "scrolls: the photo is there") }
+        for option in [false, true] {
+            globalVar.scrollMouseWheelToZoom = option
+            let view = pane.largeImageView.bounds.size
+            picture.frame = CGRect(x: -view.width / 2, y: -view.height / 2, width: view.width * 2, height: view.height * 2)
+            let before = picture.frame
+            // Began, changed, ended
+            for phase in [1, 2, 2, 4] as [Int64] { scroll(fingers: true, phase: phase) }
+            check(picture.frame.size == before.size && picture.frame.minY < before.minY,
+                  "scrolls, 'wheel zooms' \(option ? "on" : "off"): two fingers move the zoomed photo, same size", "\(before) to \(picture.frame)")
+        }
+        let before = picture.frame.size
+        scroll(fingers: false)
+        check(picture.frame.width > before.width && shown(pane) == "Large 1.jpg", "scrolls, 'wheel zooms' on: the wheel zooms", "\(before) to \(picture.frame.size)")
+        await wait(1)
     }
 
     private static func video(_ pane: ViewController) async {
