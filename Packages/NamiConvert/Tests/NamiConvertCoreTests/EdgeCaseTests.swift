@@ -242,7 +242,7 @@ final class EdgeCaseTests: XCTestCase {
         XCTAssertEqual(places.filter { before?[$0] != nil }, places, "the sample has no place names")
         for asAnAction in [true, false] {
             var r = recipe(asAnAction ? [ActionStep(.removeGPS)] : [], format: .jpeg, folder: dir.appendingPathComponent(asAnAction ? "action" : "setting"))
-            r.output.metadata.removeGPS = !asAnAction
+            r.output.metadata.keepGPS = asAnAction
             let s = await convert([input], r)
             guard let out = s.results.first?.outputs.first else { XCTFail("\(s.results.map(\.status))"); continue }
             let p = Fixture.properties(out), iptc = p["{IPTC}"] as? [String: Any]
@@ -262,7 +262,7 @@ final class EdgeCaseTests: XCTestCase {
         }
         XCTAssertEqual(tag("drone-dji:GpsLatitude", of: input), "35.01", "the sample has no position")
         var r = recipe([], format: .jpeg, folder: dir.appendingPathComponent("out"))
-        r.output.metadata.removeGPS = true
+        r.output.metadata.keepGPS = false
         let s = await convert([input], r)
         guard let out = s.results.first?.outputs.first else { return XCTFail("\(s.results.map(\.status))") }
         XCTAssertNil(tag("drone-dji:GpsLatitude", of: out))

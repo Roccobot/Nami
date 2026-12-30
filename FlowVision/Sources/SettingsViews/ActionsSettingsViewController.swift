@@ -8,8 +8,9 @@ import Cocoa
 
 final class ActionsSettingsViewController: NSViewController, SettingsPane {
     let paneIdentifier = Settings.PaneIdentifier.actions
-    let paneTitle = NSLocalizedString("Actions", comment: "操作（设置里的面板）")
-    let toolbarItemIcon = NSImage(systemSymbolName: "keyboard.badge.ellipsis", accessibilityDescription: "")!
+    // Nami: its name, its icon and its rows are of SettingsLayout.swift
+    let paneTitle = NSLocalizedString("Features", comment: "Settings: title of the pane on keys, trackpad, mice and what else Nami does")
+    let toolbarItemIcon = NSImage(systemSymbolName: "switch.2", accessibilityDescription: "")!
 
     override var nibName: NSNib.Name? { "ActionsSettingsViewController" }
     

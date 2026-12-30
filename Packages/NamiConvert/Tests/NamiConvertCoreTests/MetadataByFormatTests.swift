@@ -43,7 +43,7 @@ final class MetadataByFormatTests: XCTestCase {
         for format in OutputFormat.writableFormats where format != .gif {
             let folder = dir.appendingPathComponent("out-\(format.rawValue)", isDirectory: true)
             var r = recipe(format: format, folder: folder)
-            r.output.metadata.removeGPS = true
+            r.output.metadata.keepGPS = false
             let summary = await convert([source], r)
             let url = try XCTUnwrap(summary.results.first?.outputs.first, "\(format)")
             let p = Fixture.properties(url)

@@ -2,7 +2,7 @@
 //  UserName.swift
 //  Nami
 //
-//  The name of the person who uses Nami, the last setting of the General pane. The conversion
+//  The name of the person who uses Nami, near the top of the Advanced pane. The conversion
 //  profiles the person saves carry it (Packages/NamiConvert reads the same key), and the file of
 //  the exported settings begins with it (SettingsTransfer.swift).
 //
@@ -43,7 +43,7 @@ extension GeneralSettingsViewController: NSTextFieldDelegate {
         grid.cell(atColumnIndex: 0, rowIndex: row).xPlacement = .fill
         row += 1
 
-        let label = NSTextField(labelWithString: NSLocalizedString("Your Name:", comment: "General settings: label of the field with the name of the person who uses Nami"))
+        let label = NSTextField(labelWithString: NSLocalizedString("Your Name:", comment: "Advanced settings: label of the field with the name of the person who uses Nami"))
         label.alignment = .right
         let field = NSTextField(string: UserName.typed)
         field.delegate = self
@@ -56,7 +56,7 @@ extension GeneralSettingsViewController: NSTextFieldDelegate {
         userNameField = field
         row += 1
 
-        let note = NSTextField(wrappingLabelWithString: NSLocalizedString("Enter your name or nickname: it will be included in the conversion profiles you save.", comment: "General settings: note under the field Your Name"))
+        let note = NSTextField(wrappingLabelWithString: NSLocalizedString("Enter your name or nickname: it will be included in the conversion profiles you save.", comment: "Advanced settings: note under the field Your Name"))
         note.font = .systemFont(ofSize: 11)
         note.textColor = .systemGray
         // As the notes of the xib: it wraps in the width of its column, which follows the window

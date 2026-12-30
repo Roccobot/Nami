@@ -19,6 +19,8 @@ NamiDbg, the Debug app of scripts/debug-build.sh, which must be closed.
                        window, of the icons of the views, of the checkerboard of an SVG and of a PNG
                        over each background, of the name of an artboard and of the preview panel
                        that the Finder service opens
+  --only <names>       runs only these parts, separated by commas, as in --only settings,scrolls;
+                       the names are in the two Swift files
   --language en|it     the language of the copy, otherwise the one Nami has on this Mac
   --service-launch     instead of the checks above, starts the copy as macOS starts an app to run
                        one of its services (Tests/ServiceLaunch.swift): the preview panel of the
@@ -44,6 +46,7 @@ checks = ('InAppChecks.swift', 'InAppInterfaceChecks.swift')  # added to the cop
 options = argparse.ArgumentParser()
 options.add_argument('--window', type=Path)
 options.add_argument('--pictures', type=Path)
+options.add_argument('--only')
 options.add_argument('--language', choices=('en', 'it'))
 options.add_argument('--service-launch', action='store_true')
 options = options.parse_args()
@@ -130,6 +133,8 @@ with tempfile.TemporaryDirectory(prefix='nami-in-app-') as directory:
         values['WINDOW'] = options.window.resolve()
     if options.pictures:
         values['PICTURES'] = options.pictures.resolve()
+    if options.only:
+        values['ONLY'] = options.only
     language = ['--args', '-AppleLanguages', f'({options.language})'] if options.language else []
     if options.service_launch:
         subprocess.run([*([lock] if lock.is_file() else []), 'swift', root / 'Tests/ServiceLaunch.swift', app, *(f'NAMI_CHECKS_{name}={value}' for name, value in values.items())], check=True)

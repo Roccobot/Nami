@@ -6,7 +6,7 @@
 //  than the screen in use.
 //
 //  - Width. The window opens `defaultWidth` wide and can be resized between `narrowestWidth`,
-//    the width the panes are drawn for, and `widestWidth`. The grid of a pane gets its width
+//    which cuts no label, and `widestWidth`. The grid of a pane gets its width
 //    from the window, so in a wider window the notes wrap less and the pane is lower. The width
 //    chosen is kept in `widthKey`.
 //  - Height. The window is as tall as the pane on show is at that width. Where the screen is
@@ -62,8 +62,8 @@ final class SettingsWindowFit: NSObject {
     fileprivate static var key: UInt8 = 0
     /// The width of the window chosen by hand, in points.
     static let widthKey = "settingsWindowWidth"
-    /// The width the panes are drawn for in their xibs: a grid of 450 points between two margins of 30.
-    static let narrowestWidth: CGFloat = 510
+    /// Room for the longest label and, next to it, for the options that take one line.
+    static let narrowestWidth: CGFloat = 600
     static let defaultWidth: CGFloat = 680
     static let widestWidth: CGFloat = 780
     /// What is left of a pane on a very low screen, and how low the window goes by hand.
@@ -279,6 +279,6 @@ extension NSViewController {
 }
 
 /// Keeps the top of the pane in place, instead of its bottom.
-private final class TopClipView: NSClipView {
+final class TopClipView: NSClipView {
     override var isFlipped: Bool { true }
 }

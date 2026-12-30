@@ -1168,19 +1168,23 @@
   },
   "output.keepAnimation": {
    "en": "Keep animations and pages",
-   "it": "Conserva animazioni e pagine"
+   "it": "Mantieni animazioni e pagine"
   },
   "output.keepDates": {
    "en": "Keep the original file dates",
-   "it": "Conserva le date originali dei file"
+   "it": "Mantieni le date originali dei file"
   },
   "output.keepEXIF": {
    "en": "Keep EXIF data",
-   "it": "Conserva i dati EXIF"
+   "it": "Mantieni i dati EXIF"
+  },
+  "output.keepGPS": {
+   "en": "Keep GPS coordinates",
+   "it": "Mantieni le coordinate geografiche"
   },
   "output.keepIPTC": {
    "en": "Keep IPTC data",
-   "it": "Conserva i dati IPTC"
+   "it": "Mantieni i dati IPTC"
   },
   "output.keepStructure": {
    "en": "Original folder structure",
@@ -1188,7 +1192,7 @@
   },
   "output.keepXMP": {
    "en": "Keep XMP data",
-   "it": "Conserva i dati XMP"
+   "it": "Mantieni i dati XMP"
   },
   "output.loop": {
    "en": "Repetitions if the original doesn't say (0 = endless)",
@@ -1237,10 +1241,6 @@
   "output.quality": {
    "en": "Quality",
    "it": "Qualità"
-  },
-  "output.removeGPS": {
-   "en": "Remove the GPS location",
-   "it": "Rimuovi la posizione GPS"
   },
   "output.section.destination": {
    "en": "Destination",

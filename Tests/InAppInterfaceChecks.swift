@@ -12,24 +12,20 @@ extension InAppChecks {
     /// Set by the option --pictures of run_in_app_checks.py: the folder for the pictures.
     private static let interfacePictures = environment["NAMI_CHECKS_PICTURES"].map { URL(fileURLWithPath: $0) }
 
-    static func interface(_ pane: ViewController) async {
-        renameWindow()
-        await namesOnScreen(pane)
-        trackpad()
-        mouse()
-        // Over the glass, whatever the preferences of the copy say
-        let isSolid = globalVar.blackBgAlways
-        globalVar.blackBgAlways = false
-        await checkerboards(pane)
-        await artboardNames(pane)
-        globalVar.blackBgAlways = isSolid
-        await backgrounds(pane)
-        viewIcons(pane)
-        settingsWindow()
-        userName()
-        settingsFile()
-        await finderPreview(pane)
-    }
+    /// The checks of this file, by the name that the option --only gives them.
+    static let interfaceParts: [(name: String, run: (ViewController) async -> Void)] = [
+        ("rename", { _ in renameWindow() }), ("names", namesOnScreen), ("mouse", { _ in trackpad(); mouse() }),
+        ("boards", { pane in
+            // Over the glass, whatever the preferences of the copy say
+            let isSolid = globalVar.blackBgAlways
+            globalVar.blackBgAlways = false
+            await checkerboards(pane)
+            await artboardNames(pane)
+            globalVar.blackBgAlways = isSolid
+            await backgrounds(pane)
+        }),
+        ("icons", { pane in viewIcons(pane) }), ("settings", { _ in settingsLayout(); settingsWindow(); userName(); settingsFile() }), ("finder", finderPreview)
+    ]
 
     // MARK: Tools
 
@@ -290,6 +286,75 @@ extension InAppChecks {
         }
     }
 
+    // MARK: What is in the settings
+
+    /// Every row is in the pane and in the place that SettingsLayout gives it, none is left over,
+    /// and the three buttons open their windows with everything that was in a pane.
+    private static func settingsLayout() {
+        guard let delegate = NSApp.delegate as? AppDelegate, let window = delegate.settingsWindowController.window,
+              let panes = window.contentViewController?.children else { return check(false, "settings layout: the window is there") }
+        func pane<Pane: NSViewController>(_ kind: Pane.Type) -> Pane? { panes.compactMap { $0 as? Pane }.first }
+        guard let browsing = pane(GeneralSettingsViewController.self), let viewer = pane(CustomSettingsViewController.self),
+              let features = pane(ActionsSettingsViewController.self), let advanced = pane(AdvancedSettingsViewController.self)
+        else { return check(false, "settings layout: the panes are there", panes.map { String(describing: type(of: $0)) }.joined(separator: ", ")) }
+        let order = window.toolbar?.items.map(\.itemIdentifier.rawValue) ?? []
+        check(order == ["general", "custom", "actions", "converter", "advanced", "info"], "settings layout: six panes, in order", order.joined(separator: ", "))
+        check(SettingsLayout.leftOver.isEmpty, "settings layout: every row has a place", SettingsLayout.leftOver.joined(separator: ", "))
+
+        /// The rows of a pane without the lines: what each control does, or what it is.
+        func rows(_ controller: NSViewController) -> [NSView] {
+            guard let grid = every(controller.view).compactMap({ $0 as? NSGridView }).first else { return [] }
+            return (0..<grid.numberOfRows).compactMap { row in
+                let first = grid.cell(atColumnIndex: 0, rowIndex: row).contentView, second = grid.cell(atColumnIndex: 1, rowIndex: row).contentView
+                return first is NSBox ? nil : second === NSGridCell.emptyContentView ? first : second ?? first
+            }
+        }
+        func place(_ view: NSView?, _ rows: [NSView]) -> Int { rows.firstIndex { view?.isDescendant(of: $0) == true } ?? -1 }
+        func place(_ action: Selector, _ rows: [NSView]) -> Int { rows.firstIndex { every($0).contains { ($0 as? NSControl)?.action == action } } ?? -1 }
+        func place<Kind: NSView>(_ kind: Kind.Type, _ rows: [NSView]) -> Int { rows.firstIndex { $0 is Kind } ?? -1 }
+        func rising(_ places: [Int]) -> Bool { places.first ?? -1 >= 0 && zip(places, places.dropFirst()).allSatisfy { $0 < $1 } }
+
+        let first = rows(browsing), second = rows(viewer), third = rows(features), last = rows(advanced)
+        let inBrowsing = [place(viewer.loopBrowsingCheckbox, first), place(viewer.clickEdgeToSwitchImageCheckbox, first), place(browsing.autoHideToolbarCheckbox, first),
+                          place(browsing.radioHomeFolder, first), place(#selector(GeneralSettingsViewController.createTabsOnTheFlyToggled(_:)), first),
+                          place(browsing.scrollSensitivitySlider, first), place(#selector(GeneralSettingsViewController.setAsDefaultApp(_:)), first), place(viewer.useInternalPlayerCheckbox, first)]
+        check(rising(inBrowsing) && inBrowsing[0] == 0 && inBrowsing[1] == 1 && inBrowsing[7] == first.count - 2, "settings layout: Browsing", "\(inBrowsing) of \(first.count)")
+        let inViewer = [place(viewer.radioGlass, second), place(viewer.randomFolderThumbCheckbox, second), place(viewer.thumbnailOfFolderUseStackingCheckbox, second)]
+        check(rising(inViewer) && inViewer[0] == 0 && place(viewer.radioGlassForVideo, second) == 0 && inViewer[2] == second.count - 1, "settings layout: Viewer", "\(inViewer) of \(second.count)")
+        let buttons = third.compactMap { $0 as? SettingsWindowButton }
+        let inFeatures = [place(features.radioEnterKeyOpen, third), place(features.radioEscKeyGoBack, third), place(#selector(ActionsSettingsViewController.twoFingersChangeImageToggled(_:)), third),
+                          place(MagicMouseSettings.self, third), place(WheelSettings.self, third), place(viewer.keepFilterStateWhenSwitchFolderCheckbox, third),
+                          place(#selector(TaggingSettingsViewController.enableEnhancedIndexToggled(_:)), third)]
+        check(rising(inFeatures) && inFeatures[0] == 0 && buttons.count == 2 && third.suffix(2).allSatisfy { $0 is SettingsWindowButton }, "settings layout: Features", "\(inFeatures) of \(third.count)")
+        let inAdvanced = [place(#selector(AdvancedSettingsViewController.exportSettings(_:)), last), place(browsing.userNameField, last),
+                          place(#selector(GeneralSettingsViewController.openSystemPreferences(_:)), last), place(viewer.usePinyinSearchCheckbox, last), place(SettingsWindowButton.self, last),
+                          place(advanced.useFFmpegRadioButton, last), place(advanced.thumbThreadNumStepper, last), place(advanced.thumbThreadNumStepper_External, last), place(advanced.memUseLimitSlider, last)]
+        check(rising(inAdvanced) && inAdvanced[0] == 0, "settings layout: Advanced", "\(inAdvanced) of \(last.count)")
+
+        // The windows of the buttons
+        let all = buttons + last.compactMap { $0 as? SettingsWindowButton }
+        guard all.count == 3 else { return check(false, "settings layout: three buttons open a window", "\(all.map(\.title))") }
+        for (button, name) in zip(all, ["features", "labels", "folders"]) {
+            let subwindow = button.subwindow
+            subwindow.alphaValue = 0
+            subwindow.ignoresMouseEvents = true
+            button.performClick(nil)
+            subwindow.contentView?.layoutSubtreeIfNeeded()
+            let page = (subwindow.contentView as? NSScrollView)?.documentView
+            let outside = every(page).filter { !$0.isHidden && ($0 is NSControl || $0 is NSTableView) }.filter { !(page?.bounds.insetBy(dx: 10, dy: 10).contains($0.convert($0.bounds, to: page)) ?? false) && $0.enclosingScrollView?.documentView === page }
+            let screen = (subwindow.screen ?? NSScreen.main)?.visibleFrame.height ?? 0
+            check(subwindow.isVisible && outside.isEmpty && (abs((page?.frame.height ?? 0) - (subwindow.contentView?.frame.height ?? 0)) <= 1 || subwindow.frame.height >= screen - 1),
+                  "settings layout: the window '\(subwindow.title)' is as large as what it has", "\(subwindow.frame.size), page \(page?.frame.size ?? .zero), outside \(outside.map { String(describing: type(of: $0)) })")
+            picture(subwindow.contentView, "settings-window-\(name)")
+            subwindow.cancelOperation(nil)
+            check(!subwindow.isVisible, "settings layout: Esc closes the window '\(subwindow.title)'")
+        }
+        let texts = every(all[0].subwindow.contentView).compactMap { $0 as? NSTextField }.filter { $0.stringValue.count > 60 }
+        check(texts.count == 5, "settings layout: the five texts are in the window of the features", "\(texts.count)")
+        check(every(all[1].subwindow.contentView).contains { $0 is CustomTagView } && every(all[1].subwindow.contentView).contains { $0 is LearnMoreClickableLabel }, "settings layout: the labels are in their window")
+        check(every(all[2].subwindow.contentView).contains { $0 === viewer.excludeContainerView }, "settings layout: the excluded folders are in their window")
+    }
+
     // MARK: Settings window
 
     /// The settings window on two screens smaller than the real one: as wide as it should be, as
@@ -334,10 +399,14 @@ extension InAppChecks {
             guard let scroll = window.contentView?.subviews.last as? NSScrollView, let pane = scroll.documentView else { return nil }
             return (scroll, pane)
         }
-        /// The labels on the left that wrap or are cut.
+        /// The labels on the left that wrap, other than where their text asks for a new line, or are cut.
         func squeezed(_ grid: NSGridView) -> [String] {
-            (0..<grid.numberOfRows).compactMap { grid.cell(atColumnIndex: 0, rowIndex: $0).contentView as? NSTextField }
-                .filter { $0.frame.height > 20 || $0.frame.width < $0.attributedStringValue.size().width.rounded(.down) }.map(\.stringValue)
+            (0..<grid.numberOfRows).filter { row in
+                // A note through both columns is no label
+                let first = grid.cell(atColumnIndex: 0, rowIndex: row).contentView, second = grid.cell(atColumnIndex: 1, rowIndex: row).contentView
+                return second != nil && second !== NSGridCell.emptyContentView && second !== first
+            }.compactMap { grid.cell(atColumnIndex: 0, rowIndex: $0).contentView as? NSTextField }
+                .filter { $0.frame.height > 20 * CGFloat($0.stringValue.components(separatedBy: "\n").count) || $0.frame.width < $0.attributedStringValue.size().width.rounded(.down) }.map(\.stringValue)
         }
         func bars() -> CGFloat { window.frame.height - (window.contentView?.frame.height ?? 0) }
 
@@ -364,7 +433,7 @@ extension InAppChecks {
                 fromTop = fromTop && abs(scroll.contentView.bounds.minY) <= 0.5
                 for grid in pane.subviews.compactMap({ $0 as? NSGridView }) {
                     grids = grids && abs(grid.frame.width - (frame.width - 60)) <= 1
-                    if name.lowercased().contains("custom") { tall += squeezed(grid) }
+                    tall += squeezed(grid)
                 }
                 report.append("\(name) \(Int(frame.width))x\(Int(frame.height)), pane \(Int(whole))\(whole > tallest ? ", scrolls" : "")")
                 paneHeights[name, default: []].append(Int(whole))
@@ -376,7 +445,7 @@ extension InAppChecks {
             check(scrolls, "settings, screen \(screen.name): a pane scrolls only where the screen is lower than it")
             check(grids, "settings, screen \(screen.name): the grid of a pane follows the width of the window")
             check(fromTop, "settings, screen \(screen.name): every pane begins from its top")
-            check(tall.isEmpty, "settings, screen \(screen.name): the labels on the left of the View pane take one line, uncut", tall.joined(separator: ", "))
+            check(tall.isEmpty, "settings, screen \(screen.name): the labels on the left take one line, uncut", tall.joined(separator: ", "))
         }
         // The first time a pane is shown its notes have already wrapped for the width of the window
         let unsettled = paneHeights.filter { Set($0.value).count > 1 }
@@ -395,7 +464,17 @@ extension InAppChecks {
         }
         let narrow = heights[SettingsWindowFit.narrowestWidth] ?? 0, wide = heights[SettingsWindowFit.widestWidth] ?? 0
         check(narrow > 0 && wide > 0 && wide <= narrow, "settings: a wider window has a pane that is not taller", "\(Int(narrow)) at \(Int(SettingsWindowFit.narrowestWidth)), \(Int(wide)) at \(Int(SettingsWindowFit.widestWidth))")
-        picture(window.contentView, "settings-narrowest-general", themes: [.aqua])
+        for item in toolbar.items {
+            show(item)
+            fit.place(inTheMiddleOf: nil)
+            guard let pane = page()?.pane else { continue }
+            let name = item.itemIdentifier.rawValue, grids = pane.subviews.compactMap { $0 as? NSGridView }
+            let cut = grids.flatMap(squeezed), room = pane.bounds.insetBy(dx: 28, dy: 0)
+            check(cut.isEmpty, "settings: the labels of the pane '\(name)' take one line in the narrowest window", cut.joined(separator: ", "))
+            let wide = grids.flatMap(every).filter { $0 is NSButton || $0 is NSTextField || $0 is NSSlider }.filter { let frame = $0.convert($0.alignmentRect(forFrame: $0.bounds), to: pane); return frame.minX < room.minX || frame.maxX > room.maxX }
+            check(wide.isEmpty, "settings: nothing goes out of the pane '\(name)' in the narrowest window", wide.map { ($0 as? NSButton)?.title ?? ($0 as? NSTextField)?.stringValue ?? "slider" }.joined(separator: ", "))
+            picture(window.contentView, "settings-narrowest-\(name)", themes: [.aqua])
+        }
         if let view = toolbar.items.first(where: { $0.itemIdentifier.rawValue.lowercased().contains("custom") }) {
             show(view)
             fit.place(inTheMiddleOf: nil)
@@ -403,9 +482,6 @@ extension InAppChecks {
             let pills = every(pane).compactMap { $0 as? TintPill }
             let inside = pills.filter { room.contains($0.convert($0.bounds, to: pane)) }
             check(pills.count == 20 && inside.count == 20, "settings: the color pills fit in the narrowest window", "\(inside.count) of \(pills.count)")
-            let cut = (pane?.subviews.compactMap { $0 as? NSGridView } ?? []).flatMap(squeezed)
-            check(cut.isEmpty, "settings: the labels of the View pane take one line in the narrowest window", cut.joined(separator: ", "))
-            picture(window.contentView, "settings-narrowest-view", themes: [.aqua])
             show(first)
             fit.place(inTheMiddleOf: nil)
         }
@@ -432,29 +508,29 @@ extension InAppChecks {
 
     // MARK: The name of the person
 
-    /// The last setting of the General pane: what is typed is kept at every key, and the file of
+    /// Near the top of the Advanced pane: what is typed is kept at every key, and the file of
     /// the exported settings takes its name from it.
     private static func userName() {
         let defaults = UserDefaults.standard, key = "userName", kept = defaults.object(forKey: key)
         defer { defaults.set(kept, forKey: key) }
         guard let controller = (NSApp.delegate as? AppDelegate)?.settingsWindowController, let window = controller.window
         else { return check(false, "your name: the settings window is there") }
-        controller.open(pane: .general)
+        controller.open(pane: .advanced)
         defer { window.orderOut(nil) }
-        guard let pane = every(window.contentView).compactMap({ $0.nextResponder as? GeneralSettingsViewController }).first,
-              let field = pane.userNameField, let grid = every(pane.view).compactMap({ $0 as? NSGridView }).first
-        else { return check(false, "your name: the field is in the General pane") }
-        let last = (0..<grid.numberOfRows).last { grid.cell(atColumnIndex: 1, rowIndex: $0).contentView === field }
-        let note = grid.cell(atColumnIndex: 1, rowIndex: grid.numberOfRows - 1).contentView as? NSTextField
-        check(last == grid.numberOfRows - 2 && note?.stringValue == NSLocalizedString("Enter your name or nickname: it will be included in the conversion profiles you save.", comment: ""),
-              "your name: the last setting of the General pane, with its explanation right below", "row \(last ?? -1) of \(grid.numberOfRows)")
+        guard let field = window.contentViewController?.children.compactMap({ $0 as? GeneralSettingsViewController }).first?.userNameField,
+              let grid = every(window.contentView).compactMap({ $0 as? NSGridView }).first, field.isDescendant(of: grid)
+        else { return check(false, "your name: the field is in the Advanced pane") }
+        let row = (0..<grid.numberOfRows).first { grid.cell(atColumnIndex: 1, rowIndex: $0).contentView === field } ?? -1
+        let note = row >= 0 && row + 1 < grid.numberOfRows ? grid.cell(atColumnIndex: 1, rowIndex: row + 1).contentView as? NSTextField : nil
+        check(row == 3 && note?.stringValue == NSLocalizedString("Enter your name or nickname: it will be included in the conversion profiles you save.", comment: ""),
+              "your name: right after the file of the settings, with its explanation below", "row \(row) of \(grid.numberOfRows)")
         guard window.makeFirstResponder(field), let editor = field.currentEditor() as? NSTextView else { return check(false, "your name: the field takes the keys") }
         editor.selectAll(nil)
         editor.insertText(" Ada", replacementRange: editor.selectedRange())
         check(defaults.string(forKey: key) == " Ada" && UserName.current == "Ada", "your name: kept while it is typed, used without the spaces around it", "\(defaults.string(forKey: key) ?? "nothing")")
         editor.insertText(" L", replacementRange: NSRange(location: 4, length: 0))
         check(UserName.current == "Ada L" && SettingsFile.proposedName(for: UserName.current).hasPrefix("Ada L_20"), "your name: every key counts", UserName.current)
-        picture(window.contentView, "settings-general-name")
+        picture(window.contentView, "settings-advanced-name")
         editor.selectAll(nil)
         editor.insertText("", replacementRange: editor.selectedRange())
         check(defaults.object(forKey: key) == nil && UserName.current.isEmpty, "your name: an empty field leaves no name")
@@ -554,7 +630,7 @@ extension InAppChecks {
             check(!reason.isEmpty, "settings file: \(name) is refused", reason)
         }
 
-        // The two buttons, last in Settings > Advanced
+        // The two buttons, first in Settings > Advanced
         guard let controller = (NSApp.delegate as? AppDelegate)?.settingsWindowController, let window = controller.window,
               let item = window.toolbar?.items.first(where: { $0.itemIdentifier.rawValue.lowercased().contains("advanced") }), let action = item.action
         else { return check(false, "settings file: the Advanced pane is there") }
@@ -759,7 +835,7 @@ extension InAppChecks {
         defer { window.orderOut(nil) }
         guard let view = every(window.contentView).compactMap({ $0.nextResponder as? CustomSettingsViewController }).first,
               let images = view.imageTints, let videos = view.videoTints
-        else { return check(false, "background: the pills are in the View pane") }
+        else { return check(false, "background: the pills are in the Viewer pane") }
         let isItalian = Bundle.main.preferredLocalizations.first == "it"
         let radios = [view.radioGlass, view.radioBlack, view.radioFullscreen].compactMap { $0 }
         let titles = isItalian ? ["Vetro satinato", "Colore uniforme", "Vetro nelle finestre, colore uniforme a schermo intero"]

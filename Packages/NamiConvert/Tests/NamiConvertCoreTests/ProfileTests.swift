@@ -280,4 +280,18 @@ final class ProfileTests: XCTestCase {
         XCTAssertEqual(target.restore(fromObjects: objects), 2)
         XCTAssertEqual(target.userProfiles.count, 2)
     }
+
+    /// A file of settings has `removeGPS`, the opposite of what the settings show.
+    func testTheGPSChoiceKeepsItsPlaceInTheFiles() throws {
+        let decoder = JSONDecoder(), encoder = JSONEncoder()
+        XCTAssertTrue(MetadataPolicy().keepGPS)
+        XCTAssertTrue(try decoder.decode(MetadataPolicy.self, from: Data("{}".utf8)).keepGPS)
+        XCTAssertFalse(try decoder.decode(MetadataPolicy.self, from: Data(#"{"removeGPS": true}"#.utf8)).keepGPS)
+        for keeps in [true, false] {
+            let policy = MetadataPolicy(keepXMP: false, keepGPS: keeps), data = try encoder.encode(policy)
+            let written = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Bool])
+            XCTAssertEqual(written, ["keepEXIF": true, "keepIPTC": true, "keepXMP": false, "removeGPS": !keeps])
+            XCTAssertEqual(try decoder.decode(MetadataPolicy.self, from: data), policy)
+        }
+    }
 }

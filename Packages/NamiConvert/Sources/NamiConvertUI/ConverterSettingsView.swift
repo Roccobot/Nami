@@ -26,7 +26,7 @@ public struct ConverterSettingsView: View {
                 Toggle(L10n.t("output.keepEXIF"), isOn: $store.general.metadata.keepEXIF)
                 Toggle(L10n.t("output.keepIPTC"), isOn: $store.general.metadata.keepIPTC)
                 Toggle(L10n.t("output.keepXMP"), isOn: $store.general.metadata.keepXMP)
-                Toggle(L10n.t("output.removeGPS"), isOn: $store.general.metadata.removeGPS)
+                Toggle(L10n.t("output.keepGPS"), isOn: $store.general.metadata.keepGPS)
                 Picker(L10n.t("output.profile"), selection: $store.general.colorProfile) {
                     ForEach(ColorProfilePolicy.allCases, id: \.self) { Text(L10n.t("profile.\($0.rawValue)")).tag($0) }
                 }

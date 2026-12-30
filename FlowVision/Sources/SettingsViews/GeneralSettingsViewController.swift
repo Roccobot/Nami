@@ -9,8 +9,9 @@ import UniformTypeIdentifiers
 
 final class GeneralSettingsViewController: NSViewController, SettingsPane {
     let paneIdentifier = Settings.PaneIdentifier.general
-    let paneTitle = NSLocalizedString("General", comment: "通用")
-    let toolbarItemIcon = NSImage(systemSymbolName: "gearshape", accessibilityDescription: "")!
+    // Nami: its name, its icon and its rows are of SettingsLayout.swift
+    let paneTitle = NSLocalizedString("Browsing", comment: "Settings: title of the pane on going through folders, images and windows")
+    let toolbarItemIcon = NSImage(systemSymbolName: "square.grid.2x2", accessibilityDescription: "")!
 
     override var nibName: NSNib.Name? { "GeneralSettingsViewController" }
 
@@ -52,7 +53,7 @@ final class GeneralSettingsViewController: NSViewController, SettingsPane {
         // Nami: window settings, and open behavior buttons as wide as their titles (WindowOptions.swift)
         addWindowOptions()
         fitToTitles(radioHomeFolder, radioLastFolder)
-        // Nami: the name of the person, last in the pane (UserName.swift)
+        // Nami: the name of the person, which goes to the Advanced pane (UserName.swift)
         addUserName()
 
         // MARK: RTL support

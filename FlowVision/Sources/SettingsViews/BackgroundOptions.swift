@@ -2,7 +2,7 @@
 //  BackgroundOptions.swift
 //  Nami
 //
-//  The background of the images and the one of the videos, in the View pane of the settings:
+//  The background of the images and the one of the videos, in the Viewer pane of the settings:
 //  frosted glass, a solid color, or glass in windows and the color in full screen. Under the
 //  choices a row of ten color pills, from 50% gray to black, picks the solid color, and works only
 //  while a choice that shows it is selected. The large view paints it (LargeImageView.swift,
@@ -35,8 +35,8 @@ struct SolidTint: Equatable {
     var blackShare: Int { Int((100 * (1 - Double(level) / 255)).rounded()) }
 
     var name: String {
-        if self == .black { return NSLocalizedString("Black", comment: "View settings, solid color of the background: name of the last pill") }
-        return String(format: NSLocalizedString("%d%% gray", comment: "View settings, solid color of the background: name of a pill, a gray with this share of black, from 50 to 94"), blackShare)
+        if self == .black { return NSLocalizedString("Black", comment: "Viewer settings, solid color of the background: name of the last pill") }
+        return String(format: NSLocalizedString("%d%% gray", comment: "Viewer settings, solid color of the background: name of a pill, a gray with this share of black, from 50 to 94"), blackShare)
     }
 }
 
@@ -163,13 +163,13 @@ extension CustomSettingsViewController {
     /// pills below them. The xib has the buttons side by side, in a view of a fixed width.
     func addBackgroundOptions() {
         imageTints = stackBackground([radioGlass, radioBlack, radioFullscreen], selected: SolidTint.nearest(to: globalVar.solidBgLevel),
-                                     label: NSLocalizedString("Solid background color for images", comment: "View settings: name of the row of color pills for VoiceOver")) { tint in
+                                     label: NSLocalizedString("Solid background color for images", comment: "Viewer settings: name of the row of color pills for VoiceOver")) { tint in
             globalVar.solidBgLevel = tint.level
             UserDefaults.standard.set(tint.level, forKey: "solidBgLevel")
             Self.updateBackgrounds()
         }
         videoTints = stackBackground([radioGlassForVideo, radioBlackForVideo, radioFullscreenForVideo], selected: SolidTint.nearest(to: globalVar.solidBgLevelForVideo),
-                                     label: NSLocalizedString("Solid background color for videos", comment: "View settings: name of the row of color pills for VoiceOver")) { tint in
+                                     label: NSLocalizedString("Solid background color for videos", comment: "Viewer settings: name of the row of color pills for VoiceOver")) { tint in
             globalVar.solidBgLevelForVideo = tint.level
             UserDefaults.standard.set(tint.level, forKey: "solidBgLevelForVideo")
             Self.updateBackgrounds()

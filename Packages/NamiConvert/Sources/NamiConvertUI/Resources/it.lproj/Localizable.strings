@@ -269,12 +269,13 @@
 "output.folder" = "Cartella";
 "output.format" = "Formato";
 "output.interlaced" = "Interlacciatura";
-"output.keepAnimation" = "Conserva animazioni e pagine";
-"output.keepDates" = "Conserva le date originali dei file";
-"output.keepEXIF" = "Conserva i dati EXIF";
-"output.keepIPTC" = "Conserva i dati IPTC";
+"output.keepAnimation" = "Mantieni animazioni e pagine";
+"output.keepDates" = "Mantieni le date originali dei file";
+"output.keepEXIF" = "Mantieni i dati EXIF";
+"output.keepGPS" = "Mantieni le coordinate geografiche";
+"output.keepIPTC" = "Mantieni i dati IPTC";
 "output.keepStructure" = "Struttura delle cartelle originale";
-"output.keepXMP" = "Conserva i dati XMP";
+"output.keepXMP" = "Mantieni i dati XMP";
 "output.loop" = "Ripetizioni se l'originale non le indica (0 = infinite)";
 "output.lossless" = "Compressione senza perdita";
 "output.method" = "Sforzo di compressione";
@@ -287,7 +288,6 @@
 "output.profileFile" = "File del profilo (.icc, .icm)";
 "output.progressive" = "Caricamento progressivo";
 "output.quality" = "Qualità";
-"output.removeGPS" = "Rimuovi la posizione GPS";
 "output.section.destination" = "Destinazione";
 "output.section.format" = "Formato di destinazione";
 "output.section.metadata" = "Metadati e colore";

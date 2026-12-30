@@ -54,7 +54,7 @@ enum MetadataBlocks {
         if !policy.keepEXIF { removeEXIF(md) }
         if !policy.keepIPTC { removeIPTC(md) }
         if !policy.keepXMP { removeXMP(md) }
-        if policy.removeGPS { removeGPS(md) }
+        if !policy.keepGPS { removeGPS(md) }
     }
 
     static func string(_ md: CGImageMetadata, dict: CFString, key: CFString) -> String? {

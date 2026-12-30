@@ -32,3 +32,44 @@ enum ViewerOptions {
         set { UserDefaults.standard.set(newValue, forKey: pausesAtActualSizeKey) }
     }
 }
+
+// MARK: - Settings
+
+extension ViewerOptions {
+
+    /// The rows of the options in the Viewer pane, from the top.
+    static func rows() -> [(label: String, content: NSView)] {
+        let pauses = NSStackView(views: [
+            OptionCheckbox(NSLocalizedString("Fit to window", comment: "Viewer settings: checkbox after 'Brief zoom pause at:'"), value: { pausesAtFit }, change: { pausesAtFit = $0 }),
+            OptionCheckbox(NSLocalizedString("100%", comment: "Viewer settings: checkbox after 'Brief zoom pause at:'"), value: { pausesAtActualSize }, change: { pausesAtActualSize = $0 })
+        ])
+        pauses.spacing = 16
+        pauses.translatesAutoresizingMaskIntoConstraints = false
+        return [
+            (NSLocalizedString("Brief zoom pause at:", comment: "Viewer settings: label of two checkboxes, the sizes at which the zoom stops for a while before going on"), pauses)
+        ]
+    }
+}
+
+/// A checkbox on an option that can change elsewhere too: it reads the option every time its
+/// window comes to the front, and when `ViewerOptions.changed` says so.
+final class OptionCheckbox: NSButton {
+    private var value: () -> Bool = { false }
+    private var change: (Bool) -> Void = { _ in }
+
+    convenience init(_ title: String, value: @escaping () -> Bool, change: @escaping (Bool) -> Void) {
+        self.init(checkboxWithTitle: title, target: nil, action: #selector(toggled(_:)))
+        self.value = value
+        self.change = change
+        target = self
+        refresh()
+    }
+
+    @objc func refresh() {
+        state = value() ? .on : .off
+    }
+
+    @objc private func toggled(_ sender: NSButton) {
+        change(state == .on)
+    }
+}

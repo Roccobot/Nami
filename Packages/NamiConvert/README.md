@@ -209,7 +209,7 @@ Sono tutti in `recipe.output` (`OutputSettings`).
 | `counterStart` | un intero in `OutputSettings.counterRange` | 1 | Il primo valore del contatore `#`. |
 | `conflictPolicy` | `.rename`, `.skip`, `.replace`, `.ask` | `.rename` | Vedi 'I file che esistono già'. |
 | `allowOverwritingOriginals` | sì, no | no | Senza, un'uscita che coincide col suo originale prende un altro nome. Conta solo con le regole `.replace` e `.ask`. |
-| `metadata` | `keepEXIF`, `keepIPTC`, `keepXMP`, `removeGPS` | tutto conservato | `removeGPS` toglie dove è stata scattata la foto: vedi 'I metadati'. |
+| `metadata` | `keepEXIF`, `keepIPTC`, `keepXMP`, `keepGPS` | tutto conservato | Senza `keepGPS` si toglie dove è stata scattata la foto: vedi 'I metadati'. Nei file delle impostazioni c'è il suo contrario, `removeGPS`. |
 | `colorProfile` | `.keep`, `.convertToSRGB`, `.displayP3`, `.adobeRGB`, `.gray`, `.file`, `.remove` | `.keep` | `.keep` conserva lo spazio colore dell'originale. `.remove` converte i colori in sRGB e non scrive il profilo. Le altre voci convertono i colori e scrivono il profilo; un'azione `convertProfile` o `assignProfile` nella catena vince su questa scelta. |
 | `colorProfilePath` | un percorso, anche con `~` | vuoto | Il file `.icc` o `.icm` di `.file`, RGB o grigio. |
 | `renderingIntent` | `perceptual`, `relativeColorimetric`, `saturation`, `absoluteColorimetric` | `perceptual` | Con `.file`: come entrano nel profilo i colori che ne sono fuori. |
@@ -267,7 +267,7 @@ TIFF e GIF li scrive ImageIO, WebP e JPEG XL li scrivono libwebp e libjxl.
 
 ### I metadati
 
-- **`removeGPS`** (impostazione e azione) toglie le coordinate GPS dell'EXIF, i nomi di luogo dell'IPTC (città, provincia, nazione, luogo) e, nei tag di qualunque produttore, i valori che si chiamano GPS, latitudine o longitudine.
+- **`removeGPS`** (l'azione, o l'impostazione `keepGPS` disattivata) toglie le coordinate GPS dell'EXIF, i nomi di luogo dell'IPTC (città, provincia, nazione, luogo) e, nei tag di qualunque produttore, i valori che si chiamano GPS, latitudine o longitudine.
 - **`removeMetadata` con `colorProfile`** converte i colori in sRGB, perché un file senza profilo è letto come sRGB. Fra le azioni sul profilo vale l'ultima della catena.
 - **`shiftDate`** sposta le date di scatto, di digitalizzazione e di modifica sull'ora che mostrano: il fuso orario scritto accanto alla data resta com'è.
 

@@ -383,7 +383,7 @@ final class WheelSettings: NSStackView {
         alignment = .leading
         spacing = 4
         translatesAutoresizingMaskIntoConstraints = false
-        [checkbox, note, reverse].forEach(addArrangedSubview)
+        [checkbox, reverse, note].forEach(addArrangedSubview)
         refresh()
     }
 
@@ -403,10 +403,10 @@ final class WheelSettings: NSStackView {
 /// checkboxes that reverse the axes. Each use of the mouse has its own, and they show those of the
 /// use chosen above.
 final class MagicMouseSettings: NSStackView {
-    private let sideways = NSButton(radioButtonWithTitle: NSLocalizedString("Change image with ← →", comment: "Features settings: radio button; the direction in which a finger on a Magic Mouse changes image. No-break space between the arrows"), target: nil, action: nil)
-    private let upAndDown = NSButton(radioButtonWithTitle: NSLocalizedString("Change image with ↑ ↓", comment: "Features settings: radio button; the direction in which a finger on a Magic Mouse changes image. No-break space between the arrows"), target: nil, action: nil)
-    private let reverseSideways = ReverseCheckbox(NSLocalizedString("Reverse ← → scrolling", comment: "Features settings: checkbox; scrolling sideways on a Magic Mouse works the other way round. No-break space between the arrows"))
-    private let reverseUpAndDown = ReverseCheckbox(NSLocalizedString("Reverse ↑ ↓ scrolling", comment: "Features settings: checkbox; scrolling up and down on a Magic Mouse works the other way round. No-break space between the arrows"))
+    private let sideways = NSButton(radioButtonWithTitle: NSLocalizedString("Change image with ← →", comment: "Features settings: radio button; the direction in which a finger on a Magic Mouse changes image. No-break space between the arrows"), target: nil, action: nil)
+    private let upAndDown = NSButton(radioButtonWithTitle: NSLocalizedString("Change image with ↑ ↓", comment: "Features settings: radio button; the direction in which a finger on a Magic Mouse changes image. No-break space between the arrows"), target: nil, action: nil)
+    private let reverseSideways = ReverseCheckbox(NSLocalizedString("Reverse ← → scrolling", comment: "Features settings: checkbox; scrolling sideways on a Magic Mouse works the other way round. No-break space between the arrows"))
+    private let reverseUpAndDown = ReverseCheckbox(NSLocalizedString("Reverse ↑ ↓ scrolling", comment: "Features settings: checkbox; scrolling up and down on a Magic Mouse works the other way round. No-break space between the arrows"))
 
     init() {
         super.init(frame: .zero)

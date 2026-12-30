@@ -84,17 +84,24 @@ public struct MetadataPolicy: Codable, Hashable, Sendable {
     public var keepEXIF = true
     public var keepIPTC = true
     public var keepXMP = true
-    public var removeGPS = false
+    /// Where the picture was taken. A file of settings has the opposite, `removeGPS`, as it always had.
+    public var keepGPS = true
 
-    public init(keepEXIF: Bool = true, keepIPTC: Bool = true, keepXMP: Bool = true, removeGPS: Bool = false) {
-        self.keepEXIF = keepEXIF; self.keepIPTC = keepIPTC; self.keepXMP = keepXMP; self.removeGPS = removeGPS
+    public init(keepEXIF: Bool = true, keepIPTC: Bool = true, keepXMP: Bool = true, keepGPS: Bool = true) {
+        self.keepEXIF = keepEXIF; self.keepIPTC = keepIPTC; self.keepXMP = keepXMP; self.keepGPS = keepGPS
     }
 
     private enum Keys: String, CodingKey { case keepEXIF, keepIPTC, keepXMP, removeGPS }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
         keepEXIF = c.value(.keepEXIF, true); keepIPTC = c.value(.keepIPTC, true)
-        keepXMP = c.value(.keepXMP, true); removeGPS = c.value(.removeGPS, false)
+        keepXMP = c.value(.keepXMP, true); keepGPS = !c.value(.removeGPS, false)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: Keys.self)
+        try c.encode(keepEXIF, forKey: .keepEXIF); try c.encode(keepIPTC, forKey: .keepIPTC)
+        try c.encode(keepXMP, forKey: .keepXMP); try c.encode(!keepGPS, forKey: .removeGPS)
     }
 }
 

@@ -53,17 +53,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     
     // Nami: the window is resizable, as tall as the pane on show and never larger than the
     // screen in use; a pane added to this list needs nothing else for it (SettingsWindowFit.swift)
-    lazy var settingsWindowController = SettingsWindowController.fitted(panes: [
-        GeneralSettingsViewController(),
-        CustomSettingsViewController(),
-        ActionsSettingsViewController(),
-        TaggingSettingsViewController(),
-        // Nami: Settings > File Conversion, the settings and the profiles of the conversion window
-        ConverterSettingsViewController(),
-        AdvancedSettingsViewController(),
-        // Nami: Settings > Info, last as in Aomidori for macOS (AboutSettingsViewController.swift)
-        AboutSettingsViewController()
-    ])
+    // The panes and what is in each of them are of SettingsLayout.swift
+    lazy var settingsWindowController = SettingsWindowController.fitted(panes: SettingsLayout.panes())
     
     func applicationWillFinishLaunching(_ aNotification: Notification) {
 

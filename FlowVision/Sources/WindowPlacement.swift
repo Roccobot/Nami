@@ -2,14 +2,14 @@
 //  WindowPlacement.swift
 //  Nami
 //
-//  Where windows go: the window settings of the General pane, the browser window used last,
+//  Where windows go: the window settings of the Browsing pane, the browser window used last,
 //  the frame of a window opened with New Window, and the check that a saved frame is still on a
 //  connected screen.
 //
 
 import Cocoa
 
-/// The window settings of the General pane, stored in UserDefaults.
+/// The window settings of the Browsing pane, stored in UserDefaults.
 enum WindowOpeningSettings {
     static let createsTabsOnTheFlyKey = "createTabsOnTheFly"
     static let multipleFilesKey = "openMultipleFilesAs"

@@ -272,6 +272,7 @@
 "output.keepAnimation" = "Keep animations and pages";
 "output.keepDates" = "Keep the original file dates";
 "output.keepEXIF" = "Keep EXIF data";
+"output.keepGPS" = "Keep GPS coordinates";
 "output.keepIPTC" = "Keep IPTC data";
 "output.keepStructure" = "Original folder structure";
 "output.keepXMP" = "Keep XMP data";
@@ -287,7 +288,6 @@
 "output.profileFile" = "Profile file (.icc, .icm)";
 "output.progressive" = "Progressive loading";
 "output.quality" = "Quality";
-"output.removeGPS" = "Remove the GPS location";
 "output.section.destination" = "Destination";
 "output.section.format" = "Destination format";
 "output.section.metadata" = "Metadata and color";

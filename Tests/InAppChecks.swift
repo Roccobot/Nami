@@ -228,18 +228,14 @@ enum InAppChecks {
                 if let pictures = pictures {
                     await conversionWindow(pane, picturesIn: pictures)
                 } else {
-                    await conversion(pane)
-                    await commandReturn(pane)
-                    await photo(pane)
-                    await savedAgain(pane)
-                    await stillLoading(pane)
-                    await scrolls(pane)
-                    await video(pane)
-                    otherVideo()
-                    await vector(pane)
-                    await deleted(pane)
-                    await onlyOne(pane)
-                    await interface(pane)
+                    // The option --only runs some of these alone
+                    let wanted = environment["NAMI_CHECKS_ONLY"].map { Set($0.split(separator: ",").map(String.init)) }
+                    let parts: [(name: String, run: (ViewController) async -> Void)] = [
+                        ("conversion", conversion), ("return", commandReturn), ("photo", photo), ("saved", savedAgain), ("loading", stillLoading), ("scrolls", scrolls),
+                        ("video", video), ("other-video", { _ in otherVideo() }), ("vector", vector), ("deleted", deleted), ("one", onlyOne)
+                    ] + interfaceParts
+                    if let unknown = wanted?.subtracting(parts.map(\.name)), !unknown.isEmpty { check(false, "no checks with this name", unknown.sorted().joined(separator: ", ")) }
+                    for part in parts where wanted?.contains(part.name) != false { await part.run(pane) }
                 }
             } else {
                 check(false, "the window opens")

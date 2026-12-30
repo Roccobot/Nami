@@ -206,7 +206,7 @@
       }
     },
     "%d%% gray" : {
-      "comment" : "View settings, solid color of the background: name of a pill, a gray with this share of black, from 50 to 94",
+      "comment" : "Viewer settings, solid color of the background: name of a pill, a gray with this share of black, from 50 to 94",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -223,7 +223,7 @@
       }
     },
     "%d%% of the screen, centered" : {
-      "comment" : "General settings, New window: the window takes this share (70) of the width and height of the screen, in the middle",
+      "comment" : "Browsing settings, New window: the window takes this share (70) of the width and height of the screen, in the middle",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -392,6 +392,23 @@
         }
       }
     },
+    "100%" : {
+      "comment" : "Viewer settings: checkbox after 'Brief zoom pause at:'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100%"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100%"
+          }
+        }
+      }
+    },
     "A name can't be '.' or '..'." : {
       "comment" : "Notice: macOS keeps these two names for itself",
       "localizations" : {
@@ -524,23 +541,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ripetizione A-B: B"
-          }
-        }
-      }
-    },
-    "Actions" : {
-      "comment" : "操作（设置里的面板）",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Actions"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Azioni"
           }
         }
       }
@@ -1191,8 +1191,25 @@
         }
       }
     },
+    "Background:" : {
+      "comment" : "Viewer settings: label of the backgrounds of images and videos",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Background:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sfondo:"
+          }
+        }
+      }
+    },
     "Black" : {
-      "comment" : "View settings, solid color of the background: name of the last pill",
+      "comment" : "Viewer settings, solid color of the background: name of the last pill",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1221,6 +1238,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spessore del bordo"
+          }
+        }
+      }
+    },
+    "Brief zoom pause at:" : {
+      "comment" : "Viewer settings: label of two checkboxes, the sizes at which the zoom stops for a while before going on",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brief zoom pause at:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breve pausa dello zoom a:"
+          }
+        }
+      }
+    },
+    "Browsing" : {
+      "comment" : "Settings: title of the pane on going through folders, images and windows",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browsing"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigazione"
           }
         }
       }
@@ -1821,7 +1872,7 @@
       }
     },
     "Create tabs on the fly" : {
-      "comment" : "General settings: checkbox; a file opened from the Finder, the Dock or Open... goes to a new tab of the window used last",
+      "comment" : "Browsing settings: checkbox; a file opened from the Finder, the Dock or Open... goes to a new tab of the window used last",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1867,6 +1918,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filtro attuale"
+          }
+        }
+      }
+    },
+    "Custom labels" : {
+      "comment" : "Settings > Labels: title of the list of the custom labels",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom labels"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etichette personalizzate"
           }
         }
       }
@@ -2143,6 +2211,23 @@
         }
       }
     },
+    "Discover more features…" : {
+      "comment" : "Features settings: button; opens the window that tells what gestures, shortcuts and profiles do",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discover more features…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scopri altre funzioni…"
+          }
+        }
+      }
+    },
     "do-you-want-replace" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2195,7 +2280,7 @@
       }
     },
     "Each file you open from the Finder, the Dock or with 'Open…' goes to a new tab. When this is off, the file replaces the one in the active tab." : {
-      "comment" : "General settings: note under the checkbox Create tabs on the fly",
+      "comment" : "Browsing settings: note under the checkbox Create tabs on the fly",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2450,7 +2535,7 @@
       }
     },
     "Enter your name or nickname: it will be included in the conversion profiles you save." : {
-      "comment" : "General settings: note under the field Your Name",
+      "comment" : "Advanced settings: note under the field Your Name",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2513,6 +2598,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Errore"
+          }
+        }
+      }
+    },
+    "Excluded folders" : {
+      "comment" : "Settings: title of the window with the folders whose images are not used for thumbnails",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluded folders"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cartelle escluse"
+          }
+        }
+      }
+    },
+    "Excluded folders…" : {
+      "comment" : "Advanced settings: button; opens the window with the folders whose images are not used for thumbnails",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluded folders…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cartelle escluse…"
           }
         }
       }
@@ -3146,6 +3265,23 @@
         }
       }
     },
+    "Features" : {
+      "comment" : "Settings: title of the pane on keys, trackpad, mice and what else Nami does",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Features"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funzionalità"
+          }
+        }
+      }
+    },
     "File Already Exists" : {
       "comment" : "文件已存在",
       "localizations" : {
@@ -3448,6 +3584,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fai doppio clic con il tasto sinistro per chiudere.\nImmagine: scorri su o giù con il mouse, o pizzica sul trackpad, per ingrandire o ridurre.\nVideo: tieni premuto il tasto destro del mouse e trascina per spostarti nella riproduzione."
+          }
+        }
+      }
+    },
+    "Fit to window" : {
+      "comment" : "Viewer settings: checkbox after 'Brief zoom pause at:'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit to window"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adattamento"
           }
         }
       }
@@ -3894,6 +4047,23 @@
         }
       }
     },
+    "Images and videos:" : {
+      "comment" : "Browsing settings: label of the options on going from one image or video to the next",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images and videos:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immagini e video:"
+          }
+        }
+      }
+    },
     "Import" : {
       "comment" : "Settings > Advanced > Import settings: button that confirms",
       "localizations" : {
@@ -4234,6 +4404,40 @@
         }
       }
     },
+    "Labels" : {
+      "comment" : "Settings: title of the window with the custom labels, the tags of the Finder that Nami offers",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Labels"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etichette"
+          }
+        }
+      }
+    },
+    "Labels…" : {
+      "comment" : "Features settings: button; opens the window with the custom labels, the tags of the Finder that Nami offers",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Labels…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etichette…"
+          }
+        }
+      }
+    },
     "Language: English" : {
       "comment" : "Notice: Nami is in English now",
       "localizations" : {
@@ -4438,6 +4642,23 @@
         }
       }
     },
+    "Loop browsing (after the last item, go back to the first)" : {
+      "comment" : "Browsing settings: checkbox; the arrows go from the last image or video to the first, and the other way round",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loop browsing (after the last item, go back to the first)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigazione ciclica (dopo l'ultimo elemento torna al primo)"
+          }
+        }
+      }
+    },
     "macOS language (%@)" : {
       "comment" : "Notice: Nami follows the language of macOS again; %@ is the name of that language, written in that language",
       "localizations" : {
@@ -4541,7 +4762,7 @@
       }
     },
     "Maximized" : {
-      "comment" : "General settings, New window: the window fills the screen without going full screen",
+      "comment" : "Browsing settings, New window: the window fills the screen without going full screen",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4672,6 +4893,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altro"
+          }
+        }
+      }
+    },
+    "More features" : {
+      "comment" : "Settings: title of the window that tells what gestures, shortcuts and profiles do",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More features"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altre funzioni"
           }
         }
       }
@@ -4813,7 +5051,7 @@
       }
     },
     "Multiple tabs" : {
-      "comment" : "General settings, When opening multiple files: each file opens in a tab of its own, in the window used last",
+      "comment" : "Browsing settings, When opening multiple files: each file opens in a tab of its own, in the window used last",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5017,7 +5255,7 @@
       }
     },
     "New window:" : {
-      "comment" : "General settings: pop-up menu; the size of a window opened with New Window",
+      "comment" : "Browsing settings: pop-up menu; the size of a window opened with New Window",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6495,13 +6733,13 @@
         }
       }
     },
-    "Reverse ← → scrolling" : {
+    "Reverse ← → scrolling" : {
       "comment" : "Features settings: checkbox; scrolling sideways on a Magic Mouse works the other way round. No-break space between the arrows",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reverse ← → scrolling"
+            "value" : "Reverse ← → scrolling"
           }
         },
         "it" : {
@@ -6512,13 +6750,13 @@
         }
       }
     },
-    "Reverse ↑ ↓ scrolling" : {
+    "Reverse ↑ ↓ scrolling" : {
       "comment" : "Features settings: checkbox; scrolling up and down on a Magic Mouse works the other way round. No-break space between the arrows",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reverse ↑ ↓ scrolling"
+            "value" : "Reverse ↑ ↓ scrolling"
           }
         },
         "it" : {
@@ -6802,7 +7040,7 @@
       }
     },
     "Selection" : {
-      "comment" : "General settings, When opening multiple files: the first file opens, and the arrows browse only the files opened together",
+      "comment" : "Browsing settings, When opening multiple files: the first file opens, and the arrows browse only the files opened together",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7328,6 +7566,23 @@
         }
       }
     },
+    "Side buttons to browse images" : {
+      "comment" : "Browsing settings: checkbox; the large view has a button on the left and one on the right that change image",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Side buttons to browse images"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsanti laterali per sfogliare le immagini"
+          }
+        }
+      }
+    },
     "Sidebar" : {
       "comment" : "侧边栏",
       "localizations" : {
@@ -7363,7 +7618,7 @@
       }
     },
     "Solid background color for images" : {
-      "comment" : "View settings: name of the row of color pills for VoiceOver",
+      "comment" : "Viewer settings: name of the row of color pills for VoiceOver",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7380,7 +7635,7 @@
       }
     },
     "Solid background color for videos" : {
-      "comment" : "View settings: name of the row of color pills for VoiceOver",
+      "comment" : "Viewer settings: name of the row of color pills for VoiceOver",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8824,6 +9079,23 @@
         }
       }
     },
+    "Thumbnails:" : {
+      "comment" : "Advanced settings: label of the button Excluded folders",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thumbnails:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miniature:"
+          }
+        }
+      }
+    },
     "Total Size" : {
       "comment" : "总大小",
       "localizations" : {
@@ -9198,6 +9470,23 @@
         }
       }
     },
+    "Video:" : {
+      "comment" : "Browsing settings: label of the option on the player of the videos",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video:"
+          }
+        }
+      }
+    },
     "VideoMetadata-AvgFrameRate" : {
       "comment" : "平均帧率",
       "localizations" : {
@@ -9504,6 +9793,23 @@
         }
       }
     },
+    "Viewer" : {
+      "comment" : "Settings: title of the pane on the large view, where an image or a video opens",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viewer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visualizzatore"
+          }
+        }
+      }
+    },
     "Volume" : {
       "comment" : "音量",
       "localizations" : {
@@ -9539,7 +9845,7 @@
       }
     },
     "When opening multiple files:" : {
-      "comment" : "General settings: pop-up menu; what happens when several files are opened together",
+      "comment" : "Browsing settings: pop-up menu; what happens when several files are opened together",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9624,7 +9930,7 @@
       }
     },
     "Windows:" : {
-      "comment" : "General settings: label of the window settings",
+      "comment" : "Browsing settings: label of the window settings",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9760,7 +10066,7 @@
       }
     },
     "Your Name:" : {
-      "comment" : "General settings: label of the field with the name of the person who uses Nami",
+      "comment" : "Advanced settings: label of the field with the name of the person who uses Nami",
       "localizations" : {
         "en" : {
           "stringUnit" : {

@@ -8,8 +8,9 @@ import Settings
 
 final class CustomSettingsViewController: NSViewController, SettingsPane {
     let paneIdentifier = Settings.PaneIdentifier.custom
-    let paneTitle = NSLocalizedString("View", comment: "查看")
-    let toolbarItemIcon = NSImage(systemSymbolName: "gear", accessibilityDescription: "")!
+    // Nami: its name, its icon and its rows are of SettingsLayout.swift
+    let paneTitle = NSLocalizedString("Viewer", comment: "Settings: title of the pane on the large view, where an image or a video opens")
+    let toolbarItemIcon = NSImage(systemSymbolName: "photo", accessibilityDescription: "")!
 
     override var nibName: NSNib.Name? { "CustomSettingsViewController" }
 
