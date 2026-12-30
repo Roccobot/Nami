@@ -4,7 +4,7 @@
 //
 //  The trackpad over the large image: two fingers move it, three fingers change it. The rules of
 //  the movement are in LargeImagePan.swift. Also the option that lets two fingers change image,
-//  with its row in the Actions settings and the reading of what macOS does with three fingers.
+//  with its row in the Features settings and the reading of what macOS does with three fingers.
 //  macOS hands the three-finger swipe to the apps only when 'Swipe between pages' (System Settings,
 //  Trackpad, More Gestures) includes three fingers; as macOS comes, three fingers change Space.
 //  A Magic Mouse sends the same events as a trackpad: MouseScroll.swift tells them apart.
@@ -21,7 +21,7 @@ enum TrackpadOptions {
     private static var knownSystemSetting: Bool?
     private static var activation: NSObjectProtocol?
 
-    /// The choice made in the Actions settings: nil until the checkbox is clicked.
+    /// The choice made in the Features settings: nil until the checkbox is clicked.
     static var chosen: Bool? { UserDefaults.standard.object(forKey: defaultsKey) as? Bool }
 
     /// Two fingers sideways change image while the whole image is in view. Before any choice it is
@@ -83,13 +83,13 @@ extension ActionsSettingsViewController {
         let separators = (0..<grid.numberOfRows).filter { grid.cell(atColumnIndex: 0, rowIndex: $0).contentView is NSBox }
         let index = separators.count > 1 ? separators[1] : grid.numberOfRows
 
-        let label = deviceLabel(NSLocalizedString("Trackpad:", comment: "Actions settings: label of the trackpad option"))
+        let label = deviceLabel(NSLocalizedString("Trackpad:", comment: "Features settings: label of the trackpad option"))
 
-        let checkbox = NSButton(checkboxWithTitle: NSLocalizedString("Swipe with two fingers to change image", comment: "Actions settings: checkbox; in the large view a horizontal swipe with two fingers goes to the previous or the next image, only while the whole image is in view"),
+        let checkbox = NSButton(checkboxWithTitle: NSLocalizedString("Swipe with two fingers to change image", comment: "Features settings: checkbox; in the large view a horizontal swipe with two fingers goes to the previous or the next image, only while the whole image is in view"),
                                 target: self, action: #selector(twoFingersChangeImageToggled(_:)))
         checkbox.state = TrackpadOptions.twoFingersChangeImage ? .on : .off
 
-        let note = Self.note(NSLocalizedString("Three fingers change image if 'Swipe between pages' in macOS includes three fingers; where it doesn't, this option is on until you turn it off. On a zoomed image, two fingers move it.", comment: "Actions settings: note under the checkbox Swipe with two fingers to change image"))
+        let note = Self.note(NSLocalizedString("Three fingers change image if 'Swipe between pages' in macOS includes three fingers; where it doesn't, this option is on until you turn it off. On a zoomed image, two fingers move it.", comment: "Features settings: note under the checkbox Swipe with two fingers to change image"))
 
         let stack = NSStackView(views: [checkbox, note])
         stack.orientation = .vertical

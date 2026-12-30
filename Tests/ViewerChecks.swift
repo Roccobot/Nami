@@ -123,8 +123,63 @@ same(steps(9.9, [1, 1]), [1000, 1000], "stops at the largest zoom")
 same(steps(0.05, [-1]), [5], "stops at the smallest zoom")
 same(ZoomSteps.ratio(after: 1, from: 14, in: range), 14, "already beyond the largest zoom: no jump back")
 
+print("Pauses of the zoom")
+same(ZoomRests(fit: 0.4).ratios, [0.4, 1], "the fitted size and 100%")
+same(ZoomRests(fit: 3, actualSize: false).ratios, [3], "100% off")
+same(ZoomRests(fit: nil, actualSize: false).ratios, [], "both off")
+same(ZoomRests(fit: 0.98).ratios, [1], "a fitted size next to 100%: one pause, not two")
+same(ZoomRests(fit: 0.98, actualSize: false).ratios, [0.98], "the same with 100% off")
+same(ZoomRests(fit: .infinity).ratios, [1], "a size that is not a number is no rest")
+let fitted = ZoomRests(fit: 0.57), none = ZoomRests(actualSize: false)
+same(ZoomSteps.ratio(after: 1, from: 0.55, in: range, rests: fitted), 0.57, "a click of the wheel stops at the fitted size")
+same(ZoomSteps.ratio(after: 1, from: 0.57, in: range, rests: fitted), 0.6, "and the next one goes on")
+same(ZoomSteps.ratio(after: -5, from: 0.9, in: range, rests: fitted), 0.57, "five clicks down at once stop there")
+same(ZoomSteps.ratio(after: 3, from: 0.9, in: range, rests: none), 1.25, "no pauses: three clicks at once go past 100%")
+/// How far a finger goes in points while the zoom holds at each rest, from a size to another.
+func pauses(from start: CGFloat, to end: CGFloat, rests: ZoomRests, _ zoom: GlideZoom = .stroke) -> [Int: Int] {
+    var zoom = zoom, now = start, held: [Int: Int] = [:]
+    let step: CGFloat = end > start ? 1 : -1
+    for _ in 0..<20000 where step > 0 ? now < end : now > end {
+        now = zoom.move(by: step, from: now, in: range, rests: rests)
+        if rests.index(at: now) != nil { held[Int((now * 100).rounded()), default: 0] += 1 }
+    }
+    return held
+}
+func isAbout(_ held: [Int: Int], _ expected: [Int: Int]) -> Bool {
+    held.keys.sorted() == expected.keys.sorted() && held.allSatisfy { abs($0.value - expected[$0.key]!) <= 2 }
+}
+let longHold = Int(2 * GlideZoom.strokeHold / GlideZoom.sensitivity)
+var held2 = pauses(from: 0.3, to: 2, rests: fitted)
+check(isAbout(held2, [57: longHold, 100: longHold]), "a finger up holds at the fitted size and at 100%: \(held2)")
+held2 = pauses(from: 2, to: 0.3, rests: fitted)
+check(isAbout(held2, [57: longHold, 100: longHold]), "and a finger down: \(held2)")
+held2 = pauses(from: 0.3, to: 2, rests: none)
+check(held2.isEmpty, "no pauses: \(held2)")
+held2 = pauses(from: 0.57, to: 2, rests: fitted)
+check(isAbout(held2, [100: longHold]), "from the fitted size it starts at once: \(held2)")
+held2 = pauses(from: 1, to: 2, rests: fitted)
+check(isAbout(held2, [100: longHold / 2]), "a finger that starts at 100% stays there for a while: \(held2)")
+held2 = pauses(from: 1, to: 2, rests: fitted, .pinch)
+check(held2.isEmpty, "a pinch leaves it at once: \(held2)")
+let pinched = Int(2 * GlideZoom.pinchHold / GlideZoom.sensitivity)
+held2 = pauses(from: 0.3, to: 2, rests: fitted, .pinch)
+check(isAbout(held2, [57: pinched, 100: pinched]), "and pauses for less: \(held2)")
+var again = GlideZoom.stroke
+var place: CGFloat = 0.5
+for _ in 0..<400 where place < 0.57 { place = again.move(by: 1, from: place, in: range, rests: fitted) }
+same(again.move(by: 1, from: place, in: range, rests: fitted), 0.57, "the same gesture holds at the fitted size")
+again.begin()
+check(again.move(by: 1, from: 0.57, in: range, rests: fitted) > 0.57, "a new one leaves it at once")
+again.begin()
+check(again.move(by: -1, from: 0.57, in: range, rests: fitted) < 0.57, "the other way too")
+var jump = GlideZoom.stroke
+same(jump.move(by: 1000, from: 0.3, in: range, rests: fitted), 0.57, "one long movement stops at the first rest")
+var narrower = GlideZoom.stroke
+_ = narrower.move(by: 1, from: 0.4, in: range, rests: fitted)
+check(abs(narrower.move(by: 10, from: 0.4007, in: range, rests: ZoomRests(fit: 0.3)) / 0.4007 - exp(0.018)) < 1e-9, "the window changes size during a gesture: no jump")
+
 print("Zoom that follows a finger")
-var glide = GlideZoom()
+var glide = GlideZoom.stroke
 let start: CGFloat = 0.74
 var now = start
 now = glide.move(by: 10, from: now, in: range)
@@ -138,7 +193,7 @@ for _ in 0..<1000 { now = glide.move(by: 30, from: now, in: range) }
 check(abs(now - 10) < 1e-9, "stops at the largest zoom: \(now)")
 now = glide.move(by: -10, from: now, in: range)
 check(now < 10, "and comes back at once")
-var there = GlideZoom()
+var there = GlideZoom.stroke
 var back: CGFloat = 2
 for points in [40, 70, -30, -80] as [CGFloat] { back = there.move(by: points, from: back, in: range) }
 check(abs(back - 2) < 1e-9, "the same stroke back gives the same zoom: \(back)")
@@ -173,11 +228,12 @@ print("Wheel that changes image")
 func turn(_ dx: CGFloat, _ dy: CGFloat, _ image: CGSize, isPrecise: Bool = false) -> CGVector? {
     LargeImagePan.wheelDelta(deltaX: dx, deltaY: dy, isPrecise: isPrecise, image: image, view: view)
 }
-same(turn(0, -3, big), CGVector(dx: 0, dy: 30), "taller image: three lines down move it by 30 points")
+same(turn(0, -3, big), CGVector(dx: 0, dy: 30), "larger image: three lines down move it by 30 points")
 same(turn(0, -3, big, isPrecise: true), CGVector(dx: 0, dy: 3), "smooth driver: the points it gives")
+same(turn(2, 0, big), CGVector(dx: 20, dy: 0), "a wheel turned sideways moves it sideways")
 check(turn(0, -3, CGSize(width: 900, height: 700)) == nil, "image in view: it changes image")
-check(turn(0, -3, CGSize(width: 3000, height: 500)) == nil, "wider image: up and down change image")
-same(turn(2, 0, CGSize(width: 3000, height: 500)), CGVector(dx: 20, dy: 0), "wider image: sideways moves it")
+same(turn(0, -3, CGSize(width: 3000, height: 500)), CGVector(dx: -30, dy: 0), "only wider: up and down go through its width")
+same(turn(3, 0, CGSize(width: 800, height: 2000)), CGVector(dx: 0, dy: -30), "only taller: sideways goes through its height")
 
 print("Place of a zoomed image")
 func grow(_ old: CGRect, _ factor: CGFloat, around point: CGPoint) -> CGPoint {

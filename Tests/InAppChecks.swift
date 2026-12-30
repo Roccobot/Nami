@@ -734,28 +734,34 @@ enum InAppChecks {
     /// The three devices over a photo, with the options of the mouse off and on: the events take
     /// the same two steps as in the window. What NamiDbg had chosen is put back.
     private static func scrolls(_ pane: ViewController) async {
-        let keys = [MouseOptions.wheelKey, MouseOptions.magicMouseKey, MouseOptions.magicMouseAxisKey, TrackpadOptions.defaultsKey]
+        let reversed = [true, false].map { MouseOptions.reverseKey(wheelThatBrowses: $0) }
+            + [MagicMouseUse.zoom, .sideways, .upAndDown].flatMap { use in [MouseOptions.Axis.sideways, .upAndDown].map { MouseOptions.reverseKey(magicMouse: use, $0) } }
+        let keys = [MouseOptions.wheelKey, MouseOptions.magicMouseKey, MouseOptions.magicMouseAxisKey, TrackpadOptions.defaultsKey,
+                    ViewerOptions.pausesAtFitKey, ViewerOptions.pausesAtActualSizeKey] + reversed
         let defaults = UserDefaults.standard, kept = keys.map { defaults.object(forKey: $0) }
         defer { for (key, value) in zip(keys, kept) { value == nil ? defaults.removeObject(forKey: key) : defaults.set(value, forKey: key) } }
         keys.forEach(defaults.removeObject)
         check(!MouseOptions.wheelChangesImage && MouseOptions.magicMouseUse == .zoom && MouseOptions.magicMouseAxis == .sideways, "scrolls: before any choice both mice zoom")
+        check(ViewerOptions.pausesAtFit && ViewerOptions.pausesAtActualSize && !reversed.contains(where: MouseOptions.isReversed), "scrolls: before any choice the zoom pauses twice and no direction is reversed")
         TrackpadOptions.twoFingersChangeImage = false
+        ViewerOptions.pausesAtFit = false
+        ViewerOptions.pausesAtActualSize = false
 
         enum Device { case trackpad, magicMouse, wheel }
-        func send(_ device: Device, x: Int32, y: Int32, phase: Int64 = 0, command: Bool = false) {
+        func send(_ device: Device, x: Int32, y: Int32, phase: Int64 = 0, flags: CGEventFlags = []) {
             guard let source = CGEvent(scrollWheelEvent2Source: nil, units: device == .wheel ? .line : .pixel, wheelCount: 2, wheel1: y, wheel2: x, wheel3: 0) else { return }
             source.setIntegerValueField(.scrollWheelEventScrollPhase, value: phase)
-            source.flags = command ? .maskCommand : []
+            source.flags = flags
             guard let event = NSEvent(cgEvent: source) else { return }
             TrackpadFingers.now.read(count: device == .trackpad ? 2 : 0, at: event.timestamp)
             pane.handleScrollWheel(event)
             pane.largeImageView.scrollWheel(with: event)
         }
         /// A finger that moves by eight times this much: began, changed, ended.
-        func stroke(_ device: Device, x: Int32 = 0, y: Int32 = 0, command: Bool = false) {
-            send(device, x: x, y: y, phase: 1, command: command)
-            for _ in 1...7 { send(device, x: x, y: y, phase: 2, command: command) }
-            send(device, x: 0, y: 0, phase: 4, command: command)
+        func stroke(_ device: Device, x: Int32 = 0, y: Int32 = 0, flags: CGEventFlags = []) {
+            send(device, x: x, y: y, phase: 1, flags: flags)
+            for _ in 1...7 { send(device, x: x, y: y, phase: 2, flags: flags) }
+            send(device, x: 0, y: 0, phase: 4, flags: flags)
         }
         /// The photo in the middle, this many times as large as the view.
         func put(_ times: CGFloat) -> CGRect {
@@ -813,13 +819,37 @@ enum InAppChecks {
         before = put(2)
         send(.wheel, x: 0, y: -3)
         check(frame().size == before.size && frame().minY > before.minY && shown(pane) == "Large 2.jpg", "scrolls, wheel that changes image: it moves a larger photo", "\(before) to \(frame())")
-        send(.wheel, x: 0, y: -1, command: true)
-        check(frame().width < before.width && shown(pane) == "Large 2.jpg", "scrolls, wheel that changes image: with Command it zooms")
+        for (name, flags) in [("Command", CGEventFlags.maskCommand), ("Shift", .maskShift)] {
+            before = put(2)
+            send(.wheel, x: 0, y: -1, flags: flags)
+            check(frame().width < before.width && shown(pane) == "Large 2.jpg", "scrolls, wheel that changes image: with \(name) it zooms", "\(before.width) to \(frame().width)")
+        }
+        // macOS turns a wheel sideways while Shift is down
+        before = put(2)
+        send(.wheel, x: 1, y: 0, flags: .maskShift)
+        check(frame().width > before.width && shown(pane) == "Large 2.jpg", "scrolls, wheel that changes image: with Shift a sideways turn zooms too", "\(before.width) to \(frame().width)")
         await again()
         _ = put(0.5)
-        send(.wheel, x: 0, y: -3)
-        check(shown(pane) == "Large 3.jpg", "scrolls, wheel that changes image: a photo in view goes to the next", shown(pane))
+        send(.wheel, x: 0, y: -1)
+        check(shown(pane) == "Large 3.jpg", "scrolls, wheel that changes image: a click goes to the next photo", shown(pane))
+        await again()
+        _ = put(0.5)
+        send(.wheel, x: 0, y: 1)
+        check(shown(pane) == "Large 1.jpg", "scrolls, wheel that changes image: a click back goes to the previous one", shown(pane))
+        await again()
+        defaults.set(true, forKey: MouseOptions.reverseKey(wheelThatBrowses: true))
+        _ = put(0.5)
+        send(.wheel, x: 0, y: 1)
+        check(shown(pane) == "Large 3.jpg", "scrolls, reversed wheel that changes image: the other way round", shown(pane))
         MouseOptions.wheelChangesImage = false
+        await again()
+        before = put(0.5)
+        send(.wheel, x: 0, y: 1)
+        check(frame().width > before.width, "scrolls: the wheel that zooms has its own direction")
+        defaults.set(true, forKey: MouseOptions.reverseKey(wheelThatBrowses: false))
+        before = put(0.5)
+        send(.wheel, x: 0, y: 1)
+        check(frame().width < before.width, "scrolls: reversed, it zooms the other way round")
 
         await again()
         MouseOptions.magicMouseChangesImage = true
@@ -837,6 +867,44 @@ enum InAppChecks {
         _ = put(0.5)
         stroke(.magicMouse, y: 12)
         check(shown(pane) == "Large 1.jpg", "scrolls, Magic Mouse with up and down: one photo for each stroke", shown(pane))
+        await again()
+        before = put(2)
+        stroke(.magicMouse, y: 5, flags: .maskShift)
+        check(frame().width > before.width && shown(pane) == "Large 2.jpg", "scrolls, Magic Mouse with up and down: with Shift it zooms", "\(before.width) to \(frame().width)")
+        await again()
+        defaults.set(true, forKey: MouseOptions.reverseKey(magicMouse: .upAndDown, .upAndDown))
+        _ = put(0.5)
+        stroke(.magicMouse, y: 12)
+        check(shown(pane) == "Large 3.jpg", "scrolls, reversed Magic Mouse with up and down: the other way round", shown(pane))
+        MouseOptions.magicMouseChangesImage = false
+        await again()
+        before = put(0.5)
+        stroke(.magicMouse, y: 5)
+        check(frame().width > before.width, "scrolls: the Magic Mouse that zooms has its own direction")
+
+        // The pauses: the zoom stops there for a while, then goes on
+        ViewerOptions.pausesAtFit = true
+        await again()
+        let fit = large.zoomRests.fit ?? 0
+        let size = CGSize(width: large.customZoomSize().width * fit, height: large.customZoomSize().height * fit)
+        check(fit > 0 && size.width <= large.bounds.width + 1 && size.height <= large.bounds.height + 1
+              && (abs(size.width - large.bounds.width) < 1 || abs(size.height - large.bounds.height) < 1), "pauses: the fitted size is known", "\(fit), \(size) in \(large.bounds.size)")
+        /// The photo a little smaller than when it fits, in the middle.
+        func almostFitted() {
+            large.imageView.frame = CGRect(x: 0, y: 0, width: large.bounds.width, height: large.bounds.height).insetBy(dx: (large.bounds.width - size.width * 0.97) / 2, dy: (large.bounds.height - size.height * 0.97) / 2)
+        }
+        almostFitted()
+        stroke(.magicMouse, y: 5)
+        check(abs(frame().width - size.width) < 0.5, "pauses: the Magic Mouse stops at the fitted size", "\(frame().width), fitted \(size.width)")
+        for _ in 1...6 { stroke(.magicMouse, y: 5) }
+        check(frame().width > size.width + 1, "pauses: then it goes on", "\(frame().width), fitted \(size.width)")
+        almostFitted()
+        send(.wheel, x: 0, y: -1)
+        check(abs(frame().width - size.width) < 0.5, "pauses: a click of the wheel stops there too", "\(frame().width), fitted \(size.width)")
+        ViewerOptions.pausesAtFit = false
+        almostFitted()
+        stroke(.magicMouse, y: 5)
+        check(frame().width > size.width + 1, "pauses: with the option off it doesn't stop", "\(frame().width), fitted \(size.width)")
         await wait(1)
     }
 

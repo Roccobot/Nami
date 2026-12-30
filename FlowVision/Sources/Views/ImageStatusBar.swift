@@ -24,6 +24,9 @@ final class ImageStatusBar: NSVisualEffectView {
     /// side of 200 points, whichever is smaller. The upper one is `LargeImageView.maxZoomRatio`.
     static let minZoomLongSide: CGFloat = 200
 
+    /// How close to a rest of the zoom the knob has to be, in points, to stop there.
+    private static let restReach = 3.0
+
     private static let font = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular)
 
     private let margin: CGFloat = 10
@@ -402,7 +405,7 @@ final class ImageStatusBar: NSVisualEffectView {
     @objc private func zoomSliderChanged(_ sender: NSSlider) {
         guard hasZoom, let view = largeImageView else { return }
         isApplyingSliderZoom = true
-        view.zoomAroundCenter(toRatio: pow(2, CGFloat(sender.doubleValue)))
+        view.zoom(to: ratio(under: sender, of: view), around: NSPoint(x: view.bounds.midX, y: view.bounds.midY), isShowPrompt: false)
         isApplyingSliderZoom = false
         refreshZoom(updateSlider: false)
 
@@ -418,6 +421,15 @@ final class ImageStatusBar: NSVisualEffectView {
             RunLoop.main.add(timer, forMode: .common)
             regenerateTimer = timer
         }
+    }
+
+    /// The zoom under the knob: near a rest (ZoomRests) it is the rest itself.
+    private func ratio(under slider: NSSlider, of view: LargeImageView) -> CGFloat {
+        let value = slider.doubleValue
+        let point = (slider.maxValue - slider.minValue) / Double(max(slider.bounds.width - 16, 1))
+        let near = view.zoomRests.ratios.min { abs(Double(log2($0)) - value) < abs(Double(log2($1)) - value) }
+        if let near, abs(Double(log2(near)) - value) <= Self.restReach * point { return near }
+        return pow(2, CGFloat(value))
     }
 
     private func regenerateImage() {
@@ -558,27 +570,6 @@ final class ImageStatusBar: NSVisualEffectView {
             place(coordinatesLabel, x: right - coordinatesWidth, width: coordinatesWidth,
                   height: ceil(coordinatesLabel.intrinsicContentSize.height), centerY: centerY)
         }
-    }
-}
-
-// MARK: - Large image view
-
-extension LargeImageView {
-    /// Zooms the image to `ratio` of its actual size (1 is 100%) keeping the point at the center
-    /// of the view still, as the zoom commands do. The caller loads the sharp image afterwards.
-    func zoomAroundCenter(toRatio ratio: CGFloat) {
-        guard file.type == .image, let imageView else { return }
-        let actualSize = customZoomSize()
-        let old = imageView.frame
-        guard actualSize.width > 0, actualSize.height > 0, old.width > 0, old.height > 0 else { return }
-        let center = NSPoint(x: bounds.midX, y: bounds.midY)
-        let anchorX = (center.x - old.minX) / old.width
-        let anchorY = (center.y - old.minY) / old.height
-        let size = NSSize(width: actualSize.width * ratio, height: actualSize.height * ratio)
-        imageView.frame = NSRect(x: center.x - anchorX * size.width, y: center.y - anchorY * size.height,
-                                 width: size.width, height: size.height)
-        syncEditingCanvasFrame()
-        calcRatio(isShowPrompt: false)
     }
 }
 

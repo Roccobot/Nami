@@ -39,6 +39,7 @@
 		B87F0B228700FCF083D2E43B /* NameMangler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 928F7BAC4A51F0E7DC61C437 /* NameMangler.swift */; };
 		37C764DE09EC3AE02CCDB82F /* WindowOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C6A16FA8C18BC6FCDDE682 /* WindowOptions.swift */; };
 		C631DC850561F825EAA94FE1 /* BackgroundOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F34B67551843DDA0B64B249 /* BackgroundOptions.swift */; };
+		DBA6A615AC9D477BF8C2F741 /* ViewerOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F6DE516B1FA23925CEC6E77 /* ViewerOptions.swift */; };
 		5DF5293CF467235D80B0F29D /* UserName.swift in Sources */ = {isa = PBXBuildFile; fileRef = D57735973968AD359CD47A35 /* UserName.swift */; };
 		E17740B6F53C7BB9EB0B2DE3 /* SettingsWindowFit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 857ECEB00D89C0653709CCE7 /* SettingsWindowFit.swift */; };
 		ACE90C2B1ED2BFC6EC8166CD /* ConverterSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62BFFFF050C0DA805570CA23 /* ConverterSettingsViewController.swift */; };
@@ -278,6 +279,7 @@
 		928F7BAC4A51F0E7DC61C437 /* NameMangler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NameMangler.swift; sourceTree = "<group>"; };
 		A3C6A16FA8C18BC6FCDDE682 /* WindowOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowOptions.swift; sourceTree = "<group>"; };
 		6F34B67551843DDA0B64B249 /* BackgroundOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundOptions.swift; sourceTree = "<group>"; };
+		7F6DE516B1FA23925CEC6E77 /* ViewerOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewerOptions.swift; sourceTree = "<group>"; };
 		D57735973968AD359CD47A35 /* UserName.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserName.swift; sourceTree = "<group>"; };
 		857ECEB00D89C0653709CCE7 /* SettingsWindowFit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowFit.swift; sourceTree = "<group>"; };
 		62BFFFF050C0DA805570CA23 /* ConverterSettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConverterSettingsViewController.swift; sourceTree = "<group>"; };
@@ -617,6 +619,7 @@
 				928F7BAC4A51F0E7DC61C437 /* NameMangler.swift */,
 				A3C6A16FA8C18BC6FCDDE682 /* WindowOptions.swift */,
 				6F34B67551843DDA0B64B249 /* BackgroundOptions.swift */,
+				7F6DE516B1FA23925CEC6E77 /* ViewerOptions.swift */,
 				D57735973968AD359CD47A35 /* UserName.swift */,
 				857ECEB00D89C0653709CCE7 /* SettingsWindowFit.swift */,
 				62BFFFF050C0DA805570CA23 /* ConverterSettingsViewController.swift */,
@@ -933,6 +936,7 @@
 				B87F0B228700FCF083D2E43B /* NameMangler.swift in Sources */,
 				37C764DE09EC3AE02CCDB82F /* WindowOptions.swift in Sources */,
 				C631DC850561F825EAA94FE1 /* BackgroundOptions.swift in Sources */,
+				DBA6A615AC9D477BF8C2F741 /* ViewerOptions.swift in Sources */,
 				5DF5293CF467235D80B0F29D /* UserName.swift in Sources */,
 				E17740B6F53C7BB9EB0B2DE3 /* SettingsWindowFit.swift in Sources */,
 				ACE90C2B1ED2BFC6EC8166CD /* ConverterSettingsViewController.swift in Sources */,

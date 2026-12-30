@@ -146,9 +146,9 @@ final class RenameAppSettings: NSStackView {
         note.textColor = .systemGray
         note.preferredMaxLayoutWidth = Self.width
 
-        let chooseButton = NSButton(title: NSLocalizedString("Choose an app…", comment: "Actions settings: button; chooses the app that Rename opens with more than one item selected"),
+        let chooseButton = NSButton(title: NSLocalizedString("Choose an app…", comment: "Features settings: button; chooses the app that Rename opens with more than one item selected"),
                                     target: self, action: #selector(choose(_:)))
-        detectButton.title = NSLocalizedString("Detect Name Mangler", comment: "Actions settings: button; forgets the chosen app and goes back to Name Mangler, found automatically")
+        detectButton.title = NSLocalizedString("Detect Name Mangler", comment: "Features settings: button; forgets the chosen app and goes back to Name Mangler, found automatically")
         detectButton.target = self
         detectButton.action = #selector(detect(_:))
         for button in [chooseButton, detectButton] {
@@ -216,22 +216,22 @@ final class RenameAppSettings: NSStackView {
     @objc func refresh() {
         let app = NameMangler.appURL
         let name = NameMangler.appName
-        checkbox.title = String(format: NSLocalizedString("Use %@ to rename", comment: "Actions settings: checkbox; with more than one item selected, Rename hands the items to the app named %@, such as Name Mangler"), name)
+        checkbox.title = String(format: NSLocalizedString("Use %@ to rename", comment: "Features settings: checkbox; with more than one item selected, Rename hands the items to the app named %@, such as Name Mangler"), name)
         checkbox.state = app != nil && NameMangler.isEnabled ? .on : .off
         checkbox.isEnabled = app != nil
-        note.stringValue = String(format: NSLocalizedString("With more than one item selected, 'Rename' opens them in %@.", comment: "Actions settings: note under the checkbox; %@ is the name of the app, such as Name Mangler"), name)
+        note.stringValue = String(format: NSLocalizedString("With more than one item selected, 'Rename' opens them in %@.", comment: "Features settings: note under the checkbox; %@ is the name of the app, such as Name Mangler"), name)
 
         if let chosen = NameMangler.chosenURL {
             status.stringValue = app != nil
-                ? String(format: NSLocalizedString("App chosen: %@", comment: "Actions settings: the app that renames in place of Name Mangler, above its path"), name)
-                : String(format: NSLocalizedString("%@ is no longer there", comment: "Actions settings: the app chosen to rename was moved or deleted; its old path follows"), name)
+                ? String(format: NSLocalizedString("App chosen: %@", comment: "Features settings: the app that renames in place of Name Mangler, above its path"), name)
+                : String(format: NSLocalizedString("%@ is no longer there", comment: "Features settings: the app chosen to rename was moved or deleted; its old path follows"), name)
             place.stringValue = (chosen.path as NSString).abbreviatingWithTildeInPath
         } else if let app = app {
-            status.stringValue = NSLocalizedString("Name Mangler found", comment: "Actions settings: Name Mangler is on this Mac; its path follows")
+            status.stringValue = NSLocalizedString("Name Mangler found", comment: "Features settings: Name Mangler is on this Mac; its path follows")
             place.stringValue = (app.path as NSString).abbreviatingWithTildeInPath
         } else {
-            status.stringValue = NSLocalizedString("Name Mangler not found", comment: "Actions settings: Name Mangler is not on this Mac; where Nami looked follows")
-            place.stringValue = NSLocalizedString("It isn't in /Applications or ~/Applications.", comment: "Actions settings: under Name Mangler not found")
+            status.stringValue = NSLocalizedString("Name Mangler not found", comment: "Features settings: Name Mangler is not on this Mac; where Nami looked follows")
+            place.stringValue = NSLocalizedString("It isn't in /Applications or ~/Applications.", comment: "Features settings: under Name Mangler not found")
         }
         place.toolTip = place.stringValue
         icon.image = app.map { NSWorkspace.shared.icon(forFile: $0.path) }
@@ -247,7 +247,7 @@ final class RenameAppSettings: NSStackView {
     @objc private func choose(_ sender: NSButton) {
         guard let window = window else { return }
         let panel = NSOpenPanel()
-        panel.message = NSLocalizedString("Choose the app that renames the selected items.", comment: "Actions settings: message of the panel that chooses the app for Rename")
+        panel.message = NSLocalizedString("Choose the app that renames the selected items.", comment: "Features settings: message of the panel that chooses the app for Rename")
         panel.allowedContentTypes = [.application]
         panel.directoryURL = (NameMangler.appURL ?? NameMangler.folders[0].appendingPathComponent("x")).deletingLastPathComponent()
         panel.beginSheetModal(for: window) { [weak self] response in

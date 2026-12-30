@@ -85,9 +85,9 @@ class LargeImageView: NSView {
     private var wheelZoomRegenTimer: Timer?
     private var initialPos: NSPoint? = nil
     
-    private var initialScale: CGFloat = 1.0
-    private var originalSize: CGSize?
-    private let sensitivity: CGFloat = 1
+    /// Nami: the pinch under way, and the logarithm of what it has multiplied the size by
+    private var pinch = GlideZoom.pinch
+    private var pinchedBy: CGFloat = 0
     
     private var lastClickTime: TimeInterval = 0
     private var lastClickLocation: NSPoint = NSPoint.zero
@@ -1405,7 +1405,8 @@ class LargeImageView: NSView {
 //        }
         // applyZoom(scale: scale, originalSize: currentSize, centerPoint: CGPoint(x: imageView.bounds.size.width/2, y: imageView.bounds.size.height/2))
         
-        let zoomFactor: CGFloat = 1.25
+        // Nami: a step never jumps over a rest of the zoom (LargeImageZoom.swift)
+        let zoomFactor = stepFactor(1.25, isUp: direction > 0)
         let locationInView = NSPoint(x: bounds.midX, y: bounds.midY)
         let locationInImageView = imageView.convert(locationInView, from: self)
         
@@ -1484,19 +1485,19 @@ class LargeImageView: NSView {
         guard let viewController = getViewController(self) else { return }
         if file.type == .video {return}
         
-        let magnification = 1 + gesture.magnification * sensitivity
-        
+        // Nami: a pinch zooms as the scrolls do, with the same pauses (LargeImageZoom.swift)
         switch gesture.state {
         case .began:
-            initialScale = imageView.frame.width / imageView.bounds.width
-            originalSize = imageView.bounds.size
+            pinch = GlideZoom.pinch
+            pinchedBy = 0
         case .changed:
-            if let originalSize = originalSize {
-                let scale = initialScale * magnification
-                applyZoom(scale: scale, originalSize: originalSize, centerPoint: gesture.location(in: imageView))
-            }
+            let actualSize = customZoomSize()
+            guard actualSize.width > 0, imageView.frame.width > 0 else { break }
+            let whole = log(max(1 + gesture.magnification, 0.05))
+            let target = pinch.move(logarithm: whole - pinchedBy, from: imageView.frame.width / actualSize.width, in: zoomRange, rests: zoomRests)
+            pinchedBy = whole
+            zoom(to: target, around: gesture.location(in: self))
         case .ended:
-            initialScale *= magnification
             viewController.changeLargeImage(firstShowThumb: false, resetSize: false, triggeredByLongPress: false, isByZoom: true)
         default:
             break
@@ -1505,36 +1506,6 @@ class LargeImageView: NSView {
         // 缩放后防止意外滚动
         // Prevent accidental scrolling after zoom
         _ = viewController.publicVar.timer.intervalSafe(name: "largeImageZoomForbidSwitch", second: -1)
-    }
-    
-    private func applyZoom(scale: CGFloat, originalSize: CGSize, centerPoint: CGPoint) {
-        let newWidth = originalSize.width * scale
-        let newHeight = originalSize.height * scale
-        
-        if scale>1{
-            if isExceedZoomLimit(enlarge: true, width: newWidth, height: newHeight){
-                return
-            }
-        }else{
-            if isExceedZoomLimit(enlarge: false, width: newWidth, height: newHeight){
-                return
-            }
-        }
-        
-        
-        let deltaWidth = newWidth - imageView.frame.width
-        let deltaHeight = newHeight - imageView.frame.height
-        
-        let newOriginX = imageView.frame.origin.x - deltaWidth * (centerPoint.x / imageView.frame.width)
-        let newOriginY = imageView.frame.origin.y - deltaHeight * (centerPoint.y / imageView.frame.height)
-        
-        imageView.frame = CGRect(x: newOriginX, y: newOriginY, width: newWidth, height: newHeight)
-        
-        // 同步编辑画布位置和大小
-        // Sync editing canvas position and size
-        syncEditingCanvasFrame()
-        
-        calcRatio(isShowPrompt: true)
     }
     
     func calcRatio(isShowPrompt: Bool) {

@@ -53,7 +53,7 @@
       }
     },
     "%@ is no longer there" : {
-      "comment" : "Actions settings, box of the app that renames, when the chosen app was moved or deleted; its old path is underneath",
+      "comment" : "Features settings, box of the app that renames, when the chosen app was moved or deleted; its old path is underneath",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -767,7 +767,7 @@
       }
     },
     "App chosen: %@" : {
-      "comment" : "Actions settings, box of the app that renames, when another app was chosen; its path is underneath",
+      "comment" : "Features settings, box of the app that renames, when another app was chosen; its path is underneath",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1379,7 +1379,7 @@
       }
     },
     "Change image with ← →" : {
-      "comment" : "Actions settings: radio button; the direction in which a finger on a Magic Mouse changes image. No-break space between the arrows",
+      "comment" : "Features settings: radio button; the direction in which a finger on a Magic Mouse changes image. No-break space between the arrows",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1396,7 +1396,7 @@
       }
     },
     "Change image with ↑ ↓" : {
-      "comment" : "Actions settings: radio button; the direction in which a finger on a Magic Mouse changes image. No-break space between the arrows",
+      "comment" : "Features settings: radio button; the direction in which a finger on a Magic Mouse changes image. No-break space between the arrows",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1481,7 +1481,7 @@
       }
     },
     "Choose an app…" : {
-      "comment" : "Actions settings, box of the app that renames: button",
+      "comment" : "Features settings, box of the app that renames: button",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2076,7 +2076,7 @@
       }
     },
     "Detect Name Mangler" : {
-      "comment" : "Actions settings, box of the app that renames: button that forgets the chosen app and goes back to looking for Name Mangler",
+      "comment" : "Features settings, box of the app that renames: button that forgets the chosen app and goes back to looking for Name Mangler",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4133,7 +4133,7 @@
       }
     },
     "It isn't in /Applications or ~/Applications." : {
-      "comment" : "Actions settings, under 'Name Mangler not found'",
+      "comment" : "Features settings, under 'Name Mangler not found'",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4473,7 +4473,7 @@
       }
     },
     "Magic Mouse:" : {
-      "comment" : "Actions settings: label of the options of the Magic Mouse",
+      "comment" : "Features settings: label of the options of the Magic Mouse",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4677,7 +4677,7 @@
       }
     },
     "Mouse wheel:" : {
-      "comment" : "Actions settings: label of the option of a mouse with a wheel",
+      "comment" : "Features settings: label of the option of a mouse with a wheel",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4847,7 +4847,7 @@
       }
     },
     "Name Mangler found" : {
-      "comment" : "Actions settings, box of the app that renames; its path is underneath",
+      "comment" : "Features settings, box of the app that renames; its path is underneath",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4864,7 +4864,7 @@
       }
     },
     "Name Mangler not found" : {
-      "comment" : "Actions settings, box of the app that renames",
+      "comment" : "Features settings, box of the app that renames",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6478,6 +6478,57 @@
         }
       }
     },
+    "Reverse the wheel direction" : {
+      "comment" : "Features settings: checkbox; the wheel of a mouse zooms, or changes image, the other way round",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverse the wheel direction"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inverti la direzione della rotella"
+          }
+        }
+      }
+    },
+    "Reverse ← → scrolling" : {
+      "comment" : "Features settings: checkbox; scrolling sideways on a Magic Mouse works the other way round. No-break space between the arrows",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverse ← → scrolling"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inverti lo scorrimento ← →"
+          }
+        }
+      }
+    },
+    "Reverse ↑ ↓ scrolling" : {
+      "comment" : "Features settings: checkbox; scrolling up and down on a Magic Mouse works the other way round. No-break space between the arrows",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverse ↑ ↓ scrolling"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inverti lo scorrimento ↑ ↓"
+          }
+        }
+      }
+    },
     "Reversed" : {
       "comment" : "过滤条件反转",
       "localizations" : {
@@ -6700,7 +6751,7 @@
       }
     },
     "Scroll up or down to browse images" : {
-      "comment" : "Actions settings: checkbox; a mouse with a wheel changes image, and doesn't zoom, when the wheel turns",
+      "comment" : "Features settings: checkbox; a mouse with a wheel changes image, and doesn't zoom, when the wheel turns",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8162,7 +8213,7 @@
       }
     },
     "Swipe with two fingers to change image" : {
-      "comment" : "Actions settings: checkbox, off by default",
+      "comment" : "Features settings: checkbox, off by default",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8706,7 +8757,7 @@
       }
     },
     "Three fingers change image if 'Swipe between pages' in macOS includes three fingers; where it doesn't, this option is on until you turn it off. On a zoomed image, two fingers move it." : {
-      "comment" : "Actions settings: note under the checkbox above",
+      "comment" : "Features settings: note under the checkbox above",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8791,7 +8842,7 @@
       }
     },
     "Trackpad:" : {
-      "comment" : "Actions settings: label of the trackpad option",
+      "comment" : "Features settings: label of the trackpad option",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8927,7 +8978,7 @@
       }
     },
     "Use %@ to rename" : {
-      "comment" : "Actions settings, checkbox under the Return key; %@ is the name of an app",
+      "comment" : "Features settings, checkbox under the Return key; %@ is the name of an app",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8995,7 +9046,7 @@
       }
     },
     "Use touch scrolling to browse images" : {
-      "comment" : "Actions settings: checkbox; a finger that scrolls on a Magic Mouse changes image",
+      "comment" : "Features settings: checkbox; a finger that scrolls on a Magic Mouse changes image",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9504,6 +9555,23 @@
         }
       }
     },
+    "When this is off, each click of the wheel zooms in or out. When it's on, each click goes to the previous or the next image: to zoom, hold ⇧ while you turn the wheel, then the wheel alone moves the zoomed image up or down." : {
+      "comment" : "Features settings: note under the checkbox 'Scroll up or down to browse images'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When this is off, each click of the wheel zooms in or out. When it's on, each click goes to the previous or the next image: to zoom, hold ⇧ while you turn the wheel, then the wheel alone moves the zoomed image up or down."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se è disattivata, ogni scatto della rotella ingrandisce o riduce l'immagine. Se è attiva, ogni scatto della rotella va avanti o indietro di un'immagine: per ingrandire o ridurre, gira la rotella tenendo premuto ⇧, poi con la sola rotella sposti l'immagine ingrandita su o giù."
+          }
+        }
+      }
+    },
     "Width × height (aspect ratio)" : {
       "comment" : "Status bar under the large image: tooltip of the dimensions of a video or of an image without color depth",
       "localizations" : {
@@ -9573,7 +9641,7 @@
       }
     },
     "With more than one item selected, 'Rename' opens them in %@." : {
-      "comment" : "Actions settings, note under the checkbox; %@ is the name of an app",
+      "comment" : "Features settings, note under the checkbox; %@ is the name of an app",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9589,36 +9657,19 @@
         }
       }
     },
-    "With this option off, each click of the wheel zooms in or out. With it on, the wheel moves a zoomed image; to zoom, turn the wheel while holding a mouse button." : {
-      "comment" : "Actions settings: note under the checkbox 'Scroll up or down to browse images'",
+    "With this option off, or with ← →, scroll up or down to zoom. With ↑ ↓, hold ⇧ while you scroll to zoom, and scroll to move the zoomed image. Nami remembers the reversed directions of each mode." : {
+      "comment" : "Features settings: note under the options of the Magic Mouse. No-break space between the arrows",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With this option off, each click of the wheel zooms in or out. With it on, the wheel moves a zoomed image; to zoom, turn the wheel while holding a mouse button."
+            "value" : "With this option off, or with ← →, scroll up or down to zoom. With ↑ ↓, hold ⇧ while you scroll to zoom, and scroll to move the zoomed image. Nami remembers the reversed directions of each mode."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se l'opzione è disattivata, ogni scatto della rotella ingrandisce o riduce l'immagine. Se è attiva, la rotella sposta un'immagine ingrandita; per ingrandire o ridurre, gira la rotella tenendo premuto un tasto del mouse."
-          }
-        }
-      }
-    },
-    "With this option off, or with ← →, scroll up or down to zoom. With ↑ ↓, scrolling moves a zoomed image." : {
-      "comment" : "Actions settings: note under the options of the Magic Mouse. No-break space between the arrows",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "With this option off, or with ← →, scroll up or down to zoom. With ↑ ↓, scrolling moves a zoomed image."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se l'opzione è disattivata, o con ← →, scorri su o giù per ingrandire o ridurre. Con ↑ ↓, se l'immagine è ingrandita la sposti."
+            "value" : "Se l'opzione è disattivata, o con ← →, scorri su o giù per ingrandire o ridurre. Con ↑ ↓, per ingrandire o ridurre scorri tenendo premuto ⇧; se l'immagine è ingrandita, la sposti. Nami ricorda l'inversione di ogni modalità."
           }
         }
       }

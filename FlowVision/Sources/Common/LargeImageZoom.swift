@@ -4,8 +4,9 @@
 //
 //  The mouse over the large image, as in Decent Image Viewer (Roccobot/userscripts). Up and down
 //  zoom: a wheel in instant steps on round percentages, one for each click, a Magic Mouse without
-//  steps, following the finger. The options of the Actions settings let them change image. The
-//  trackpad is in LargeImagePan.swift.
+//  steps, following the finger. The options of the Features settings let them change image. The
+//  trackpad is in LargeImagePan.swift. Whatever the device, the zoom pauses at the fitted size and
+//  at 100% (ZoomRests), as the options of the Viewer settings say.
 //  No app types, so Tests/run_viewer_checks.py compiles it with LargeImagePan.swift alone.
 //
 
@@ -72,8 +73,40 @@ enum ScrollPlan: Equatable {
     /// Content on the left comes in: the previous image, the next one from right to left.
     case showLeft
     case showRight
-    /// A wheel that changes image, as in FlowVision.
-    case wheel
+    /// Go back by this many images, forward when negative: one for each click of a wheel.
+    case browse(Int)
+}
+
+// MARK: - Where the zoom pauses
+
+/// The sizes at which the zoom stops for a while: the one that fits the view and the actual size.
+/// As ratios to the actual size, from the smallest.
+struct ZoomRests: Equatable {
+    /// Closer than this, on a logarithmic scale, the two would make one long pause: 100% stays.
+    static let closest: CGFloat = 0.05
+    /// A ratio this close to a rest is the rest: the sizes on screen go through a few divisions.
+    static let tolerance: CGFloat = 1e-5
+
+    let ratios: [CGFloat]
+    /// The fitted size among them.
+    let fit: CGFloat?
+
+    init(fit: CGFloat? = nil, actualSize: Bool = true) {
+        let fit = fit.flatMap { $0 > 0 && $0.isFinite && !(actualSize && abs(log($0)) < Self.closest) ? $0 : nil }
+        self.fit = fit
+        ratios = ([fit, actualSize ? 1 : nil].compactMap { $0 }).sorted()
+    }
+
+    func index(at ratio: CGFloat) -> Int? {
+        ratios.firstIndex { abs(ratio / $0 - 1) < Self.tolerance }
+    }
+
+    /// The first rest met on the way from a size to another, the one it leaves excluded.
+    func first(from start: CGFloat, to end: CGFloat) -> CGFloat? {
+        let isUp = end > start
+        let met = ratios.filter { isUp ? $0 > start * (1 + Self.tolerance) && $0 <= end : $0 < start * (1 - Self.tolerance) && $0 >= end }
+        return isUp ? met.first : met.last
+    }
 }
 
 // MARK: - Zoom of a wheel
@@ -134,62 +167,106 @@ enum ZoomSteps {
         return isUp ? ratio * factor : ratio / factor
     }
 
-    /// The ratio to the actual size after some clicks. An image already outside the range, as an
-    /// icon that fills the window, never moves further out of it.
-    static func ratio(after clicks: Int, from ratio: CGFloat, in range: ClosedRange<CGFloat>) -> CGFloat {
+    /// The ratio to the actual size after some clicks: a click never jumps over a rest. An image
+    /// already outside the range, as an icon that fills the window, never moves further out of it.
+    static func ratio(after clicks: Int, from ratio: CGFloat, in range: ClosedRange<CGFloat>, rests: ZoomRests = ZoomRests()) -> CGFloat {
         guard ratio > 0, clicks != 0 else { return ratio }
         var target = ratio
         for _ in 0..<abs(clicks) { target = next(from: target, isUp: clicks > 0) }
-        let isAtActualSize = abs(ratio - 1) < 1e-9
-        if !isAtActualSize, (ratio < 1) != (target < 1) { target = 1 }
+        target = rests.first(from: ratio, to: target) ?? target
         return min(max(target, min(range.lowerBound, ratio)), max(range.upperBound, ratio))
     }
 }
 
-// MARK: - Zoom of a Magic Mouse
+// MARK: - Zoom of a finger
 
 /// The zoom that follows a finger, momentum included. The same stroke multiplies the size by the
-/// same amount at any zoom, and around 100% the image holds for a while.
+/// same amount at any zoom, and at the rests the image holds for a while.
 struct GlideZoom {
     /// Zoom for each point of the stroke, on a logarithmic scale. Measured by the author of Decent
     /// Image Viewer on a Magic Mouse 2: a quick stroke, about 700 points, makes the image 3.5 times
     /// as large, and a slow one 10 or 20% larger.
     static let sensitivity: CGFloat = 0.0018
-    /// How far the stroke goes on, on each side, while the image stays at 100%.
-    static let hold: CGFloat = 0.16
+    /// How far a stroke goes on, on each side of a rest, while the image stays there.
+    static let strokeHold: CGFloat = 0.16
+    /// The same for a pinch, whose whole travel is shorter.
+    static let pinchHold: CGFloat = 0.1
 
-    /// Where the stroke is: the logarithm of the zoom, moved outwards by `hold` on both sides.
+    let hold: CGFloat
+    /// A gesture that begins at 100% leaves it with no pause: a pinch does, while on a Magic Mouse
+    /// a finger that only rests must not change the size. The fitted size is always left at once,
+    /// as every image opens there.
+    let leavesActualSizeAtOnce: Bool
+
+    /// Where the gesture is: the logarithm of the zoom, with a stretch of `hold` on both sides of
+    /// each rest.
     private var position: CGFloat = 0
     private var ratio: CGFloat = 0
+    private var rests = ZoomRests()
+    private var isBeginning = true
 
-    static func position(of ratio: CGFloat) -> CGFloat {
-        let logarithm = log(ratio)
-        if abs(logarithm) < 1e-6 { return 0 }
-        return logarithm + (logarithm > 0 ? hold : -hold)
+    static var stroke: GlideZoom { GlideZoom(hold: strokeHold, leavesActualSizeAtOnce: false) }
+    static var pinch: GlideZoom { GlideZoom(hold: pinchHold, leavesActualSizeAtOnce: true) }
+
+    init(hold: CGFloat, leavesActualSizeAtOnce: Bool) {
+        self.hold = hold
+        self.leavesActualSizeAtOnce = leavesActualSizeAtOnce
     }
 
-    static func ratio(at position: CGFloat) -> CGFloat {
-        abs(position) <= hold ? 1 : exp(position - (position > 0 ? hold : -hold))
+    /// The middle of the hold of a rest.
+    private func middle(_ index: Int) -> CGFloat {
+        log(rests.ratios[index]) + hold * CGFloat(2 * index + 1 - rests.ratios.count)
     }
 
-    /// The ratio to the actual size after a movement, from the one on screen now.
-    mutating func move(by points: CGFloat, from shown: CGFloat, in range: ClosedRange<CGFloat>) -> CGFloat {
-        guard shown > 0, points.isFinite else { return shown }
-        // Something else changed the zoom since the last movement
-        if ratio == 0 || abs(shown / ratio - 1) > 1e-6 { position = Self.position(of: shown) }
+    private func position(of ratio: CGFloat) -> CGFloat {
+        if let index = rests.index(at: ratio) { return middle(index) }
+        let below = rests.ratios.filter { $0 < ratio }.count
+        return log(ratio) + hold * CGFloat(2 * below - rests.ratios.count)
+    }
+
+    private func ratio(at position: CGFloat) -> CGFloat {
+        for (index, rest) in rests.ratios.enumerated() {
+            if position < middle(index) - hold { return exp(position - hold * CGFloat(2 * index - rests.ratios.count)) }
+            if position <= middle(index) + hold { return rest }
+        }
+        return exp(position - hold * CGFloat(rests.ratios.count))
+    }
+
+    /// A new gesture: the finger has just touched the surface.
+    mutating func begin() { isBeginning = true }
+
+    /// The ratio to the actual size after a movement in points, from the one on screen now.
+    mutating func move(by points: CGFloat, from shown: CGFloat, in range: ClosedRange<CGFloat>, rests: ZoomRests = ZoomRests()) -> CGFloat {
+        move(logarithm: points * Self.sensitivity, from: shown, in: range, rests: rests)
+    }
+
+    /// The same after a movement that would multiply the size by its exponential.
+    mutating func move(logarithm step: CGFloat, from shown: CGFloat, in range: ClosedRange<CGFloat>, rests: ZoomRests = ZoomRests()) -> CGFloat {
+        guard shown > 0, step.isFinite, step != 0 else { return shown }
+        let atRest = rests.index(at: shown)
+        let leavesAtOnce = atRest.map { rests.ratios[$0] == rests.fit || leavesActualSizeAtOnce } ?? false
+        // Something else changed the zoom since the last movement, or the window its fitted size
+        if ratio == 0 || rests != self.rests || abs(shown / ratio - 1) > 1e-6 || (isBeginning && leavesAtOnce) {
+            self.rests = rests
+            position = position(of: shown)
+            if leavesAtOnce { position += step > 0 ? hold : -hold }
+        }
+        isBeginning = false
         let start = position
-        var end = start + points * Self.sensitivity
-        // One movement never jumps over the whole hold
-        if (start <= -Self.hold && end >= Self.hold) || (start >= Self.hold && end <= -Self.hold) { end = 0 }
-        let low = Self.position(of: min(range.lowerBound, shown)), high = Self.position(of: max(range.upperBound, shown))
+        var end = start + step
+        // One movement never jumps over the whole hold of a rest
+        let met = rests.ratios.indices.filter { start <= middle($0) - hold && end >= middle($0) + hold || start >= middle($0) + hold && end <= middle($0) - hold }
+            .filter { $0 != atRest }
+        if let first = step > 0 ? met.first : met.last { end = middle(first) }
+        let low = position(of: min(range.lowerBound, shown)), high = position(of: max(range.upperBound, shown))
         position = min(max(end, low), high)
-        ratio = Self.ratio(at: position)
+        ratio = ratio(at: position)
         return ratio
     }
 }
 
 /// What the finger on a Magic Mouse does over the large image.
-enum MagicMouseUse {
+enum MagicMouseUse: String {
     /// Up and down zoom, sideways nothing.
     case zoom
     /// Sideways changes image, up and down zoom.

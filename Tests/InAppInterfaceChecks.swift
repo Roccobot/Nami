@@ -204,23 +204,30 @@ extension InAppChecks {
     /// The rows of the Magic Mouse and of the wheel write their choices, and the two options of
     /// FlowVision they replace are gone from the settings and from the menu.
     private static func mouse() {
-        let keys = [MouseOptions.wheelKey, MouseOptions.magicMouseKey, MouseOptions.magicMouseAxisKey]
+        let reversed = [true, false].map { MouseOptions.reverseKey(wheelThatBrowses: $0) }
+            + [MagicMouseUse.zoom, .sideways, .upAndDown].flatMap { use in [MouseOptions.Axis.sideways, .upAndDown].map { MouseOptions.reverseKey(magicMouse: use, $0) } }
+        let keys = [MouseOptions.wheelKey, MouseOptions.magicMouseKey, MouseOptions.magicMouseAxisKey] + reversed
         let defaults = UserDefaults.standard, kept = keys.map { defaults.object(forKey: $0) }
         defer { for (key, value) in zip(keys, kept) { value == nil ? defaults.removeObject(forKey: key) : defaults.set(value, forKey: key) } }
         keys.forEach(defaults.removeObject)
         let actions = ActionsSettingsViewController(), view = CustomSettingsViewController()
         guard let magicMouse = every(actions.view).compactMap({ $0 as? MagicMouseSettings }).first, let wheel = every(actions.view).compactMap({ $0 as? WheelSettings }).first
-        else { return check(false, "mouse: its rows are in the Actions settings") }
+        else { return check(false, "mouse: its rows are in the Features settings") }
         func buttons(_ view: NSView) -> [NSButton] { every(view).compactMap { $0 as? NSButton } }
         let wheelBox = buttons(wheel), mouseBox = buttons(magicMouse)
-        guard wheelBox.count == 1, mouseBox.count == 3 else { return check(false, "mouse: one checkbox for the wheel, one and two radio buttons for the Magic Mouse", "\(wheelBox.count), \(mouseBox.count)") }
-        check(wheelBox[0].state == .off && mouseBox.map(\.state) == [.off, .on, .off] && mouseBox.map(\.isEnabled) == [true, false, false],
-              "mouse: both options off, left and right chosen, the directions wait for the checkbox")
+        guard wheelBox.count == 2, mouseBox.count == 5 else { return check(false, "mouse: two checkboxes for the wheel, three and two radio buttons for the Magic Mouse", "\(wheelBox.count), \(mouseBox.count)") }
+        check(wheelBox.map(\.state) == [.off, .off] && mouseBox.map(\.state) == [.off, .on, .off, .off, .off] && mouseBox.map(\.isEnabled) == [true, false, false, false, true],
+              "mouse: every option off, left and right chosen, the directions wait for the checkbox")
+        wheelBox[1].performClick(nil)
+        mouseBox[4].performClick(nil)
+        check(reversed.filter(MouseOptions.isReversed) == [MouseOptions.reverseKey(wheelThatBrowses: false), MouseOptions.reverseKey(magicMouse: .zoom, .upAndDown)],
+              "mouse: the directions reversed are those of the zoom", reversed.filter(MouseOptions.isReversed).joined(separator: ", "))
         wheelBox[0].performClick(nil)
         mouseBox[0].performClick(nil)
         check(MouseOptions.wheelChangesImage && MouseOptions.magicMouseUse == .sideways && mouseBox.allSatisfy(\.isEnabled), "mouse: the checkboxes write the choice")
+        check(wheelBox[1].state == .off && mouseBox[3].state == .off && mouseBox[4].state == .off, "mouse: each use has its own directions")
         mouseBox[2].performClick(nil)
-        check(MouseOptions.magicMouseUse == .upAndDown && mouseBox.map(\.state) == [.on, .off, .on], "mouse: up and down chosen")
+        check(MouseOptions.magicMouseUse == .upAndDown && mouseBox.map(\.state) == [.on, .off, .on, .off, .off], "mouse: up and down chosen")
         let old = NSSelectorFromString("scrollMouseWheelToZoomToggled:")
         check(!buttons(view.view).contains { $0.action == old }, "mouse: no option that lets the wheel zoom")
         func items(_ menu: NSMenu?) -> [NSMenuItem] { (menu?.items ?? []).flatMap { [$0] + items($0.submenu) } }

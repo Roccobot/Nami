@@ -67,6 +67,8 @@ enum SettingsFile {
         "usePinyinSearch": .bool, "usePinyinInitialSearch": .bool, "keepFilterStateWhenSwitchFolder": .bool,
         "dirTreeAutoExpand": .bool, "clickEdgeToSwitchImage": .bool,
         "twoFingersChangeImage": .bool, "wheelChangesImage": .bool, "magicMouseChangesImage": .bool, "magicMouseAxis": .string,
+        "zoomPausesAtFit": .bool, "zoomPausesAtActualSize": .bool,
+        "imageInfoBar": .string, "showsNavigator": .bool, "actualSizeInLogicalPixels": .bool,
         "ScandaglioExtended": .bool,
         // What a window shows and how, as chosen in its menus
         "isLargeImageFitWindow": .bool, "isShowHiddenFile": .bool, "isShowImageFile": .bool,
@@ -93,8 +95,9 @@ enum SettingsFile {
     static let singlePrecision: Set<String> = ["videoVolume", "videoPlaybackRate"]
 
     /// Settings with a name of their own after a prefix: the layout profiles, the one in use
-    /// (CustomStyle_v2_current) and the saved ones.
-    static let families: [String: Kind] = ["CustomStyle_v2_": .encoded]
+    /// (CustomStyle_v2_current) and the saved ones. And the direction of the mice, one for each
+    /// use (MouseOptions, in MouseScroll.swift).
+    static let families: [String: Kind] = ["CustomStyle_v2_": .encoded, "magicMouseReversed.": .bool, "wheelReversed.": .bool]
 
     /// Preferences that Nami writes and that are not settings: they say what this Mac was doing,
     /// and mean nothing on another one. Never exported and never imported.

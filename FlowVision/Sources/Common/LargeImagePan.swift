@@ -4,7 +4,7 @@
 //
 //  Two fingers on the trackpad over the large image: they move an image larger than the view, in
 //  every direction and with momentum, up to its edges. They never change image, unless the option
-//  in the Actions settings is on and the whole image is in view: then a horizontal gesture goes
+//  in the Features settings is on and the whole image is in view: then a horizontal gesture goes
 //  to the next or the previous one, once per gesture. The mouse is in LargeImageZoom.swift, but
 //  the movement it gives an image larger than the view is here too.
 //  Until someone chooses, that option follows macOS: it is on where three fingers don't reach the apps.
@@ -47,12 +47,14 @@ enum LargeImagePan {
     }
 
     /// How far a wheel that changes image moves one larger than the view, in points of the view (y
-    /// upwards): nil when it has to change image, as the image doesn't go further the way it turns.
+    /// upwards): nil when the whole image is in view. A turn along an axis on which the image fits
+    /// moves it along the other one, so that a wheel is enough to see all of it.
     static func wheelDelta(deltaX: CGFloat, deltaY: CGFloat, isPrecise: Bool, image: CGSize, view: CGSize) -> CGVector? {
-        let isSideways = abs(deltaX) > abs(deltaY)
-        guard isSideways ? image.width > view.width + slack : image.height > view.height + slack else { return nil }
-        let scale = isPrecise ? 1 : pointsPerLine
-        return CGVector(dx: deltaX * scale, dy: -deltaY * scale)
+        guard overflows(image: image, view: view) else { return nil }
+        let turn = (abs(deltaX) > abs(deltaY) ? deltaX : deltaY) * (isPrecise ? 1 : pointsPerLine)
+        let isWider = image.width > view.width + slack, isTaller = image.height > view.height + slack
+        let isSideways = isWider && (!isTaller || abs(deltaX) > abs(deltaY))
+        return isSideways ? CGVector(dx: turn, dy: 0) : CGVector(dx: 0, dy: -turn)
     }
 
     /// The new origin of an image that takes another size, with the point under the pointer kept
