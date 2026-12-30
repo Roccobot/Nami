@@ -31,17 +31,37 @@ CATALOGS = {
     'VideoPreviewName': ROOT / 'QuickLookVideo/Preview/InfoPlist.xcstrings',
     'VideoThumbnailName': ROOT / 'QuickLookVideo/Thumbnail/InfoPlist.xcstrings',
 }
-PANES = {'General': 'Generale', 'Actions': 'Azioni', 'Tagging': 'Tag', 'Custom': 'Vista',
+PANES = {'General': 'Generali', 'Actions': 'Funzionalità', 'Tagging': 'Etichette', 'Custom': 'Visualizzatore',
          'Advanced': 'Avanzate', 'Demo': 'Demo', 'About': 'Info', 'Converter': 'Conversione file'}
+GUIDE = 'Altre funzioni'
+# The rows that SettingsLayout.swift takes to another pane, by the pane of their xib and the
+# identifier of the text, and the texts of the xibs that the panes no longer show.
+MOVED = {
+    ('Custom', 'EBi-bb-P2R'): 'Generali', ('Custom', '5e8-7g-fZU'): 'Generali', ('Custom', 'j7K-4t-OSf'): 'Generali',
+    ('Custom', 'Bue-hM-I6g'): 'Generali', ('Custom', 'Jbl-Lw-mRw'): 'Generali',
+    ('Custom', 'AIL-Oh-a8t'): 'Funzionalità', ('Custom', 'Mne-y2-Qd1'): 'Funzionalità',
+    ('Custom', '7aF-tg-6Qj'): 'Avanzate', ('Custom', 'Z13-dJ-JBv'): 'Avanzate', ('Custom', '6Lz-fa-9PG'): 'Avanzate',
+    ('Custom', 'yBn-Nt-UPF'): 'Avanzate', ('Custom', 'Apw-rY-geq'): 'Avanzate', ('Custom', '7DQ-m2-6si'): 'Avanzate',
+    ('General', 'x5i-CI-gSv'): 'Avanzate', ('General', '7aF-tg-6Qj'): 'Avanzate', ('General', 'Z13-dJ-JBv'): 'Avanzate',
+    ('General', 'Uce-9P-gQt'): 'Funzionalità',
+    ('Tagging', 'Elm-3Y-yxv'): 'Funzionalità', ('Tagging', 'tRG-X6-q84'): 'Funzionalità', ('Tagging', '6PU-he-9gg'): 'Funzionalità',
+    ('Actions', 'VtW-9m-Sj8'): GUIDE, ('Actions', 'xau-nf-fbD'): GUIDE, ('Actions', 'jjU-gf-0lm'): GUIDE,
+    ('Actions', 'qK4-Oc-vMt'): GUIDE, ('Actions', 'Ple-dV-Ujq'): GUIDE, ('Actions', 'kUa-1f-s4l'): GUIDE,
+    ('Actions', 'xwz-xM-bF8'): GUIDE, ('Actions', 'bjd-tP-l6n'): GUIDE, ('Actions', 'diV-0n-cUs'): GUIDE,
+    ('Actions', 'p6V-rJ-gwR'): GUIDE,
+}
+UNSEEN = {('Custom', 'LhC-eA-T51'), ('Custom', 'Qaf-Kv-J4c'), ('Custom', 'pgf-uX-6Yv'), ('Custom', 'QHt-c1-9Ji'),
+          ('Tagging', 'R7m-7o-ENQ')}
 # Part of the app where the texts of a source file appear: first match wins.
 FINDER = 'Anteprima dal Finder'
 VIDEOS = 'Video nel Finder'
 # The Debug app has a service of its own, which the released app never shows.
 DEBUG_ONLY = {('ServicesMenu', 'Preview in NamiDbg')}
 PARTS = [
-    (r'^(?:NameMangler|Rename)', 'Impostazioni › Azioni'),
-    (r'^(?:WindowOptions|UserName)', 'Impostazioni › Generale'),
-    (r'^BackgroundOptions', 'Impostazioni › Vista'),
+    (r'^(?:NameMangler|Rename|MouseScroll|TrackpadPan)', 'Impostazioni › Funzionalità'),
+    (r'^(?:WindowOptions|AppTheme)', 'Impostazioni › Generali'),
+    (r'^(?:BackgroundOptions|ViewerOptions)', 'Impostazioni › Visualizzatore'),
+    (r'^(?:UserName|SettingsTransfer)', 'Impostazioni › Avanzate'),
     (r'^WindowController', 'Barra degli strumenti'),
     (r'^(?:Scandaglio|FileInfoWindow)', 'Informazioni sul file'),
     (r'^ImageProcess', 'Dati EXIF e dei video'),
@@ -167,8 +187,12 @@ def main():
                 return 'Barra dei menu', ''
             return f'Menu {path[0]}', ' › '.join(path[1:])
         if table in PANES:
-            return f'Impostazioni › {PANES[table]}', ''
+            return f"Impostazioni › {MOVED.get((table, key.split('.')[0]), PANES[table])}", ''
         literal = json.dumps(key, ensure_ascii=False)
+        if '"' not in key and re.search(rf'NSLocalizedString\({re.escape(literal)}, comment: "[^"]*(?:Settings|settings)', sources['SettingsLayout.swift']):
+            comment = re.search(rf'NSLocalizedString\({re.escape(literal)}, comment: "([^"]*)"', sources['SettingsLayout.swift'])[1]
+            named = {'General': 'Generali', 'Viewer': 'Visualizzatore', 'Features': 'Funzionalità', 'Advanced': 'Avanzate'}
+            return f"Impostazioni › {named.get(comment.split()[0], GUIDE if 'More features' in comment else 'Etichette' if 'ags' in comment else 'Avanzate')}", ''
         for name, text in sources.items():
             if literal in text:
                 pane = re.match(r'(\w+)SettingsViewController', name)
@@ -181,7 +205,8 @@ def main():
     for table, strings in catalogs.items():
         for key in sorted(strings):
             english, italian = text_of(strings[key], 'en'), text_of(strings[key], 'it')
-            if not english or not italian or not re.search(r'[^\W\d_]', english + italian) or (table, key) in DEBUG_ONLY:
+            if not english or not italian or not re.search(r'[^\W\d_]', english + italian) or (table, key) in DEBUG_ONLY \
+                    or (table, key.split('.')[0]) in UNSEEN:
                 continue
             if table == 'Main' and paths.get(key.split('.')[0], []) is None:
                 hidden.append(english)

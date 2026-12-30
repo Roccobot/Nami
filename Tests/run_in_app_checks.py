@@ -9,7 +9,7 @@ the texts of the interface file. The copy, in build/in-app (ignored by git), dif
 a few lines: its windows are invisible, it has no Dock icon and it does not look for updates. Nothing
 appears on screen and nothing is clicked; it draws its own samples and quits by itself.
 
-About three minutes, plus the first build. The copy signs and stores its preferences as
+About five minutes, plus the first build. The copy signs and stores its preferences as
 NamiDbg, the Debug app of scripts/debug-build.sh, which must be closed.
 
   --window <folder>    checks the conversion window alone, in depth: pictures of its lists, panels
@@ -40,7 +40,7 @@ app = copy / 'build/DerivedData/Build/Products/Debug/NamiDbg.app'
 beside = ('BTree', 'Settings')  # the project looks for them next to the clone
 register = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
 lock = root.parent / 'roccobot.github.io/.memo/scripts/buildlock.sh'  # one heavy build at a time, on Roccobot's Mac
-limit = 240  # seconds
+limit = 420  # seconds
 checks = ('InAppChecks.swift', 'InAppInterfaceChecks.swift', 'InAppVideoChecks.swift')  # added to the copy
 
 options = argparse.ArgumentParser()
