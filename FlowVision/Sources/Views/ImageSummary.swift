@@ -3,8 +3,8 @@
 //  Nami
 //
 //  The info bar, as in DIV and in Aomidori: the button that goes from the physical to the logical
-//  pixels and back, format, file size and dimensions, next to the zoom of the status bar under the
-//  large image (ImageStatusBar.swift).
+//  pixels and back, format, file size and dimensions. It is the right part of the status bar under
+//  the large image (ImageStatusBar.swift), next to the zoom.
 //
 
 import Cocoa
@@ -19,6 +19,9 @@ final class ImageSummaryView: NSView {
     private let size = ImageSummaryView.makeLabel()
     private let dimensions = ImageSummaryView.makeLabel()
     private var labels: [NSTextField] { [format, size, dimensions] }
+    /// The fields in the order they go where there is no room for everything.
+    private var droppable: [NSTextField] { [size, format, dimensions] }
+    static let droppableCount = 3
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -40,14 +43,17 @@ final class ImageSummaryView: NSView {
         return name == "JPEG" ? "JPG" : name
     }
 
-    /// `size` as readableFileSize gives it: a number, a space and its unit.
-    func show(format: String, size: String?, dimensions: String?) {
-        self.format.attributedStringValue = Self.text(bold: format)
-        let split = size?.lastIndex { $0.isWhitespace }
+    /// `size` as readableFileSize gives it: a number, a space and its unit. The dimensions are in
+    /// pixels, with their proportions: 6000×4000 px (3:2). Each with its tooltip.
+    func show(format: String, size: (text: String, help: String)?, dimensions: (text: String, ratio: String, help: String)?) {
+        self.format.attributedStringValue = Self.text((format, true))
+        let split = size?.text.lastIndex { $0.isWhitespace }
         self.size.attributedStringValue = size.map { size in
-            split.map { Self.text(String(size[...$0]), bold: String(size[size.index(after: $0)...])) } ?? Self.text(size)
+            split.map { Self.text((String(size.text[...$0]), false), (String(size.text[size.text.index(after: $0)...]), true)) } ?? Self.text((size.text, false))
         } ?? NSAttributedString()
-        self.dimensions.attributedStringValue = Self.text(dimensions ?? "")
+        self.size.toolTip = size?.help
+        self.dimensions.attributedStringValue = dimensions.map { Self.text(($0.text + "\u{A0}", false), ("px", true), (" (\($0.ratio))", false)) } ?? NSAttributedString()
+        self.dimensions.toolTip = dimensions?.help
         needsLayout = true
     }
 
@@ -57,9 +63,11 @@ final class ImageSummaryView: NSView {
         for label in labels { label.attributedStringValue = NSAttributedString(attributedString: label.attributedStringValue) }
     }
 
-    private static func text(_ regular: String = "", bold: String = "") -> NSAttributedString {
-        let text = NSMutableAttributedString(string: regular, attributes: [.font: Self.regular, .foregroundColor: NSColor.labelColor])
-        text.append(NSAttributedString(string: bold, attributes: [.font: Self.bold, .foregroundColor: NSColor.labelColor]))
+    private static func text(_ pieces: (text: String, isBold: Bool)...) -> NSAttributedString {
+        let text = NSMutableAttributedString()
+        for piece in pieces {
+            text.append(NSAttributedString(string: piece.text, attributes: [.font: piece.isBold ? bold : regular, .foregroundColor: NSColor.labelColor]))
+        }
         return text
     }
 
@@ -68,18 +76,26 @@ final class ImageSummaryView: NSView {
         labels.filter { !$0.isHidden }.map(\.stringValue).joined(separator: " | ")
     }
 
-    /// From the right edge, next to the zoom, leftwards. Where there is no room for everything, the
-    /// file size goes first.
+    /// The room it takes once the first `count` of the fields that can go are gone.
+    func width(dropping count: Int) -> CGFloat {
+        let gone = droppable.prefix(count)
+        return width(of: labels.filter { label in !label.stringValue.isEmpty && !gone.contains { $0 === label } })
+    }
+
+    private func width(of shown: [NSTextField]) -> CGFloat {
+        let widths = (pixelsButton.isHidden ? [] : [PixelsButton.side]) + shown.map(width(of:))
+        return widths.reduce(0, +) + Self.gap * CGFloat(max(widths.count - 1, 0))
+    }
+
+    /// From the right edge, next to the zoom, leftwards.
     override func layout() {
         super.layout()
-        let button = pixelsButton.isHidden ? 0 : PixelsButton.side + Self.gap
         var shown = labels.filter { !$0.stringValue.isEmpty }
-        func whole() -> CGFloat { button + shown.reduce(0) { $0 + width(of: $1) } + Self.gap * CGFloat(max(shown.count - 1, 0)) }
-        for label in [size, format, dimensions] where whole() > bounds.width { shown.removeAll { $0 === label } }
+        for label in droppable where width(of: shown) > bounds.width { shown.removeAll { $0 === label } }
 
-        var x = bounds.width - whole()
+        var x = bounds.width - width(of: shown)
         pixelsButton.frame = NSRect(x: max(x, 0).rounded(), y: (bounds.midY - PixelsButton.side / 2).rounded(), width: PixelsButton.side, height: PixelsButton.side)
-        x += button
+        x += pixelsButton.isHidden ? 0 : PixelsButton.side + Self.gap
         for label in labels {
             label.isHidden = !shown.contains { $0 === label }
             guard !label.isHidden else { continue }

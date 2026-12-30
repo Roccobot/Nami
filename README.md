@@ -25,7 +25,7 @@ Nami is a fork of [FlowVision](https://github.com/netdcy/FlowVision) by netdcy.
  - Support for video playback
  - Support for HDR display
  - Navigator: a small copy of an image larger than the window, to move around it
- - Status bar in three forms: full, a compact info bar, hidden
+ - Status bar with position, name, print size, format, size, dimensions and zoom of the file
  - Recursive mode
  - File conversion: resizing and an ordered chain of actions (crop, rotate, watermark, color, metadata and more) on many images at once, SVG included, saved as JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL or GIF; profiles keep the parameters you reuse; for JPEG, PNG, AVIF and HEIC you choose between the encoder from Apple (faster) and an open-source one (more options)
  - SVG preview from the Finder: with SVG files selected, 'Preview in Nami' (in the Services menu, or ⌘⇧V) shows them as Nami draws them; the arrow keys move between the files and Return opens one in Nami
@@ -76,7 +76,7 @@ Download the latest version from the [website](https://roccobot.github.io/Nami/)
  - ⌘↑ or ⌘← / ⌘↓ or ⌘→ in the image view: first / last image
  - ⌥← / ⌥→ in a video: one frame back / forward
  - ⇧Space in the image view: back to the thumbnails
- - V / B / G in the image view: shows or hides the navigator / changes the status bar / enlarges small images or not
+ - V / B / G in the image view: shows or hides the navigator / shows or hides the status bar / enlarges small images or not
  - ⌘Return: opens the selected image or video and closes it, whatever Return is set to do
  - ⌘U: `Convert…`, the `File conversion` window with the selected files
 
@@ -144,7 +144,7 @@ Nami è un visualizzatore di immagini a cascata per macOS, fork di [FlowVision](
  - Riproduzione dei video
  - Supporto agli schermi HDR
  - Navigatore: una copia piccola di un'immagine più grande della finestra, per spostarsi al suo interno
- - Barra di stato in tre forme: completa, ridotta alla barra delle info, nascosta
+ - Barra di stato con posizione, nome, misura di stampa, formato, peso, dimensioni e zoom del file
  - Modalità ricorsiva
  - Conversione file: ridimensionamento e una catena ordinata di azioni (ritaglia, ruota, filigrana, colore, metadati e altro) su molte immagini insieme, SVG compresi, salvate in JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL o GIF; i profili conservano i parametri che riusi; per JPEG, PNG, AVIF e HEIC scegli fra il codificatore di Apple (più veloce) e uno open source (più opzioni)
  - Anteprima degli SVG dal Finder: con uno o più SVG selezionati, 'Anteprima in Nami' (nel menu Servizi, o ⌘⇧V) li mostra come li disegna Nami; le frecce passano da un file all'altro e Invio ne apre uno in Nami
@@ -205,7 +205,7 @@ Scarica l'ultima versione dalla [pagina di download](https://roccobot.github.io/
  - ⌘↑ o ⌘←, ⌘↓ o ⌘→ nel visualizzatore: prima e ultima immagine
  - ⌥← e ⌥→ in un video: un fotogramma indietro o avanti
  - ⇧Spazio nel visualizzatore: ritorno alle miniature
- - V, B e G nel visualizzatore: mostra o nasconde il navigatore, cambia la barra di stato, ingrandisce o no le immagini piccole
+ - V, B e G nel visualizzatore: mostra o nasconde il navigatore, mostra o nasconde la barra di stato, ingrandisce o no le immagini piccole
  - ⌘Invio: apre l'immagine o il video selezionato e lo chiude, qualunque sia la scelta per il tasto Invio
  - ⌘U: `Converti…`, la finestra `Conversione file` con gli elementi selezionati
 

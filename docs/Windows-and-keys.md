@@ -202,32 +202,32 @@ il pizzico sul trackpad; due dita su un'immagine ingrandita la spostano e non ne
 Con le due opzioni attivate, la prima immagine intera lascia il posto alla successiva e una
 ingrandita si sposta.
 
-## La barra di stato e la barra delle info
+## La barra di stato
 
 **Nel codice**: `Views/ImageStatusBar.swift` (la barra), `Views/ImageSummary.swift` (la barra delle
-info), le opzioni in `SettingsViews/ViewerOptions.swift`.
+info, cioè la sua parte destra), le opzioni in `SettingsViews/ViewerOptions.swift`.
 
 **Come funziona**:
 
-- In Impostazioni, scheda Visualizzatore, `Barra di stato:` ha tre scelte, che sono anche nel menu
-  Vista e che il tasto `B` fa scorrere:
-
-| Scelta | Che cosa mostra |
-|---|---|
-| `Completa`, di serie | Posizione, nome, peso, dimensioni e misura di stampa del file, coordinate del puntatore, cursore e percentuale dello zoom. |
-| `Barra delle info` | A destra, il pulsante `◨`, formato, peso, dimensioni, cursore e percentuale dello zoom. |
-| `Nascosta` | Niente: la percentuale dello zoom compare per un attimo sull'immagine, in alto a destra, solo in questo caso. |
-
-- Quando lo spazio non basta, dalla barra delle info sparisce per primo il peso.
+- **A sinistra** ci sono la posizione nella cartella, il nome e la misura di stampa del file.
+- **A destra** ci sono il pulsante `◨`, il formato, il peso, le dimensioni con le proporzioni
+  (`6000×4000 px (3:2)`), il cursore e la percentuale dello zoom. Quando il puntatore è
+  sull'immagine, alla loro sinistra compaiono le sue coordinate. I bit per pixel sono nel
+  suggerimento delle dimensioni.
+- Quando lo spazio non basta spariscono, nell'ordine: coordinate, misura di stampa, peso, posizione,
+  formato. Il nome si accorcia al centro.
+- In Impostazioni, scheda Visualizzatore, `Barra di stato:` ha la casella `Mostra sotto l'immagine`,
+  attiva di serie; il tasto `B` e il menu Vista fanno la stessa cosa. Con la barra nascosta, e solo
+  allora, la percentuale dello zoom compare per un attimo sull'immagine, in alto a destra.
 - Il pulsante `◨` passa dai pixel fisici ai pixel logici e viceversa. È la scelta `Schermi HiDPI:`
   delle impostazioni: con i pixel fisici, di serie, al 100% un pixel dell'immagine corrisponde a un
   pixel dello schermo; con i pixel logici l'immagine è più grande sugli schermi ad alta densità.
 - `Ingrandisci le immagini piccole` (tasto `G`) decide se un'immagine più piccola della finestra si
   apre grande quanto la finestra, di serie, o al 100%.
-- Su un video la barra delle info ha solo formato, peso e dimensioni.
+- Su un video non ci sono misura di stampa, coordinate, pulsante `◨` né zoom.
 
-**Collaudo**: con un'immagine aperta, `B` passa da una scelta all'altra; la percentuale segue lo zoom
-in tutte e tre; su una finestra stretta niente è tagliato.
+**Collaudo**: con un'immagine aperta, `B` nasconde la barra e la fa tornare; la percentuale segue lo
+zoom nella barra o, senza, sull'immagine; stringendo la finestra niente è tagliato.
 
 ## Il navigatore
 

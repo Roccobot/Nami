@@ -324,23 +324,6 @@
         }
       }
     },
-    "'Full' shows position, name, size, dimensions and print size of the file, the coordinates of the pointer and the zoom. 'Info bar' shows only format, size, dimensions and zoom. With 'Hidden', the zoom shows up over the image for a moment when it changes." : {
-      "comment" : "Viewer settings: text of the ⓘ next to the menu 'Status bar'",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "'Full' shows position, name, size, dimensions and print size of the file, the coordinates of the pointer and the zoom. 'Info bar' shows only format, size, dimensions and zoom. With 'Hidden', the zoom shows up over the image for a moment when it changes."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "'Completa' mostra posizione, nome, peso, dimensioni e misura di stampa del file, le coordinate del puntatore e lo zoom. 'Barra delle info' mostra solo formato, peso, dimensioni e zoom. Con 'Nascosta', lo zoom compare per un attimo sull'immagine quando cambia."
-          }
-        }
-      }
-    },
     "(Multiselect)" : {
       "comment" : "(多选)",
       "localizations" : {
@@ -3775,40 +3758,6 @@
         }
       }
     },
-    "Full" : {
-      "comment" : "Viewer settings and View menu, Status bar: the bar with every detail of the file",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Full"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completa"
-          }
-        }
-      }
-    },
-    "Full status bar" : {
-      "comment" : "Notice over the large image, after the key B",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Full status bar"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barra di stato completa"
-          }
-        }
-      }
-    },
     "gen-thumb-info" : {
       "comment" : "对于高清缩略图的说明...",
       "localizations" : {
@@ -4026,23 +3975,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sei già all'ultimo elemento"
-          }
-        }
-      }
-    },
-    "Hidden" : {
-      "comment" : "Viewer settings and View menu, Status bar: no bar",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hidden"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nascosta"
           }
         }
       }
@@ -4281,23 +4213,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Info"
-          }
-        }
-      }
-    },
-    "Info bar" : {
-      "comment" : "Viewer settings, View menu and notice over the large image after the key B: the status bar with format, size, dimensions and zoom only",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Info bar"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barra delle info"
           }
         }
       }
@@ -5781,6 +5696,23 @@
         }
       }
     },
+    "On the left, position in the folder, name and print size of the file; on the right, format, size, dimensions and zoom. Without the status bar, the zoom shows up over the image for a moment when it changes." : {
+      "comment" : "Viewer settings: text of the ⓘ next to the checkbox 'Show under the image' of the status bar",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the left, position in the folder, name and print size of the file; on the right, format, size, dimensions and zoom. Without the status bar, the zoom shows up over the image for a moment when it changes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sinistra ci sono posizione nella cartella, nome e misura di stampa del file; a destra formato, peso, dimensioni e zoom. Senza la barra di stato, lo zoom compare per un attimo sull'immagine quando cambia."
+          }
+        }
+      }
+    },
     "Only images can be edited" : {
       "comment" : "只有图片才能编辑",
       "localizations" : {
@@ -6325,19 +6257,19 @@
         }
       }
     },
-    "Press 'B' to change it on the fly." : {
-      "comment" : "Viewer settings: note under the menu 'Status bar'",
+    "Press 'B' to show or hide it on the fly." : {
+      "comment" : "Viewer settings: note under the checkbox 'Show under the image' of the status bar",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Press 'B' to change it on the fly."
+            "value" : "Press 'B' to show or hide it on the fly."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Premi 'B' per cambiarla al volo."
+            "value" : "Premi 'B' per mostrarla o nasconderla al volo."
           }
         }
       }
@@ -7940,6 +7872,23 @@
         }
       }
     },
+    "Show Status Bar" : {
+      "comment" : "View menu: shows or hides the bar under the large image",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Status Bar"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra la barra di stato"
+          }
+        }
+      }
+    },
     "Show Tags and Ratings" : {
       "comment" : "显示标签和评级",
       "localizations" : {
@@ -7970,6 +7919,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra il navigatore"
+          }
+        }
+      }
+    },
+    "Show under the image" : {
+      "comment" : "Viewer settings: checkbox after 'Status bar:'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show under the image"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra sotto l'immagine"
           }
         }
       }
@@ -8892,42 +8858,42 @@
         }
       }
     },
-    "Status Bar" : {
-      "comment" : "View menu: submenu with the choices for the bar under the large image",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Status Bar"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barra di stato"
-          }
-        }
-      }
-    },
-    "Status bar hidden" : {
+    "Status bar off" : {
       "comment" : "Notice over the large image, after the key B",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Status bar hidden"
+            "value" : "Status bar off"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Barra di stato nascosta"
+            "value" : "Barra di stato disattivata"
+          }
+        }
+      }
+    },
+    "Status bar on" : {
+      "comment" : "Notice over the large image, after the key B",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status bar on"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barra di stato attivata"
           }
         }
       }
     },
     "Status bar:" : {
-      "comment" : "Viewer settings: label of the menu with the choices for the bar under the large image",
+      "comment" : "Viewer settings: label of the checkbox 'Show under the image'",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10507,19 +10473,19 @@
         }
       }
     },
-    "Width × height × bits per pixel (aspect ratio)" : {
-      "comment" : "Status bar under the large image: tooltip of the image dimensions, such as 6000×4000×24 (1.50)",
+    "Width × height (aspect ratio), %d bits per pixel" : {
+      "comment" : "Status bar under the large image: tooltip of the image dimensions, such as 6000×4000 px (3:2); %d is the color depth",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Width × height × bits per pixel (aspect ratio)"
+            "value" : "Width × height (aspect ratio), %d bits per pixel"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Larghezza × altezza × bit per pixel (proporzioni)"
+            "value" : "Larghezza × altezza (proporzioni), %d bit per pixel"
           }
         }
       }

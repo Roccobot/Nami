@@ -68,7 +68,7 @@ enum SettingsFile {
         "dirTreeAutoExpand": .bool, "clickEdgeToSwitchImage": .bool,
         "twoFingersChangeImage": .bool, "wheelChangesImage": .bool, "magicMouseChangesImage": .bool, "magicMouseAxis": .string,
         "zoomPausesAtFit": .bool, "zoomPausesAtActualSize": .bool,
-        "imageStatusBar": .string, "showsNavigator": .bool, "actualSizeInLogicalPixels": .bool,
+        "showsImageStatusBar": .bool, "showsNavigator": .bool, "actualSizeInLogicalPixels": .bool,
         "ScandaglioExtended": .bool,
         // What a window shows and how, as chosen in its menus
         "isLargeImageFitWindow": .bool, "isShowHiddenFile": .bool, "isShowImageFile": .bool,

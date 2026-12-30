@@ -1526,7 +1526,7 @@ class LargeImageView: NSView {
         viewController.publicVar.zoomLock = ratio
         
         // Nami: the status bar always says the zoom, so the note is for when there is no bar
-        if isShowPrompt && ViewerOptions.statusBar == .none {
+        if isShowPrompt && !ViewerOptions.showsStatusBar {
             let text = String(Int((ratio*100).rounded()))
             // Nami: below the title bar while it shows over the image, as after a click on its zoom
             // buttons, and below the navigator (LargeImageNavigator.swift)

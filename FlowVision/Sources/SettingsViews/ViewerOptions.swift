@@ -13,7 +13,7 @@ import Cocoa
 enum ViewerOptions {
     static let pausesAtFitKey = "zoomPausesAtFit"
     static let pausesAtActualSizeKey = "zoomPausesAtActualSize"
-    static let statusBarKey = "imageStatusBar"
+    static let statusBarKey = "showsImageStatusBar"
     static let navigatorKey = "showsNavigator"
     static let logicalPixelsKey = "actualSizeInLogicalPixels"
     static let enlargeKey = "isLargeImageFitWindow"
@@ -21,34 +21,6 @@ enum ViewerOptions {
 
     /// Posted after an option changes, wherever it was changed.
     static let changed = Notification.Name("NamiViewerOptionsChanged")
-
-    /// The status bar under the large image (ImageStatusBar.swift): with every detail of the file,
-    /// with the info bar (ImageSummary.swift) in their place, or none.
-    enum StatusBar: String, CaseIterable {
-        case full, info, none
-
-        var title: String {
-            switch self {
-            case .full: return NSLocalizedString("Full", comment: "Viewer settings and View menu, Status bar: the bar with every detail of the file")
-            case .info: return NSLocalizedString("Info bar", comment: "Viewer settings, View menu and notice over the large image after the key B: the status bar with format, size, dimensions and zoom only")
-            case .none: return NSLocalizedString("Hidden", comment: "Viewer settings and View menu, Status bar: no bar")
-            }
-        }
-
-        /// What a key that goes through the choices says.
-        var notice: String {
-            switch self {
-            case .full: return NSLocalizedString("Full status bar", comment: "Notice over the large image, after the key B")
-            case .info: return title
-            case .none: return NSLocalizedString("Status bar hidden", comment: "Notice over the large image, after the key B")
-            }
-        }
-
-        var next: StatusBar {
-            let all = Self.allCases
-            return all[(all.firstIndex(of: self)! + 1) % all.count]
-        }
-    }
 
     private static func isOn(_ key: String, before choice: Bool) -> Bool {
         UserDefaults.standard.object(forKey: key) as? Bool ?? choice
@@ -66,11 +38,11 @@ enum ViewerOptions {
         set { UserDefaults.standard.set(newValue, forKey: pausesAtActualSizeKey) }
     }
 
-    static var statusBar: StatusBar {
-        get { UserDefaults.standard.string(forKey: statusBarKey).flatMap(StatusBar.init) ?? .full }
+    /// The status bar under the large image (ImageStatusBar.swift).
+    static var showsStatusBar: Bool {
+        get { isOn(statusBarKey, before: true) }
         set {
-            guard newValue != statusBar else { return }
-            UserDefaults.standard.set(newValue.rawValue, forKey: statusBarKey)
+            UserDefaults.standard.set(newValue, forKey: statusBarKey)
             NotificationCenter.default.post(name: changed, object: nil)
         }
     }
@@ -146,9 +118,11 @@ extension ViewController {
             : NSLocalizedString("Navigator off", comment: "Notice over the large image, after the key V"))
     }
 
-    func changeStatusBar() {
-        ViewerOptions.statusBar = ViewerOptions.statusBar.next
-        largeImageView.showInfo(ViewerOptions.statusBar.notice)
+    func toggleImageStatusBar() {
+        ViewerOptions.showsStatusBar.toggle()
+        largeImageView.showInfo(ViewerOptions.showsStatusBar
+            ? NSLocalizedString("Status bar on", comment: "Notice over the large image, after the key B")
+            : NSLocalizedString("Status bar off", comment: "Notice over the large image, after the key B"))
     }
 
     func toggleSmallImages() {
@@ -164,25 +138,19 @@ extension ViewController {
     }
 }
 
-/// View > Show Navigator and View > Status Bar, for the large view.
+/// View > Show Status Bar and View > Show Navigator, for the large view.
 final class ViewerMenuItems: NSObject {
     static let shared = ViewerMenuItems()
 
     private let navigator = NSMenuItem(title: NSLocalizedString("Show Navigator", comment: "View menu: shows or hides the small copy of an image larger than the window"), action: #selector(toggleNavigator(_:)), keyEquivalent: "v")
-    private let statusBar = NSMenuItem(title: NSLocalizedString("Status Bar", comment: "View menu: submenu with the choices for the bar under the large image"), action: nil, keyEquivalent: "")
+    private let statusBar = NSMenuItem(title: NSLocalizedString("Show Status Bar", comment: "View menu: shows or hides the bar under the large image"), action: #selector(toggleStatusBar(_:)), keyEquivalent: "b")
 
     func install(in menu: NSMenu, after item: NSMenuItem) {
         guard navigator.menu == nil, let place = menu.items.firstIndex(of: item) else { return }
-        navigator.keyEquivalentModifierMask = []
-        navigator.target = self
-        let choices = NSMenu()
-        for (index, choice) in ViewerOptions.StatusBar.allCases.enumerated() {
-            let item = NSMenuItem(title: choice.title, action: #selector(chooseStatusBar(_:)), keyEquivalent: "")
-            item.tag = index
+        for item in [statusBar, navigator] {
+            item.keyEquivalentModifierMask = []
             item.target = self
-            choices.addItem(item)
         }
-        statusBar.submenu = choices
         menu.insertItem(statusBar, at: place + 1)
         menu.insertItem(navigator, at: place + 2)
     }
@@ -192,16 +160,12 @@ final class ViewerMenuItems: NSObject {
         navigator.isHidden = !isInLargeView
         statusBar.isHidden = !isInLargeView
         navigator.state = ViewerOptions.showsNavigator ? .on : .off
-        for (item, choice) in zip(statusBar.submenu?.items ?? [], ViewerOptions.StatusBar.allCases) {
-            item.state = choice == ViewerOptions.statusBar ? .on : .off
-        }
+        statusBar.state = ViewerOptions.showsStatusBar ? .on : .off
     }
 
     @objc private func toggleNavigator(_ sender: Any?) { ViewerOptions.showsNavigator.toggle() }
 
-    @objc private func chooseStatusBar(_ sender: NSMenuItem) {
-        ViewerOptions.statusBar = ViewerOptions.StatusBar.allCases[sender.tag]
-    }
+    @objc private func toggleStatusBar(_ sender: Any?) { ViewerOptions.showsStatusBar.toggle() }
 }
 
 // MARK: - Settings
@@ -216,9 +180,9 @@ extension ViewerOptions {
         func column(_ views: [NSView]) -> NSStackView { SettingsLayout.column(views, spacing: 4) }
 
         let bar = column([
-            InfoButton.beside(OptionMenu(StatusBar.allCases.map(\.title), value: { StatusBar.allCases.firstIndex(of: statusBar)! }, change: { statusBar = StatusBar.allCases[$0] }),
-                              NSLocalizedString("'Full' shows position, name, size, dimensions and print size of the file, the coordinates of the pointer and the zoom. 'Info bar' shows only format, size, dimensions and zoom. With 'Hidden', the zoom shows up over the image for a moment when it changes.", comment: "Viewer settings: text of the ⓘ next to the menu 'Status bar'")),
-            note(NSLocalizedString("Press 'B' to change it on the fly.", comment: "Viewer settings: note under the menu 'Status bar'"))
+            InfoButton.beside(OptionCheckbox(NSLocalizedString("Show under the image", comment: "Viewer settings: checkbox after 'Status bar:'"), value: { showsStatusBar }, change: { showsStatusBar = $0 }),
+                              NSLocalizedString("On the left, position in the folder, name and print size of the file; on the right, format, size, dimensions and zoom. Without the status bar, the zoom shows up over the image for a moment when it changes.", comment: "Viewer settings: text of the ⓘ next to the checkbox 'Show under the image' of the status bar")),
+            note(NSLocalizedString("Press 'B' to show or hide it on the fly.", comment: "Viewer settings: note under the checkbox 'Show under the image' of the status bar"))
         ])
         let view = column([
             OptionCheckbox(NSLocalizedString("Enlarge small images", comment: "Viewer settings: checkbox; an image smaller than the window opens as large as the window"), value: { enlargesSmallImages }, change: { enlargesSmallImages = $0 }),
@@ -238,7 +202,7 @@ extension ViewerOptions {
             OptionCheckbox(NSLocalizedString("At 100%", comment: "Viewer settings: checkbox after 'Brief zoom pause:'"), value: { pausesAtActualSize }, change: { pausesAtActualSize = $0 })
         ])
         return [
-            (NSLocalizedString("Status bar:", comment: "Viewer settings: label of the menu with the choices for the bar under the large image"), bar),
+            (NSLocalizedString("Status bar:", comment: "Viewer settings: label of the checkbox 'Show under the image'"), bar),
             (NSLocalizedString("Images:", comment: "Viewer settings: label of the options on how the large view shows an image"), view),
             (NSLocalizedString("HiDPI displays:", comment: "Viewer settings: label of the menu 'Physical pixels / Logical pixels', for displays such as Retina"), pixels),
             (NSLocalizedString("Brief zoom pause:", comment: "Viewer settings: label of two checkboxes, the sizes at which the zoom stops for a while before going on"), pauses)

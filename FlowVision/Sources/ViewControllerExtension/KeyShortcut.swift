@@ -820,7 +820,7 @@ extension ViewController {
                 }
             }
             if characters == "b" && noModifierKey && publicVar.isInLargeView {
-                changeStatusBar()
+                toggleImageStatusBar()
                 return nil
             }
             

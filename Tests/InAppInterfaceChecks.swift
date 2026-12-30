@@ -988,7 +988,7 @@ extension InAppChecks {
         }
         keys.forEach(defaults.removeObject)
         NotificationCenter.default.post(name: ViewerOptions.changed, object: nil)
-        check(ViewerOptions.statusBar == .full && ViewerOptions.showsNavigator && !ViewerOptions.usesLogicalPixels && ViewerOptions.enlargesSmallImages, "viewer: the options before any choice")
+        check(ViewerOptions.showsStatusBar && ViewerOptions.showsNavigator && !ViewerOptions.usesLogicalPixels && ViewerOptions.enlargesSmallImages, "viewer: the options before any choice")
 
         guard let bar = pane.imageStatusBar, let slider = every(bar).compactMap({ $0 as? NSSlider }).first else { return check(false, "viewer: the status bar is there") }
         // The same key twice in a tenth of a second counts once
@@ -1039,43 +1039,48 @@ extension InAppChecks {
         check(await press(9, "v") && navigator.isHidden && !ViewerOptions.showsNavigator, "navigator: 'V' hides it")
         check(await press(9, "v") && !navigator.isHidden && ViewerOptions.showsNavigator, "navigator: 'V' shows it again")
 
-        // The status bar, in its three forms
+        // The status bar
         let whole = large.frame
-        check(!bar.isHidden && bar.summary.isHidden && percent() != nil, "status bar: full, with the zoom", percent()?.stringValue ?? "none")
-        check(await !zoomNote(), "status bar, full: no note with the zoom over the image")
-        await settledPicture(bar, "status-bar-full")
-        check(await press(11, "b") && ViewerOptions.statusBar == .info && !bar.isHidden && !bar.summary.isHidden && large.frame == whole, "status bar: 'B' goes to the info bar")
+        func left() -> [NSTextField] { bar.subviews.compactMap { $0 as? NSTextField }.filter { !$0.isHidden && !$0.stringValue.isEmpty && $0 !== percent() && !$0.stringValue.hasPrefix("X:") } }
+        check(!bar.isHidden && percent() != nil, "status bar: there, with the zoom", percent()?.stringValue ?? "none")
+        check(await !zoomNote(), "status bar: no note with the zoom over the image")
         bar.layoutSubtreeIfNeeded()
         let zoom = percent()?.frame ?? .zero, summary = bar.summary.frame
-        check(summary.maxX <= slider.frame.minX && slider.frame.maxX <= zoom.minX && bar.bounds.maxX - zoom.maxX < 20 && !slider.isHidden, "info bar: on the right, then the slider and the zoom last", "\(summary), \(slider.frame), \(zoom), bar \(bar.bounds.width)")
+        check(left().count == 3 && left()[0].stringValue.contains("/") && left()[1].stringValue == "Large 2.jpg" && left()[2].stringValue.hasSuffix(" cm") && left().allSatisfy { $0.frame.maxX < summary.minX },
+              "status bar: position, name and print size on the left", left().map(\.stringValue).joined(separator: " | "))
+        check(summary.maxX <= slider.frame.minX && slider.frame.maxX <= zoom.minX && bar.bounds.maxX - zoom.maxX < 20 && !slider.isHidden, "status bar: the info on the right, then the slider and the zoom last", "\(summary), \(slider.frame), \(zoom), bar \(bar.bounds.width)")
         let last = bar.summary.subviews.filter { !$0.isHidden }.map(\.frame.maxX).max() ?? 0
-        check(abs(last - bar.summary.bounds.maxX) <= 2, "info bar: its fields end next to the slider", "\(last) of \(bar.summary.bounds.maxX)")
+        check(abs(last - bar.summary.bounds.maxX) <= 2, "status bar: the info ends next to the slider", "\(last) of \(bar.summary.bounds.maxX)")
         let fields = bar.summary.shownText.components(separatedBy: " | ")
-        check(fields.count == 3 && fields[0] == "JPG" && fields[2].range(of: "^[0-9]+×[0-9]+$", options: .regularExpression) != nil, "info bar: format, size and dimensions", bar.summary.shownText)
-        check(await !zoomNote(), "info bar: no note with the zoom over the image")
-        await settledPicture(bar, "status-bar-info")
+        check(fields.count == 3 && fields[0] == "JPG" && fields[2].range(of: "^[0-9]+×[0-9]+\u{A0}px \\([0-9.,]+:[0-9.,]+\\)$", options: .regularExpression) != nil, "status bar: format, size, dimensions with their proportions", bar.summary.shownText)
+        await settledPicture(bar, "status-bar")
         let size = bar.frame.size
-        bar.setFrameSize(NSSize(width: 330, height: size.height))
-        bar.summary.layoutSubtreeIfNeeded()
-        let narrow = bar.summary.subviews.filter { !$0.isHidden }
-        check(narrow.allSatisfy { bar.summary.bounds.insetBy(dx: -1, dy: -1).contains($0.frame) }, "info bar, in a narrow pane: nothing is cut", bar.summary.shownText)
-        await settledPicture(bar, "status-bar-info-narrow")
+        for width in stride(from: CGFloat(260), through: 1300, by: 40) {
+            bar.setFrameSize(NSSize(width: width, height: size.height))
+            bar.layoutSubtreeIfNeeded()
+            let shown = bar.subviews.filter { !$0.isHidden && ($0 is NSTextField || $0 is NSSlider || $0 === bar.summary) }.sorted { $0.frame.minX < $1.frame.minX }
+            let isApart = zip(shown, shown.dropFirst()).allSatisfy { $0.frame.maxX <= $1.frame.minX + 1 }
+            let isWhole = shown.allSatisfy { bar.bounds.insetBy(dx: -1, dy: -1).contains($0.frame) } && bar.summary.subviews.filter { !$0.isHidden }.allSatisfy { bar.summary.bounds.insetBy(dx: -1, dy: -1).contains($0.frame) }
+            if !isApart || !isWhole { check(false, "status bar, \(Int(width)) points wide: nothing is cut or covered", shown.map { "\($0.frame)" }.joined(separator: ", ")) }
+            if width == 340 || width == 580 || width == 820 { await settledPicture(bar, "status-bar-\(Int(width))") }
+        }
+        check(true, "status bar: no field cut or covered from 260 to 1300 points")
         bar.setFrameSize(size)
 
         // The pixels at 100%
         let scale = pane.view.window?.backingScaleFactor ?? 2, before = large.customZoomSize()
         bar.summary.pixelsButton.performClick(nil)
-        check(ViewerOptions.usesLogicalPixels && abs(large.customZoomSize().width - before.width * scale) < 1, "info bar: the button goes to the logical pixels, and 100% is \(scale) times as large", "\(before.width) to \(large.customZoomSize().width)")
+        check(ViewerOptions.usesLogicalPixels && abs(large.customZoomSize().width - before.width * scale) < 1, "status bar: the button goes to the logical pixels, and 100% is \(scale) times as large", "\(before.width) to \(large.customZoomSize().width)")
         bar.summary.pixelsButton.performClick(nil)
-        check(!ViewerOptions.usesLogicalPixels && abs(large.customZoomSize().width - before.width) < 1, "info bar: and back")
+        check(!ViewerOptions.usesLogicalPixels && abs(large.customZoomSize().width - before.width) < 1, "status bar: and back")
 
-        check(await press(11, "b") && ViewerOptions.statusBar == .none && bar.isHidden && abs(large.frame.height - whole.height - ImageStatusBar.height) < 0.5, "status bar: 'B' hides it, and the image takes its room", "\(whole) to \(large.frame)")
+        check(await press(11, "b") && !ViewerOptions.showsStatusBar && bar.isHidden && abs(large.frame.height - whole.height - ImageStatusBar.height) < 0.5, "status bar: 'B' hides it, and the image takes its room", "\(whole) to \(large.frame)")
         check(await zoomNote(), "status bar hidden: the zoom shows over the image")
         put(3)
         large.placeZoomNote()
         large.layoutSubtreeIfNeeded()
         check(!navigator.isHidden && large.ratioView.frame.maxY <= navigator.frame.minY, "status bar hidden: the zoom is below the navigator", "\(large.ratioView.frame), \(navigator.frame)")
-        check(await press(11, "b") && ViewerOptions.statusBar == .full && !bar.isHidden && large.frame == whole, "status bar: 'B' brings it back")
+        check(await press(11, "b") && ViewerOptions.showsStatusBar && !bar.isHidden && large.frame == whole, "status bar: 'B' brings it back")
 
         // A small image
         let isEnlarged = ViewerOptions.enlargesSmallImages
@@ -1088,37 +1093,36 @@ extension InAppChecks {
         controller.open(pane: .custom)
         defer { window.orderOut(nil) }
         let menus = every(window.contentView).compactMap { $0 as? OptionMenu }, boxes = every(window.contentView).compactMap { $0 as? OptionCheckbox }
-        guard menus.count == 2, boxes.count == 5 else { return check(false, "viewer: the options are in the pane", "\(menus.count) menus, \(boxes.count) checkboxes") }
+        guard menus.count == 1, boxes.count == 6 else { return check(false, "viewer: the options are in the pane", "\(menus.count) menus, \(boxes.count) checkboxes") }
         _ = await press(11, "b")
         _ = await press(9, "v")
-        check(menus[0].indexOfSelectedItem == 1 && boxes.map(\.state) == [.on, .off, ViewerOptions.usesThumbnailOfRAW ? .on : .off, .on, .on], "viewer: the settings follow the keys", "\(menus[0].indexOfSelectedItem), \(boxes.map(\.state.rawValue))")
+        check(boxes.map(\.state) == [.off, .on, .off, ViewerOptions.usesThumbnailOfRAW ? .on : .off, .on, .on], "viewer: the settings follow the keys", "\(boxes.map(\.state.rawValue))")
         put(3)
-        menus[0].menu?.performActionForItem(at: 0)
-        boxes[1].performClick(nil)
-        check(ViewerOptions.statusBar == .full && ViewerOptions.showsNavigator && !navigator.isHidden, "viewer: the image follows the settings")
-        menus[1].menu?.performActionForItem(at: 1)
+        boxes[0].performClick(nil)
+        boxes[2].performClick(nil)
+        check(ViewerOptions.showsStatusBar && ViewerOptions.showsNavigator && !navigator.isHidden, "viewer: the image follows the settings")
+        menus[0].menu?.performActionForItem(at: 1)
         check(ViewerOptions.usesLogicalPixels, "viewer: the menu of the pixels works")
-        menus[1].menu?.performActionForItem(at: 0)
+        menus[0].menu?.performActionForItem(at: 0)
         let infos = every(window.contentView).compactMap { $0 as? InfoButton }
         check(infos.count == 4 && infos.allSatisfy { ($0.toolTip ?? "").count > 80 && $0.makePage().view.fittingSize.width <= InfoButton.textWidth + 28 && $0.makePage().view.fittingSize.height < 220 },
               "viewer: the four explanations are next to their options", infos.map { "\($0.makePage().view.fittingSize)" }.joined(separator: ", "))
         for (index, info) in infos.enumerated() { picture({ let page = info.makePage().view; page.setFrameSize(page.fittingSize); page.layoutSubtreeIfNeeded(); return page }(), "settings-info-\(index)", themes: [.aqua]) }
         let usesThumbnail = ViewerOptions.usesThumbnailOfRAW
-        boxes[2].performClick(nil)
+        boxes[3].performClick(nil)
         check(ViewerOptions.usesThumbnailOfRAW != usesThumbnail && pane.publicVar.isRawUseEmbeddedThumb != usesThumbnail, "viewer: the option of the RAW files is the one of the menu")
         pane.toggleRawUseEmbeddedThumb()
-        check(ViewerOptions.usesThumbnailOfRAW == usesThumbnail && boxes[2].state == (usesThumbnail ? .on : .off), "viewer: and the settings follow the menu")
+        check(ViewerOptions.usesThumbnailOfRAW == usesThumbnail && boxes[3].state == (usesThumbnail ? .on : .off), "viewer: and the settings follow the menu")
 
         // The View menu
         ViewerMenuItems.shared.update(isInLargeView: true)
-        let items = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items).filter { $0.target === ViewerMenuItems.shared || $0.submenu?.items.first?.target === ViewerMenuItems.shared } ?? []
-        check(items.count == 2 && items.allSatisfy { !$0.isHidden } && items.first?.submenu?.items.count == 3 && items.last?.state == .on, "viewer: the two items of the View menu", items.map(\.title).joined(separator: ", "))
+        let items = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items).filter { $0.target === ViewerMenuItems.shared } ?? []
+        check(items.count == 2 && items.allSatisfy { !$0.isHidden && $0.state == .on }, "viewer: the two items of the View menu", items.map(\.title).joined(separator: ", "))
 
         // A video
-        ViewerOptions.statusBar = .info
         await open("Clip.mp4", in: pane)
-        check(navigator.isHidden && bar.summary.pixelsButton.isHidden && slider.isHidden && bar.summary.shownText.hasPrefix("MP4"), "info bar, a video: no navigator, zoom or pixels", bar.summary.shownText)
-        await settledPicture(bar, "status-bar-info-video")
+        check(navigator.isHidden && bar.summary.pixelsButton.isHidden && slider.isHidden && bar.summary.shownText.hasPrefix("MP4"), "status bar, a video: no navigator, zoom or pixels", bar.summary.shownText)
+        await settledPicture(bar, "status-bar-video")
         pane.closeLargeImage(0)
         await wait(3) { large.isHidden }
     }
