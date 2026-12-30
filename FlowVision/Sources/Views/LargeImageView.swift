@@ -175,6 +175,7 @@ class LargeImageView: NSView {
         ])
         
         installNavigator()
+        installSharpPixels()
         followImageFrameWithVideo()
         
         // 不支持的视频格式覆盖视图
@@ -1535,7 +1536,8 @@ class LargeImageView: NSView {
     
     @objc func actOpenWithExternalPlayer() {
         guard let url = URL(string: file.path) else { return }
-        NSWorkspace.shared.open(url)
+        // Nami: not Nami again, when it is the app that opens the videos (ExternalPlayer.swift)
+        if !ExternalPlayer.open(url) { NSWorkspace.shared.open(url) }
     }
     
     /// Nami: how many pixels of the image a point has at 100%: those of the screen, or one with

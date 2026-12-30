@@ -196,6 +196,9 @@ extension ViewController {
     }
     
     func openLargeImage(_ indexPath: IndexPath) {
+        // Nami: the kind of a file, by its extension
+        func isVideo(_ url: URL) -> Bool { globalVar.HandledNativeSupportedVideoExtensions.contains(url.pathExtension.lowercased()) }
+
         if let item = collectionView.item(at: indexPath) as? CustomCollectionViewItem{
             let url=URL(string: item.file.path)!
             
@@ -213,6 +216,8 @@ extension ViewController {
                     switchDirByDirection(direction: .zero, dest: resolvedAbsPath, stackDeep: 0)
                 } else if globalVar.HandledImageAndRawExtensions.contains(resolved.pathExtension.lowercased()) ||
                     (globalVar.useInternalPlayer && globalVar.HandledNativeSupportedVideoExtensions.contains(resolved.pathExtension.lowercased()) && isNotFalseTsVideoFile(resolved)) {
+                    // Nami: a video that macOS doesn't play opens in the player of the Mac (ExternalPlayer.swift)
+                    if isVideo(resolved), ExternalPlayer.takes(resolved) { return }
                     if let appDelegate = NSApplication.shared.delegate as? AppDelegate {
                         if let windowController = appDelegate.createNewWindow(resolvedAbsPath, isLaunchFromFile: true) {
                             appDelegate.openImageInTargetWindow(resolvedAbsPath, windowController: windowController)
@@ -230,6 +235,10 @@ extension ViewController {
             else if !globalVar.HandledImageAndRawExtensions.contains(url.pathExtension.lowercased()) &&
                 !(globalVar.useInternalPlayer && globalVar.HandledNativeSupportedVideoExtensions.contains(item.file.ext) && isNotFalseTsVideoFile(url)) {
                 NSWorkspace.shared.open(url)
+            }
+            // Nami: a video that macOS doesn't play opens in the player of the Mac (ExternalPlayer.swift)
+            else if isVideo(url), ExternalPlayer.takes(url) {
+                return
             }else{
                 if largeImageView.isHidden {
                     if publicVar.isInSearchState {
@@ -713,7 +722,8 @@ extension ViewController {
             
             // 但如果是旋转，还是缩放占用更小
             // But if rotated, scaling still takes up less space
-            if rotate != 0 {
+            // Nami: not above 100% with sharp pixels, which a scaled copy no longer has (SharpPixels.swift)
+            if rotate != 0 && !(ViewerOptions.sharpensPixels && largeSize.width*pixels>originalSize.width) {
                 doNotGenResized=false
             }
             
@@ -905,7 +915,8 @@ extension ViewController {
             
             // 但如果是旋转，还是缩放占用更小
             // But if rotated, scaling still takes up less space
-            if rotate != 0 {
+            // Nami: not above 100% with sharp pixels, which a scaled copy no longer has (SharpPixels.swift)
+            if rotate != 0 && !(ViewerOptions.sharpensPixels && largeSize.width*pixels>originalSize.width) {
                 doNotGenResized=false
             }
 

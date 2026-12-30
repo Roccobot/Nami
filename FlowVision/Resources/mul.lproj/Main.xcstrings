@@ -979,14 +979,14 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Custom Layout Style..."
+            "state" : "translated",
+            "value" : "Layout…"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stile di layout personalizzato…"
+            "value" : "Layout…"
           }
         }
       }
@@ -1355,14 +1355,14 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Show Camera RAW Files"
+            "state" : "translated",
+            "value" : "Show RAW Files"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra file RAW della fotocamera"
+            "value" : "Mostra file RAW"
           }
         }
       }
@@ -1452,7 +1452,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vista"
+            "value" : "Visualizza"
           }
         }
       }
@@ -1542,7 +1542,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vista"
+            "value" : "Visualizza"
           }
         }
       }
@@ -2334,7 +2334,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra i tag del Finder e le valutazioni XMP"
+            "value" : "Mostra le etichette del Finder e le valutazioni XMP"
           }
         }
       }

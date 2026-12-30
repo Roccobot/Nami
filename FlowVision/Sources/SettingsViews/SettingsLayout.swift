@@ -7,10 +7,13 @@
 //  its own, the rows come out of the grids and go to the pane and to the place they have in Nami.
 //  A row keeps the controller it comes from, which goes on answering its controls.
 //
-//  - General: the theme, images and videos, the toolbar and the windows, the pointer, the default app.
-//  - Viewer: the backgrounds, the options of the large view (ViewerOptions.swift), thumbnails.
+//  - General: the theme, images and videos, the toolbar and the windows, thumbnails, the pointer,
+//    the default app.
+//  - Viewer: the backgrounds, the options of the large view (ViewerOptions.swift).
 //  - Features: keys, trackpad and mice, filters, index, and two buttons that open a window.
-//  - Advanced: the file of the settings, the name of the person, and what is seldom needed.
+//  - Advanced: the name of the person, the file of the settings, and what is seldom needed.
+//
+//  A text of the xibs that takes more than a line goes in the ⓘ of its option (`explained`).
 //
 //  A row that nothing here asks for, such as one that a new FlowVision adds, stays at the end of
 //  the pane it is born in, and is in `leftOver` for the checks.
@@ -48,13 +51,15 @@ enum SettingsLayout {
         // What leaves its pane
         let loop = fromViewer.take(viewer.loopBrowsingCheckbox, notes: false)
         let edges = fromViewer.take(viewer.clickEdgeToSwitchImageCheckbox, notes: false)
-        let player = fromViewer.take(viewer.useInternalPlayerCheckbox)
-        let search = fromViewer.take(viewer.usePinyinSearchCheckbox)
+        let player = fromViewer.take(viewer.useInternalPlayerCheckbox).explained()
+        let thumbnails = fromViewer.take(viewer.randomFolderThumbCheckbox)
+        let search = fromViewer.take(viewer.usePinyinSearchCheckbox).explained()
         let filters = fromViewer.take(viewer.keepFilterStateWhenSwitchFolderCheckbox)
         let excluded = fromViewer.take(viewer.excludeContainerView)
-        let permissions = fromGeneral.take(performing: #selector(GeneralSettingsViewController.openSystemPreferences(_:)))
+        let permissions = fromGeneral.take(performing: #selector(GeneralSettingsViewController.openSystemPreferences(_:))).explained()
+        let sensitivity = fromGeneral.take(general.scrollSensitivitySlider)
         let name = fromGeneral.take(general.userNameField)
-        let index = fromTags.take(tags.enableEnhancedIndexCheckbox)
+        let index = fromTags.take(tags.enableEnhancedIndexCheckbox).explained()
         let custom = fromTags.take(tags.customTagView)
 
         // MARK: General
@@ -64,12 +69,12 @@ enum SettingsLayout {
         fromGeneral.put([
             [AppTheme.row()],
             loop.labeled(NSLocalizedString("Images and videos:", comment: "General settings: label of the options on going from one image or video to the next")) + edges,
-            fromGeneral.take(general.autoHideToolbarCheckbox) + fromGeneral.take(general.terminateAfterLastWindowClosedCheckbox)
+            fromGeneral.take(general.autoHideToolbarCheckbox).explained(lastLineStays: true) + fromGeneral.take(general.terminateAfterLastWindowClosedCheckbox)
                 + fromGeneral.take(general.radioHomeFolder),
             fromGeneral.take(performing: #selector(GeneralSettingsViewController.createTabsOnTheFlyToggled(_:))),
-            fromGeneral.take(general.autoHideCursorWhenFullscreenCheckbox) + fromGeneral.take(general.collectionViewItemShowTooltipCheckbox)
-                + fromGeneral.take(general.scrollSensitivitySlider),
-            fromGeneral.take(performing: #selector(GeneralSettingsViewController.setAsDefaultApp(_:))),
+            thumbnails + [PaneRow(content: LayoutButton())],
+            fromGeneral.take(general.autoHideCursorWhenFullscreenCheckbox) + fromGeneral.take(general.collectionViewItemShowTooltipCheckbox),
+            fromGeneral.take(performing: #selector(GeneralSettingsViewController.setAsDefaultApp(_:))).explained(),
             player.labeled(NSLocalizedString("Video:", comment: "General settings: label of the option on the player of the videos"))
         ])
 
@@ -82,8 +87,7 @@ enum SettingsLayout {
         if backgrounds.arrangedSubviews.count == 4 { backgrounds.setCustomSpacing(18, after: backgrounds.arrangedSubviews[1]) }
         fromViewer.put([
             [PaneRow(label: caption(NSLocalizedString("Background:", comment: "Viewer settings: label of the backgrounds of images and videos")), content: backgrounds)],
-            ViewerOptions.rows().map { PaneRow(label: caption($0.label), content: $0.content) },
-            fromViewer.take(viewer.randomFolderThumbCheckbox)
+            ViewerOptions.rows().enumerated().map { PaneRow(label: caption($1.label), content: $1.content, isApart: $0 > 0) }
         ])
 
         // MARK: Features
@@ -91,7 +95,7 @@ enum SettingsLayout {
         let keys = fromFeatures.take(performing: #selector(ActionsSettingsViewController.enterKeyFuncToggled(_:)))
             + fromFeatures.take(performing: #selector(ActionsSettingsViewController.escKeyFuncToggled(_:)))
         let devices = fromFeatures.take(performing: #selector(ActionsSettingsViewController.twoFingersChangeImageToggled(_:)))
-            + fromFeatures.take(MagicMouseSettings.self) + fromFeatures.take(WheelSettings.self)
+            + fromFeatures.take(MagicMouseSettings.self) + fromFeatures.take(WheelSettings.self) + sensitivity
         // What is left of the pane are texts that tell what Nami does, with nothing to choose
         var texts = fromFeatures.takeAll { $0.content is NSTextField }
         texts += guides(like: texts.first?.content as? NSTextField)
@@ -101,9 +105,9 @@ enum SettingsLayout {
             PaneRows.fill(grid, with: texts.map { [$0] })
             return grid
         }
-        let tagsButton = SettingsWindowButton(NSLocalizedString("Labels…", comment: "Features settings: button; opens the window with the custom labels, the tags of the Finder that Nami offers"),
-                                              window: NSLocalizedString("Labels", comment: "Settings: title of the window with the custom labels, the tags of the Finder that Nami offers"), width: 480) {
-            page([heading(NSLocalizedString("Custom labels", comment: "Settings > Labels: title of the list of the custom labels"))] + custom.map(\.content))
+        let tagsButton = SettingsWindowButton(NSLocalizedString("Tags…", comment: "Features settings: button; opens the window with the custom tags, the tags of the Finder that Nami offers"),
+                                              window: NSLocalizedString("Tags", comment: "Settings: title of the window with the custom tags, the tags of the Finder that Nami offers"), width: 480) {
+            page([heading(NSLocalizedString("Custom tags", comment: "Settings > Tags: title of the list of the custom tags"))] + custom.map(\.content))
         }
         let windows = NSStackView(views: [discover, tagsButton])
         windows.spacing = 12
@@ -116,14 +120,14 @@ enum SettingsLayout {
             page(excluded.map(\.content))
         }
         fromAdvanced.put([
-            fromAdvanced.take(performing: #selector(AdvancedSettingsViewController.exportSettings(_:))),
-            name,
+            name + fromAdvanced.take(performing: #selector(AdvancedSettingsViewController.exportSettings(_:))),
             permissions,
             search + [PaneRow(label: caption(NSLocalizedString("Thumbnails:", comment: "Settings: label of the button 'Excluded folders', and of a text in the window 'More features'")), content: folders)],
-            fromAdvanced.take(advanced.useFFmpegRadioButton, notes: true),
-            fromAdvanced.take(advanced.thumbThreadNumStepper) + fromAdvanced.take(advanced.folderSearchDepthStepper),
-            fromAdvanced.takeAll { $0.content == nil } + fromAdvanced.take(advanced.thumbThreadNumStepper_External) + fromAdvanced.take(advanced.folderSearchDepthStepper_External),
-            fromAdvanced.take(advanced.memUseLimitSlider)
+            fromAdvanced.take(advanced.useFFmpegRadioButton).explained(),
+            fromAdvanced.take(advanced.thumbThreadNumStepper) + fromAdvanced.take(advanced.folderSearchDepthStepper).explained(),
+            fromAdvanced.takeAll { $0.content == nil } + fromAdvanced.take(advanced.thumbThreadNumStepper_External).explained()
+                + fromAdvanced.take(advanced.folderSearchDepthStepper_External).explained(),
+            fromAdvanced.take(advanced.memUseLimitSlider).explained()
         ])
 
         leftOver = [fromGeneral, fromViewer, fromFeatures, fromAdvanced, fromTags].flatMap(\.titlesLeft)
@@ -192,12 +196,30 @@ struct PaneRow {
     var content: NSView?
     /// In the middle of the pane, for a view that goes through both columns.
     var isCentered = false
+    /// With more space above, after a row of more lines.
+    var isApart = false
 }
 
 extension Array where Element == PaneRow {
     /// The same rows, the first one with this label.
     func labeled(_ title: String) -> [PaneRow] {
         enumerated().map { $0 == 0 ? PaneRow(label: SettingsLayout.caption(title), content: $1.content) : $1 }
+    }
+
+    /// The same rows, with the text under them in the ⓘ next to the first one. `lastLineStays` is
+    /// for a text of more lines whose last one has to be in view.
+    func explained(lastLineStays: Bool = false) -> [PaneRow] {
+        guard count > 1, let option = first?.content, let row = last, row.label == nil, let note = row.content as? NSTextField, !note.isEditable else { return self }
+        var lines = note.stringValue.components(separatedBy: "\n"), rows = self
+        if lastLineStays {
+            guard lines.count > 1 else { return self }
+            note.stringValue = lines.removeLast()
+            rows[0].content = InfoButton.beside(option, lines.joined(separator: "\n"))
+        } else {
+            rows.removeLast()
+            rows[0].content = InfoButton.beside(option, note, text: note.stringValue)
+        }
+        return rows
     }
 }
 
@@ -308,11 +330,11 @@ private final class PaneRows {
             }
             for item in group {
                 let row = grid.addRow(with: [item.label ?? NSGridCell.emptyContentView, item.content ?? NSGridCell.emptyContentView])
+                if item.isApart { row.topPadding = 6 }
                 if item.content == nil {
                     row.mergeCells(in: NSRange(location: 0, length: 2))
                     row.cell(at: 0).xPlacement = item.isCentered ? .center : .leading
-                } else if item.content is NSControl || item.content is NSStackView {
-                    // A plain view, as those of the xibs around two buttons, has no line of text
+                } else if hasBaseline(item.content) {
                     row.rowAlignment = .firstBaseline
                     row.yPlacement = .top
                 }
@@ -325,12 +347,51 @@ private final class PaneRows {
         }
     }
 
+    /// A plain view, as those of the xibs around two buttons, has no line of text.
+    private static func hasBaseline(_ view: NSView?) -> Bool {
+        if let stack = view as? NSStackView { return hasBaseline(stack.arrangedSubviews.first) }
+        return view is NSControl
+    }
+
     private static func every(_ view: NSView) -> [NSView] {
         [view] + view.subviews.flatMap(every)
     }
 }
 
 // MARK: - Windows
+
+/// 'Layout…', as in the View menu: how the thumbnails of the window used last look. It works while
+/// there is such a window.
+final class LayoutButton: NSButton {
+    init() {
+        super.init(frame: .zero)
+        title = NSLocalizedString("Layout…", comment: "View menu, ⋯ menu and General settings: opens the options on how the thumbnails look (names, spaces, borders)")
+        setButtonType(.momentaryPushIn)
+        bezelStyle = .rounded
+        target = self
+        action = #selector(open(_:))
+        for change in [NSWindow.didBecomeKeyNotification, NSWindow.didBecomeMainNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(refresh), name: change, object: nil)
+        }
+        refresh()
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    /// Of the windows with images, the one in front.
+    private var viewController: ViewController? {
+        NSApp.orderedWindows.lazy.compactMap(\.flowViewController).first ?? getAnyViewController()
+    }
+
+    @objc private func refresh() {
+        isEnabled = viewController != nil
+    }
+
+    @objc private func open(_ sender: Any?) {
+        guard let window = window else { return }
+        viewController?.customLayoutStylePrompt(on: window)
+    }
+}
 
 /// A button of the settings that opens a window with what needs no place in a pane. The window is
 /// made the first time, and it is the same one from then on.

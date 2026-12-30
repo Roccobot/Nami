@@ -3,7 +3,7 @@
 //  Nami
 //
 //  Batch renaming through another app: Name Mangler (Many Tricks), or the app chosen in its
-//  place. With the Actions setting on and more than one item selected, Rename (Enter, R, F2 or
+//  place. With the Features setting on and more than one item selected, Rename (Enter, R, F2 or
 //  the context menu) hands the items to that app instead of opening Nami's own dialog; a single
 //  item keeps Nami's dialog.
 //
@@ -126,13 +126,13 @@ extension ActionsSettingsViewController {
     }
 }
 
-/// The checkbox, its note, and a box that says which app renames and where it is, with the
+/// The checkbox with a line under it, and a box that says which app renames and where it is, with the
 /// buttons to choose another one and to go back to Name Mangler.
 final class RenameAppSettings: NSStackView {
     private static let width: CGFloat = 300
 
-    private let checkbox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
-    private let note = NSTextField(wrappingLabelWithString: "")
+    private let checkbox = NSButton(checkboxWithTitle: NSLocalizedString("Use an external app to rename", comment: "Features settings: checkbox; with more than one item selected, Rename opens them in the app shown under it, such as Name Mangler"),
+                                    target: nil, action: nil)
     private let icon = NSImageView()
     private let status = NSTextField(labelWithString: "")
     private let place = NSTextField(labelWithString: "")
@@ -142,9 +142,8 @@ final class RenameAppSettings: NSStackView {
         super.init(frame: .zero)
         checkbox.target = self
         checkbox.action = #selector(toggled(_:))
-        note.font = .systemFont(ofSize: 11)
-        note.textColor = .systemGray
-        note.preferredMaxLayoutWidth = Self.width
+        let note = ActionsSettingsViewController.note(NSLocalizedString("Choose the app that 'Rename' uses to change the names of several files at once.", comment: "Features settings: text under the checkbox 'Use an external app to rename'"))
+        note.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
 
         let chooseButton = NSButton(title: NSLocalizedString("Choose an app…", comment: "Features settings: button; chooses the app that Rename opens with more than one item selected"),
                                     target: self, action: #selector(choose(_:)))
@@ -216,10 +215,8 @@ final class RenameAppSettings: NSStackView {
     @objc func refresh() {
         let app = NameMangler.appURL
         let name = NameMangler.appName
-        checkbox.title = String(format: NSLocalizedString("Use %@ to rename", comment: "Features settings: checkbox; with more than one item selected, Rename hands the items to the app named %@, such as Name Mangler"), name)
         checkbox.state = app != nil && NameMangler.isEnabled ? .on : .off
         checkbox.isEnabled = app != nil
-        note.stringValue = String(format: NSLocalizedString("With more than one item selected, 'Rename' opens them in %@.", comment: "Features settings: note under the checkbox; %@ is the name of the app, such as Name Mangler"), name)
 
         if let chosen = NameMangler.chosenURL {
             status.stringValue = app != nil

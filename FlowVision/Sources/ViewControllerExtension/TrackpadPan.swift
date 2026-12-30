@@ -74,7 +74,7 @@ extension ViewController {
 
 extension ActionsSettingsViewController {
 
-    /// Adds the option, with a note under it, as a grid row right after the notes on image
+    /// Adds the option, with its ⓘ, as a grid row right after the notes on image
     /// viewing, and the rows of the mouse below it. Built in code so the pane's xib stays as in
     /// FlowVision. To be called once, from viewDidLoad.
     func addTrackpadOption() {
@@ -89,15 +89,9 @@ extension ActionsSettingsViewController {
                                 target: self, action: #selector(twoFingersChangeImageToggled(_:)))
         checkbox.state = TrackpadOptions.twoFingersChangeImage ? .on : .off
 
-        let note = Self.note(NSLocalizedString("Three fingers change image if 'Swipe between pages' in macOS includes three fingers; where it doesn't, this option is on until you turn it off. On a zoomed image, two fingers move it.", comment: "Features settings: note under the checkbox Swipe with two fingers to change image"))
-
-        let stack = NSStackView(views: [checkbox, note])
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 4
-        stack.translatesAutoresizingMaskIntoConstraints = false
+        let option = InfoButton.beside(checkbox, NSLocalizedString("Three fingers change image if 'Swipe between pages' in macOS includes three fingers; where it doesn't, this option is on until you turn it off. On a zoomed image, two fingers move it.", comment: "Features settings: text of the ⓘ next to the checkbox 'Swipe with two fingers to change image'"))
         // Then the mouse (MouseScroll.swift)
-        for (offset, views) in ([[label, stack]] + mouseRows()).enumerated() {
+        for (offset, views) in ([[label, option]] + mouseRows()).enumerated() {
             let row = grid.insertRow(at: index + offset, with: views)
             row.yPlacement = .top
             row.rowAlignment = .firstBaseline

@@ -2,9 +2,9 @@
 //  ImageStatusBar.swift
 //  Nami
 //
-//  The bar at the bottom of the large image: position in the folder, name and format on the left;
-//  pointer coordinates, the info bar of DIV and Aomidori (ImageSummary.swift) and a continuous zoom
-//  slider on the right. It is there while an image or a video is open in the large view, unless the
+//  The bar at the bottom of the large image: position in the folder, name, format and size of the
+//  file on the left; pointer coordinates, dimensions and a continuous zoom slider on the right, as
+//  in DIV and in Aomidori. It is there while an image or a video is open in the large view, unless the
 //  option in the Viewer settings, or the key B, hides it.
 //
 
@@ -49,14 +49,15 @@ final class ImageStatusBar: NSVisualEffectView {
     private let positionLabel = ImageStatusBar.makeLabel()
     private let nameLabel = ImageStatusBar.makeLabel(primary: true)
     private let formatLabel = ImageStatusBar.makeLabel()
+    private let sizeLabel = ImageStatusBar.makeLabel()
     private let coordinatesLabel = ImageStatusBar.makeLabel()
     private let zoomLabel = ImageStatusBar.makeLabel()
     private let zoomSlider = NSSlider()
-    let summary = ImageSummaryView()
+    let dimensionsLabel = ImageStatusBar.makeLabel(primary: true)
 
     /// Left fields in display order
     private var leftLabels: [NSTextField] {
-        [positionLabel, nameLabel, formatLabel]
+        [positionLabel, nameLabel, formatLabel, sizeLabel]
     }
 
     // The file on show
@@ -119,7 +120,7 @@ final class ImageStatusBar: NSVisualEffectView {
         separator.boxType = .separator
         addSubview(separator)
 
-        for label in leftLabels + [coordinatesLabel, zoomLabel] {
+        for label in leftLabels + [coordinatesLabel, dimensionsLabel, zoomLabel] {
             addSubview(label)
         }
         nameLabel.lineBreakMode = .byTruncatingMiddle
@@ -137,9 +138,6 @@ final class ImageStatusBar: NSVisualEffectView {
         setZoomHelp()
         addSubview(zoomSlider)
 
-        summary.pixelsButton.target = self
-        summary.pixelsButton.action = #selector(pixelsClicked(_:))
-        addSubview(summary)
         isHidden = !ViewerOptions.showsStatusBar
         NotificationCenter.default.addObserver(self, selector: #selector(optionsDidChange(_:)), name: ViewerOptions.changed, object: nil)
 
@@ -152,10 +150,6 @@ final class ImageStatusBar: NSVisualEffectView {
         layoutLargeImageView()
         refreshZoom()
         layoutFields()
-    }
-
-    @objc private func pixelsClicked(_ sender: Any?) {
-        largeImageView.flatMap(getViewController)?.togglePixels()
     }
 
     private func setZoomHelp() {
@@ -259,10 +253,16 @@ final class ImageStatusBar: NSVisualEffectView {
         let name = FileNameRules.onScreen(fileURL?.lastPathComponent ?? (file.path as NSString).lastPathComponent)
         nameLabel.stringValue = name
         nameLabel.toolTip = name
-        formatLabel.stringValue = ImageSummaryView.formatName(fileURL?.pathExtension ?? "")
+        formatLabel.stringValue = Self.formatName(fileURL?.pathExtension ?? "")
 
         requestDetailsIfNeeded()
         renderFacts()
+    }
+
+    /// The name of a format as people write it: the extension of the file, and JPG for its longer form.
+    private static func formatName(_ fileExtension: String) -> String {
+        let name = fileExtension.uppercased()
+        return name == "JPEG" ? "JPG" : name
     }
 
     /// A video turns out to be one that Nami doesn't play, or that one leaves its place to another.
@@ -301,12 +301,13 @@ final class ImageStatusBar: NSVisualEffectView {
     // MARK: - Facts
 
     private func renderFacts() {
-        var dimensions: (text: String, ratio: String, help: String)?
+        sizeLabel.stringValue = fileBytes.map(formatBytes) ?? ""
+        sizeLabel.toolTip = fileBytes.map { ImageFacts.bytesText($0) }
         if let size = pixelSize {
             let width = Int(size.width.rounded())
             let height = Int(size.height.rounded())
             var help = !isVideo && properties.flatMap(Self.bitsPerPixel) != nil
-                ? String(format: NSLocalizedString("Width × height (aspect ratio), %d bits per pixel", comment: "Status bar under the large image: tooltip of the image dimensions, such as 6000×4000 px (3:2); %d is the color depth"), properties.flatMap(Self.bitsPerPixel) ?? 0)
+                ? String(format: NSLocalizedString("Width × height (aspect ratio), %d bits per pixel", comment: "Status bar under the large image: tooltip of the image dimensions, such as 6000×4000px (3:2); %d is the color depth"), properties.flatMap(Self.bitsPerPixel) ?? 0)
                 : NSLocalizedString("Width × height (aspect ratio)", comment: "Status bar under the large image: tooltip of the dimensions of a video or of an image without color depth")
             if !isVideo {
                 let (dpiX, dpiY) = printResolution()
@@ -314,13 +315,15 @@ final class ImageStatusBar: NSVisualEffectView {
                                    ImageFacts.whole(dpiX) ?? 72, decimal(size.width / dpiX * 2.54) + "×" + decimal(size.height / dpiY * 2.54) + " cm")
                 help = printSize + "\n" + help
             }
-            dimensions = ("\(width)×\(height)", ImageFacts.ratioText(width: size.width, height: size.height), help)
+            // In pixels, with their proportions: 6000×4000px (3:2)
+            dimensionsLabel.stringValue = "\(width)×\(height)px (\(ImageFacts.ratioText(width: size.width, height: size.height)))"
+            dimensionsLabel.toolTip = help
             coordinatesReservedWidth = Self.textWidth("X: \(max(width - 1, 0)), Y: \(max(height - 1, 0))")
         } else {
             coordinatesReservedWidth = 0
+            dimensionsLabel.stringValue = ""
+            dimensionsLabel.toolTip = nil
         }
-        summary.show(size: fileBytes.map { (formatBytes($0), ImageFacts.bytesText($0)) }, dimensions: dimensions)
-        summary.pixelsButton.isHidden = !hasZoom
 
         if !isVideo, isPointerInsideImage, let window {
             updateCoordinates(locationInWindow: window.mouseLocationOutsideOfEventStream)
@@ -524,29 +527,32 @@ final class ImageStatusBar: NSVisualEffectView {
         let nameNatural = nameLabel.stringValue.isEmpty ? 0 : naturalWidth(nameLabel)
         var nameWidth = min(nameNatural, nameKeptWidth)
         var showsFormat = !formatLabel.stringValue.isEmpty
+        var showsSize = !sizeLabel.stringValue.isEmpty
         var showsPosition = !positionLabel.stringValue.isEmpty
         var showsCoordinates = !isVideo && coordinatesReservedWidth > 0
         var sliderWidth = hasZoom ? sliderPreferredWidth : 0
-        var dropped = 0
+        var showsDimensions = !dimensionsLabel.stringValue.isEmpty
         func needed() -> CGFloat {
-            var pieces = [nameWidth, summary.width(dropping: dropped)]
+            var pieces = [nameWidth]
             if showsPosition { pieces.append(naturalWidth(positionLabel)) }
             if showsFormat { pieces.append(naturalWidth(formatLabel)) }
+            if showsSize { pieces.append(naturalWidth(sizeLabel)) }
+            if showsDimensions { pieces.append(naturalWidth(dimensionsLabel)) }
             if showsCoordinates { pieces.append(coordinatesReservedWidth) }
             if hasZoom { pieces.append(sliderWidth + sliderGap + zoomLabelWidth) }
             return pieces.reduce(0, +) + spacing * CGFloat(pieces.count - 1) + 2 * margin
         }
         let ways: [() -> Void] = [
-            { showsCoordinates = false }, { dropped = 1 }, { showsPosition = false }, { sliderWidth = min(sliderWidth, self.sliderMinWidth) },
-            { showsFormat = false }, { nameWidth = min(nameNatural, self.nameMinWidth) }, { dropped = ImageSummaryView.fieldCount }
+            { showsCoordinates = false }, { showsSize = false }, { showsPosition = false }, { sliderWidth = min(sliderWidth, self.sliderMinWidth) },
+            { showsFormat = false }, { nameWidth = min(nameNatural, self.nameMinWidth) }, { showsDimensions = false }
         ]
         for giveWay in ways where needed() > width { giveWay() }
         nameWidth = max(0, min(nameNatural, nameWidth + width - needed()))
 
         var x = margin
-        for label in leftLabels {
-            label.isHidden = label === formatLabel ? !showsFormat : label === positionLabel ? !showsPosition : false
-            guard !label.isHidden else { continue }
+        for (label, isShown) in zip(leftLabels, [showsPosition, true, showsFormat, showsSize]) {
+            label.isHidden = !isShown
+            guard isShown else { continue }
             let labelWidth = label === nameLabel ? nameWidth : naturalWidth(label)
             place(label, x: x, width: labelWidth, height: ceil(label.intrinsicContentSize.height), centerY: centerY)
             x += labelWidth + spacing
@@ -555,6 +561,7 @@ final class ImageStatusBar: NSVisualEffectView {
         zoomLabel.isHidden = !hasZoom
         zoomSlider.isHidden = !hasZoom
         coordinatesLabel.isHidden = !showsCoordinates
+        dimensionsLabel.isHidden = !showsDimensions
         x = width - margin
         if hasZoom {
             x -= zoomLabelWidth
@@ -563,12 +570,13 @@ final class ImageStatusBar: NSVisualEffectView {
             place(zoomSlider, x: x, width: sliderWidth, height: ceil(zoomSlider.cell?.cellSize.height ?? 16), centerY: centerY)
             x -= spacing
         }
-        let summaryWidth = ceil(summary.width(dropping: dropped))
-        x -= summaryWidth
-        summary.frame = NSRect(x: round(x), y: 0, width: summaryWidth, height: height - 1)
-        summary.needsLayout = true
+        if showsDimensions {
+            x -= naturalWidth(dimensionsLabel)
+            place(dimensionsLabel, x: x, width: naturalWidth(dimensionsLabel), height: ceil(dimensionsLabel.intrinsicContentSize.height), centerY: centerY)
+            x -= spacing
+        }
         if showsCoordinates {
-            place(coordinatesLabel, x: x - spacing - coordinatesReservedWidth, width: coordinatesReservedWidth,
+            place(coordinatesLabel, x: x - coordinatesReservedWidth, width: coordinatesReservedWidth,
                   height: ceil(coordinatesLabel.intrinsicContentSize.height), centerY: centerY)
         }
     }

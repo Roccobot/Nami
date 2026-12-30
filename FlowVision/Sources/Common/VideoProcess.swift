@@ -74,7 +74,9 @@ func createLoopingComposition(url: URL) -> AVMutableComposition? {
 
 func getCommonTimeRange(url: URL) -> CMTimeRange? {
     let asset = AVAsset(url: url)
-    guard let videoTrack = asset.tracks(withMediaType: .video).first else {
+    // Nami: with sound that macOS plays and frames that it doesn't, as AV1 on a Mac without its
+    // decoder, the player would show the logo of QuickTime
+    guard let videoTrack = asset.tracks(withMediaType: .video).first, videoTrack.isDecodable else {
         return nil
     }
 

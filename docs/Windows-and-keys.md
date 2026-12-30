@@ -50,7 +50,7 @@ strumenti nascosta automaticamente.
   dell'app o dell'ultima finestra.
 - Se quella posizione non è più su uno schermo collegato (monitor staccato), la finestra si apre
   sullo schermo principale, con la stessa misura quando ci sta.
-- Fa eccezione il riavvio che Nami propone dopo il cambio di lingua (`⌃⌘L`, poi `Riavvia l'app`):
+- Fa eccezione il riavvio che Nami propone dopo l'importazione delle impostazioni (`Riavvia l'app`):
   la finestra usata per ultima torna con tutte le sue schede, ognuna sul suo file o sulla sua
   cartella (`Common/Relaunch.swift`).
 
@@ -182,6 +182,11 @@ tranne che per le due dita sul trackpad.
   sempre adattato alla finestra. `+` e `-` restano il volume. Il trascinamento lo sposta solo quando è
   più grande della finestra, il clic lo mette in pausa e il trascinamento col tasto destro va avanti e
   indietro nel tempo. Non ha zoom un video che Nami non riproduce.
+- **Un video che macOS non riproduce** (`Common/ExternalPlayer.swift`), come un MKV o un AV1 su un Mac
+  senza il suo decodificatore, si apre dalla griglia nel lettore video del Mac: l'app predefinita per
+  quel file o, se è Nami stessa o QuickTime Player, che riproduce solo ciò che riproduce macOS,
+  quella predefinita per gli MKV. Sfogliando nel visualizzatore c'è invece l'avviso con `Apri con
+  lettore esterno`, così nessuna app passa in primo piano a ogni passo.
 
 **Le opzioni** (Impostazioni, scheda Funzionalità), disattivate di serie:
 
@@ -208,28 +213,32 @@ ingrandita si sposta.
 
 ## La barra di stato
 
-**Nel codice**: `Views/ImageStatusBar.swift` (la barra), `Views/ImageSummary.swift` (la barra delle
-info, cioè la sua parte destra), le opzioni in `SettingsViews/ViewerOptions.swift`.
+**Nel codice**: `Views/ImageStatusBar.swift` (la barra), `Views/SharpPixels.swift` (i pixel sopra il
+100%), le opzioni in `SettingsViews/ViewerOptions.swift`.
 
 **Come funziona**:
 
-- **A sinistra** ci sono la posizione nella cartella, il nome e il tipo del file.
-- **A destra** ci sono il pulsante `◨`, il peso, le dimensioni con le proporzioni
-  (`6000×4000 px (3:2)`), il cursore e la percentuale dello zoom. Quando il puntatore è
-  sull'immagine, alla loro sinistra compaiono le sue coordinate. La misura di stampa e i bit per
-  pixel sono nel suggerimento delle dimensioni. In grassetto c'è solo la percentuale.
+- **A sinistra** ci sono la posizione nella cartella, il nome, il tipo e il peso del file, col numero
+  esatto di byte nel suggerimento del peso.
+- **A destra** ci sono le dimensioni con le proporzioni (`6000×4000px (3:2)`), il cursore e la
+  percentuale dello zoom. Quando il puntatore è sull'immagine, alla loro sinistra compaiono le sue
+  coordinate. La misura di stampa e i bit per pixel sono nel suggerimento delle dimensioni. In
+  grassetto c'è solo la percentuale.
 - Quando lo spazio non basta spariscono, nell'ordine: coordinate, peso, posizione, tipo, dimensioni.
   Il cursore si restringe e il nome si accorcia al centro.
 - In Impostazioni, scheda Visualizzatore, `Barra di stato:` ha la casella `Mostra sotto l'immagine`,
-  attiva di serie; il tasto `B` e il menu Vista fanno la stessa cosa. Con la barra nascosta, e solo
+  attiva di serie; il tasto `B` e il menu Visualizza fanno la stessa cosa. Con la barra nascosta, e solo
   allora, la percentuale dello zoom compare per un attimo sull'immagine, in alto a destra.
-- Il pulsante `◨` passa dai pixel fisici ai pixel logici e viceversa. È la scelta `Schermi HiDPI:`
-  delle impostazioni: con i pixel fisici, di serie, al 100% un pixel dell'immagine corrisponde a un
-  pixel dello schermo; con i pixel logici l'immagine è più grande sugli schermi ad alta densità.
+- `Schermi HiDPI:`, nelle impostazioni, sceglie i pixel: con quelli fisici, di serie, al 100% un
+  pixel dell'immagine corrisponde a un pixel dello schermo; con quelli logici l'immagine è più grande
+  sugli schermi ad alta densità.
+- `Pixel netti oltre il 100%`, attiva di serie, tiene i bordi dei pixel quando l'immagine è più grande
+  dei suoi pixel; disattivata, macOS li sfuma. Vale anche per le immagini ruotate e per le GIF, non
+  per gli SVG, che sono disegnati di nuovo a ogni zoom.
 - `Ingrandisci le immagini piccole` (tasto `G`) decide se un'immagine più piccola della finestra si
   apre grande quanto la finestra, di serie, o al 100%.
-- Su un video non ci sono misura di stampa né coordinate; il pulsante `◨` e lo zoom mancano solo su
-  quelli che Nami non riproduce.
+- Su un video non ci sono misura di stampa né coordinate; lo zoom manca solo su quelli che Nami non
+  riproduce.
 
 **Collaudo**: con un'immagine aperta, `B` nasconde la barra e la fa tornare; la percentuale segue lo
 zoom nella barra o, senza, sull'immagine; stringendo la finestra niente è tagliato.
@@ -245,7 +254,7 @@ zoom nella barra o, senza, sull'immagine; stringendo la finestra niente è tagli
   quando l'immagine è più grande della finestra. Di un video mostra la miniatura.
 - Un clic porta lì la vista, un trascinamento la sposta insieme al puntatore.
 - In Impostazioni, scheda Visualizzatore, `Mostra il navigatore`, attiva di serie; il tasto `V` e il
-  menu Vista fanno la stessa cosa.
+  menu Visualizza fanno la stessa cosa.
 - Lascia libero il posto del pannello delle info e del pulsante che chiude un riquadro.
 
 **Collaudo**: con un'immagine ingrandita, trascinare nel navigatore: la vista segue il puntatore e il
@@ -326,7 +335,7 @@ ingrandisce e sparisce quando la tavola arriva in cima alla finestra.
   nella scheda giusta quando la finestra si apre. Una voce di FlowVision che nessuna scheda reclama
   resta in fondo alla sua, e le prove dell'app la segnalano.
 - **Il tema** (`SettingsViews/AppTheme.swift`) è la prima voce di Generali: `Come macOS`, `Chiaro`,
-  `Scuro`. È anche nel menu Vista.
+  `Scuro`. Nel menu Visualizza c'è solo `Cambia tema`.
 - **Una spiegazione lunga è dietro una `ⓘ`** accanto alla sua voce (`SettingsViews/InfoButton.swift`):
   compare al passaggio del puntatore e, con un clic, in un riquadro. I menu hanno solo comandi. Ciò
   che non ha una voce nelle impostazioni (gesti, scorciatoie, profili, video, ordinamento) è nella
@@ -334,6 +343,12 @@ ingrandisce e sparisce quando la tavola arriva in cima alla finestra.
 - **`Etichette…`**, accanto, apre la finestra con le etichette personalizzate, cioè i tag del Finder
   che Nami propone. `Cartelle escluse…`, in Avanzate, apre quella delle cartelle le cui immagini non
   servono da miniature.
+- **L'app esterna per rinominare** (`SettingsViews/NameMangler.swift`), in Funzionalità: con la casella
+  attivata, `Rinomina` su più file apre l'app scelta. Nami cerca da sé Name Mangler, e l'utente può
+  sceglierne un'altra.
+- **Il menu Visualizza** (`Common/ViewMenu.swift`) contiene i comandi della finestra e del
+  visualizzatore. Lo storyboard resta quello di FlowVision: titoli, ordine e voci tolte sono in
+  codice. `Layout…` apre le stesse opzioni del pulsante `Layout…` di Generali.
 - `Il tuo nome:`, nella scheda Avanzate (`SettingsViews/UserName.swift`), è salvato mentre si scrive,
   nella chiave `userName`. Il modulo di conversione lo riporta nei profili.
 

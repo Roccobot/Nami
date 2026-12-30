@@ -36,6 +36,7 @@ extension LargeImageView {
         imageView.onContentChange = { [weak self] in
             self?.refreshTransparencyBoard()
             self?.refreshNavigator()
+            self?.refreshPixels()
         }
     }
 

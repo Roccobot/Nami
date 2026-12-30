@@ -272,15 +272,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         // Start applicationDidFinishLaunching
 
         installThemeMenuItem()
-        // Nami: the options of the large view that a menu changes too (ViewerOptions.swift)
-        ViewerMenuItems.shared.install(in: viewMenu, after: showFinderTagsAndRatingMenuItem)
+        // Nami: what the View menu shows, and in which order (ViewMenu.swift)
+        arrangeViewMenu()
         // Nami: File > New Window and the window used last (ExternalOpen.swift)
         installNewWindowMenuItem()
         // Nami: About Nami in the middle of the screen, then Check for Updates (Updater.swift)
         installAboutAndUpdateMenuItems()
-        installLanguageMenuItem()
-        // Nami: no 'Activate Pan Scrolling After Zoom', as a mouse that changes image does it by itself, and no 'Readme...' (MouseScroll.swift)
-        removeMenuItems()
         // Nami: File > Convert... (BatchConvert.swift)
         BatchConvert.shared.installMenuItem()
         // Nami: the Settings button of the conversion window opens the pane of the converter
@@ -716,17 +713,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         }
         
         if menu == viewMenu {
-            let theme=NSApp.effectiveAppearance.name
-            if NSApp.appearance == nil {
-                systemThemeMenuItem.state = .on
-                lightModeMenuItem.state = .off
-                darkModeMenuItem.state = .off
-            }else{
-                systemThemeMenuItem.state = .off
-                lightModeMenuItem.state = (theme == .darkAqua) ? .off : .on
-                darkModeMenuItem.state = (theme == .darkAqua) ? .on : .off
-            }
-            
+            // Nami: the themes and the two sizes of small images are not in the menu (ViewMenu.swift)
             if let window = NSApplication.shared.mainWindow {
                 onTopMenuItem.state = (window.level == .floating) ? .on : .off
             }
@@ -774,9 +761,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
 //            gridViewMenuItem.keyEquivalentModifierMask=[]
 //            detailViewModeMenuItem.keyEquivalent="4"
 //            detailViewModeMenuItem.keyEquivalentModifierMask=[]
-            
-            switchToActualSizeMenuItem.state = (mainViewController.publicVar.isLargeImageFitWindow == false) ? .on : .off
-            switchToFitToWindowMenuItem.state = (mainViewController.publicVar.isLargeImageFitWindow == true) ? .on : .off
             
             toggleSidebarMenuItem.state = (mainViewController.publicVar.profile.isDirTreeHidden == false) ? .on : .off
             toggleSidebarMenuItem.keyEquivalent="f"

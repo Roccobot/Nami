@@ -43,9 +43,10 @@ extension ViewController {
         }
     }
     
-    func customLayoutStylePrompt (){
-        if let mainWindow = NSApplication.shared.mainWindow {
-            showProfileOptionsPanel(on: mainWindow) { [weak self] isUseFullPath, isShowStatistics, isShowBadge, isShowTag, isShowFilename, filenameSize, cellPadding, borderRadiusInGrid, borderRadius, borderThickness, lineSpaceAdjust, showShadow in
+    /// Nami: `window` is the one the options open on, when it is not the one with the images.
+    func customLayoutStylePrompt (on window: NSWindow? = nil){
+        if let mainWindow = window ?? NSApplication.shared.mainWindow {
+            showProfileOptionsPanel(on: mainWindow, profile: publicVar.profile) { [weak self] isUseFullPath, isShowStatistics, isShowBadge, isShowTag, isShowFilename, filenameSize, cellPadding, borderRadiusInGrid, borderRadius, borderThickness, lineSpaceAdjust, showShadow in
                 guard let self = self else { return }
                 
                 let newStyle = CustomProfile()

@@ -57,8 +57,6 @@ enum SettingsFile {
         "scrollSensitivity": .number, "appearance": .string, "portableMode": .bool,
         "createTabsOnTheFly": .bool, "openMultipleFilesAs": .string, "newWindowSize": .string,
         "highlightActivePane": .bool, "showPaneCloseButtons": .bool, "userName": .string,
-        // The language: English in place of the one of macOS (LanguageSwitch.swift)
-        "AppleLanguages": .strings, "languagesBeforeEnglish": .strings,
         // View and browsing
         "randomFolderThumb": .bool, "thumbnailOfFolderUseStacking": .bool, "thumbnailExcludeList": .strings,
         "loopBrowsing": .bool, "blackBgInFullScreen": .bool, "blackBgAlways": .bool,
@@ -67,7 +65,7 @@ enum SettingsFile {
         "usePinyinSearch": .bool, "usePinyinInitialSearch": .bool, "keepFilterStateWhenSwitchFolder": .bool,
         "dirTreeAutoExpand": .bool, "clickEdgeToSwitchImage": .bool,
         "twoFingersChangeImage": .bool, "wheelChangesImage": .bool, "magicMouseChangesImage": .bool, "magicMouseAxis": .string,
-        "zoomPausesAtFit": .bool, "zoomPausesAtActualSize": .bool,
+        "zoomPausesAtFit": .bool, "zoomPausesAtActualSize": .bool, "sharpPixelsOnZoom": .bool,
         "showsImageStatusBar": .bool, "showsNavigator": .bool, "actualSizeInLogicalPixels": .bool,
         "ScandaglioExtended": .bool,
         // What a window shows and how, as chosen in its menus
@@ -110,7 +108,7 @@ enum SettingsFile {
         "settingsWindowWidth": "the width of the settings window",
         "hasNormalExit": "whether the last launch ended well",
         "isFirstTimeUse": "whether Nami has ever run on this Mac",
-        "languageFollowsMacOSMigrated": "a step done once on this Mac",
+        "AppleLanguages": "the language of Nami, chosen in the settings of macOS",
         "videoVolumeBeforeMute": "the volume to go back to when the sound comes back",
         "currentTag": "read at launch and never written",
         "dirTreeExpandedItems": "the folders open in the sidebar",

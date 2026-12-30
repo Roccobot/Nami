@@ -53,7 +53,7 @@
       }
     },
     "%@ is no longer there" : {
-      "comment" : "Features settings, box of the app that renames, when the chosen app was moved or deleted; its old path is underneath",
+      "comment" : "Features settings: the app chosen to rename was moved or deleted; its old path follows",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -750,7 +750,7 @@
       }
     },
     "App chosen: %@" : {
-      "comment" : "Features settings, box of the app that renames, when another app was chosen; its path is underneath",
+      "comment" : "Features settings: the app that renames in place of Name Mangler, above its path",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1515,7 +1515,7 @@
       }
     },
     "Choose an app…" : {
-      "comment" : "Features settings, box of the app that renames: button",
+      "comment" : "Features settings: button; chooses the app that Rename opens with more than one item selected",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1527,6 +1527,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scegli un'app…"
+          }
+        }
+      }
+    },
+    "Choose the app that 'Rename' uses to change the names of several files at once." : {
+      "comment" : "Features settings: text under the checkbox 'Use an external app to rename'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the app that 'Rename' uses to change the names of several files at once."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli l'app che 'Rinomina' userà per modificare il nome di più file alla volta."
           }
         }
       }
@@ -1922,53 +1939,36 @@
         }
       }
     },
-    "Custom labels" : {
-      "comment" : "Settings > Labels: title of the list of the custom labels",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Custom labels"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Etichette personalizzate"
-          }
-        }
-      }
-    },
     "Custom Layout Style" : {
       "comment" : "自定义布局样式",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Custom Layout Style"
+            "value" : "Layout"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stile di layout personalizzato"
+            "value" : "Layout"
           }
         }
       }
     },
-    "Custom Layout Style..." : {
-      "comment" : "自定义布局样式...",
+    "Custom tags" : {
+      "comment" : "Settings > Tags: title of the list of the custom tags",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Custom Layout Style..."
+            "value" : "Custom tags"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stile di layout personalizzato…"
+            "value" : "Etichette personalizzate"
           }
         }
       }
@@ -2161,7 +2161,7 @@
       }
     },
     "Detect Name Mangler" : {
-      "comment" : "Features settings, box of the app that renames: button that forgets the chosen app and goes back to looking for Name Mangler",
+      "comment" : "Features settings: button; forgets the chosen app and goes back to Name Mangler, found automatically",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2297,7 +2297,7 @@
       }
     },
     "Each file you open from the Finder, the Dock or with 'Open…' goes to a new tab. When this is off, the file replaces the one in the active tab." : {
-      "comment" : "General settings: note under the checkbox Create tabs on the fly",
+      "comment" : "General settings: text of the ⓘ next to the checkbox 'Create tabs on the fly'",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2466,25 +2466,8 @@
         }
       }
     },
-    "English or macOS Language" : {
-      "comment" : "View menu: switches between English and the language of macOS",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "English or macOS Language"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inglese o lingua di macOS"
-          }
-        }
-      }
-    },
     "Enlarge small images" : {
-      "comment" : "Viewer settings: checkbox; an image smaller than the window opens as large as the window",
+      "comment" : "Viewer settings: checkbox, and View menu: item with a check mark; an image smaller than the window opens as large as the window",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2513,23 +2496,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingrandisci le miniature"
-          }
-        }
-      }
-    },
-    "Enter Full Screen" : {
-      "comment" : "进入全屏",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter Full Screen"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Attiva modalità a tutto schermo"
           }
         }
       }
@@ -2569,7 +2535,7 @@
       }
     },
     "Enter your name or nickname: it will be included in the conversion profiles you save." : {
-      "comment" : "Advanced settings: note under the field Your Name",
+      "comment" : "Advanced settings: text of the ⓘ next to the field 'Your Name'",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3197,23 +3163,6 @@
         }
       }
     },
-    "Exit Full Screen" : {
-      "comment" : "退出全屏",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exit Full Screen"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Disattiva modalità a tutto schermo"
-          }
-        }
-      }
-    },
     "Exit Recursive Mode" : {
       "comment" : "退出递归模式\n退出递归浏览模式",
       "localizations" : {
@@ -3549,7 +3498,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filtra per tag del Finder"
+            "value" : "Filtra per etichetta del Finder"
           }
         }
       }
@@ -3600,7 +3549,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tag del Finder"
+            "value" : "Etichette del Finder"
           }
         }
       }
@@ -3754,6 +3703,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotogrammi"
+          }
+        }
+      }
+    },
+    "Full Screen" : {
+      "comment" : "View menu and ⋯ menu: item with a check mark while the window is in full screen",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full Screen"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modalità a tutto schermo"
           }
         }
       }
@@ -4354,7 +4320,7 @@
       }
     },
     "It isn't in /Applications or ~/Applications." : {
-      "comment" : "Features settings, under 'Name Mangler not found'",
+      "comment" : "Features settings: under Name Mangler not found",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4455,57 +4421,6 @@
         }
       }
     },
-    "Labels" : {
-      "comment" : "Settings: title of the window with the custom labels, the tags of the Finder that Nami offers",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Labels"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Etichette"
-          }
-        }
-      }
-    },
-    "Labels…" : {
-      "comment" : "Features settings: button; opens the window with the custom labels, the tags of the Finder that Nami offers",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Labels…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Etichette…"
-          }
-        }
-      }
-    },
-    "Language: English" : {
-      "comment" : "Notice: Nami is in English now",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Language: English"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lingua: inglese"
-          }
-        }
-      }
-    },
     "Last modified" : {
       "comment" : "Information panel row: when the file was last modified",
       "localizations" : {
@@ -4519,6 +4434,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ultima modifica"
+          }
+        }
+      }
+    },
+    "Layout…" : {
+      "comment" : "View menu, ⋯ menu and General settings: opens the options on how the thumbnails look (names, spaces, borders)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layout…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layout…"
           }
         }
       }
@@ -4711,7 +4643,7 @@
       }
     },
     "Logical pixels" : {
-      "comment" : "Viewer settings, HiDPI displays, and notice over the large image: at 100% the image is larger on a Retina display",
+      "comment" : "Viewer settings, HiDPI displays: at 100% the image is larger on a Retina display",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4727,25 +4659,8 @@
         }
       }
     },
-    "Logical pixels: at 100% the image is larger on high-density ('Retina') displays. Click to go back to physical pixels." : {
-      "comment" : "Info bar: tooltip of the '◨' button while it uses logical pixels",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Logical pixels: at 100% the image is larger on high-density ('Retina') displays. Click to go back to physical pixels."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixel logici: al 100% l'immagine è più grande sugli schermi ad alta densità ('Retina'). Fai clic per tornare ai pixel fisici."
-          }
-        }
-      }
-    },
     "Loop browsing\n(after the last item, go back to the first)" : {
-      "comment" : "General settings: checkbox; the arrows go from the last image or video to the first, and the other way round. The part in brackets is on a line of its own",
+      "comment" : "General settings: checkbox; the arrows go from the last image or video to the first, and the other way round",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4757,23 +4672,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Navigazione ciclica\n(dopo l'ultimo elemento torna al primo)"
-          }
-        }
-      }
-    },
-    "macOS language (%@)" : {
-      "comment" : "Notice: Nami follows the language of macOS again; %@ is the name of that language, written in that language",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS language (%@)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lingua di macOS (%@)"
           }
         }
       }
@@ -5221,7 +5119,7 @@
       }
     },
     "Name Mangler found" : {
-      "comment" : "Features settings, box of the app that renames; its path is underneath",
+      "comment" : "Features settings: Name Mangler is on this Mac; its path follows",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5238,7 +5136,7 @@
       }
     },
     "Name Mangler not found" : {
-      "comment" : "Features settings, box of the app that renames",
+      "comment" : "Features settings: Name Mangler is not on this Mac; where Nami looked follows",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5402,7 +5300,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nuovo tag"
+            "value" : "Nuova etichetta"
           }
         }
       }
@@ -5696,19 +5594,19 @@
         }
       }
     },
-    "On the left, position in the folder, name and type of the file; on the right, size, dimensions and zoom. Point at the dimensions to see the print size too. Without the status bar, the zoom shows up over the image for a moment when it changes." : {
+    "On the left, position in the folder, name, type and size of the file; on the right, dimensions and zoom. Point at the size to see the exact number of bytes, at the dimensions to see the print size too. Without the status bar, the zoom shows up over the image for a moment when it changes." : {
       "comment" : "Viewer settings: text of the ⓘ next to the checkbox 'Show under the image' of the status bar",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On the left, position in the folder, name and type of the file; on the right, size, dimensions and zoom. Point at the dimensions to see the print size too. Without the status bar, the zoom shows up over the image for a moment when it changes."
+            "value" : "On the left, position in the folder, name, type and size of the file; on the right, dimensions and zoom. Point at the size to see the exact number of bytes, at the dimensions to see the print size too. Without the status bar, the zoom shows up over the image for a moment when it changes."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A sinistra ci sono posizione nella cartella, nome e tipo del file; a destra peso, dimensioni e zoom. Passa il puntatore sulle dimensioni per vedere anche la misura di stampa. Senza la barra di stato, lo zoom compare per un attimo sull'immagine quando cambia."
+            "value" : "A sinistra ci sono posizione nella cartella, nome, tipo e peso del file; a destra dimensioni e zoom. Passa il puntatore sul peso per vedere il numero esatto di byte, sulle dimensioni per vedere anche la misura di stampa. Senza la barra di stato, lo zoom compare per un attimo sull'immagine quando cambia."
           }
         }
       }
@@ -6054,7 +5952,7 @@
       }
     },
     "Physical pixels" : {
-      "comment" : "Viewer settings, HiDPI displays, and notice over the large image: at 100% a pixel of the image matches a pixel of the display",
+      "comment" : "Viewer settings, HiDPI displays: at 100% a pixel of the image matches a pixel of the display",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6066,23 +5964,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixel fisici"
-          }
-        }
-      }
-    },
-    "Physical pixels: at 100% a pixel of the image matches a pixel of the display. Click to use logical pixels." : {
-      "comment" : "Info bar: tooltip of the '◨' button while it uses physical pixels",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Physical pixels: at 100% a pixel of the image matches a pixel of the display. Click to use logical pixels."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixel fisici: al 100% un pixel dell'immagine corrisponde a un pixel dello schermo. Fai clic per passare ai pixel logici."
           }
         }
       }
@@ -6167,7 +6048,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seleziona un tag specifico"
+            "value" : "Seleziona un'etichetta specifica"
           }
         }
       }
@@ -6444,23 +6325,6 @@
         }
       }
     },
-    "Quit Nami completely and reopen it to apply the language change." : {
-      "comment" : "Notice after View > English or the language of macOS (Control-Command-L)",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quit Nami completely and reopen it to apply the language change."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chiudi completamente Nami e riaprila per rendere effettivo il cambio di lingua."
-          }
-        }
-      }
-    },
     "Rating" : {
       "comment" : "评级",
       "localizations" : {
@@ -6507,7 +6371,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**La valutazione XMP**\nLa valutazione XMP è un sistema universale per dare a un'immagine da 1 a 5 stelle e segnarne la priorità, ed è scritta nel campo xmp:Rating dei metadati.\nÈ un metadato standard, non un formato di Nami, e la riconoscono molte app che supportano XMP.\n\n**Che cos'è XMP**\nXMP (Extensible Metadata Platform) è una specie di scheda scritta dentro l'immagine, che conserva informazioni come valutazioni, parole chiave e copyright.\nEXIF registra soprattutto i parametri di scatto della fotocamera (es. tempo di esposizione, apertura, ISO); XMP contiene piuttosto descrizioni modificabili. Tutti e due si trovano nell'area dei metadati dell'immagine, ma in blocchi diversi, e possono convivere.\n\n**File RAW e file sidecar XMP**\nNei formati comuni come JPEG e PNG, i dati XMP si scrivono senza rischi dentro il file originale. Per le foto RAW delle fotocamere digitali, invece, la prassi è non toccare il file originale e salvare le informazioni XMP, valutazione compresa, in un file a parte nella stessa cartella, con lo stesso nome dell'immagine ed estensione .xmp: il file sidecar.\nNella fotografia professionale i file sidecar conservano, oltre a valutazioni e tag, soprattutto le correzioni non distruttive applicate ai RAW (es. esposizione, bilanciamento del bianco e ritaglio in app come Lightroom), e anche copyright e parole chiave.\nPer ora Nami non legge e non scrive i file sidecar .xmp.\n\n**Nessuna valutazione**\nCon 'Nessuna valutazione' Nami cancella il campo xmp:Rating, invece di scriverci 0: l'immagine resta senza valutazione.\n\n**⚠️ Importante**\nImpostare o cancellare una valutazione riscrive il file.\nDi solito la data di modifica del file si aggiorna, e anche la dimensione può cambiare di poco, perché i metadati sono riscritti.\nSe usi la data di modifica per sincronizzare, fare backup o ordinare, tienine conto prima di valutare molti file insieme."
+            "value" : "**La valutazione XMP**\nLa valutazione XMP è un sistema universale per dare a un'immagine da 1 a 5 stelle e segnarne la priorità, ed è scritta nel campo xmp:Rating dei metadati.\nÈ un metadato standard, non un formato di Nami, e la riconoscono molte app che supportano XMP.\n\n**Che cos'è XMP**\nXMP (Extensible Metadata Platform) è una specie di scheda scritta dentro l'immagine, che conserva informazioni come valutazioni, parole chiave e copyright.\nEXIF registra soprattutto i parametri di scatto della fotocamera (es. tempo di esposizione, apertura, ISO); XMP contiene piuttosto descrizioni modificabili. Tutti e due si trovano nell'area dei metadati dell'immagine, ma in blocchi diversi, e possono convivere.\n\n**File RAW e file sidecar XMP**\nNei formati comuni come JPEG e PNG, i dati XMP si scrivono senza rischi dentro il file originale. Per le foto RAW delle fotocamere digitali, invece, la prassi è non toccare il file originale e salvare le informazioni XMP, valutazione compresa, in un file a parte nella stessa cartella, con lo stesso nome dell'immagine ed estensione .xmp: il file sidecar.\nNella fotografia professionale i file sidecar conservano, oltre a valutazioni ed etichette, soprattutto le correzioni non distruttive applicate ai RAW (es. esposizione, bilanciamento del bianco e ritaglio in app come Lightroom), e anche copyright e parole chiave.\nPer ora Nami non legge e non scrive i file sidecar .xmp.\n\n**Nessuna valutazione**\nCon 'Nessuna valutazione' Nami cancella il campo xmp:Rating, invece di scriverci 0: l'immagine resta senza valutazione.\n\n**⚠️ Importante**\nImpostare o cancellare una valutazione riscrive il file.\nDi solito la data di modifica del file si aggiorna, e anche la dimensione può cambiare di poco, perché i metadati sono riscritti.\nSe usi la data di modifica per sincronizzare, fare backup o ordinare, tienine conto prima di valutare molti file insieme."
           }
         }
       }
@@ -6881,7 +6745,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rimuovi tutti i tag"
+            "value" : "Rimuovi tutte le etichette"
           }
         }
       }
@@ -7549,6 +7413,23 @@
         }
       }
     },
+    "Sharp pixels above 100%" : {
+      "comment" : "Viewer settings: checkbox; above 100% the pixels of an image show as squares with sharp edges",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sharp pixels above 100%"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixel netti oltre il 100%"
+          }
+        }
+      }
+    },
     "Shot" : {
       "comment" : "Information panel row: focal length, exposure time and ISO of a photo",
       "localizations" : {
@@ -7596,23 +7477,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra tutti i tipi di file"
-          }
-        }
-      }
-    },
-    "Show Camera RAW Files" : {
-      "comment" : "显示相机RAW文件",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show Camera RAW Files"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostra file RAW della fotocamera"
           }
         }
       }
@@ -7697,7 +7561,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra i tag del Finder e le valutazioni XMP"
+            "value" : "Mostra le etichette del Finder e le valutazioni XMP"
           }
         }
       }
@@ -7821,6 +7685,23 @@
         }
       }
     },
+    "Show RAW Files" : {
+      "comment" : "显示相机RAW文件",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show RAW Files"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra file RAW"
+          }
+        }
+      }
+    },
     "Show RAW/HDR Badge" : {
       "comment" : "显示RAW/HDR标记",
       "localizations" : {
@@ -7901,7 +7782,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra tag e valutazioni"
+            "value" : "Mostra etichette e valutazioni"
           }
         }
       }
@@ -8547,7 +8428,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tag del Finder"
+            "value" : "Etichette del Finder"
           }
         }
       }
@@ -8683,7 +8564,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "'Ordina per percorso completo in modalità raccolta' vuol dire che, in modalità ricorsiva o nelle raccolte di tag, se due file hanno questi percorsi rispetto alla cartella attuale:\n./AAA/2.jpg\n./BBB/1.jpg\nordinando per percorso completo viene prima 2.jpg, ordinando per nome file viene prima 1.jpg.\n\nPer ordinare per dati EXIF, Nami deve leggere l'inizio di ogni file, e il caricamento può rallentare: su un'unità di rete SMB o con i file video si leggono circa 10 file al secondo."
+            "value" : "'Ordina per percorso completo in modalità raccolta' vuol dire che, in modalità ricorsiva o nelle raccolte di etichette, se due file hanno questi percorsi rispetto alla cartella attuale:\n./AAA/2.jpg\n./BBB/1.jpg\nordinando per percorso completo viene prima 2.jpg, ordinando per nome file viene prima 1.jpg.\n\nPer ordinare per dati EXIF, Nami deve leggere l'inizio di ogni file, e il caricamento può rallentare: su un'unità di rete SMB o con i file video si leggono circa 10 file al secondo."
           }
         }
       }
@@ -8734,7 +8615,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tag del Finder"
+            "value" : "Etichette del Finder"
           }
         }
       }
@@ -8751,7 +8632,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tag del Finder (decrescente)"
+            "value" : "Etichette del Finder (decrescente)"
           }
         }
       }
@@ -8978,7 +8859,7 @@
       }
     },
     "Swipe with two fingers to change image" : {
-      "comment" : "Features settings: checkbox, off by default",
+      "comment" : "Features settings: checkbox; in the large view a horizontal swipe with two fingers goes to the previous or the next image, only while the whole image is in view",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9028,23 +8909,6 @@
         }
       }
     },
-    "switchToActualSize" : {
-      "comment" : "图片默认实际大小",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Image Default Actual Size"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apri le immagini alle dimensioni reali"
-          }
-        }
-      }
-    },
     "switchToDarkMode" : {
       "comment" : "黑暗模式",
       "localizations" : {
@@ -9058,23 +8922,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tema scuro"
-          }
-        }
-      }
-    },
-    "switchToFitToWindow" : {
-      "comment" : "图片默认适应窗口",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Image Default Fit to Window"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apri le immagini adattate alla finestra"
           }
         }
       }
@@ -9142,7 +8989,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tag"
+            "value" : "Etichette"
           }
         }
       }
@@ -9159,7 +9006,41 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tag"
+            "value" : "Etichette"
+          }
+        }
+      }
+    },
+    "Tags" : {
+      "comment" : "Settings: title of the window with the custom tags, the tags of the Finder that Nami offers",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etichette"
+          }
+        }
+      }
+    },
+    "Tags…" : {
+      "comment" : "Features settings: button; opens the window with the custom tags, the tags of the Finder that Nami offers",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etichette…"
           }
         }
       }
@@ -9216,7 +9097,7 @@
       }
     },
     "The file holds every option of Nami, except what belongs to this Mac, like recent files and window positions. Paths in your home folder adapt to the Mac that imports the file." : {
-      "comment" : "Settings > Advanced: note under the buttons Export settings and Import settings",
+      "comment" : "Settings > Advanced: text of the ⓘ next to the buttons 'Export settings' and 'Import settings'",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9397,7 +9278,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I tag di %d elementi non sono stati modificati."
+            "value" : "Le etichette di %d elementi non sono state modificate."
           }
         }
       }
@@ -9414,7 +9295,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I tag di '%@' non sono stati modificati."
+            "value" : "Le etichette di '%@' non sono state modificate."
           }
         }
       }
@@ -9556,7 +9437,7 @@
       }
     },
     "Three fingers change image if 'Swipe between pages' in macOS includes three fingers; where it doesn't, this option is on until you turn it off. On a zoomed image, two fingers move it." : {
-      "comment" : "Features settings: note under the checkbox above",
+      "comment" : "Features settings: text of the ⓘ next to the checkbox 'Swipe with two fingers to change image'",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9793,19 +9674,19 @@
         }
       }
     },
-    "Use %@ to rename" : {
-      "comment" : "Features settings, checkbox under the Return key; %@ is the name of an app",
+    "Use an external app to rename" : {
+      "comment" : "Features settings: checkbox; with more than one item selected, Rename opens them in the app shown under it, such as Name Mangler",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Use %@ to rename"
+            "value" : "Use an external app to rename"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa %@ per rinominare"
+            "value" : "Usa un'app esterna per rinominare"
           }
         }
       }
@@ -10440,7 +10321,7 @@
       }
     },
     "When this is off, each click of the wheel zooms in or out. When it's on, each click goes to the previous or the next image: to zoom, hold ⇧ while you turn the wheel, then the wheel alone moves the zoomed image up or down." : {
-      "comment" : "Features settings: note under the checkbox 'Scroll up or down to browse images'",
+      "comment" : "Features settings: text of the ⓘ next to the checkbox 'Scroll up or down to browse images'",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10452,6 +10333,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se è disattivata, ogni scatto della rotella ingrandisce o riduce l'immagine. Se è attiva, ogni scatto della rotella va avanti o indietro di un'immagine: per ingrandire o ridurre, gira la rotella tenendo premuto ⇧, poi con la sola rotella sposti l'immagine ingrandita su o giù."
+          }
+        }
+      }
+    },
+    "When you zoom in above 100%, you see the actual pixels of the image, as small squares: it helps you check sharpness and retouching. When this is off, they blend and the image looks softer. Vector files and videos don't change." : {
+      "comment" : "Viewer settings: text of the ⓘ next to the checkbox 'Sharp pixels above 100%'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you zoom in above 100%, you see the actual pixels of the image, as small squares: it helps you check sharpness and retouching. When this is off, they blend and the image looks softer. Vector files and videos don't change."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oltre il 100% vedi i veri pixel dell'immagine, come piccoli quadrati: serve a controllare nitidezza e ritocchi. Se disattivi l'opzione, i pixel si fondono e l'immagine è più morbida. I file vettoriali e i video non cambiano."
           }
         }
       }
@@ -10474,7 +10372,7 @@
       }
     },
     "Width × height (aspect ratio), %d bits per pixel" : {
-      "comment" : "Status bar under the large image: tooltip of the image dimensions, such as 6000×4000 px (3:2); %d is the color depth",
+      "comment" : "Status bar under the large image: tooltip of the image dimensions, such as 6000×4000px (3:2); %d is the color depth",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10524,42 +10422,25 @@
         }
       }
     },
-    "With more than one item selected, 'Rename' opens them in %@." : {
-      "comment" : "Features settings, note under the checkbox; %@ is the name of an app",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "With more than one item selected, 'Rename' opens them in %@."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Con più elementi selezionati, 'Rinomina' li apre in %@."
-          }
-        }
-      }
-    },
-    "With physical pixels, at 100% a pixel of the image matches a pixel of the display. With logical pixels, the image is larger on high-density ('Retina') displays. The '◨' button of the info bar switches between them." : {
+    "With physical pixels, at 100% a pixel of the image matches a pixel of the display. With logical pixels, the image is larger on high-density ('Retina') displays." : {
       "comment" : "Viewer settings: text of the ⓘ next to the menu 'HiDPI displays'",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With physical pixels, at 100% a pixel of the image matches a pixel of the display. With logical pixels, the image is larger on high-density ('Retina') displays. The '◨' button of the info bar switches between them."
+            "value" : "With physical pixels, at 100% a pixel of the image matches a pixel of the display. With logical pixels, the image is larger on high-density ('Retina') displays."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con i pixel fisici, al 100% un pixel dell'immagine corrisponde a un pixel dello schermo. Con i pixel logici, l'immagine è più grande sugli schermi ad alta densità ('Retina'). Il pulsante '◨' della barra delle info passa da una modalità all'altra."
+            "value" : "Con i pixel fisici, al 100% un pixel dell'immagine corrisponde a un pixel dello schermo. Con i pixel logici, l'immagine è più grande sugli schermi ad alta densità ('Retina')."
           }
         }
       }
     },
     "With this option off, or with ← →, scroll up or down to zoom. With ↑ ↓, hold ⇧ while you scroll to zoom, and scroll to move the zoomed image. Nami remembers the reversed directions of each mode." : {
-      "comment" : "Features settings: note under the options of the Magic Mouse. No-break space between the arrows",
+      "comment" : "Features settings: text of the ⓘ next to the checkbox 'Use touch scrolling to browse images', of the Magic Mouse. No-break space between the arrows",
       "localizations" : {
         "en" : {
           "stringUnit" : {

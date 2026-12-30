@@ -223,7 +223,7 @@ extension InAppChecks {
         let actions = ActionsSettingsViewController(), view = CustomSettingsViewController()
         guard let magicMouse = every(actions.view).compactMap({ $0 as? MagicMouseSettings }).first, let wheel = every(actions.view).compactMap({ $0 as? WheelSettings }).first
         else { return check(false, "mouse: its rows are in the Features settings") }
-        func buttons(_ view: NSView) -> [NSButton] { every(view).compactMap { $0 as? NSButton } }
+        func buttons(_ view: NSView) -> [NSButton] { every(view).compactMap { $0 as? NSButton }.filter { !($0 is InfoButton) } }
         let wheelBox = buttons(wheel), mouseBox = buttons(magicMouse)
         guard wheelBox.count == 2, mouseBox.count == 5 else { return check(false, "mouse: two checkboxes for the wheel, three and two radio buttons for the Magic Mouse", "\(wheelBox.count), \(mouseBox.count)") }
         check(wheelBox.map(\.state) == [.off, .off] && mouseBox.map(\.state) == [.off, .on, .off, .off, .off] && mouseBox.map(\.isEnabled) == [true, false, false, false, true],
@@ -331,15 +331,15 @@ extension InAppChecks {
         let first = rows(browsing), second = rows(viewer), third = rows(features), last = rows(advanced)
         let inBrowsing = [place(OptionMenu.self, first), place(viewer.loopBrowsingCheckbox, first), place(viewer.clickEdgeToSwitchImageCheckbox, first), place(browsing.autoHideToolbarCheckbox, first),
                           place(browsing.radioHomeFolder, first), place(#selector(GeneralSettingsViewController.createTabsOnTheFlyToggled(_:)), first),
-                          place(browsing.scrollSensitivitySlider, first), place(#selector(GeneralSettingsViewController.setAsDefaultApp(_:)), first), place(viewer.useInternalPlayerCheckbox, first)]
-        check(rising(inBrowsing) && inBrowsing[0] == 0 && inBrowsing[1] == 1 && inBrowsing[2] == 2 && inBrowsing[8] == first.count - 2, "settings layout: General", "\(inBrowsing) of \(first.count)")
+                          place(viewer.randomFolderThumbCheckbox, first), place(viewer.thumbnailOfFolderUseStackingCheckbox, first), place(LayoutButton.self, first),
+                          place(#selector(GeneralSettingsViewController.setAsDefaultApp(_:)), first), place(viewer.useInternalPlayerCheckbox, first)]
+        check(rising(inBrowsing) && inBrowsing[0] == 0 && inBrowsing[1] == 1 && inBrowsing[2] == 2 && inBrowsing.last == first.count - 1, "settings layout: General", "\(inBrowsing) of \(first.count)")
         let options = second.indices.filter { !every(second[$0]).filter { $0 is OptionMenu || $0 is OptionCheckbox }.isEmpty }
         check(options == [1, 2, 3, 4], "settings layout: status bar, images, displays and pauses come after the background", "\(options)")
-        let inViewer = [place(viewer.radioGlass, second), place(viewer.randomFolderThumbCheckbox, second), place(viewer.thumbnailOfFolderUseStackingCheckbox, second)]
-        check(rising(inViewer) && inViewer[0] == 0 && place(viewer.radioGlassForVideo, second) == 0 && inViewer[2] == second.count - 1, "settings layout: Viewer", "\(inViewer) of \(second.count)")
+        check(place(viewer.radioGlass, second) == 0 && place(viewer.radioGlassForVideo, second) == 0 && second.count == 5, "settings layout: Viewer, the backgrounds first and nothing else after the options", "\(second.count) rows")
         let buttons = every(third.last).compactMap { $0 as? SettingsWindowButton }
         let inFeatures = [place(features.radioEnterKeyOpen, third), place(features.radioEscKeyGoBack, third), place(#selector(ActionsSettingsViewController.twoFingersChangeImageToggled(_:)), third),
-                          place(MagicMouseSettings.self, third), place(WheelSettings.self, third), place(viewer.keepFilterStateWhenSwitchFolderCheckbox, third),
+                          place(MagicMouseSettings.self, third), place(WheelSettings.self, third), place(browsing.scrollSensitivitySlider, third), place(viewer.keepFilterStateWhenSwitchFolderCheckbox, third),
                           place(#selector(TaggingSettingsViewController.enableEnhancedIndexToggled(_:)), third)]
         check(rising(inFeatures) && inFeatures[0] == 0 && buttons.count == 2, "settings layout: Features", "\(inFeatures) of \(third.count)")
         if let line = third.last, let grid = line.superview {
@@ -347,10 +347,36 @@ extension InAppChecks {
             check(abs(line.frame.midX - grid.bounds.midX) <= 1 && Set(buttons.map { $0.convert($0.bounds, to: grid).midY.rounded() }).count == 1, "settings layout: the two buttons of Features are side by side, in the middle",
                   "\(line.frame) in \(grid.bounds.width)")
         }
-        let inAdvanced = [place(#selector(AdvancedSettingsViewController.exportSettings(_:)), last), place(browsing.userNameField, last),
+        let inAdvanced = [place(browsing.userNameField, last), place(#selector(AdvancedSettingsViewController.exportSettings(_:)), last),
                           place(#selector(GeneralSettingsViewController.openSystemPreferences(_:)), last), place(viewer.usePinyinSearchCheckbox, last), place(SettingsWindowButton.self, last),
                           place(advanced.useFFmpegRadioButton, last), place(advanced.thumbThreadNumStepper, last), place(advanced.thumbThreadNumStepper_External, last), place(advanced.memUseLimitSlider, last)]
         check(rising(inAdvanced) && inAdvanced[0] == 0, "settings layout: Advanced", "\(inAdvanced) of \(last.count)")
+
+        // The long texts are in the ⓘ, the ones of a line stay under their options
+        let long = (first + second + last).flatMap(every).compactMap { $0 as? NSTextField }.filter { !$0.isEditable && $0.stringValue.count > 130 }
+        check(long.isEmpty, "settings layout: no long text under an option", long.map { String($0.stringValue.prefix(50)) }.joined(separator: " | "))
+        let infos = [first, second, third, last].map { rows in rows.flatMap(every).compactMap { $0 as? InfoButton } }
+        check(infos.allSatisfy { !$0.isEmpty } && infos.joined().allSatisfy { $0.text.count > 40 && $0.toolTip == $0.text }, "settings layout: every ⓘ has its text", infos.map { "\($0.count)" }.joined(separator: ", "))
+        [browsing, viewer, features, advanced].forEach { $0.view.layoutSubtreeIfNeeded() }
+        let far = infos.joined().filter { info in
+            guard let views = (info.superview as? NSStackView)?.arrangedSubviews, let place = views.firstIndex(of: info), place > 0 else { return true }
+            let option = views[place - 1]
+            let width = type(of: option) == NSView.self ? option.subviews.map(\.frame.maxX).max() ?? 0 : option.fittingSize.width
+            return info.frame.minX - (option.frame.minX + width) > 14
+        }
+        check(far.isEmpty, "settings layout: every ⓘ is next to its option", far.map { "\($0.frame), \($0.text.prefix(30))" }.joined(separator: " | "))
+        if let depth = advanced.folderSearchDepthStepper, let row = last.first(where: { depth.isDescendant(of: $0) }), let info = every(row).compactMap({ $0 as? InfoButton }).first {
+            let kept = depth.integerValue
+            defer { depth.integerValue = kept; _ = depth.target?.perform(depth.action, with: depth) }
+            depth.integerValue = 0
+            _ = depth.target?.perform(depth.action, with: depth)
+            let isRed = info.contentTintColor == .systemRed
+            depth.integerValue = 2
+            _ = depth.target?.perform(depth.action, with: depth)
+            check(isRed && info.contentTintColor == .secondaryLabelColor, "settings layout: the ⓘ of the search depth is red at 0 alone", "\(String(describing: info.contentTintColor))")
+        } else {
+            check(false, "settings layout: the search depth has its ⓘ")
+        }
 
         // The theme, from the settings and from the menu
         if let menu = every(first.first).compactMap({ $0 as? OptionMenu }).first {
@@ -359,7 +385,7 @@ extension InAppChecks {
             menu.menu?.performActionForItem(at: 2)
             check(AppTheme.current == .dark && NSApp.appearance?.name == .darkAqua, "settings layout: the menu 'Theme' changes the theme")
             delegate.switchToLightMode(NSMenuItem())
-            check(menu.indexOfSelectedItem == 1 && NSApp.appearance?.name == .aqua, "settings layout: it follows the View menu")
+            check(menu.indexOfSelectedItem == 1 && NSApp.appearance?.name == .aqua, "settings layout: it follows a theme chosen elsewhere")
             delegate.toggleOppositeTheme(nil)
             check(menu.indexOfSelectedItem == 0 && NSApp.appearance == nil, "settings layout: and its key")
         } else {
@@ -367,6 +393,23 @@ extension InAppChecks {
         }
         let readmes = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items).filter { $0.title.hasPrefix("Readme") || $0.title.hasPrefix("Istruzioni") } ?? []
         check(readmes.isEmpty, "settings layout: no 'Readme...' in the menus", readmes.map(\.title).joined(separator: ", "))
+        viewMenu(delegate)
+
+        // The button of the thumbnails opens the window of the View menu, over the settings
+        if let button = first.compactMap({ $0 as? LayoutButton }).first {
+            window.alphaValue = 0
+            delegate.settingsWindowController.open(pane: .general)
+            check(button.isEnabled && button.title == delegate.viewMenu.items.first { $0.action == #selector(AppDelegate.customLayoutStyle(_:)) }?.title, "settings layout: 'Layout…' is the one of the View menu", button.title)
+            button.performClick(nil)
+            check(window.attachedSheet != nil || window.sheets.count == 1, "settings layout: 'Layout…' opens its options over the settings")
+            if let sheet = window.attachedSheet {
+                picture(sheet.contentView, "settings-layout-sheet", themes: [.aqua])
+                window.endSheet(sheet, returnCode: .cancel)
+            }
+            window.orderOut(nil)
+        } else {
+            check(false, "settings layout: 'Layout…' is in General")
+        }
 
         // The windows of the buttons
         let all = buttons + last.compactMap { $0 as? SettingsWindowButton }
@@ -390,6 +433,31 @@ extension InAppChecks {
         check(texts.count == 10, "settings layout: the ten texts are in the window of the features", "\(texts.count)")
         check(every(all[1].subwindow.contentView).contains { $0 is CustomTagView } && every(all[1].subwindow.contentView).contains { $0 is LearnMoreClickableLabel }, "settings layout: the labels are in their window")
         check(every(all[2].subwindow.contentView).contains { $0 === viewer.excludeContainerView }, "settings layout: the excluded folders are in their window")
+    }
+
+    /// The View menu as it is after it opens: full screen first with its check mark, one item for
+    /// small images, no themes but Change Theme, and no line at an end or next to another.
+    private static func viewMenu(_ delegate: AppDelegate) {
+        guard let menu = delegate.viewMenu else { return check(false, "View menu: it is there") }
+        func opened(isInLargeView: Bool) -> [NSMenuItem] {
+            menu.update()
+            ViewerMenuItems.shared.update(isInLargeView: isInLargeView)
+            delegate.menuWillOpen(menu)
+            // AppKit shows one line where two are next to each other
+            let shown = menu.items.filter { !$0.isHidden }
+            return shown.indices.filter { !shown[$0].isSeparatorItem || $0 + 1 < shown.count && !shown[$0 + 1].isSeparatorItem }.map { shown[$0] }
+        }
+        for isInLargeView in [false, true] {
+            let items = opened(isInLargeView: isInLargeView), titles = items.map { $0.isSeparatorItem ? "-" : $0.title }
+            let actions = items.compactMap(\.action).map(NSStringFromSelector)
+            note((isInLargeView ? "View menu, large view: " : "View menu, thumbnails: ") + titles.joined(separator: " | "))
+            check(actions.first == "toggleFullScreen:" && titles[0] == AppDelegate.fullScreenTitle && items[0].state == .off, "View menu: full screen comes first, without a check mark in a window", titles[0])
+            let gone = ["useSystemTheme:", "switchToLightMode:", "switchToDarkMode:", "switchToSystemTheme:", "switchLanguage:", "switchToActualSize:", "switchToFitToWindow:"]
+            check(!actions.contains { gone.contains($0) } && actions.filter { $0 == "toggleOppositeTheme:" }.count == 1, "View menu: Change Theme alone, no language, no sizes", actions.joined(separator: " "))
+            check(actions.contains("toggleSmallImages:") == isInLargeView, "View menu: small images only in the large view")
+            check(titles.last != "-" && titles[0] != "-", "View menu: no line at an end", titles.joined(separator: " | "))
+            check(Set(titles.filter { $0 != "-" }).count == titles.filter { $0 != "-" }.count, "View menu: no item twice")
+        }
     }
 
     // MARK: Settings window
@@ -545,7 +613,7 @@ extension InAppChecks {
 
     // MARK: The name of the person
 
-    /// Near the top of the Advanced pane: what is typed is kept at every key, and the file of
+    /// At the top of the Advanced pane, where it doesn't take the keys by itself: what is typed is kept at every key, and the file of
     /// the exported settings takes its name from it.
     private static func userName() {
         let defaults = UserDefaults.standard, key = "userName", kept = defaults.object(forKey: key)
@@ -557,10 +625,13 @@ extension InAppChecks {
         guard let field = window.contentViewController?.children.compactMap({ $0 as? GeneralSettingsViewController }).first?.userNameField,
               let grid = every(window.contentView).compactMap({ $0 as? NSGridView }).first, field.isDescendant(of: grid)
         else { return check(false, "your name: the field is in the Advanced pane") }
-        let row = (0..<grid.numberOfRows).first { grid.cell(atColumnIndex: 1, rowIndex: $0).contentView === field } ?? -1
-        let note = row >= 0 && row + 1 < grid.numberOfRows ? grid.cell(atColumnIndex: 1, rowIndex: row + 1).contentView as? NSTextField : nil
-        check(row == 3 && note?.stringValue == NSLocalizedString("Enter your name or nickname: it will be included in the conversion profiles you save.", comment: ""),
-              "your name: right after the file of the settings, with its explanation below", "row \(row) of \(grid.numberOfRows)")
+        let option = grid.cell(atColumnIndex: 1, rowIndex: 0).contentView
+        check(field.isDescendant(of: option ?? NSView()) && every(option).compactMap { $0 as? InfoButton }.first?.text == NSLocalizedString("Enter your name or nickname: it will be included in the conversion profiles you save.", comment: ""),
+              "your name: the first row, with its explanation in the ⓘ")
+        check(field.currentEditor() == nil && window.initialFirstResponder !== field, "your name: the pane opens without the keys on the field")
+        window.recalculateKeyViewLoop()
+        window.selectNextKeyView(nil)
+        check(field.currentEditor() == nil, "your name: nor do they get there without the Tab key")
         guard window.makeFirstResponder(field), let editor = field.currentEditor() as? NSTextView else { return check(false, "your name: the field takes the keys") }
         editor.selectAll(nil)
         editor.insertText(" Ada", replacementRange: editor.selectedRange())
@@ -980,7 +1051,7 @@ extension InAppChecks {
     /// in the settings too.
     private static func viewerOptions(_ pane: ViewController) async {
         let defaults = UserDefaults.standard, large = pane.largeImageView!, navigator = large.navigator
-        let keys = [ViewerOptions.statusBarKey, ViewerOptions.navigatorKey, ViewerOptions.logicalPixelsKey, ViewerOptions.enlargeKey]
+        let keys = [ViewerOptions.statusBarKey, ViewerOptions.navigatorKey, ViewerOptions.logicalPixelsKey, ViewerOptions.sharpPixelsKey, ViewerOptions.enlargeKey]
         let kept = keys.map { defaults.object(forKey: $0) }
         defer {
             for (key, value) in zip(keys, kept) { value == nil ? defaults.removeObject(forKey: key) : defaults.set(value, forKey: key) }
@@ -989,7 +1060,7 @@ extension InAppChecks {
         }
         keys.forEach(defaults.removeObject)
         NotificationCenter.default.post(name: ViewerOptions.changed, object: nil)
-        check(ViewerOptions.showsStatusBar && ViewerOptions.showsNavigator && !ViewerOptions.usesLogicalPixels && ViewerOptions.enlargesSmallImages, "viewer: the options before any choice")
+        check(ViewerOptions.showsStatusBar && ViewerOptions.showsNavigator && !ViewerOptions.usesLogicalPixels && ViewerOptions.sharpensPixels && ViewerOptions.enlargesSmallImages, "viewer: the options before any choice")
 
         guard let bar = pane.imageStatusBar, let slider = every(bar).compactMap({ $0 as? NSSlider }).first else { return check(false, "viewer: the status bar is there") }
         // The same key twice in a tenth of a second counts once
@@ -1042,42 +1113,59 @@ extension InAppChecks {
 
         // The status bar
         let whole = large.frame
-        func left() -> [NSTextField] { bar.subviews.compactMap { $0 as? NSTextField }.filter { !$0.isHidden && !$0.stringValue.isEmpty && $0 !== percent() && !$0.stringValue.hasPrefix("X:") } }
+        func left() -> [NSTextField] { bar.subviews.compactMap { $0 as? NSTextField }.filter { !$0.isHidden && !$0.stringValue.isEmpty && $0 !== percent() && $0 !== bar.dimensionsLabel && !$0.stringValue.hasPrefix("X:") } }
         check(!bar.isHidden && percent() != nil, "status bar: there, with the zoom", percent()?.stringValue ?? "none")
         check(await !zoomNote(), "status bar: no note with the zoom over the image")
         bar.layoutSubtreeIfNeeded()
-        let zoom = percent()?.frame ?? .zero, summary = bar.summary.frame
-        check(left().map(\.stringValue).dropFirst() == ["Large 2.jpg", "JPG"] && left()[0].stringValue.contains("/") && left().allSatisfy { $0.frame.maxX < summary.minX },
-              "status bar: position, name and type on the left", left().map(\.stringValue).joined(separator: " | "))
-        check(summary.maxX <= slider.frame.minX && slider.frame.maxX <= zoom.minX && bar.bounds.maxX - zoom.maxX < 20 && !slider.isHidden, "status bar: the info on the right, then the slider and the zoom last", "\(summary), \(slider.frame), \(zoom), bar \(bar.bounds.width)")
-        let last = bar.summary.subviews.filter { !$0.isHidden }.map(\.frame.maxX).max() ?? 0
-        check(abs(last - bar.summary.bounds.maxX) <= 2, "status bar: the info ends next to the slider", "\(last) of \(bar.summary.bounds.maxX)")
-        let fields = bar.summary.shownText.components(separatedBy: " | ")
-        check(fields.count == 2 && fields[1].range(of: "^[0-9]+×[0-9]+\u{A0}px \\([0-9.,]+:[0-9.,]+\\)$", options: .regularExpression) != nil, "status bar: size, then dimensions with their proportions", bar.summary.shownText)
-        let help = bar.summary.dimensionsHelp.components(separatedBy: "\n")
+        let zoom = percent()?.frame ?? .zero, dimensions = bar.dimensionsLabel, facts = left().map(\.stringValue)
+        check(facts.count == 4 && facts[0].contains("/") && facts[1] == "Large 2.jpg" && facts[2] == "JPG" && facts[3].hasSuffix("B") && left().allSatisfy { $0.frame.maxX < dimensions.frame.minX },
+              "status bar: position, name, type and size on the left", facts.joined(separator: " | "))
+        let bytes = left().last?.toolTip ?? ""
+        check(bytes.filter(\.isNumber).count >= 4, "status bar: the exact number of bytes is in the tooltip of the size", bytes)
+        check(dimensions.frame.maxX <= slider.frame.minX && slider.frame.maxX <= zoom.minX && bar.bounds.maxX - zoom.maxX < 20 && !slider.isHidden, "status bar: the dimensions on the right, then the slider and the zoom last", "\(dimensions.frame), \(slider.frame), \(zoom), bar \(bar.bounds.width)")
+        check(dimensions.stringValue.range(of: "^[0-9]+×[0-9]+px \\([0-9.,]+:[0-9.,]+\\)$", options: .regularExpression) != nil, "status bar: the dimensions with their proportions", dimensions.stringValue)
+        let help = (dimensions.toolTip ?? "").components(separatedBy: "\n")
         check(help.count > 1 && help[0].contains(" DPI: ") && help[0].hasSuffix(" cm"), "status bar: the print size is in the tooltip of the dimensions", help.joined(separator: " / "))
-        let texts = left() + every(bar.summary).compactMap { $0 as? NSTextField }
+        let texts = left() + [dimensions]
         check(texts.allSatisfy { text in !text.font!.fontDescriptor.symbolicTraits.contains(.bold) }, "status bar: only the zoom is in bold")
         await settledPicture(bar, "status-bar")
         let size = bar.frame.size
         for width in stride(from: CGFloat(260), through: 1300, by: 40) {
             bar.setFrameSize(NSSize(width: width, height: size.height))
             bar.layoutSubtreeIfNeeded()
-            let shown = bar.subviews.filter { !$0.isHidden && ($0 is NSTextField || $0 is NSSlider || $0 === bar.summary) }.sorted { $0.frame.minX < $1.frame.minX }
+            let shown = bar.subviews.filter { !$0.isHidden && ($0 is NSTextField || $0 is NSSlider) }.sorted { $0.frame.minX < $1.frame.minX }
             let isApart = zip(shown, shown.dropFirst()).allSatisfy { $0.frame.maxX <= $1.frame.minX + 1 }
-            let isWhole = shown.allSatisfy { bar.bounds.insetBy(dx: -1, dy: -1).contains($0.frame) } && bar.summary.subviews.filter { !$0.isHidden }.allSatisfy { bar.summary.bounds.insetBy(dx: -1, dy: -1).contains($0.frame) }
+            let isWhole = shown.allSatisfy { bar.bounds.insetBy(dx: -1, dy: -1).contains($0.frame) }
             if !isApart || !isWhole { check(false, "status bar, \(Int(width)) points wide: nothing is cut or covered", shown.map { "\($0.frame)" }.joined(separator: ", ")) }
             if width == 340 || width == 580 || width == 820 { await settledPicture(bar, "status-bar-\(Int(width))") }
         }
         check(true, "status bar: no field cut or covered from 260 to 1300 points")
         bar.setFrameSize(size)
 
+        // The pixels above 100%: the layer that macOS makes for the image
+        func filters() -> [CALayerContentsFilter] { large.imageView.subviews.compactMap(\.layer).filter { $0.contents != nil }.map(\.magnificationFilter) }
+        let actual = large.customZoomSize().width / large.bounds.width
+        func loadAgain(at times: CGFloat) {
+            put(times)
+            // As once a zoom has settled: until then the image on show is a copy of the size of the window
+            pane.changeLargeImage(firstShowThumb: false, resetSize: false, triggeredByLongPress: false, isByZoom: true)
+        }
+        loadAgain(at: actual * 3)
+        await wait(5) { filters() == [.nearest] }
+        check(filters() == [.nearest], "sharp pixels: above 100% the image keeps the edges of its pixels", "\(filters().map(\.rawValue)) at \(percent()?.stringValue ?? "")")
+        ViewerOptions.sharpensPixels = false
+        check(filters() == [.linear], "sharp pixels: not with the option off")
+        ViewerOptions.sharpensPixels = true
+        put(actual / 2)
+        check(filters() == [.linear], "sharp pixels: nor below 100%")
+        put(3)
+
         // The pixels at 100%
         let scale = pane.view.window?.backingScaleFactor ?? 2, before = large.customZoomSize()
-        bar.summary.pixelsButton.performClick(nil)
-        check(ViewerOptions.usesLogicalPixels && abs(large.customZoomSize().width - before.width * scale) < 1, "status bar: the button goes to the logical pixels, and 100% is \(scale) times as large", "\(before.width) to \(large.customZoomSize().width)")
-        bar.summary.pixelsButton.performClick(nil)
-        check(!ViewerOptions.usesLogicalPixels && abs(large.customZoomSize().width - before.width) < 1, "status bar: and back")
+        ViewerOptions.usesLogicalPixels = true
+        check(abs(large.customZoomSize().width - before.width * scale) < 1, "viewer: with the logical pixels 100% is \(scale) times as large", "\(before.width) to \(large.customZoomSize().width)")
+        ViewerOptions.usesLogicalPixels = false
+        check(abs(large.customZoomSize().width - before.width) < 1, "viewer: and back")
 
         check(await press(11, "b") && !ViewerOptions.showsStatusBar && bar.isHidden && abs(large.frame.height - whole.height - ImageStatusBar.height) < 0.5, "status bar: 'B' hides it, and the image takes its room", "\(whole) to \(large.frame)")
         check(await zoomNote(), "status bar hidden: the zoom shows over the image")
@@ -1098,10 +1186,10 @@ extension InAppChecks {
         controller.open(pane: .custom)
         defer { window.orderOut(nil) }
         let menus = every(window.contentView).compactMap { $0 as? OptionMenu }, boxes = every(window.contentView).compactMap { $0 as? OptionCheckbox }
-        guard menus.count == 1, boxes.count == 6 else { return check(false, "viewer: the options are in the pane", "\(menus.count) menus, \(boxes.count) checkboxes") }
+        guard menus.count == 1, boxes.count == 7 else { return check(false, "viewer: the options are in the pane", "\(menus.count) menus, \(boxes.count) checkboxes") }
         _ = await press(11, "b")
         _ = await press(9, "v")
-        check(boxes.map(\.state) == [.off, .on, .off, ViewerOptions.usesThumbnailOfRAW ? .on : .off, .on, .on], "viewer: the settings follow the keys", "\(boxes.map(\.state.rawValue))")
+        check(boxes.map(\.state) == [.off, .on, .off, .on, ViewerOptions.usesThumbnailOfRAW ? .on : .off, .on, .on], "viewer: the settings follow the keys", "\(boxes.map(\.state.rawValue))")
         put(3)
         boxes[0].performClick(nil)
         boxes[2].performClick(nil)
@@ -1110,27 +1198,27 @@ extension InAppChecks {
         check(ViewerOptions.usesLogicalPixels, "viewer: the menu of the pixels works")
         menus[0].menu?.performActionForItem(at: 0)
         let infos = every(window.contentView).compactMap { $0 as? InfoButton }
-        check(infos.count == 4 && infos.allSatisfy { ($0.toolTip ?? "").count > 80 && $0.makePage().view.fittingSize.width <= InfoButton.textWidth + 28 && $0.makePage().view.fittingSize.height < 220 },
-              "viewer: the four explanations are next to their options", infos.map { "\($0.makePage().view.fittingSize)" }.joined(separator: ", "))
+        check(infos.count == 5 && infos.allSatisfy { ($0.toolTip ?? "").count > 80 && $0.makePage().view.fittingSize.width <= InfoButton.textWidth + 28 && $0.makePage().view.fittingSize.height < 220 },
+              "viewer: the five explanations are next to their options", infos.map { "\($0.makePage().view.fittingSize)" }.joined(separator: ", "))
         for (index, info) in infos.enumerated() { picture({ let page = info.makePage().view; page.setFrameSize(page.fittingSize); page.layoutSubtreeIfNeeded(); return page }(), "settings-info-\(index)", themes: [.aqua]) }
         let usesThumbnail = ViewerOptions.usesThumbnailOfRAW
-        boxes[3].performClick(nil)
+        boxes[4].performClick(nil)
         check(ViewerOptions.usesThumbnailOfRAW != usesThumbnail && pane.publicVar.isRawUseEmbeddedThumb != usesThumbnail, "viewer: the option of the RAW files is the one of the menu")
         pane.toggleRawUseEmbeddedThumb()
-        check(ViewerOptions.usesThumbnailOfRAW == usesThumbnail && boxes[3].state == (usesThumbnail ? .on : .off), "viewer: and the settings follow the menu")
+        check(ViewerOptions.usesThumbnailOfRAW == usesThumbnail && boxes[4].state == (usesThumbnail ? .on : .off), "viewer: and the settings follow the menu")
 
         // The View menu
         ViewerMenuItems.shared.update(isInLargeView: true)
         let items = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items).filter { $0.target === ViewerMenuItems.shared } ?? []
-        check(items.count == 2 && items.allSatisfy { !$0.isHidden && $0.state == .on }, "viewer: the two items of the View menu", items.map(\.title).joined(separator: ", "))
+        check(items.count == 3 && items.allSatisfy { !$0.isHidden && $0.state == .on }, "viewer: the three items of the View menu", items.map(\.title).joined(separator: ", "))
 
         // A video
         await open("Clip.mp4", in: pane)
         await wait(0.5)
         bar.layoutSubtreeIfNeeded()
-        check(navigator.isHidden && !bar.summary.pixelsButton.isHidden && !slider.isHidden && percent() != nil && left().last?.stringValue == "MP4", "status bar, a video: the zoom, as for an image",
+        check(navigator.isHidden && !slider.isHidden && percent() != nil && left().dropLast().last?.stringValue == "MP4", "status bar, a video: the zoom, as for an image",
               left().map(\.stringValue).joined(separator: " | "))
-        check(bar.summary.shownText.hasSuffix("640×360\u{A0}px (16:9)") && !bar.summary.dimensionsHelp.contains("DPI"), "status bar, a video: its dimensions, and no print size", "\(bar.summary.shownText), \(bar.summary.dimensionsHelp)")
+        check(dimensions.stringValue == "640×360px (16:9)" && dimensions.toolTip?.contains("DPI") == false, "status bar, a video: its dimensions, and no print size", "\(dimensions.stringValue), \(dimensions.toolTip ?? "")")
         await settledPicture(bar, "status-bar-video")
         pane.closeLargeImage(0)
         await wait(3) { large.isHidden }

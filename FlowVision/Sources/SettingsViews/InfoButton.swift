@@ -4,13 +4,18 @@
 //
 //  The ⓘ next to an option of the settings: what the option does, at more length than a label can
 //  say. The menus have the options alone. The text is in the tooltip, and a click shows it at once.
+//  Where the text under an option of the xibs is long, it goes here (SettingsLayout.swift): when
+//  that text turns red as a warning, so does the ⓘ.
 //
 
 import Cocoa
 
 final class InfoButton: NSButton {
     static let textWidth: CGFloat = 320
-    private let text: String
+    var text: String { didSet { toolTip = text } }
+    /// The text of a xib that this takes the place of: its controller goes on writing its color.
+    private var note: NSTextField?
+    private var observation: NSKeyValueObservation?
 
     init(_ text: String) {
         self.text = text
@@ -31,8 +36,26 @@ final class InfoButton: NSButton {
 
     /// An option with its ⓘ on the right.
     static func beside(_ option: NSView, _ text: String) -> NSStackView {
+        option.setContentHuggingPriority(.defaultHigh, for: .horizontal)
+        // The plain views of the xibs don't say how wide they are: as much as what they have in them
+        if type(of: option) == NSView.self, let right = option.subviews.map(\.frame.maxX).max() {
+            let width = option.widthAnchor.constraint(equalToConstant: right)
+            width.priority = .init(400)
+            width.isActive = true
+        }
         let stack = NSStackView(views: [option, InfoButton(text)])
         stack.spacing = 6
+        return stack
+    }
+
+    /// The same with a text of a xib, which this button keeps.
+    static func beside(_ option: NSView, _ note: NSTextField, text: String) -> NSStackView {
+        let stack = beside(option, text)
+        guard let button = stack.arrangedSubviews.last as? InfoButton else { return stack }
+        button.note = note
+        button.observation = note.observe(\.textColor, options: .initial) { [weak button] note, _ in
+            button?.contentTintColor = note.textColor == .systemRed ? .systemRed : .secondaryLabelColor
+        }
         return stack
     }
 

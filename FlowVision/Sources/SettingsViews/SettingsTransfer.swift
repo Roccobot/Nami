@@ -119,7 +119,7 @@ enum SettingsTransfer {
 
 extension AdvancedSettingsViewController {
 
-    /// The last rows of the pane: the two buttons and their note.
+    /// The last row of the pane: the two buttons with their ⓘ.
     func addSettingsTransfer() {
         guard let grid = view.subviews.first(where: { $0 is NSGridView }) as? NSGridView else { return }
         var row = grid.numberOfRows
@@ -138,20 +138,13 @@ extension AdvancedSettingsViewController {
                               target: self, action: #selector(exportSettings(_:)))
         let `import` = NSButton(title: NSLocalizedString("Import settings…", comment: "Settings > Advanced: button; replaces the settings of Nami with those of a file"),
                                 target: self, action: #selector(importSettings(_:)))
-        let buttons = NSStackView(views: [export, `import`])
+        let info = InfoButton(NSLocalizedString("The file holds every option of Nami, except what belongs to this Mac, like recent files and window positions. Paths in your home folder adapt to the Mac that imports the file.", comment: "Settings > Advanced: text of the ⓘ next to the buttons 'Export settings' and 'Import settings'"))
+        let buttons = NSStackView(views: [export, `import`, info])
         buttons.orientation = .horizontal
         buttons.spacing = 8
         buttons.translatesAutoresizingMaskIntoConstraints = false
         grid.insertRow(at: row, with: [label, buttons])
         grid.row(at: row).rowAlignment = .firstBaseline
-        row += 1
-
-        let note = NSTextField(wrappingLabelWithString: NSLocalizedString("The file holds every option of Nami, except what belongs to this Mac, like recent files and window positions. Paths in your home folder adapt to the Mac that imports the file.", comment: "Settings > Advanced: note under the buttons Export settings and Import settings"))
-        note.font = .systemFont(ofSize: 11)
-        note.textColor = .systemGray
-        // As the notes of the xib: it wraps in the width of its column
-        note.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        grid.insertRow(at: row, with: [NSGridCell.emptyContentView, note])
     }
 
     @objc func exportSettings(_ sender: Any?) {

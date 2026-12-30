@@ -94,11 +94,10 @@ class ProfileOptionsWindow: NSWindow {
     private var lineSpaceAdjustTextField: NSTextField!
     private var showShadowCheckbox: NSButton!
 
-    init() {
+    init(profile: CustomProfile) {
         let windowSize = NSSize(width: 560, height: 660)
         let windowRect = NSRect(origin: .zero, size: windowSize)
 
-        let profile = getMainViewController()!.publicVar.profile
         isWindowTitleUseFullPath = profile.getValue(forKey: "isWindowTitleUseFullPath") == "true"
         isWindowTitleShowStatistics = profile.getValue(forKey: "isWindowTitleShowStatistics") == "true"
         isShowThumbnailBadge = profile.getValue(forKey: "isShowThumbnailBadge") == "true"
@@ -495,8 +494,8 @@ class ProfileOptionsWindow: NSWindow {
 }
 
 
-func showProfileOptionsPanel(on parentWindow: NSWindow, completion: @escaping (Bool, Bool, Bool, Bool, Bool, Double, Double, Double, Double, Double, Double, Bool) -> Void) {
-    let profileOptionsWindow = ProfileOptionsWindow()
+func showProfileOptionsPanel(on parentWindow: NSWindow, profile: CustomProfile, completion: @escaping (Bool, Bool, Bool, Bool, Bool, Double, Double, Double, Double, Double, Double, Bool) -> Void) {
+    let profileOptionsWindow = ProfileOptionsWindow(profile: profile)
     parentWindow.beginSheet(profileOptionsWindow) { response in
         if response == .OK {
             completion(profileOptionsWindow.isWindowTitleUseFullPath,

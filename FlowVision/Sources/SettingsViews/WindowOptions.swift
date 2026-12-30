@@ -45,15 +45,9 @@ extension GeneralSettingsViewController {
         let tabsCheckbox = NSButton(checkboxWithTitle: NSLocalizedString("Create tabs on the fly", comment: "General settings: checkbox; a file opened from the Finder, the Dock or Open... goes to a new tab of the window used last"),
                                     target: self, action: #selector(createTabsOnTheFlyToggled(_:)))
         tabsCheckbox.state = WindowOpeningSettings.createsTabsOnTheFly ? .on : .off
-        grid.insertRow(at: index + 1, with: [label, tabsCheckbox])
+        let tabs = InfoButton.beside(tabsCheckbox, NSLocalizedString("Each file you open from the Finder, the Dock or with 'Open…' goes to a new tab. When this is off, the file replaces the one in the active tab.", comment: "General settings: text of the ⓘ next to the checkbox 'Create tabs on the fly'"))
+        grid.insertRow(at: index + 1, with: [label, tabs])
         grid.row(at: index + 1).rowAlignment = .firstBaseline
-
-        let note = NSTextField(wrappingLabelWithString: NSLocalizedString("Each file you open from the Finder, the Dock or with 'Open…' goes to a new tab. When this is off, the file replaces the one in the active tab.", comment: "General settings: note under the checkbox Create tabs on the fly"))
-        note.font = .systemFont(ofSize: 11)
-        note.textColor = .systemGray
-        // As the notes of the xib: it wraps in the width of its column, which follows the window
-        note.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        grid.insertRow(at: index + 2, with: [NSGridCell.emptyContentView, note])
 
         let multipleFiles = popUp(
             items: [(NSLocalizedString("Folder", comment: "文件夹"), WindowOpeningSettings.MultipleFiles.folder.rawValue),
@@ -61,7 +55,7 @@ extension GeneralSettingsViewController {
                     (NSLocalizedString("Multiple tabs", comment: "General settings, When opening multiple files: each file opens in a tab of its own, in the window used last"), WindowOpeningSettings.MultipleFiles.tabs.rawValue)],
             selected: WindowOpeningSettings.multipleFiles.rawValue,
             action: #selector(multipleFilesChanged(_:)))
-        grid.insertRow(at: index + 3, with: [NSGridCell.emptyContentView,
+        grid.insertRow(at: index + 2, with: [NSGridCell.emptyContentView,
                                              labeled(NSLocalizedString("When opening multiple files:", comment: "General settings: pop-up menu; what happens when several files are opened together"), multipleFiles)])
 
         let newWindowSize = popUp(
@@ -70,7 +64,7 @@ extension GeneralSettingsViewController {
                     (NSLocalizedString("Maximized", comment: "General settings, New window: the window fills the screen without going full screen"), WindowOpeningSettings.NewWindowSize.maximized.rawValue)],
             selected: WindowOpeningSettings.newWindowSize.rawValue,
             action: #selector(newWindowSizeChanged(_:)))
-        grid.insertRow(at: index + 4, with: [NSGridCell.emptyContentView,
+        grid.insertRow(at: index + 3, with: [NSGridCell.emptyContentView,
                                              labeled(NSLocalizedString("New window:", comment: "General settings: pop-up menu; the size of a window opened with New Window"), newWindowSize)])
     }
 

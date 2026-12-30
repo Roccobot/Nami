@@ -169,8 +169,8 @@ modulo, `NamiConvertWindowController.swift` (`windowShouldClose`) e `ConversionM
 - Una domanda del modulo su un file che esiste già, ancora sullo schermo al momento
   dell'interruzione, è chiusa come se la risposta fosse di saltare quel file; una domanda che
   arriva dopo l'interruzione non è mostrata, e il suo file è saltato.
-- Il riavvio che Nami propone dopo il cambio di lingua passa dalla stessa domanda: con `Continua la
-  conversione` il riavvio è annullato e la lingua cambia al prossimo avvio; con `Interrompi ed
+- Il riavvio che Nami propone dopo l'importazione delle impostazioni passa dalla stessa domanda: con
+  `Continua la conversione` il riavvio è annullato e le impostazioni valgono dal prossimo avvio; con `Interrompi ed
   esci` Nami si riavvia quando i file in corso sono completati. Il riavvio si prepara solo allora,
   perché il programma che riapre Nami aspetta la sua chiusura per un tempo limitato.
 
@@ -187,13 +187,12 @@ cartella di destinazione ogni file presente si apre per intero.
 
 - I testi della finestra, quelli della scheda delle impostazioni e i messaggi del motore sono nei
   pacchetti di risorse del modulo, in inglese e in italiano come quelli di Nami, e seguono la lingua
-  in cui Nami è avviata, compreso lo scambio di `Vista › English or macOS Language`. La fonte è
-  `Tools/strings.json` del modulo.
+  in cui Nami è avviata. La fonte è `Tools/strings.json` del modulo.
 - I testi che Nami aggiunge di suo (la voce di menu e la domanda all'uscita) sono nel catalogo
   dell'app, `Localizable.xcstrings`.
 
-**Collaudo**: con Nami in italiano la finestra si intitola `Conversione file`; dopo lo scambio di
-lingua e il riavvio, `File conversion`, senza testi misti.
+**Collaudo**: con Nami in italiano la finestra si intitola `Conversione file`; dopo aver scelto
+l'inglese per Nami in Impostazioni di Sistema, `File conversion`, senza testi misti.
 
 ## Librerie
 

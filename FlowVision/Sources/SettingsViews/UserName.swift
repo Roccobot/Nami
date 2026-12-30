@@ -2,7 +2,7 @@
 //  UserName.swift
 //  Nami
 //
-//  The name of the person who uses Nami, near the top of the Advanced pane. The conversion
+//  The name of the person who uses Nami, at the top of the Advanced pane. The conversion
 //  profiles the person saves carry it (Packages/NamiConvert reads the same key), and the file of
 //  the exported settings begins with it (SettingsTransfer.swift).
 //
@@ -30,7 +30,7 @@ enum UserName {
 
 extension GeneralSettingsViewController: NSTextFieldDelegate {
 
-    /// The last rows of the pane: the field and its note.
+    /// The last row of the pane: the field with its ⓘ.
     func addUserName() {
         guard let grid = view.subviews.first(where: { $0 is NSGridView }) as? NSGridView else { return }
         var row = grid.numberOfRows
@@ -45,27 +45,29 @@ extension GeneralSettingsViewController: NSTextFieldDelegate {
 
         let label = NSTextField(labelWithString: NSLocalizedString("Your Name:", comment: "Advanced settings: label of the field with the name of the person who uses Nami"))
         label.alignment = .right
-        let field = NSTextField(string: UserName.typed)
+        let field = UserNameField(string: UserName.typed)
         field.delegate = self
         field.cell?.usesSingleLineMode = true
         field.cell?.isScrollable = true
         field.setAccessibilityLabel(label.stringValue)
         field.widthAnchor.constraint(equalToConstant: 220).isActive = true
-        grid.insertRow(at: row, with: [label, field])
+        let option = InfoButton.beside(field, NSLocalizedString("Enter your name or nickname: it will be included in the conversion profiles you save.", comment: "Advanced settings: text of the ⓘ next to the field 'Your Name'"))
+        grid.insertRow(at: row, with: [label, option])
         grid.row(at: row).rowAlignment = .firstBaseline
         userNameField = field
-        row += 1
-
-        let note = NSTextField(wrappingLabelWithString: NSLocalizedString("Enter your name or nickname: it will be included in the conversion profiles you save.", comment: "Advanced settings: note under the field Your Name"))
-        note.font = .systemFont(ofSize: 11)
-        note.textColor = .systemGray
-        // As the notes of the xib: it wraps in the width of its column, which follows the window
-        note.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        grid.insertRow(at: row, with: [NSGridCell.emptyContentView, note])
     }
 
     func controlTextDidChange(_ notification: Notification) {
         guard let field = notification.object as? NSTextField, field === userNameField else { return }
         UserName.typed = field.stringValue
+    }
+}
+
+/// A click or the Tab key go to the field. The window alone doesn't, when it opens or changes pane:
+/// a field that takes the keys unasked looks chosen, and the first key would replace the name.
+final class UserNameField: NSTextField {
+    override var canBecomeKeyView: Bool {
+        guard super.canBecomeKeyView, let event = NSApp.currentEvent, event.type == .keyDown else { return false }
+        return event.charactersIgnoringModifiers == "\t" || event.charactersIgnoringModifiers == "\u{19}"
     }
 }

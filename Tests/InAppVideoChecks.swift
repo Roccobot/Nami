@@ -209,20 +209,40 @@ extension InAppChecks {
         large.actRotateR()
         await wait(1)
 
-        // A video that macOS does not open
-        await open("Web.mp4", in: pane)
+        // A video that macOS does not play: the notice while browsing. No other app opens here
+        let hand = ExternalPlayer.hand
+        var handed: [URL] = []
+        ExternalPlayer.hand = { video, _ in handed.append(video) }
+        defer { ExternalPlayer.hand = hand }
+        pane.nextLargeImage(isShowReachEndPrompt: false, firstShowThumb: true)
         await wait(4) { !large.unsupportedVideoOverlay.isHidden }
+        check(shown(pane) == "Web.mp4" && !large.unsupportedVideoOverlay.isHidden && handed.isEmpty, "clip: browsing to a video that Nami doesn't play shows the notice", "\(shown(pane)), \(handed.count) handed over")
         before = image()
         large.zoom(direction: 1)
         scroll(lines: 1)
         check(!large.canZoom && image() == before && navigator.isHidden, "clip: a video that Nami doesn't play has no zoom")
         let slider = every(bar).compactMap { $0 as? NSSlider }.first
-        check(slider?.isHidden == true && bar?.summary.pixelsButton.isHidden == true, "clip: nor has the status bar")
+        check(slider?.isHidden == true, "clip: nor has the status bar")
 
-        // Back to the samples: nothing of the videos stays on the images
+        // From the grid it goes to the player of the Mac, never to Nami itself
+        let web = videos.appendingPathComponent("Web.mp4"), player = ExternalPlayer.app(for: web)
+        print("the player of this Mac: \(player?.lastPathComponent ?? "none")")
+        if player != nil {
+            large.actOpenWithExternalPlayer()
+            check(handed.map(\.lastPathComponent) == ["Web.mp4"], "clip: the button of the notice opens the player of the Mac")
+        }
         pane.closeLargeImage(0)
         await wait(3) { large.isHidden }
         await wait(0.5)
+        if player != nil, let place = names(pane).firstIndex(of: "Web.mp4") {
+            let path = IndexPath(item: place, section: 0)
+            await wait(5) { pane.collectionView.item(at: path) != nil }
+            pane.openLargeImage(path)
+            await wait(1)
+            check(handed.count == 2 && large.isHidden, "clip: a video that Nami doesn't play opens from the grid in the player of the Mac", "\(handed.count) handed over, \(shown(pane)) in the large view")
+        }
+
+        // Back to the samples: nothing of the videos stays on the images
         pane.switchDirByDirection(direction: .zero, dest: folder.absoluteString, stackDeep: 0)
         await wait(6) { names(pane).contains("Photo 2.jpg") }
         await wait(1)

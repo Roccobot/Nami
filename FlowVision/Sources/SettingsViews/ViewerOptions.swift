@@ -3,9 +3,9 @@
 //  Nami
 //
 //  The options of the large view that Nami adds, in the Viewer pane of the settings: the
-//  status bar under the image, small images, the navigator, what 100% is on a Retina display and the pauses
-//  of the zoom. Those that a key, a menu or the bar itself can change too go to every window at
-//  once, and the settings follow. The background is in BackgroundOptions.swift.
+//  status bar under the image, small images, the navigator, the pixels above 100%, what 100% is on a
+//  Retina display and the pauses of the zoom. Those that a key or a menu can change too go to every
+//  window at once, and the settings follow. The background is in BackgroundOptions.swift.
 //
 
 import Cocoa
@@ -16,6 +16,7 @@ enum ViewerOptions {
     static let statusBarKey = "showsImageStatusBar"
     static let navigatorKey = "showsNavigator"
     static let logicalPixelsKey = "actualSizeInLogicalPixels"
+    static let sharpPixelsKey = "sharpPixelsOnZoom"
     static let enlargeKey = "isLargeImageFitWindow"
     static let thumbnailOfRAWKey = "isRawUseEmbeddedThumb"
 
@@ -51,6 +52,15 @@ enum ViewerOptions {
         get { isOn(navigatorKey, before: true) }
         set {
             UserDefaults.standard.set(newValue, forKey: navigatorKey)
+            NotificationCenter.default.post(name: changed, object: nil)
+        }
+    }
+
+    /// Above 100% the pixels of an image keep their edges (SharpPixels.swift).
+    static var sharpensPixels: Bool {
+        get { isOn(sharpPixelsKey, before: true) }
+        set {
+            UserDefaults.standard.set(newValue, forKey: sharpPixelsKey)
             NotificationCenter.default.post(name: changed, object: nil)
         }
     }
@@ -131,48 +141,47 @@ extension ViewController {
             ? NSLocalizedString("Small images enlarged", comment: "Notice over the large image, after the key G: images smaller than the window open as large as the window")
             : NSLocalizedString("Small images at 100%", comment: "Notice over the large image, after the key G: images smaller than the window open at their actual size"))
     }
-
-    func togglePixels() {
-        ViewerOptions.usesLogicalPixels.toggle()
-        largeImageView.showInfo(ViewerOptions.usesLogicalPixels ? ViewerOptions.logicalPixels : ViewerOptions.physicalPixels)
-    }
 }
 
-/// View > Show Status Bar and View > Show Navigator, for the large view.
+/// The items of the View menu for the large view that Nami adds, with a check mark each: the status
+/// bar, the navigator and small images, with the keys that work in the view.
 final class ViewerMenuItems: NSObject {
     static let shared = ViewerMenuItems()
 
     private let navigator = NSMenuItem(title: NSLocalizedString("Show Navigator", comment: "View menu: shows or hides the small copy of an image larger than the window"), action: #selector(toggleNavigator(_:)), keyEquivalent: "v")
     private let statusBar = NSMenuItem(title: NSLocalizedString("Show Status Bar", comment: "View menu: shows or hides the bar under the large image"), action: #selector(toggleStatusBar(_:)), keyEquivalent: "b")
 
+    private let smallImages = NSMenuItem(title: ViewerOptions.enlargeTitle, action: #selector(toggleSmallImages(_:)), keyEquivalent: "g")
+    private var items: [NSMenuItem] { [statusBar, navigator, smallImages] }
+
     func install(in menu: NSMenu, after item: NSMenuItem) {
         guard navigator.menu == nil, let place = menu.items.firstIndex(of: item) else { return }
-        for item in [statusBar, navigator] {
+        for (index, item) in items.enumerated() {
             item.keyEquivalentModifierMask = []
             item.target = self
+            menu.insertItem(item, at: place + 1 + index)
         }
-        menu.insertItem(statusBar, at: place + 1)
-        menu.insertItem(navigator, at: place + 2)
     }
 
     /// Called every time the menu opens, or looks for a key.
     func update(isInLargeView: Bool) {
-        navigator.isHidden = !isInLargeView
-        statusBar.isHidden = !isInLargeView
+        for item in items { item.isHidden = !isInLargeView }
         navigator.state = ViewerOptions.showsNavigator ? .on : .off
         statusBar.state = ViewerOptions.showsStatusBar ? .on : .off
+        smallImages.state = ViewerOptions.enlargesSmallImages ? .on : .off
     }
 
     @objc private func toggleNavigator(_ sender: Any?) { ViewerOptions.showsNavigator.toggle() }
 
     @objc private func toggleStatusBar(_ sender: Any?) { ViewerOptions.showsStatusBar.toggle() }
+
+    @objc private func toggleSmallImages(_ sender: Any?) { ViewerOptions.enlargesSmallImages.toggle() }
 }
 
 // MARK: - Settings
 
 extension ViewerOptions {
-    static let physicalPixels = NSLocalizedString("Physical pixels", comment: "Viewer settings, HiDPI displays, and notice over the large image: at 100% a pixel of the image matches a pixel of the display")
-    static let logicalPixels = NSLocalizedString("Logical pixels", comment: "Viewer settings, HiDPI displays, and notice over the large image: at 100% the image is larger on a Retina display")
+    static let enlargeTitle = NSLocalizedString("Enlarge small images", comment: "Viewer settings: checkbox, and View menu: item with a check mark; an image smaller than the window opens as large as the window")
 
     /// The rows of the options in the Viewer pane, from the top.
     static func rows() -> [(label: String, content: NSView)] {
@@ -181,22 +190,25 @@ extension ViewerOptions {
 
         let bar = column([
             InfoButton.beside(OptionCheckbox(NSLocalizedString("Show under the image", comment: "Viewer settings: checkbox after 'Status bar:'"), value: { showsStatusBar }, change: { showsStatusBar = $0 }),
-                              NSLocalizedString("On the left, position in the folder, name and type of the file; on the right, size, dimensions and zoom. Point at the dimensions to see the print size too. Without the status bar, the zoom shows up over the image for a moment when it changes.", comment: "Viewer settings: text of the ⓘ next to the checkbox 'Show under the image' of the status bar")),
+                              NSLocalizedString("On the left, position in the folder, name, type and size of the file; on the right, dimensions and zoom. Point at the size to see the exact number of bytes, at the dimensions to see the print size too. Without the status bar, the zoom shows up over the image for a moment when it changes.", comment: "Viewer settings: text of the ⓘ next to the checkbox 'Show under the image' of the status bar")),
             note(NSLocalizedString("Press 'B' to show or hide it on the fly.", comment: "Viewer settings: note under the checkbox 'Show under the image' of the status bar"))
         ])
         let view = column([
-            OptionCheckbox(NSLocalizedString("Enlarge small images", comment: "Viewer settings: checkbox; an image smaller than the window opens as large as the window"), value: { enlargesSmallImages }, change: { enlargesSmallImages = $0 }),
+            OptionCheckbox(enlargeTitle, value: { enlargesSmallImages }, change: { enlargesSmallImages = $0 }),
             note(NSLocalizedString("Press 'G' to toggle it on the fly.", comment: "Viewer settings: note under the checkbox 'Enlarge small images'")),
             InfoButton.beside(OptionCheckbox(NSLocalizedString("Show the navigator", comment: "Viewer settings: checkbox; the small copy of an image larger than the window, to move around it"), value: { showsNavigator }, change: { showsNavigator = $0 }),
                               NSLocalizedString("The navigator is a small copy of the image, in the top right corner. It shows up when the image is larger than the window: click or drag on it to move around.", comment: "Viewer settings: text of the ⓘ next to the checkbox 'Show the navigator'")),
             note(NSLocalizedString("Press 'V' to show or hide it on the fly.", comment: "Viewer settings: note under the checkbox 'Show the navigator'")),
+            InfoButton.beside(OptionCheckbox(NSLocalizedString("Sharp pixels above 100%", comment: "Viewer settings: checkbox; above 100% the pixels of an image show as squares with sharp edges"), value: { sharpensPixels }, change: { sharpensPixels = $0 }),
+                              NSLocalizedString("When you zoom in above 100%, you see the actual pixels of the image, as small squares: it helps you check sharpness and retouching. When this is off, they blend and the image looks softer. Vector files and videos don't change.", comment: "Viewer settings: text of the ⓘ next to the checkbox 'Sharp pixels above 100%'")),
             InfoButton.beside(OptionCheckbox(NSLocalizedString("RAW Uses Exif Embedded Thumbnail", comment: "RAW使用Exif内嵌缩略图"), value: { usesThumbnailOfRAW }, change: { usesThumbnailOfRAW = $0 }),
                               NSLocalizedString("raw-use-embeded-info", comment: "raw使用exif内嵌缩略图替代浏览的说明..."))
         ])
-        for note in [1, 3] { view.setCustomSpacing(10, after: view.arrangedSubviews[note]) }
+        for note in [1, 3, 4] { view.setCustomSpacing(10, after: view.arrangedSubviews[note]) }
         let pixels = InfoButton.beside(
-            OptionMenu([physicalPixels, logicalPixels], value: { usesLogicalPixels ? 1 : 0 }, change: { usesLogicalPixels = $0 == 1 }),
-            NSLocalizedString("With physical pixels, at 100% a pixel of the image matches a pixel of the display. With logical pixels, the image is larger on high-density ('Retina') displays. The '◨' button of the info bar switches between them.", comment: "Viewer settings: text of the ⓘ next to the menu 'HiDPI displays'"))
+            OptionMenu([NSLocalizedString("Physical pixels", comment: "Viewer settings, HiDPI displays: at 100% a pixel of the image matches a pixel of the display"),
+                        NSLocalizedString("Logical pixels", comment: "Viewer settings, HiDPI displays: at 100% the image is larger on a Retina display")], value: { usesLogicalPixels ? 1 : 0 }, change: { usesLogicalPixels = $0 == 1 }),
+            NSLocalizedString("With physical pixels, at 100% a pixel of the image matches a pixel of the display. With logical pixels, the image is larger on high-density ('Retina') displays.", comment: "Viewer settings: text of the ⓘ next to the menu 'HiDPI displays'"))
         let pauses = column([
             OptionCheckbox(NSLocalizedString("When it fits the window", comment: "Viewer settings: checkbox after 'Brief zoom pause:', the size at which the whole image fits the window"), value: { pausesAtFit }, change: { pausesAtFit = $0 }),
             OptionCheckbox(NSLocalizedString("At 100%", comment: "Viewer settings: checkbox after 'Brief zoom pause:'"), value: { pausesAtActualSize }, change: { pausesAtActualSize = $0 })

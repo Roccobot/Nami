@@ -1648,7 +1648,7 @@ extension WindowController: NSToolbarDelegate {
             
             menu.addItem(NSMenuItem.separator())
             
-            let customLayoutStyle = menu.addItem(withTitle: NSLocalizedString("Custom Layout Style...", comment: "自定义布局样式..."), action: #selector(customLayoutStyle), keyEquivalent: "")
+            let customLayoutStyle = menu.addItem(withTitle: NSLocalizedString("Layout…", comment: "View menu, ⋯ menu and General settings: opens the options on how the thumbnails look (names, spaces, borders)"), action: #selector(customLayoutStyle), keyEquivalent: "")
             customLayoutStyle.isEnabled = !viewController.publicVar.isInLargeView
             
             menu.addItem(NSMenuItem.separator())
@@ -1664,7 +1664,7 @@ extension WindowController: NSToolbarDelegate {
             let showImageFile = menu.addItem(withTitle: NSLocalizedString("Show Image Files", comment: "显示图像文件"), action: #selector(showImageFileAction), keyEquivalent: "")
             showImageFile.state = (viewController.publicVar.isShowImageFile) ? .on : .off
             
-            let showRawFile = menu.addItem(withTitle: NSLocalizedString("Show Camera RAW Files", comment: "显示相机RAW文件"), action: #selector(showRawFileAction), keyEquivalent: "")
+            let showRawFile = menu.addItem(withTitle: NSLocalizedString("Show RAW Files", comment: "显示相机RAW文件"), action: #selector(showRawFileAction), keyEquivalent: "")
             showRawFile.state = (viewController.publicVar.isShowRawFile) ? .on : .off
             
             let showVideoFile = menu.addItem(withTitle: NSLocalizedString("Show Video Files", comment: "显示视频文件"), action: #selector(showVideoFileAction), keyEquivalent: "")
@@ -1681,12 +1681,10 @@ extension WindowController: NSToolbarDelegate {
         if viewController.publicVar.isInLargeView {
             menu.addItem(NSMenuItem.separator())
 
-            let isFullScreen = window?.styleMask.contains(.fullScreen) ?? false
-            let fullScreenTitle = isFullScreen
-                ? NSLocalizedString("Exit Full Screen", comment: "退出全屏")
-                : NSLocalizedString("Enter Full Screen", comment: "进入全屏")
-            let actionItemEnterFullScreen = menu.addItem(withTitle: fullScreenTitle, action: #selector(actEnterFullScreen), keyEquivalent: "\r")
+            // Nami: an option with a check mark, as in the View menu (ViewMenu.swift)
+            let actionItemEnterFullScreen = menu.addItem(withTitle: AppDelegate.fullScreenTitle, action: #selector(actEnterFullScreen), keyEquivalent: "\r")
             actionItemEnterFullScreen.keyEquivalentModifierMask = [.option]
+            actionItemEnterFullScreen.state = window?.styleMask.contains(.fullScreen) == true ? .on : .off
 
             menu.addItem(NSMenuItem.separator())
 
@@ -1839,12 +1837,10 @@ extension WindowController: NSToolbarDelegate {
             
             menu.addItem(NSMenuItem.separator())
             
-            let switchToActualSize = menu.addItem(withTitle: NSLocalizedString("switchToActualSize", comment: "图片默认实际大小"), action: #selector(switchToActualSize), keyEquivalent: "")
-            
-            let switchToFitToWindow = menu.addItem(withTitle: NSLocalizedString("switchToFitToWindow", comment: "图片默认适应窗口"), action: #selector(switchToFitToWindow), keyEquivalent: "")
-            
-            switchToActualSize.state = (viewController.publicVar.isLargeImageFitWindow == false) ? .on : .off
-            switchToFitToWindow.state = (viewController.publicVar.isLargeImageFitWindow == true) ? .on : .off
+            // Nami: one item with a check mark for the two sizes (ViewerOptions.swift)
+            let enlarge = menu.addItem(withTitle: ViewerOptions.enlargeTitle, action: #selector(toggleSmallImages), keyEquivalent: "g")
+            enlarge.keyEquivalentModifierMask = []
+            enlarge.state = ViewerOptions.enlargesSmallImages ? .on : .off
         }
 
         // Nami: the theme is in the General pane of the settings (AppTheme.swift), and what the options
@@ -1930,14 +1926,8 @@ extension WindowController: NSToolbarDelegate {
         viewController.adjustWindowToCenter()
     }
     
-    @objc func switchToActualSize(_ sender: NSMenuItem){
-        guard let viewController = mainViewController else {return}
-        viewController.switchToActualSizeForLargeImage()
-    }
-    
-    @objc func switchToFitToWindow(_ sender: NSMenuItem){
-        guard let viewController = mainViewController else {return}
-        viewController.switchToFitToWindowForLargeImage()
+    @objc func toggleSmallImages(_ sender: NSMenuItem){
+        ViewerOptions.enlargesSmallImages.toggle()
     }
     
     @objc func pathClick(_ sender: NSMenuItem) {

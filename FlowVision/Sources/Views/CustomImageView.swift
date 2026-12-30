@@ -224,6 +224,23 @@ class CustomLargeImageView: IntegerImageView {
 
     var isShowingSVG: Bool { svgCanvas?.isActive == true }
 
+    /// Nami: the pixels keep their edges when the image is enlarged (SharpPixels.swift). AppKit has
+    /// the image in a view of its own, that it adds the first time it draws one.
+    var hasSharpPixels = false {
+        didSet { if hasSharpPixels != oldValue { subviews.forEach(applySharpPixels) } }
+    }
+
+    override func didAddSubview(_ subview: NSView) {
+        super.didAddSubview(subview)
+        applySharpPixels(subview)
+    }
+
+    private func applySharpPixels(_ view: NSView) {
+        guard view !== svgCanvas else { return }
+        view.wantsLayer = true
+        view.layer?.magnificationFilter = hasSharpPixels ? .nearest : .linear
+    }
+
     /// The name of the artboard of the vector file on show, when the file has one.
     var artboardName: String? { svgCanvas?.artboardName }
 

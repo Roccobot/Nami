@@ -9,7 +9,8 @@
 //  Up and down zoom unless one of the first two is on; then, on an image larger than the view, they
 //  move it, as for comics and long screenshots, and a mouse zooms with Shift. With Command, or with
 //  a button of the mouse down, every device zooms. This takes the place of two options of
-//  FlowVision, taken away here: the wheel that zooms and 'Activate Pan Scrolling After Zoom'.
+//  FlowVision: the wheel that zooms, taken away here, and 'Activate Pan Scrolling After Zoom'
+//  (ViewMenu.swift).
 //
 
 import Cocoa
@@ -289,24 +290,6 @@ enum TrackpadFingers {
     }
 }
 
-// MARK: - The menu of FlowVision
-
-extension AppDelegate {
-
-    /// Takes 'Activate Pan Scrolling After Zoom' and its 'Readme...' out of the menu, with the
-    /// separator above them, and the 'Readme...' of the RAW files, whose text is in the settings.
-    /// In code, so the storyboard stays as in FlowVision. To be called once, at launch.
-    func removeMenuItems() {
-        toggleRawUseEmbeddedThumbReadmeMenuItem.map { $0.menu?.removeItem($0) }
-        for item in [activatePanScrollMenuItem, activatePanScrollReadmeMenuItem].compactMap({ $0 }) {
-            guard let menu = item.menu else { continue }
-            let above = menu.index(of: item) - 1
-            menu.removeItem(item)
-            if above >= 0, menu.item(at: above)?.isSeparatorItem == true { menu.removeItem(at: above) }
-        }
-    }
-}
-
 // MARK: - Settings
 
 extension CustomSettingsViewController {
@@ -370,7 +353,7 @@ private final class ReverseCheckbox: NSButton {
     }
 }
 
-/// The checkbox that lets a wheel change image, the one that reverses it, and their note.
+/// The checkbox that lets a wheel change image, with its ⓘ, and the one that reverses it.
 final class WheelSettings: NSStackView {
     private let reverse = ReverseCheckbox(NSLocalizedString("Reverse the wheel direction", comment: "Features settings: checkbox; the wheel of a mouse zooms, or changes image, the other way round"))
 
@@ -379,12 +362,12 @@ final class WheelSettings: NSStackView {
         let checkbox = NSButton(checkboxWithTitle: NSLocalizedString("Scroll up or down to browse images", comment: "Features settings: checkbox; a mouse with a wheel changes image, and doesn't zoom, when the wheel turns"),
                                 target: self, action: #selector(toggled(_:)))
         checkbox.state = MouseOptions.wheelChangesImage ? .on : .off
-        let note = ActionsSettingsViewController.note(NSLocalizedString("When this is off, each click of the wheel zooms in or out. When it's on, each click goes to the previous or the next image: to zoom, hold ⇧ while you turn the wheel, then the wheel alone moves the zoomed image up or down.", comment: "Features settings: note under the checkbox 'Scroll up or down to browse images'"))
+        let option = InfoButton.beside(checkbox, NSLocalizedString("When this is off, each click of the wheel zooms in or out. When it's on, each click goes to the previous or the next image: to zoom, hold ⇧ while you turn the wheel, then the wheel alone moves the zoomed image up or down.", comment: "Features settings: text of the ⓘ next to the checkbox 'Scroll up or down to browse images'"))
         orientation = .vertical
         alignment = .leading
         spacing = 4
         translatesAutoresizingMaskIntoConstraints = false
-        [checkbox, reverse, note].forEach(addArrangedSubview)
+        [option, reverse].forEach(addArrangedSubview)
         refresh()
     }
 
@@ -424,12 +407,12 @@ final class MagicMouseSettings: NSStackView {
         directions.spacing = 4
         // Under the title of the checkbox
         directions.edgeInsets = NSEdgeInsets(top: 0, left: 20, bottom: 0, right: 0)
-        let note = ActionsSettingsViewController.note(NSLocalizedString("With this option off, or with ← →, scroll up or down to zoom. With ↑ ↓, hold ⇧ while you scroll to zoom, and scroll to move the zoomed image. Nami remembers the reversed directions of each mode.", comment: "Features settings: note under the options of the Magic Mouse. No-break space between the arrows"))
+        let option = InfoButton.beside(checkbox, NSLocalizedString("With this option off, or with ← →, scroll up or down to zoom. With ↑ ↓, hold ⇧ while you scroll to zoom, and scroll to move the zoomed image. Nami remembers the reversed directions of each mode.", comment: "Features settings: text of the ⓘ next to the checkbox 'Use touch scrolling to browse images', of the Magic Mouse. No-break space between the arrows"))
         orientation = .vertical
         alignment = .leading
         spacing = 4
         translatesAutoresizingMaskIntoConstraints = false
-        [checkbox, directions, reverseSideways, reverseUpAndDown, note].forEach(addArrangedSubview)
+        [option, directions, reverseSideways, reverseUpAndDown].forEach(addArrangedSubview)
         refresh()
     }
 
