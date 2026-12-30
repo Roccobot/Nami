@@ -47,7 +47,7 @@ for path in sorted(sources.rglob('*.swift')):
         # The name of a layout profile
         keys.update(re.findall(r'withKey: *"([^"]+)"', line))
         # A key kept in a constant that a call on the preferences of this file names
-        for name, value in re.findall(r'\bstatic let (\w+) *= *"([^"]+)"', line):
+        for name, value in re.findall(r'\blet (\w+) *= *"([^"]+)"', line):
             if re.search(r'forKey: *(\w+\.)?' + name + r'\b', code):
                 keys.add(value)
     for key in keys:

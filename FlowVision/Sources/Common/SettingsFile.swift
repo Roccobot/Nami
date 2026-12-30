@@ -113,6 +113,7 @@ enum SettingsFile {
         "languageFollowsMacOSMigrated": "a step done once on this Mac",
         "videoVolumeBeforeMute": "the volume to go back to when the sound comes back",
         "currentTag": "read at launch and never written",
+        "dirTreeExpandedItems": "the folders open in the sidebar",
     ]
 
     /// The same, for names that begin in a certain way.

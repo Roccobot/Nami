@@ -6,6 +6,113 @@
 import Foundation
 import Cocoa
 
+final class SidebarScrollView: NSScrollView {
+    static let outlineBackground = NSColor(named: "OutlineViewBgColor") ?? .controlBackgroundColor
+
+    private let leftGap = makeGapView()
+    private let rightGap = makeGapView()
+
+    private static func makeGapView() -> NSBox {
+        let box = NSBox()
+        box.boxType = .custom
+        box.borderWidth = 0
+        box.titlePosition = .noTitle
+        box.fillColor = outlineBackground
+        return box
+    }
+
+    override func tile() {
+        super.tile()
+        guard scrollerStyle == .legacy,
+              let horizontal = horizontalScroller, !horizontal.isHidden else {
+            leftGap.removeFromSuperview()
+            rightGap.removeFromSuperview()
+            return
+        }
+
+        // 填充窗口圆角和滚动条交汇处的留白，保留系统的滚动条布局。
+        // Fill the gaps at the window corner and scroller junction without moving the scroller.
+        let frame = horizontal.frame
+        func fillGap(_ box: NSBox, from minX: CGFloat, to maxX: CGFloat) {
+            guard maxX > minX else {
+                box.removeFromSuperview()
+                return
+            }
+            box.frame = NSRect(x: minX, y: frame.minY, width: maxX - minX, height: frame.height)
+            if box.superview == nil { addSubview(box) }
+        }
+        fillGap(leftGap, from: bounds.minX, to: frame.minX)
+        fillGap(rightGap, from: frame.maxX, to: bounds.maxX)
+    }
+}
+
+final class SidebarScroller: NSScroller {
+    override class var isCompatibleWithOverlayScrollers: Bool { true }
+    override var isOpaque: Bool { false }
+
+    override var scrollerStyle: NSScroller.Style {
+        didSet { updateBackground() }
+    }
+
+    private var isHovered = false {
+        didSet { needsDisplay = true }
+    }
+
+    override func awakeFromNib() {
+        super.awakeFromNib()
+        updateBackground()
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
+                                       owner: self, userInfo: nil))
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        updateBackground()
+    }
+
+    // AppKit 可能裁剪轨道绘制区域，用整个滚动条的背景层铺满常驻滚动条。
+    // AppKit may clip the slot, so color the full backing layer for legacy scrollers.
+    private func updateBackground() {
+        guard let layer else { return }
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            layer.backgroundColor = scrollerStyle == .legacy ? SidebarScrollView.outlineBackground.cgColor : nil
+        }
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        super.mouseEntered(with: event)
+        isHovered = true
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        isHovered = false
+    }
+
+    override func drawKnobSlot(in slotRect: NSRect, highlight flag: Bool) {}
+
+    override func drawKnob() {
+        // 系统已在两端预留 1 或 2 pt，仅在绘制时补足到 5 pt，保留原有拖动范围。
+        // Bring AppKit's 1 or 2 pt end gaps to 5 pt without changing the drag target.
+        let endInset: CGFloat = scrollerStyle == .overlay ? 4 : 3
+        let isVertical = bounds.height > bounds.width
+        var knob = rect(for: .knob).insetBy(dx: isVertical ? 0 : endInset,
+                                            dy: isVertical ? endInset : 0)
+        guard !knob.isEmpty else { return }
+        let width: CGFloat = isHovered ? 6 : 6 // 悬停宽度 : 常态宽度
+        if isVertical {
+            knob.origin.x = (bounds.midX - width / 2).rounded()
+            knob.size.width = width
+        } else {
+            knob.origin.y = (bounds.midY - width / 2).rounded()
+            knob.size.height = width
+        }
+        let alpha: CGFloat = isHovered || NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast ? 0.5 : 0.28
+        NSColor.labelColor.withAlphaComponent(alpha).setFill()
+        NSBezierPath(roundedRect: knob, xRadius: width / 2, yRadius: width / 2).fill()
+    }
+}
+
 class CustomOutlineView: NSOutlineView, NSMenuDelegate {
     
     var curRightClickedPath = ""
@@ -260,6 +367,7 @@ class CustomOutlineView: NSOutlineView, NSMenuDelegate {
     @objc func actAutoExpand() {
         globalVar.dirTreeAutoExpand.toggle()
         UserDefaults.standard.set(globalVar.dirTreeAutoExpand, forKey: "dirTreeAutoExpand")
+        (delegate as? CustomOutlineViewManager)?.saveExpandedItems()
     }
     
     @objc func actOpenInNewTab() {

@@ -413,9 +413,9 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
             }
             let frame = view.convert(pane.view.bounds, from: pane.view)
             var top = frame.maxY - PaneCloseButton.edgeInset
-            if globalVar.autoHideToolbar, let window = view.window {
+            if globalVar.autoHideToolbar, let window = view.window, !window.styleMask.contains(.fullScreen) {
                 // Nami: below the tab bar too, when there is one (TitleBarAutoHide.swift)
-                let barHeight = (window.windowController as? WindowController)?.titleBarHeight ?? 40
+                let barHeight = (window.windowController as? WindowController)?.titleBarHeight ?? WindowController.titleBarRevealHeight
                 let toolbarBottom = view.convert(NSPoint(x: 0, y: window.frame.height - barHeight), from: nil).y
                 top = min(top, toolbarBottom - PaneCloseButton.edgeInset)
             }

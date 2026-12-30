@@ -483,7 +483,7 @@ extension ViewController {
             showFailures(sharedMergeState.failures, of: .copy)
             showFailures(sharedMergeState.leftovers, of: .delete)
             if sharedMergeState.hasChanges {
-                triggerFinderSound()
+                FileOperationSound.transfer.play()
                 publicVar.filesForLocateAfterChange = successfulDestURLs
                 publicVar.filesForLocateAfterChangeTime = .now()
                 var ifRefresh = true
@@ -757,7 +757,7 @@ extension ViewController {
             showFailures(sharedMergeState.failures, of: .move)
             showFailures(sharedMergeState.leftovers, of: .delete)
             if sharedMergeState.hasChanges {
-                triggerFinderSound()
+                FileOperationSound.transfer.play()
                 publicVar.filesForLocateAfterChange = successfulDestURLs
                 publicVar.filesForLocateAfterChangeTime = .now()
                 // 移动完成后清空通用剪贴板，防止再次粘贴时操作已不存在的源文件
@@ -1029,6 +1029,8 @@ extension ViewController {
                                 } else {
                                     log("File moved to trash")
                                 }
+                                // The Finder plays it by itself, this way doesn't
+                                if !newURLs.isEmpty { FileOperationSound.trash.play() }
                                 DispatchQueue.main.async {
                                     self?.finishDelete(of: urlsToDelete, errors: [:], commonError: error, curFolder: curFolder)
                                 }
@@ -1058,17 +1060,25 @@ extension ViewController {
     }
     
     // Nami: the index and the log follow the items that are gone, and the notice tells the others
-    private func finishDelete(of urls: [URL], errors: [URL: Error], commonError: Error?, curFolder: String) {
+    func finishDelete(of urls: [URL], errors: [URL: Error], commonError: Error?, curFolder: String) {
         let left = urls.filter { SafeFiles.exists($0) }
         let stillThere = Set(left)
         let gone = urls.filter { !stillThere.contains($0) }
         EnhancedIndex.handleFilesDeleted(gone.map { $0.path })
         recordOperation("Delete", gone.map { $0.absoluteString })
 
+        publicVar.isInFileOperation = false
+
+        // All gone: the list drops them, without reading the folder again
+        if left.isEmpty, removeDeletedFilesFromCurrentFolder(urls, folder: curFolder) {
+            publicVar.fileChangedCount = 0
+            refreshCollectionView(dryRun: true, needStopAutoScroll: false, needLoadThumbPriority: true)
+            return
+        }
+
         // 文件更改计数
         // File change count
         publicVar.fileChangedCount += 1
-        publicVar.isInFileOperation = false
 
         // The person said no to a question of the Finder: nothing to tell
         if !(commonError is CancellationError) {
@@ -1092,6 +1102,38 @@ extension ViewController {
     private func finderError(_ error: NSDictionary) -> Error {
         if error[NSAppleScript.errorNumber] as? Int == -128 { return CancellationError() }
         return SafeFiles.Refusal.message(error[NSAppleScript.errorMessage] as? String ?? error.description)
+    }
+
+    private func removeDeletedFilesFromCurrentFolder(_ urls: [URL], folder: String) -> Bool {
+        // 只在整批文件都确认已删除时更新列表，保留无法访问或仍存在的条目。
+        // Only update the list when every path is confirmed missing, including the link itself.
+        for url in urls {
+            var info = stat()
+            guard lstat(url.path, &info) != 0 && errno == ENOENT else { return false }
+        }
+
+        let paths = Set(urls.map(\.absoluteString))
+        fileDB.lock()
+        defer { fileDB.unlock() }
+        guard fileDB.curFolder == folder, let dir = fileDB.db[SortKeyDir(folder)] else { return false }
+
+        // 使用原排序键，删除文件夹或列表不匹配时沿用原刷新逻辑。
+        // Use the original sort keys. Fall back for folders or an incomplete match.
+        let removed = dir.files.filter { paths.contains($0.1.path) && !$0.1.isDir }
+        guard removed.count == paths.count else { return false }
+
+        for (key, file) in removed {
+            dir.files.removeValue(forKey: key)
+            if file.isAlias { continue }
+            if file.type == .image { dir.imageCount -= 1 }
+            if file.type == .video { dir.videoCount -= 1 }
+            if publicVar.isShowAllTypeFile || file.type == .image || file.type == .video {
+                dir.searchCount -= 1
+            }
+        }
+        dir.fileCount -= removed.count
+        dirURLCache.removeAll { paths.contains($0.absoluteString) }
+        return true
     }
 
     enum ReplaceDialogUserChoice {

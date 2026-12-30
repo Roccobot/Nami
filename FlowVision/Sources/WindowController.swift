@@ -6,9 +6,10 @@
 import Cocoa
 
 class WindowController: NSWindowController, NSWindowDelegate {
-    
-    var pathShortenStore = ""
+
+    /// Nami: where the window goes back to, for the frame saved on quitting (ExternalOpen.swift)
     var windowFrameBeforeFullScreen: NSRect?
+    var pathShortenStore = ""
     var cursorHideTimer: Timer?
     var favoritesPopover: NSPopover?
 
@@ -179,13 +180,17 @@ class WindowController: NSWindowController, NSWindowDelegate {
         viewController.toggleOnTop()
     }
 
-    // 在窗口将要进入全屏模式时执行
-    // Execute when window is about to enter full screen mode
+    // 全屏时由 AppKit 将工具栏和标签栏一起收起，避免单独切换工具栏导致标签栏跳动。
+    // Let AppKit slide the toolbar and tabs together without relaying out the tab strip.
+    func window(_ window: NSWindow, willUseFullScreenPresentationOptions proposedOptions: NSApplication.PresentationOptions) -> NSApplication.PresentationOptions {
+        return proposedOptions.union(.autoHideToolbar)
+    }
+
     func windowWillEnterFullScreen(_ notification: Notification) {
-        guard let window = self.window else { return }
-        // 保存当前窗口大小
-        // Save current window size
-        windowFrameBeforeFullScreen = window.frame
+        windowFrameBeforeFullScreen = window?.frame
+        if globalVar.autoHideToolbar {
+            showTitleBar()
+        }
     }
     
     // 在窗口已经进入全屏模式时执行
@@ -196,13 +201,6 @@ class WindowController: NSWindowController, NSWindowDelegate {
         // 启动延迟隐藏光标的定时器
         // Start timer to delay hiding cursor
         scheduleCursorHide()
-
-        if !globalVar.autoHideToolbar {
-            window?.titlebarAppearsTransparent = true
-            window?.toolbar?.isVisible = false
-        }
-        // Nami: full screen moves the title bar to a window of its own (TitleBarAutoHide.swift)
-        reapplyTitleBar()
 
         if viewController.publicVar.isInLargeView {
             if viewController.largeImageView.file.type == .image {
@@ -217,24 +215,19 @@ class WindowController: NSWindowController, NSWindowDelegate {
     // Execute when window has exited full screen mode
     func windowDidExitFullScreen(_ notification: Notification) {
         guard let viewController = mainViewController else {return}
+
+        if globalVar.autoHideToolbar {
+            hideTitleBar()
+        }
         
         // 取消光标隐藏定时器并显示光标
         // Cancel cursor hide timer and show cursor
         cancelCursorHideTimer()
         NSCursor.unhide()
 
-        if !globalVar.autoHideToolbar {
-            if window?.toolbar?.isVisible == false {
-                window?.titlebarAppearsTransparent = false
-                window?.toolbar?.isVisible = true
-                if let frame = windowFrameBeforeFullScreen {
-                    window?.setFrame(frame, display: true)
-                }
-            }
-        }
         // Nami: the title bar is back in the window (TitleBarAutoHide.swift)
         reapplyTitleBar()
-        
+
         if viewController.publicVar.isInLargeView {
             if viewController.largeImageView.file.type == .image {
                 viewController.changeLargeImage(firstShowThumb: false, resetSize: true, triggeredByLongPress: false)
@@ -258,8 +251,6 @@ class WindowController: NSWindowController, NSWindowDelegate {
     
     override func mouseMoved(with event: NSEvent) {
         guard let window = window else { return }
-        guard let toolbar = window.toolbar else { return }
-        guard let viewController = mainViewController else {return}
         let location = event.locationInWindow
         
         // 在全屏模式下，鼠标移动时显示光标并重置隐藏定时器
@@ -267,28 +258,15 @@ class WindowController: NSWindowController, NSWindowDelegate {
         if window.styleMask.contains(.fullScreen) {
             NSCursor.unhide()
             scheduleCursorHide()
+            return
         }
         
         if globalVar.autoHideToolbar {
             // Nami: as one piece, tab bar included (TitleBarAutoHide.swift)
             updateTitleBar()
-        }else{
-            if location.y > window.frame.height - 10 {
-                if toolbar.isVisible == false {
-                    window.titlebarAppearsTransparent = false
-                    toolbar.isVisible = true
-                    viewController.largeImageView.determineBlackBg()
-                }
-            } else if window.styleMask.contains(.fullScreen) && (location.y < window.frame.height - 30) {
-                if toolbar.isVisible == true {
-                    window.titlebarAppearsTransparent = true
-                    toolbar.isVisible = false
-                    viewController.largeImageView.determineBlackBg()
-                }
-            }
         }
     }
-    
+
     // 显示标题栏和工具栏
     // Show title bar and toolbar
     func showTitleBar() {

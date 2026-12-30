@@ -232,7 +232,7 @@ enum InAppChecks {
                     let wanted = environment["NAMI_CHECKS_ONLY"].map { Set($0.split(separator: ",").map(String.init)) }
                     let parts: [(name: String, run: (ViewController) async -> Void)] = [
                         ("conversion", conversion), ("return", commandReturn), ("photo", photo), ("saved", savedAgain), ("loading", stillLoading), ("scrolls", scrolls),
-                        ("video", video), ("other-video", { _ in otherVideo() }), ("vector", vector), ("deleted", deleted), ("one", onlyOne)
+                        ("video", video), ("other-video", { _ in otherVideo() }), ("vector", vector), ("deleted", deleted), ("trashed", trashed), ("sidebar", sidebar), ("one", onlyOne)
                     ] + interfaceParts
                     if let unknown = wanted?.subtracting(parts.map(\.name)), !unknown.isEmpty { check(false, "no checks with this name", unknown.sorted().joined(separator: ", ")) }
                     for part in parts where wanted?.contains(part.name) != false { await part.run(pane) }
@@ -949,6 +949,93 @@ enum InAppChecks {
         await listing(pane, lacks: "Photo 4.jpg")
         check(["Photo 3.jpg", "Photo 5.jpg"].contains(shown(pane)), "the photo shown is deleted: the one next to it", shown(pane))
         check(pane.currLargeImagePos == names(pane).firstIndex(of: shown(pane)), "the photo shown is deleted: right place in the list")
+    }
+
+    /// Files deleted by Nami itself leave the list at once, without the folder being read again: a
+    /// file that arrives in the meantime unannounced is not there yet. Nothing goes to the trash:
+    /// the files are samples, removed here, and Nami is told that it did it.
+    private static func trashed(_ pane: ViewController) async {
+        func delete(_ gone: [String]) {
+            let urls = gone.map { folder.appendingPathComponent($0) }
+            pane.publicVar.isInFileOperation = true
+            gone.forEach { remove($0) }
+            pane.fileDB.lock()
+            let current = pane.fileDB.curFolder
+            pane.fileDB.unlock()
+            pane.finishDelete(of: urls, errors: [:], commonError: nil, curFolder: current)
+        }
+        for number in 1...5 { put("Photo \(number % 2 + 1).jpg", as: "Zz \(number).jpg") }
+        await listing(pane, has: "Zz 5.jpg")
+        await wait(1)
+
+        await open("Zz 3.jpg", in: pane)
+        let before = names(pane)
+        delete(["Zz 3.jpg"])
+        check(names(pane) == before.filter { $0 != "Zz 3.jpg" }, "the photo shown is deleted from Nami: off the list at once", names(pane).joined(separator: ", "))
+        await wait(1)
+        check(["Zz 2.jpg", "Zz 4.jpg"].contains(shown(pane)), "the photo shown is deleted from Nami: the one next to it", shown(pane))
+        check(pane.currLargeImagePos == names(pane).firstIndex(of: shown(pane)), "the photo shown is deleted from Nami: right place in the list")
+
+        pane.closeLargeImage(0)
+        await wait(3) { pane.largeImageView.isHidden }
+        await wait(0.5)
+        let kept = names(pane).filter { !["Zz 1.jpg", "Zz 5.jpg"].contains($0) }
+        delete(["Zz 1.jpg", "Zz 5.jpg"])
+        check(names(pane) == kept, "two photos deleted in the grid: off the list at once", names(pane).joined(separator: ", "))
+        await wait(1)
+        check(names(pane) == kept && pane.collectionView.numberOfItems(inSection: 0) == kept.count, "two photos deleted in the grid: as many places as files",
+              "\(pane.collectionView.numberOfItems(inSection: 0)) for \(kept.count)")
+        await open("Zz 4.jpg", in: pane)
+        check(shown(pane) == "Zz 4.jpg", "after a deletion the photo opened is the one asked for", shown(pane))
+        pane.closeLargeImage(0)
+        await wait(3) { pane.largeImageView.isHidden }
+
+        // One that is still there: the folder is read again
+        pane.fileDB.lock()
+        let current = pane.fileDB.curFolder
+        pane.fileDB.unlock()
+        remove("Zz 2.jpg")
+        pane.finishDelete(of: [folder.appendingPathComponent("Zz 2.jpg"), folder.appendingPathComponent("Zz 4.jpg")], errors: [:],
+                          commonError: CancellationError(), curFolder: current)
+        await listing(pane, lacks: "Zz 2.jpg")
+        check(names(pane).contains("Zz 4.jpg"), "a deletion that leaves one file: the other stays listed")
+        delete(["Zz 4.jpg"])
+        await wait(0.5)
+
+        for sound in [FileOperationSound.transfer, .trash] {
+            check(FileManager.default.fileExists(atPath: sound.url.path), "the sound of the Finder is where Nami looks for it", sound.url.path)
+        }
+    }
+
+    /// The folders open in the sidebar open again after a relaunch.
+    private static func sidebar(_ pane: ViewController) async {
+        let key = "dirTreeExpandedItems"
+        let kept = UserDefaults.standard.object(forKey: key), follows = globalVar.dirTreeAutoExpand
+        defer {
+            globalVar.dirTreeAutoExpand = follows
+            UserDefaults.standard.set(kept, forKey: key)
+        }
+        guard let tree = pane.outlineView else { return check(false, "the sidebar is there") }
+        globalVar.dirTreeAutoExpand = false
+        func opened() -> [String] {
+            (0..<tree.numberOfRows).compactMap { tree.item(atRow: $0) as? TreeNode }.filter { tree.isItemExpanded($0) }.map(\.fullPath)
+        }
+        opened().reversed().forEach { path in
+            if let row = (0..<tree.numberOfRows).first(where: { (tree.item(atRow: $0) as? TreeNode)?.fullPath == path }) { tree.collapseItem(tree.item(atRow: row)) }
+        }
+        check(UserDefaults.standard.stringArray(forKey: key) == [], "sidebar: closed folders are saved as closed", "\(UserDefaults.standard.stringArray(forKey: key) ?? [])")
+        guard let row = (0..<tree.numberOfRows).first(where: { tree.isExpandable(tree.item(atRow: $0)) }), let node = tree.item(atRow: row) as? TreeNode else {
+            return check(false, "sidebar: a folder to open")
+        }
+        tree.expandItem(node)
+        await wait(0.3)
+        check(UserDefaults.standard.stringArray(forKey: key) == [node.fullPath], "sidebar: an open folder is saved", "\(UserDefaults.standard.stringArray(forKey: key) ?? [])")
+        tree.reloadData()
+        globalVar.dirTreeAutoExpand = true
+        opened().isEmpty ? () : tree.collapseItem(nil, collapseChildren: true)
+        globalVar.dirTreeAutoExpand = false
+        pane.outlineViewManager.restoreExpandedItems()
+        check(opened() == [node.fullPath], "sidebar: the folder is open again", "\(opened())")
     }
 
     private static func onlyOne(_ pane: ViewController) async {

@@ -9,6 +9,9 @@
 //  available. The content already runs under the title bar (fullSizeContentView), so the image
 //  never moves.
 //
+//  In full screen macOS does it by itself (willUseFullScreenPresentationOptions in
+//  WindowController.swift), and nothing here applies.
+//
 //  AppKit has no public name for that view: it is the one two levels above the close button. In
 //  a macOS that arranges the title bar in another way, only the toolbar and the window buttons
 //  hide.
@@ -21,7 +24,8 @@ extension WindowController {
     /// The strip along the top edge of the window that brings the title bar back.
     static let titleBarRevealHeight: CGFloat = 40
 
-    /// The view that holds the whole title bar. In full screen macOS moves it to a window of its own.
+    /// The view that holds the whole title bar. In full screen macOS moves it to a window of its
+    /// own, and slides it over the content together with the menu bar.
     private var titleBarContainer: NSView? {
         guard let container = window?.standardWindowButton(.closeButton)?.superview?.superview,
               container !== window?.contentView?.superview else { return nil }
@@ -44,7 +48,7 @@ extension WindowController {
 
     /// The bottom edge of the title bar on show, in the coordinates of the window; nil while hidden.
     private var titleBarBottom: CGFloat? {
-        guard isTitleBarShown, let window = window, let container = titleBarContainer,
+        guard isTitleBarShown, let window = window, !window.styleMask.contains(.fullScreen), let container = titleBarContainer,
               let host = container.window else { return nil }
         let frame = host.convertToScreen(container.convert(container.bounds, to: nil))
         return window.convertFromScreen(frame).minY
@@ -59,23 +63,20 @@ extension WindowController {
     /// Whether a point of the window belongs to the title bar: the strip that brings it back and,
     /// while it shows, the whole of it.
     func isPointInTitleBar(_ point: NSPoint) -> Bool {
-        guard let window = window else { return false }
+        guard let window = window, !window.styleMask.contains(.fullScreen) else { return false }
         return point.y > min(window.frame.height - Self.titleBarRevealHeight, titleBarBottom ?? .infinity)
     }
 
     /// Shows or hides the title bar by the position of the pointer: it comes back at the top edge
     /// of the window, and stays while the pointer is on it, tabs included.
     func updateTitleBar() {
-        guard globalVar.autoHideToolbar, let window = window else { return }
-        // From the screen: in full screen the title bar is another window, with its own coordinates
+        guard globalVar.autoHideToolbar, let window = window, !window.styleMask.contains(.fullScreen) else { return }
         let point = window.convertPoint(fromScreen: NSEvent.mouseLocation)
         let size = window.frame.size
         let isInside = point.x >= 0 && point.x <= size.width && point.y <= size.height
         if isInside && point.y > size.height - Self.titleBarRevealHeight {
             showTitleBar()
             layoutTitleBarGround()
-        } else if window.styleMask.contains(.fullScreen) {
-            if !isPointInTitleBar(NSPoint(x: point.x, y: point.y + 20)) { hideTitleBar() }
         } else if !isInside || !isPointInTitleBar(point) {
             hideTitleBar()
         }
@@ -110,7 +111,7 @@ extension WindowController {
         ground.isHidden = false
     }
 
-    /// Entering or leaving full screen, macOS moves the title bar and can show it again.
+    /// Leaving full screen, macOS moves the title bar back and can show it again.
     func reapplyTitleBar() {
         guard globalVar.autoHideToolbar, let toolbar = window?.toolbar else { return }
         setTitleBarContainer(hidden: !toolbar.isVisible)
