@@ -1303,8 +1303,6 @@ extension WindowController: NSToolbarDelegate {
         sortUseFullPathItem.state = viewController.publicVar.profile.isSortUseFullPath ? .on : .off
         menu.addItem(sortUseFullPathItem)
 
-        let sortReadme = menu.addItem(withTitle: NSLocalizedString("Readme...", comment: "说明..."), action: #selector(sortReadmeAction), keyEquivalent: "")
-        
         menu.addItem(NSMenuItem.separator())
         
         for (sortType, title) in sortTypes {
@@ -1351,10 +1349,6 @@ extension WindowController: NSToolbarDelegate {
         }
     }
 
-    @objc func sortReadmeAction(_ sender: NSMenuItem) {
-        showInformationLong(title: NSLocalizedString("Info", comment: "说明"), message: NSLocalizedString("sort-readme", comment: "排序说明..."))
-    }
-    
     @objc func sortFolderFirst(_ sender: NSMenuItem) {
         guard let viewController = mainViewController else {return}
         viewController.publicVar.profile.isSortFolderFirst.toggle()
@@ -1548,11 +1542,6 @@ extension WindowController: NSToolbarDelegate {
         viewController.handleRating(rating: sender.tag)
     }
 
-    @objc func actRateReadmeAction() {
-        guard let viewController = mainViewController else { return }
-        viewController.handleRatingReadme()
-    }
-
     @objc func showThumbSizeMenu(_ sender: Any?) {
         guard let viewController = mainViewController else {return}
 
@@ -1569,8 +1558,6 @@ extension WindowController: NSToolbarDelegate {
 
         let isGenHdThumb = menu.addItem(withTitle: NSLocalizedString("Always Generate HD Thumbnails", comment: "总是生成高清缩略图"), action: #selector(genHdThumbAction), keyEquivalent: "")
         isGenHdThumb.state = (viewController.publicVar.isGenHdThumb) ? .on : .off
-        
-        let thumbReadme = menu.addItem(withTitle: NSLocalizedString("Readme...", comment: "说明..."), action: #selector(thumbReadmeAction), keyEquivalent: "")
         
         menu.addItem(NSMenuItem.separator())
         
@@ -1637,10 +1624,6 @@ extension WindowController: NSToolbarDelegate {
         UserDefaults.standard.set(viewController.publicVar.isPreferInternalThumb, forKey: "isPreferInternalThumb")
         ThumbImageProcessor.clearCache()
         viewController.refreshCollectionView([.all], dryRun: true, needLoadThumbPriority: false)
-    }
-    
-    @objc func thumbReadmeAction(_ sender: NSMenuItem){
-        showInformationLong(title: NSLocalizedString("Info", comment: "说明"), message: NSLocalizedString("gen-thumb-info", comment: "对于高清缩略图的说明..."))
     }
     
     @objc func enlargeThumb(_ sender: NSMenuItem){
@@ -1751,8 +1734,6 @@ extension WindowController: NSToolbarDelegate {
             useInternalPlayer.state = globalVar.useInternalPlayer ? .on : .off
             useInternalPlayer.isEnabled = !viewController.publicVar.isInLargeView
 
-            let videoPlayInfo = menu.addItem(withTitle: NSLocalizedString("Readme...", comment: "说明..."), action: #selector(videoPlayInfo), keyEquivalent: "")
-            
         }
 
         if (viewController.publicVar.isInLargeView && viewController.largeImageView.file.type == .video) {
@@ -1794,8 +1775,6 @@ extension WindowController: NSToolbarDelegate {
             recursiveContainFolder.keyEquivalentModifierMask = [.command, .shift]
             recursiveContainFolder.state = (viewController.publicVar.isRecursiveContainFolder) ? .on : .off
             
-            let recursiveModeInfo = menu.addItem(withTitle: NSLocalizedString("Readme...", comment: "说明..."), action: #selector(recursiveModeInfo), keyEquivalent: "")
-            
         // 大图视图
         // Large image view
         } else {
@@ -1829,8 +1808,6 @@ extension WindowController: NSToolbarDelegate {
                 let rawUseEmbeddedThumb = menu.addItem(withTitle: NSLocalizedString("RAW Uses Exif Embedded Thumbnail", comment: "RAW使用Exif内嵌缩略图"), action: #selector(toggleRawUseEmbeddedThumb), keyEquivalent: "")
                 rawUseEmbeddedThumb.keyEquivalentModifierMask = []
                 rawUseEmbeddedThumb.state = viewController.publicVar.isRawUseEmbeddedThumb ? .on : .off
-
-                let rawUseEmbeddedThumbInfo = menu.addItem(withTitle: NSLocalizedString("Readme...", comment: "说明..."), action: #selector(rawUseEmbeddedThumbInfo), keyEquivalent: "")
 
             }
 
@@ -1892,22 +1869,9 @@ extension WindowController: NSToolbarDelegate {
             switchToFitToWindow.state = (viewController.publicVar.isLargeImageFitWindow == true) ? .on : .off
         }
 
-        menu.addItem(NSMenuItem.separator())
-        
-        let switchToSystemTheme = menu.addItem(withTitle: NSLocalizedString("switchToSystemTheme", comment: "跟随系统主题"), action: #selector(switchToSystemTheme), keyEquivalent: "")
-        let switchToLightMode = menu.addItem(withTitle: NSLocalizedString("switchToLightMode", comment: "浅色模式"), action: #selector(switchToLightMode), keyEquivalent: "")
-        let switchToDarkMode = menu.addItem(withTitle: NSLocalizedString("switchToDarkMode", comment: "黑暗模式"), action: #selector(switchToDarkMode), keyEquivalent: "")
-        let theme=NSApp.effectiveAppearance.name
-        if NSApp.appearance == nil {
-            switchToSystemTheme.state = .on
-            switchToLightMode.state = .off
-            switchToDarkMode.state = .off
-        }else{
-            switchToSystemTheme.state = .off
-            switchToLightMode.state = (theme == .darkAqua) ? .off : .on
-            switchToDarkMode.state = (theme == .darkAqua) ? .on : .off
-        }
-        
+        // Nami: the theme is in the General pane of the settings (AppTheme.swift), and what the options
+        // do is there too: the menus of the toolbar have no 'Readme...'
+
         for item in menu.items where item.action != nil { item.target = self }
         if let button = sender as? NSButton {
             let buttonFrame = button.convert(button.bounds, to: nil)
@@ -1963,10 +1927,6 @@ extension WindowController: NSToolbarDelegate {
         viewController.toggleRawUseEmbeddedThumb()
     }
 
-    @objc func rawUseEmbeddedThumbInfo(_ sender: NSMenuItem){
-        showInformationLong(title: NSLocalizedString("Info", comment: "说明"), message: NSLocalizedString("raw-use-embeded-info", comment: "raw使用exif内嵌缩略图替代浏览的说明..."), width: 300)
-    }
-    
     @objc func maximizeWindow(_ sender: NSMenuItem){
         guard let viewController = mainViewController else {return}
         viewController.adjustWindowMaximize()
@@ -2000,24 +1960,6 @@ extension WindowController: NSToolbarDelegate {
     @objc func switchToFitToWindow(_ sender: NSMenuItem){
         guard let viewController = mainViewController else {return}
         viewController.switchToFitToWindowForLargeImage()
-    }
-    
-    @objc func switchToSystemTheme(_ sender: NSMenuItem){
-        let defaults = UserDefaults.standard
-        defaults.set("", forKey: "appearance")
-        NSApp.appearance=nil
-    }
-    
-    @objc func switchToLightMode(_ sender: NSMenuItem){
-        let defaults = UserDefaults.standard
-        defaults.set("aqua", forKey: "appearance")
-        NSApp.appearance=NSAppearance(named: .aqua)
-    }
-    
-    @objc func switchToDarkMode(_ sender: NSMenuItem){
-        let defaults = UserDefaults.standard
-        defaults.set("darkAqua", forKey: "appearance")
-        NSApp.appearance=NSAppearance(named: .darkAqua)
     }
     
     @objc func pathClick(_ sender: NSMenuItem) {
@@ -2155,10 +2097,6 @@ extension WindowController: NSToolbarDelegate {
         viewController.toggleRecursiveContainFolder()
     }
     
-    @objc func recursiveModeInfo(_ sender: NSMenuItem){
-        showInformationLong(title: NSLocalizedString("Info", comment: "说明"), message: NSLocalizedString("recursive-mode-info", comment: "对于递归模式的说明..."), width: 300)
-    }
-    
     @objc func toggleAutoScroll(_ sender: NSMenuItem){
         guard let viewController = mainViewController else {return}
         viewController.toggleAutoScroll()
@@ -2184,10 +2122,6 @@ extension WindowController: NSToolbarDelegate {
         viewController.toggleUseInternalPlayer()
     }
     
-    @objc func videoPlayInfo(_ sender: NSMenuItem){
-        showInformationLong(title: NSLocalizedString("Info", comment: "说明"), message: NSLocalizedString("video-play-info", comment: "对于视频播放的说明..."))
-    }
-
     @objc func actEnterFullScreen(_ sender: NSMenuItem){
         if let window = window {
             window.toggleFullScreen(nil)

@@ -33,7 +33,10 @@ extension LargeImageView {
         addSubview(artboardNameView, positioned: .above, relativeTo: artboardOutline)
         imageView.postsFrameChangedNotifications = true
         NotificationCenter.default.addObserver(self, selector: #selector(placeTransparencyBoard), name: NSView.frameDidChangeNotification, object: imageView)
-        imageView.onContentChange = { [weak self] in self?.refreshTransparencyBoard() }
+        imageView.onContentChange = { [weak self] in
+            self?.refreshTransparencyBoard()
+            self?.refreshNavigator()
+        }
     }
 
     /// Decides whether there is a board and with which tiles: the ones the thumbnail of the file

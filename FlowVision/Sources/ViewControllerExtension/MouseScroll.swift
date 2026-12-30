@@ -289,14 +289,15 @@ enum TrackpadFingers {
     }
 }
 
-// MARK: - The options of FlowVision
+// MARK: - The menu of FlowVision
 
 extension AppDelegate {
 
     /// Takes 'Activate Pan Scrolling After Zoom' and its 'Readme...' out of the menu, with the
-    /// separator above them. In code, so the storyboard stays as in FlowVision. To be called once,
-    /// at launch.
-    func removePanOption() {
+    /// separator above them, and the 'Readme...' of the RAW files, whose text is in the settings.
+    /// In code, so the storyboard stays as in FlowVision. To be called once, at launch.
+    func removeMenuItems() {
+        toggleRawUseEmbeddedThumbReadmeMenuItem.map { $0.menu?.removeItem($0) }
         for item in [activatePanScrollMenuItem, activatePanScrollReadmeMenuItem].compactMap({ $0 }) {
             guard let menu = item.menu else { continue }
             let above = menu.index(of: item) - 1

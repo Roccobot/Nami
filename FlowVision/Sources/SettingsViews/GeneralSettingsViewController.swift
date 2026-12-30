@@ -10,8 +10,8 @@ import UniformTypeIdentifiers
 final class GeneralSettingsViewController: NSViewController, SettingsPane {
     let paneIdentifier = Settings.PaneIdentifier.general
     // Nami: its name, its icon and its rows are of SettingsLayout.swift
-    let paneTitle = NSLocalizedString("Browsing", comment: "Settings: title of the pane on going through folders, images and windows")
-    let toolbarItemIcon = NSImage(systemSymbolName: "square.grid.2x2", accessibilityDescription: "")!
+    let paneTitle = NSLocalizedString("settings-general", comment: "Settings: title of the first pane, on the theme, the windows and going through images")
+    let toolbarItemIcon = NSImage(systemSymbolName: "gearshape", accessibilityDescription: "")!
 
     override var nibName: NSNib.Name? { "GeneralSettingsViewController" }
 

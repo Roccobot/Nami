@@ -55,7 +55,7 @@ extension LargeImageView {
             size = NSSize(width: bounds.width, height: original.height / original.width * bounds.width)
         }
         if isPlainFit { return size }
-        let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
+        let scale = pixelsPerPoint
         if !viewController.publicVar.isLargeImageFitWindow && original.width < size.width * scale {
             size = NSSize(width: original.width / scale, height: original.height / scale)
         }

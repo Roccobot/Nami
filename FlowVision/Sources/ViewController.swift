@@ -212,6 +212,7 @@ class PublicVar{
                 largeImageView.refreshScandaglio()
             }
             viewController.largeImageView.scandaglioPanel?.isHidden = !isShowExif
+            viewController.largeImageView.refreshNavigator()
             updateToolbar()
         }
     }

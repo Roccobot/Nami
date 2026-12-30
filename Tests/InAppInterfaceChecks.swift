@@ -23,8 +23,9 @@ extension InAppChecks {
             await artboardNames(pane)
             globalVar.blackBgAlways = isSolid
             await backgrounds(pane)
+            await navigatorOnBoards(pane)
         }),
-        ("icons", { pane in viewIcons(pane) }), ("settings", { _ in settingsLayout(); settingsWindow(); userName(); settingsFile() }), ("finder", finderPreview)
+        ("viewer", viewerOptions), ("icons", { pane in viewIcons(pane) }), ("settings", { _ in settingsLayout(); settingsWindow(); userName(); settingsFile() }), ("finder", finderPreview)
     ]
 
     // MARK: Tools
@@ -74,6 +75,19 @@ extension InAppChecks {
             let file = directory.appendingPathComponent("\(name)-\(theme == .aqua ? "light" : "dark").png")
             check((try? png?.write(to: file)) != nil, "picture \(file.lastPathComponent)")
         }
+    }
+
+    /// Texts change with the theme a moment after their window does.
+    private static func settledPicture(_ view: NSView, _ name: String) async {
+        guard interfacePictures != nil, let window = view.window else { return }
+        let kept = window.appearance
+        for theme in [NSAppearance.Name.aqua, .darkAqua] {
+            window.appearance = NSAppearance(named: theme)
+            await wait(0.3)
+            picture(view, name, themes: [theme])
+        }
+        window.appearance = kept
+        await wait(0.1)
     }
 
     // MARK: Rename
@@ -315,21 +329,44 @@ extension InAppChecks {
         func rising(_ places: [Int]) -> Bool { places.first ?? -1 >= 0 && zip(places, places.dropFirst()).allSatisfy { $0 < $1 } }
 
         let first = rows(browsing), second = rows(viewer), third = rows(features), last = rows(advanced)
-        let inBrowsing = [place(viewer.loopBrowsingCheckbox, first), place(viewer.clickEdgeToSwitchImageCheckbox, first), place(browsing.autoHideToolbarCheckbox, first),
+        let inBrowsing = [place(OptionMenu.self, first), place(viewer.loopBrowsingCheckbox, first), place(viewer.clickEdgeToSwitchImageCheckbox, first), place(browsing.autoHideToolbarCheckbox, first),
                           place(browsing.radioHomeFolder, first), place(#selector(GeneralSettingsViewController.createTabsOnTheFlyToggled(_:)), first),
                           place(browsing.scrollSensitivitySlider, first), place(#selector(GeneralSettingsViewController.setAsDefaultApp(_:)), first), place(viewer.useInternalPlayerCheckbox, first)]
-        check(rising(inBrowsing) && inBrowsing[0] == 0 && inBrowsing[1] == 1 && inBrowsing[7] == first.count - 2, "settings layout: Browsing", "\(inBrowsing) of \(first.count)")
+        check(rising(inBrowsing) && inBrowsing[0] == 0 && inBrowsing[1] == 1 && inBrowsing[2] == 2 && inBrowsing[8] == first.count - 2, "settings layout: General", "\(inBrowsing) of \(first.count)")
+        let options = second.indices.filter { !every(second[$0]).filter { $0 is OptionMenu || $0 is OptionCheckbox }.isEmpty }
+        check(options == [1, 2, 3, 4], "settings layout: status bar, images, displays and pauses come after the background", "\(options)")
         let inViewer = [place(viewer.radioGlass, second), place(viewer.randomFolderThumbCheckbox, second), place(viewer.thumbnailOfFolderUseStackingCheckbox, second)]
         check(rising(inViewer) && inViewer[0] == 0 && place(viewer.radioGlassForVideo, second) == 0 && inViewer[2] == second.count - 1, "settings layout: Viewer", "\(inViewer) of \(second.count)")
-        let buttons = third.compactMap { $0 as? SettingsWindowButton }
+        let buttons = every(third.last).compactMap { $0 as? SettingsWindowButton }
         let inFeatures = [place(features.radioEnterKeyOpen, third), place(features.radioEscKeyGoBack, third), place(#selector(ActionsSettingsViewController.twoFingersChangeImageToggled(_:)), third),
                           place(MagicMouseSettings.self, third), place(WheelSettings.self, third), place(viewer.keepFilterStateWhenSwitchFolderCheckbox, third),
                           place(#selector(TaggingSettingsViewController.enableEnhancedIndexToggled(_:)), third)]
-        check(rising(inFeatures) && inFeatures[0] == 0 && buttons.count == 2 && third.suffix(2).allSatisfy { $0 is SettingsWindowButton }, "settings layout: Features", "\(inFeatures) of \(third.count)")
+        check(rising(inFeatures) && inFeatures[0] == 0 && buttons.count == 2, "settings layout: Features", "\(inFeatures) of \(third.count)")
+        if let line = third.last, let grid = line.superview {
+            grid.window?.contentView?.layoutSubtreeIfNeeded()
+            check(abs(line.frame.midX - grid.bounds.midX) <= 1 && Set(buttons.map { $0.convert($0.bounds, to: grid).midY.rounded() }).count == 1, "settings layout: the two buttons of Features are side by side, in the middle",
+                  "\(line.frame) in \(grid.bounds.width)")
+        }
         let inAdvanced = [place(#selector(AdvancedSettingsViewController.exportSettings(_:)), last), place(browsing.userNameField, last),
                           place(#selector(GeneralSettingsViewController.openSystemPreferences(_:)), last), place(viewer.usePinyinSearchCheckbox, last), place(SettingsWindowButton.self, last),
                           place(advanced.useFFmpegRadioButton, last), place(advanced.thumbThreadNumStepper, last), place(advanced.thumbThreadNumStepper_External, last), place(advanced.memUseLimitSlider, last)]
         check(rising(inAdvanced) && inAdvanced[0] == 0, "settings layout: Advanced", "\(inAdvanced) of \(last.count)")
+
+        // The theme, from the settings and from the menu
+        if let menu = every(first.first).compactMap({ $0 as? OptionMenu }).first {
+            let kept = AppTheme.current
+            defer { AppTheme.current = kept }
+            menu.menu?.performActionForItem(at: 2)
+            check(AppTheme.current == .dark && NSApp.appearance?.name == .darkAqua, "settings layout: the menu 'Theme' changes the theme")
+            delegate.switchToLightMode(NSMenuItem())
+            check(menu.indexOfSelectedItem == 1 && NSApp.appearance?.name == .aqua, "settings layout: it follows the View menu")
+            delegate.toggleOppositeTheme(nil)
+            check(menu.indexOfSelectedItem == 0 && NSApp.appearance == nil, "settings layout: and its key")
+        } else {
+            check(false, "settings layout: the menu 'Theme' is there")
+        }
+        let readmes = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items).filter { $0.title.hasPrefix("Readme") || $0.title.hasPrefix("Istruzioni") } ?? []
+        check(readmes.isEmpty, "settings layout: no 'Readme...' in the menus", readmes.map(\.title).joined(separator: ", "))
 
         // The windows of the buttons
         let all = buttons + last.compactMap { $0 as? SettingsWindowButton }
@@ -350,7 +387,7 @@ extension InAppChecks {
             check(!subwindow.isVisible, "settings layout: Esc closes the window '\(subwindow.title)'")
         }
         let texts = every(all[0].subwindow.contentView).compactMap { $0 as? NSTextField }.filter { $0.stringValue.count > 60 }
-        check(texts.count == 5, "settings layout: the five texts are in the window of the features", "\(texts.count)")
+        check(texts.count == 10, "settings layout: the ten texts are in the window of the features", "\(texts.count)")
         check(every(all[1].subwindow.contentView).contains { $0 is CustomTagView } && every(all[1].subwindow.contentView).contains { $0 is LearnMoreClickableLabel }, "settings layout: the labels are in their window")
         check(every(all[2].subwindow.contentView).contains { $0 === viewer.excludeContainerView }, "settings layout: the excluded folders are in their window")
     }
@@ -934,6 +971,186 @@ extension InAppChecks {
               "background, a video over a gray: the gray is around the video", "gray \(shade() ?? -1), \(player) in \(large.bounds)")
         pane.closeLargeImage(0)
         await wait(3) { large.isHidden }
+    }
+
+    // MARK: Navigator, status bar and options of the viewer
+
+    /// The options with the keys and the buttons people use: what shows in the view follows at once,
+    /// in the settings too.
+    private static func viewerOptions(_ pane: ViewController) async {
+        let defaults = UserDefaults.standard, large = pane.largeImageView!, navigator = large.navigator
+        let keys = [ViewerOptions.statusBarKey, ViewerOptions.navigatorKey, ViewerOptions.logicalPixelsKey, ViewerOptions.enlargeKey]
+        let kept = keys.map { defaults.object(forKey: $0) }
+        defer {
+            for (key, value) in zip(keys, kept) { value == nil ? defaults.removeObject(forKey: key) : defaults.set(value, forKey: key) }
+            pane.publicVar.isLargeImageFitWindow = ViewerOptions.enlargesSmallImages
+            NotificationCenter.default.post(name: ViewerOptions.changed, object: nil)
+        }
+        keys.forEach(defaults.removeObject)
+        NotificationCenter.default.post(name: ViewerOptions.changed, object: nil)
+        check(ViewerOptions.statusBar == .full && ViewerOptions.showsNavigator && !ViewerOptions.usesLogicalPixels && ViewerOptions.enlargesSmallImages, "viewer: the options before any choice")
+
+        guard let bar = pane.imageStatusBar, let slider = every(bar).compactMap({ $0 as? NSSlider }).first else { return check(false, "viewer: the status bar is there") }
+        // The same key twice in a tenth of a second counts once
+        func press(_ code: UInt16, _ character: String) async -> Bool {
+            await wait(0.15)
+            return key(code, character, in: pane.view.window).map { pane.KeyShortcutManager(event: $0) == nil } ?? false
+        }
+        func put(_ times: CGFloat) {
+            let view = large.bounds.size
+            large.imageView.frame = CGRect(x: view.width * (1 - times) / 2, y: view.height * (1 - times) / 2, width: view.width * times, height: view.height * times)
+        }
+        func percent() -> NSTextField? { every(bar).compactMap { $0 as? NSTextField }.first { !$0.isHidden && $0.stringValue.hasSuffix("%") } }
+        func zoomNote() async -> Bool {
+            large.ratioView.isHidden = true
+            large.zoom(direction: 1)
+            await wait(0.1)
+            return !large.ratioView.isHidden
+        }
+
+        // The navigator
+        if !names(pane).contains("Large 2.jpg") {
+            pane.switchDirByDirection(direction: .zero, dest: folder.absoluteString, stackDeep: 0)
+            await wait(6) { names(pane).contains("Large 2.jpg") }
+            await wait(1)
+        }
+        await open("Large 2.jpg", in: pane)
+        put(1)
+        check(navigator.isHidden, "navigator: none while the whole image is in view")
+        put(3)
+        check(!navigator.isHidden && navigator.superview === large && large.bounds.contains(navigator.frame) && navigator.frame.maxX > large.bounds.width - 40, "navigator: in the corner when the image is larger than the view", "\(navigator.frame) in \(large.bounds)")
+        await wait(1.5)
+        let pixels = navigator.image?.representations.map { max($0.pixelsWide, $0.pixelsHigh) }.max() ?? 0
+        check(pixels >= 150, "navigator: it shows the image", "\(pixels) pixels")
+        check(abs(navigator.shown.midX - navigator.pictureFrame.width / 2) < 1 && abs(navigator.shown.width - navigator.pictureFrame.width / 3) < 1, "navigator: the frame is on the part in view", "\(navigator.shown) in \(navigator.pictureFrame)")
+        picture(large, "navigator", fromLayers: true)
+        func click(_ x: CGFloat, _ y: CGFloat, _ kind: NSEvent.EventType = .leftMouseDown) {
+            let place = navigator.pictureFrame, point = navigator.convert(CGPoint(x: place.minX + place.width * x, y: place.minY + place.height * y), to: nil)
+            guard let event = NSEvent.mouseEvent(with: kind, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                 windowNumber: large.window?.windowNumber ?? 0, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) else { return }
+            let under = large.hitTest(large.superview?.convert(point, from: nil) ?? point)
+            check(under === navigator, "navigator: it takes the click", "\(under.map { String(describing: type(of: $0)) } ?? "nothing")")
+            kind == .leftMouseDown ? navigator.mouseDown(with: event) : navigator.mouseDragged(with: event)
+        }
+        click(0, 1)
+        check(abs(large.imageView.frame.minX) < 0.5 && abs(large.imageView.frame.maxY - large.bounds.height) < 0.5, "navigator: a click in the top left corner goes there", "\(large.imageView.frame)")
+        click(0.5, 0.5, .leftMouseDragged)
+        check(abs(large.imageView.frame.midX - large.bounds.midX) < 1 && abs(large.imageView.frame.midY - large.bounds.midY) < 1, "navigator: a drag to the middle comes back", "\(large.imageView.frame)")
+        check(await press(9, "v") && navigator.isHidden && !ViewerOptions.showsNavigator, "navigator: 'V' hides it")
+        check(await press(9, "v") && !navigator.isHidden && ViewerOptions.showsNavigator, "navigator: 'V' shows it again")
+
+        // The status bar, in its three forms
+        let whole = large.frame
+        check(!bar.isHidden && bar.summary.isHidden && percent() != nil, "status bar: full, with the zoom", percent()?.stringValue ?? "none")
+        check(await !zoomNote(), "status bar, full: no note with the zoom over the image")
+        await settledPicture(bar, "status-bar-full")
+        check(await press(11, "b") && ViewerOptions.statusBar == .info && !bar.isHidden && !bar.summary.isHidden && large.frame == whole, "status bar: 'B' goes to the info bar")
+        bar.layoutSubtreeIfNeeded()
+        let zoom = percent()?.frame ?? .zero, summary = bar.summary.frame
+        check(summary.maxX <= slider.frame.minX && slider.frame.maxX <= zoom.minX && bar.bounds.maxX - zoom.maxX < 20 && !slider.isHidden, "info bar: on the right, then the slider and the zoom last", "\(summary), \(slider.frame), \(zoom), bar \(bar.bounds.width)")
+        let last = bar.summary.subviews.filter { !$0.isHidden }.map(\.frame.maxX).max() ?? 0
+        check(abs(last - bar.summary.bounds.maxX) <= 2, "info bar: its fields end next to the slider", "\(last) of \(bar.summary.bounds.maxX)")
+        let fields = bar.summary.shownText.components(separatedBy: " | ")
+        check(fields.count == 3 && fields[0] == "JPG" && fields[2].range(of: "^[0-9]+×[0-9]+$", options: .regularExpression) != nil, "info bar: format, size and dimensions", bar.summary.shownText)
+        check(await !zoomNote(), "info bar: no note with the zoom over the image")
+        await settledPicture(bar, "status-bar-info")
+        let size = bar.frame.size
+        bar.setFrameSize(NSSize(width: 330, height: size.height))
+        bar.summary.layoutSubtreeIfNeeded()
+        let narrow = bar.summary.subviews.filter { !$0.isHidden }
+        check(narrow.allSatisfy { bar.summary.bounds.insetBy(dx: -1, dy: -1).contains($0.frame) }, "info bar, in a narrow pane: nothing is cut", bar.summary.shownText)
+        await settledPicture(bar, "status-bar-info-narrow")
+        bar.setFrameSize(size)
+
+        // The pixels at 100%
+        let scale = pane.view.window?.backingScaleFactor ?? 2, before = large.customZoomSize()
+        bar.summary.pixelsButton.performClick(nil)
+        check(ViewerOptions.usesLogicalPixels && abs(large.customZoomSize().width - before.width * scale) < 1, "info bar: the button goes to the logical pixels, and 100% is \(scale) times as large", "\(before.width) to \(large.customZoomSize().width)")
+        bar.summary.pixelsButton.performClick(nil)
+        check(!ViewerOptions.usesLogicalPixels && abs(large.customZoomSize().width - before.width) < 1, "info bar: and back")
+
+        check(await press(11, "b") && ViewerOptions.statusBar == .none && bar.isHidden && abs(large.frame.height - whole.height - ImageStatusBar.height) < 0.5, "status bar: 'B' hides it, and the image takes its room", "\(whole) to \(large.frame)")
+        check(await zoomNote(), "status bar hidden: the zoom shows over the image")
+        put(3)
+        large.placeZoomNote()
+        large.layoutSubtreeIfNeeded()
+        check(!navigator.isHidden && large.ratioView.frame.maxY <= navigator.frame.minY, "status bar hidden: the zoom is below the navigator", "\(large.ratioView.frame), \(navigator.frame)")
+        check(await press(11, "b") && ViewerOptions.statusBar == .full && !bar.isHidden && large.frame == whole, "status bar: 'B' brings it back")
+
+        // A small image
+        let isEnlarged = ViewerOptions.enlargesSmallImages
+        check(await press(5, "g") && ViewerOptions.enlargesSmallImages != isEnlarged && pane.publicVar.isLargeImageFitWindow != isEnlarged, "viewer: 'G' changes the size of small images")
+        check(await press(5, "g") && ViewerOptions.enlargesSmallImages == isEnlarged, "viewer: and back")
+
+        // The settings follow, and the other way round
+        guard let controller = (NSApp.delegate as? AppDelegate)?.settingsWindowController, let window = controller.window else { return check(false, "viewer: the settings window is there") }
+        window.alphaValue = 0
+        controller.open(pane: .custom)
+        defer { window.orderOut(nil) }
+        let menus = every(window.contentView).compactMap { $0 as? OptionMenu }, boxes = every(window.contentView).compactMap { $0 as? OptionCheckbox }
+        guard menus.count == 2, boxes.count == 5 else { return check(false, "viewer: the options are in the pane", "\(menus.count) menus, \(boxes.count) checkboxes") }
+        _ = await press(11, "b")
+        _ = await press(9, "v")
+        check(menus[0].indexOfSelectedItem == 1 && boxes.map(\.state) == [.on, .off, ViewerOptions.usesThumbnailOfRAW ? .on : .off, .on, .on], "viewer: the settings follow the keys", "\(menus[0].indexOfSelectedItem), \(boxes.map(\.state.rawValue))")
+        put(3)
+        menus[0].menu?.performActionForItem(at: 0)
+        boxes[1].performClick(nil)
+        check(ViewerOptions.statusBar == .full && ViewerOptions.showsNavigator && !navigator.isHidden, "viewer: the image follows the settings")
+        menus[1].menu?.performActionForItem(at: 1)
+        check(ViewerOptions.usesLogicalPixels, "viewer: the menu of the pixels works")
+        menus[1].menu?.performActionForItem(at: 0)
+        let infos = every(window.contentView).compactMap { $0 as? InfoButton }
+        check(infos.count == 4 && infos.allSatisfy { ($0.toolTip ?? "").count > 80 && $0.makePage().view.fittingSize.width <= InfoButton.textWidth + 28 && $0.makePage().view.fittingSize.height < 220 },
+              "viewer: the four explanations are next to their options", infos.map { "\($0.makePage().view.fittingSize)" }.joined(separator: ", "))
+        for (index, info) in infos.enumerated() { picture({ let page = info.makePage().view; page.setFrameSize(page.fittingSize); page.layoutSubtreeIfNeeded(); return page }(), "settings-info-\(index)", themes: [.aqua]) }
+        let usesThumbnail = ViewerOptions.usesThumbnailOfRAW
+        boxes[2].performClick(nil)
+        check(ViewerOptions.usesThumbnailOfRAW != usesThumbnail && pane.publicVar.isRawUseEmbeddedThumb != usesThumbnail, "viewer: the option of the RAW files is the one of the menu")
+        pane.toggleRawUseEmbeddedThumb()
+        check(ViewerOptions.usesThumbnailOfRAW == usesThumbnail && boxes[2].state == (usesThumbnail ? .on : .off), "viewer: and the settings follow the menu")
+
+        // The View menu
+        ViewerMenuItems.shared.update(isInLargeView: true)
+        let items = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items).filter { $0.target === ViewerMenuItems.shared || $0.submenu?.items.first?.target === ViewerMenuItems.shared } ?? []
+        check(items.count == 2 && items.allSatisfy { !$0.isHidden } && items.first?.submenu?.items.count == 3 && items.last?.state == .on, "viewer: the two items of the View menu", items.map(\.title).joined(separator: ", "))
+
+        // A video
+        ViewerOptions.statusBar = .info
+        await open("Clip.mp4", in: pane)
+        check(navigator.isHidden && bar.summary.pixelsButton.isHidden && slider.isHidden && bar.summary.shownText.hasPrefix("MP4"), "info bar, a video: no navigator, zoom or pixels", bar.summary.shownText)
+        await settledPicture(bar, "status-bar-info-video")
+        pane.closeLargeImage(0)
+        await wait(3) { large.isHidden }
+    }
+
+    /// The navigator on the files that the checks of the boards make: clear pixels and a drawing.
+    private static func navigatorOnBoards(_ pane: ViewController) async {
+        let large = pane.largeImageView!, navigator = large.navigator, isShown = ViewerOptions.showsNavigator
+        ViewerOptions.showsNavigator = true
+        defer { ViewerOptions.showsNavigator = isShown }
+        let boards = folder.deletingLastPathComponent().appendingPathComponent("Boards", isDirectory: true)
+        pane.switchDirByDirection(direction: .zero, dest: boards.absoluteString, stackDeep: 0)
+        await wait(6) { names(pane).contains("Glass.png") }
+        await wait(1)
+        await open("Glass.png", in: pane)
+        large.imageView.frame = CGRect(x: -large.bounds.width / 2, y: -large.bounds.height / 2, width: large.bounds.width * 2, height: large.bounds.height * 2)
+        await wait(1)
+        check(!navigator.isHidden && !navigator.board.isHidden, "navigator: a checkerboard behind clear pixels")
+        picture(navigator, "navigator-clear", themes: [.aqua], fromLayers: true)
+        let drawings = folder.deletingLastPathComponent().appendingPathComponent("Names", isDirectory: true)
+        pane.switchDirByDirection(direction: .zero, dest: drawings.absoluteString, stackDeep: 0)
+        await wait(6) { names(pane).contains("Named.svg") }
+        await wait(1)
+        await open("Named.svg", in: pane)
+        for _ in 0..<12 { large.zoom(direction: 1) }
+        await wait(1)
+        check(!navigator.isHidden && navigator.image != nil, "navigator: an SVG has it too", "\(large.imageView.frame.size)")
+        picture(navigator, "navigator-svg", themes: [.aqua], fromLayers: true)
+        pane.closeLargeImage(0)
+        await wait(3) { large.isHidden }
+        pane.switchDirByDirection(direction: .zero, dest: folder.absoluteString, stackDeep: 0)
+        await wait(6) { names(pane).contains("Clip.mp4") }
+        await wait(1)
     }
 
     // MARK: Preview from the Finder

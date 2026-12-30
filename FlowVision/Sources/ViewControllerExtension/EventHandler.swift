@@ -209,16 +209,12 @@ extension ViewController {
     }
 
     func toggleRawUseEmbeddedThumb(){
-        publicVar.isRawUseEmbeddedThumb.toggle()
-        UserDefaults.standard.set(publicVar.isRawUseEmbeddedThumb, forKey: "isRawUseEmbeddedThumb")
+        // Nami: an option of the settings too, for every pane (ViewerOptions.swift)
+        ViewerOptions.usesThumbnailOfRAW.toggle()
         if publicVar.isRawUseEmbeddedThumb {
             coreAreaView.showInfo(NSLocalizedString("RAW Uses Exif Embedded Thumbnail", comment: "RAW使用Exif内嵌缩略图"), timeOut: 1.0, cannotBeCleard: true)
         }else{
             coreAreaView.showInfo(NSLocalizedString("Render Original RAW", comment: "渲染原始RAW"), timeOut: 1.0, cannotBeCleard: true)
-        }
-        if publicVar.isInLargeView {
-            changeLargeImage(firstShowThumb: false, resetSize: false, triggeredByLongPress: false, forceRefresh: true)
-            publicVar.updateToolbar()
         }
     }
     

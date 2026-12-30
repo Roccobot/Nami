@@ -98,13 +98,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Double-click to open/close the image. \nScroll up or down with the mouse, or pinch on the trackpad, to zoom.\nHold down the middle mouse button and drag to move the window.\nLong press the left mouse button to switch to 100% zoom.\nLong press the right mouse button to fit the image to the view."
+            "value" : "Double-click to open/close the image. \nPinch on the trackpad, or scroll with the mouse while holding Shift, to zoom.\nHold down the middle mouse button and drag to move the window.\nLong press the left mouse button to switch to 100% zoom.\nLong press the right mouse button to fit the image to the view."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fai doppio clic per aprire o chiudere l'immagine.\nScorri su o giù con il mouse, o pizzica sul trackpad, per ingrandire o ridurre.\nTieni premuto il tasto centrale del mouse e trascina per spostare la finestra.\nPremi a lungo il tasto sinistro del mouse per lo zoom al 100%.\nPremi a lungo il tasto destro del mouse per adattare l'immagine alla finestra."
+            "value" : "Fai doppio clic per aprire o chiudere l'immagine.\nPizzica sul trackpad, o scorri con il mouse tenendo premuto Shift, per ingrandire o ridurre.\nTieni premuto il tasto centrale del mouse e trascina per spostare la finestra.\nPremi a lungo il tasto sinistro del mouse per lo zoom al 100%.\nPremi a lungo il tasto destro del mouse per adattare l'immagine alla finestra."
           }
         }
       }
@@ -188,13 +188,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In thumbnail view: W/S/A/D/E correspond to right-click gestures up/down/left/right/up-right. Cmd + ↑ goes up one folder, Cmd + ↓ opens the selected item, Cmd + ←/→ go back and forward.\nIn image view: W/S zoom in/zoom out, Z zoom to 100%, X zoom to fit, A/D previous/next image. Cmd + ↑/← go to the first image, Cmd + ↓/→ to the last, Shift + Space goes back to the thumbnails.\nIn both views: Cmd + Enter opens and closes the image, whatever Enter is set to do."
+            "value" : "In thumbnail view: W/S/A/D/E correspond to right-click gestures up/down/left/right/up-right. Cmd + ↑ goes up one folder, Cmd + ↓ opens the selected item, Cmd + ←/→ go back and forward.\nIn image view: W/S zoom in/zoom out, Z zoom to 100%, X zoom to fit, A/D previous/next image. Cmd + ↑/← go to the first image, Cmd + ↓/→ to the last, Shift + Space goes back to the thumbnails. G turns enlarging small images on or off, V shows or hides the navigator, B changes the status bar.\nIn both views: Cmd + Enter opens and closes the image, whatever Enter is set to do."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nella vista delle miniature: W/S/A/D/E equivalgono ai gesti con il tasto destro su/giù/sinistra/destra/su-destra. Cmd + ↑ sale di una cartella, Cmd + ↓ apre l'elemento selezionato, Cmd + ←/→ vanno indietro e avanti.\nNella vista dell'immagine: W e S ingrandiscono e riducono, Z porta lo zoom al 100%, X adatta alla finestra, A/D passano all'immagine precedente/successiva. Cmd + ↑/← vanno alla prima immagine, Cmd + ↓/→ all'ultima, Shift + Spazio torna alle miniature.\nIn entrambe le viste: Cmd + Invio apre e chiude l'immagine, qualunque sia la scelta per il tasto Invio."
+            "value" : "Nella vista delle miniature: W/S/A/D/E equivalgono ai gesti con il tasto destro su/giù/sinistra/destra/su-destra. Cmd + ↑ sale di una cartella, Cmd + ↓ apre l'elemento selezionato, Cmd + ←/→ vanno indietro e avanti.\nNella vista dell'immagine: W e S ingrandiscono e riducono, Z porta lo zoom al 100%, X adatta alla finestra, A/D passano all'immagine precedente/successiva. Cmd + ↑/← vanno alla prima immagine, Cmd + ↓/→ all'ultima, Shift + Spazio torna alle miniature. G attiva o disattiva l'ingrandimento delle immagini piccole, V mostra o nasconde il navigatore, B cambia la barra di stato.\nIn entrambe le viste: Cmd + Invio apre e chiude l'immagine, qualunque sia la scelta per il tasto Invio."
           }
         }
       }

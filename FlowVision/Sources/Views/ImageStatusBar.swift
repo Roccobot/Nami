@@ -4,7 +4,9 @@
 //
 //  The bar at the bottom of the large image: position in the folder, name, file size,
 //  dimensions and print size on the left; pointer coordinates and a continuous zoom slider on
-//  the right. It is always there while an image or a video is open in the large view.
+//  the right. It is there while an image or a video is open in the large view, unless the option
+//  in the Viewer settings hides it; the same option can reduce it to the zoom and, on its left,
+//  the little that DIV and Aomidori show (ImageSummary.swift). The key B goes through the three.
 //
 
 import Cocoa
@@ -53,6 +55,7 @@ final class ImageStatusBar: NSVisualEffectView {
     private let coordinatesLabel = ImageStatusBar.makeLabel()
     private let zoomLabel = ImageStatusBar.makeLabel()
     private let zoomSlider = NSSlider()
+    let summary = ImageSummaryView()
 
     /// Left fields in display order
     private var leftLabels: [NSTextField] {
@@ -80,11 +83,12 @@ final class ImageStatusBar: NSVisualEffectView {
     private var zoomDigits = 4 {
         didSet {
             guard zoomDigits != oldValue else { return }
-            zoomLabelWidth = Self.textWidth(String(repeating: "0", count: zoomDigits) + "%")
             layoutFields()
         }
     }
-    private lazy var zoomLabelWidth: CGFloat = Self.textWidth("0000%")
+    private var zoomLabelWidth: CGFloat {
+        Self.textWidth(String(repeating: "0", count: zoomDigits) + "%", font: zoomLabel.font ?? Self.font)
+    }
 
     private lazy var decimalFormatter: NumberFormatter = {
         let formatter = NumberFormatter()
@@ -138,7 +142,25 @@ final class ImageStatusBar: NSVisualEffectView {
         setZoomHelp()
         addSubview(zoomSlider)
 
+        summary.pixelsButton.target = self
+        summary.pixelsButton.action = #selector(pixelsClicked(_:))
+        addSubview(summary)
+        isHidden = ViewerOptions.statusBar == .none
+        NotificationCenter.default.addObserver(self, selector: #selector(optionsDidChange(_:)), name: ViewerOptions.changed, object: nil)
+
         layoutFields()
+    }
+
+    /// The bar changes, comes or goes, and leaves its room to the image or takes it back.
+    @objc private func optionsDidChange(_ notification: Notification) {
+        isHidden = ViewerOptions.statusBar == .none
+        layoutLargeImageView()
+        refreshZoom()
+        layoutFields()
+    }
+
+    @objc private func pixelsClicked(_ sender: Any?) {
+        largeImageView.flatMap(getViewController)?.togglePixels()
     }
 
     private func setZoomHelp() {
@@ -156,7 +178,7 @@ final class ImageStatusBar: NSVisualEffectView {
         return label
     }
 
-    private static func textWidth(_ text: String) -> CGFloat {
+    private static func textWidth(_ text: String, font: NSFont = ImageStatusBar.font) -> CGFloat {
         // The same padding a label adds around its text
         ceil((text as NSString).size(withAttributes: [.font: font]).width) + 4
     }
@@ -202,7 +224,7 @@ final class ImageStatusBar: NSVisualEffectView {
         guard let background = superview, let view = largeImageView,
               let container = view.superview else { return }
         var frame = container.convert(background.frame, from: background.superview)
-        let inset = min(Self.height, frame.height)
+        let inset = isHidden ? 0 : min(Self.height, frame.height)
         if !container.isFlipped {
             frame.origin.y += inset
         }
@@ -312,6 +334,9 @@ final class ImageStatusBar: NSVisualEffectView {
             printLabel.toolTip = nil
             coordinatesReservedWidth = 0
         }
+        summary.show(format: ImageSummaryView.formatName(fileURL?.pathExtension ?? ""), size: fileBytes.map(formatBytes),
+                     dimensions: pixelSize.map { "\(Int($0.width.rounded()))×\(Int($0.height.rounded()))" })
+        summary.pixelsButton.isHidden = !hasZoom
 
         if hasZoom, isPointerInsideImage, let window {
             updateCoordinates(locationInWindow: window.mouseLocationOutsideOfEventStream)
@@ -513,6 +538,17 @@ final class ImageStatusBar: NSVisualEffectView {
         separator.frame = NSRect(x: 0, y: height - 1, width: width, height: 1)
         let centerY = (height - 1) / 2
 
+        let isInfoBar = ViewerOptions.statusBar == .info
+        summary.isHidden = !isInfoBar
+        zoomLabel.font = isInfoBar ? ImageSummaryView.bold : Self.font
+        zoomLabel.textColor = isInfoBar ? .labelColor : .secondaryLabelColor
+        guard !isInfoBar else {
+            (leftLabels + [coordinatesLabel]).forEach { $0.isHidden = true }
+            let zoomLeft = layoutZoom(sliderWidth: min(sliderPreferredWidth, max(sliderMinWidth, width / 4)), centerY: centerY)
+            summary.frame = NSRect(x: margin, y: 0, width: max(0, zoomLeft - margin - (hasZoom ? spacing : 0)), height: height - 1)
+            return
+        }
+
         var coordinatesWidth = hasZoom ? coordinatesReservedWidth : 0
         var sliderWidth = hasZoom ? sliderPreferredWidth : 0
         func rightWidth() -> CGFloat {
@@ -555,21 +591,26 @@ final class ImageStatusBar: NSVisualEffectView {
             x += labelWidth + spacing
         }
 
-        zoomLabel.isHidden = !hasZoom
-        zoomSlider.isHidden = !hasZoom
         coordinatesLabel.isHidden = !hasZoom || coordinatesWidth == 0
-        guard hasZoom else { return }
-        var right = width - margin
-        place(zoomLabel, x: right - zoomLabelWidth, width: zoomLabelWidth,
-              height: ceil(zoomLabel.intrinsicContentSize.height), centerY: centerY)
-        right -= zoomLabelWidth + sliderGap
-        let sliderHeight = ceil(zoomSlider.cell?.cellSize.height ?? 16)
-        place(zoomSlider, x: right - sliderWidth, width: sliderWidth, height: sliderHeight, centerY: centerY)
-        right -= sliderWidth + spacing
-        if coordinatesWidth > 0 {
-            place(coordinatesLabel, x: right - coordinatesWidth, width: coordinatesWidth,
+        let zoomLeft = layoutZoom(sliderWidth: sliderWidth, centerY: centerY)
+        if hasZoom, coordinatesWidth > 0 {
+            place(coordinatesLabel, x: zoomLeft - spacing - coordinatesWidth, width: coordinatesWidth,
                   height: ceil(coordinatesLabel.intrinsicContentSize.height), centerY: centerY)
         }
+    }
+
+    /// The slider and, last on the right, the percentage: in the full status bar and in the info bar.
+    /// Returns where they begin.
+    private func layoutZoom(sliderWidth: CGFloat, centerY: CGFloat) -> CGFloat {
+        zoomLabel.isHidden = !hasZoom
+        zoomSlider.isHidden = !hasZoom
+        var left = bounds.width - margin
+        guard hasZoom else { return left }
+        left -= zoomLabelWidth
+        place(zoomLabel, x: left, width: zoomLabelWidth, height: ceil(zoomLabel.intrinsicContentSize.height), centerY: centerY)
+        left -= sliderGap + sliderWidth
+        place(zoomSlider, x: left, width: sliderWidth, height: ceil(zoomSlider.cell?.cellSize.height ?? 16), centerY: centerY)
+        return left
     }
 }
 
@@ -587,6 +628,9 @@ extension ViewController {
         effectView.addSubview(bar)
         bar.attach(to: largeImageView)
     }
+
+    /// The room the bar takes under the image: none while it is hidden.
+    var imageStatusBarHeight: CGFloat { ViewerOptions.statusBar == .none ? 0 : ImageStatusBar.height }
 
     var imageStatusBar: ImageStatusBar? {
         largeImageBgEffectView?.subviews.lazy.compactMap { $0 as? ImageStatusBar }.first

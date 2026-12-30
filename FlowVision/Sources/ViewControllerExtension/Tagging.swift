@@ -181,10 +181,6 @@ extension ViewController {
         }
     }
 
-    func handleRatingReadme() {
-        showInformationLong(title: NSLocalizedString("Info", comment: "说明"), message: NSLocalizedString("rating-info", comment: "对于评级的说明..."))
-    }
-
     func handleScanEnhancedIndexReadme() {
         showInformationLong(title: NSLocalizedString("Info", comment: "说明"), message: NSLocalizedString("scan-enhanced-index-info", comment: "扫描并更新增强索引说明..."))
     }

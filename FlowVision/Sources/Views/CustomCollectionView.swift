@@ -356,10 +356,6 @@ class CustomCollectionView: NSCollectionView {
             showAllRatingItem.state = .on
         }
         
-        ratingMenu.addItem(NSMenuItem.separator())
-        let readmeItem = ratingMenu.addItem(withTitle: NSLocalizedString("Readme...", comment: "说明..."), action: #selector(actRatingReadme), keyEquivalent: "")
-        readmeItem.target = self
-        
         menu.addItem(ratingMenuItem)
     }
     
@@ -401,10 +397,6 @@ class CustomCollectionView: NSCollectionView {
 
     @objc func actReverseRatingFilter() {
         getViewController(self)?.toggleRatingFilterReversed()
-    }
-
-    @objc func actRatingReadme() {
-        showInformationLong(title: NSLocalizedString("Info", comment: "说明"), message: NSLocalizedString("rating-info", comment: "对于评级的说明..."))
     }
 }
 
@@ -503,12 +495,6 @@ extension NSMenu {
         clearItem.tag = 0
         clearItem.target = target
         rateSubMenu.addItem(clearItem)
-
-        rateSubMenu.addItem(NSMenuItem.separator())
-
-        let rateReadmeItem = NSMenuItem(title: NSLocalizedString("Readme...", comment: "说明..."), action: NSSelectorFromString("actRateReadmeAction"), keyEquivalent: "")
-        rateReadmeItem.target = target
-        rateSubMenu.addItem(rateReadmeItem)
 
         self.addItem(rateMenuItem)
     }

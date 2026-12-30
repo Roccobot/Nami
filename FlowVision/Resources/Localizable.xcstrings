@@ -223,7 +223,7 @@
       }
     },
     "%d%% of the screen, centered" : {
-      "comment" : "Browsing settings, New window: the window takes this share (70) of the width and height of the screen, in the middle",
+      "comment" : "General settings, New window: the window takes this share (70) of the width and height of the screen, in the middle",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -324,6 +324,23 @@
         }
       }
     },
+    "'Full' shows position, name, size, dimensions and print size of the file, the coordinates of the pointer and the zoom. 'Info bar' shows only format, size, dimensions and zoom. With 'Hidden', the zoom shows up over the image for a moment when it changes." : {
+      "comment" : "Viewer settings: text of the ⓘ next to the menu 'Status bar'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "'Full' shows position, name, size, dimensions and print size of the file, the coordinates of the pointer and the zoom. 'Info bar' shows only format, size, dimensions and zoom. With 'Hidden', the zoom shows up over the image for a moment when it changes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "'Completa' mostra posizione, nome, peso, dimensioni e misura di stampa del file, le coordinate del puntatore e lo zoom. 'Barra delle info' mostra solo formato, peso, dimensioni e zoom. Con 'Nascosta', lo zoom compare per un attimo sull'immagine quando cambia."
+          }
+        }
+      }
+    },
     "(Multiselect)" : {
       "comment" : "(多选)",
       "localizations" : {
@@ -388,23 +405,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 colore"
-          }
-        }
-      }
-    },
-    "100%" : {
-      "comment" : "Viewer settings: checkbox after 'Brief zoom pause at:'",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "100%"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "100%"
           }
         }
       }
@@ -919,6 +919,23 @@
         }
       }
     },
+    "At 100%" : {
+      "comment" : "Viewer settings: checkbox after 'Brief zoom pause:'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At 100%"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al 100%"
+          }
+        }
+      }
+    },
     "Audio codec" : {
       "comment" : "Information panel row: codec of the audio track (AAC, Opus...)",
       "localizations" : {
@@ -1242,36 +1259,19 @@
         }
       }
     },
-    "Brief zoom pause at:" : {
+    "Brief zoom pause:" : {
       "comment" : "Viewer settings: label of two checkboxes, the sizes at which the zoom stops for a while before going on",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brief zoom pause at:"
+            "value" : "Brief zoom pause:"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Breve pausa dello zoom a:"
-          }
-        }
-      }
-    },
-    "Browsing" : {
-      "comment" : "Settings: title of the pane on going through folders, images and windows",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Browsing"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Navigazione"
+            "value" : "Breve pausa dello zoom:"
           }
         }
       }
@@ -1599,6 +1599,23 @@
         }
       }
     },
+    "Click or drag to move around the image. 'V' shows or hides the navigator." : {
+      "comment" : "Large view: tooltip of the navigator, the small copy of an image larger than the window",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click or drag to move around the image. 'V' shows or hides the navigator."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai clic o trascina per spostarti nell'immagine. Premi 'V' per mostrare o nascondere il navigatore."
+          }
+        }
+      }
+    },
     "Close" : {
       "comment" : "关闭",
       "localizations" : {
@@ -1872,7 +1889,7 @@
       }
     },
     "Create tabs on the fly" : {
-      "comment" : "Browsing settings: checkbox; a file opened from the Finder, the Dock or Open... goes to a new tab of the window used last",
+      "comment" : "General settings: checkbox; a file opened from the Finder, the Dock or Open... goes to a new tab of the window used last",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2003,6 +2020,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passo di zoom personalizzato…"
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "comment" : "General settings, Theme",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scuro"
           }
         }
       }
@@ -2280,7 +2314,7 @@
       }
     },
     "Each file you open from the Finder, the Dock or with 'Open…' goes to a new tab. When this is off, the file replaces the one in the active tab." : {
-      "comment" : "Browsing settings: note under the checkbox Create tabs on the fly",
+      "comment" : "General settings: note under the checkbox Create tabs on the fly",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2462,6 +2496,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inglese o lingua di macOS"
+          }
+        }
+      }
+    },
+    "Enlarge small images" : {
+      "comment" : "Viewer settings: checkbox; an image smaller than the window opens as large as the window",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlarge small images"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingrandisci le immagini piccole"
           }
         }
       }
@@ -3588,23 +3639,6 @@
         }
       }
     },
-    "Fit to window" : {
-      "comment" : "Viewer settings: checkbox after 'Brief zoom pause at:'",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fit to window"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adattamento"
-          }
-        }
-      }
-    },
     "Folder" : {
       "comment" : "文件夹",
       "localizations" : {
@@ -3737,6 +3771,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotogrammi"
+          }
+        }
+      }
+    },
+    "Full" : {
+      "comment" : "Viewer settings and View menu, Status bar: the bar with every detail of the file",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa"
+          }
+        }
+      }
+    },
+    "Full status bar" : {
+      "comment" : "Notice over the large image, after the key B",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full status bar"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barra di stato completa"
           }
         }
       }
@@ -3962,6 +4030,40 @@
         }
       }
     },
+    "Hidden" : {
+      "comment" : "Viewer settings and View menu, Status bar: no bar",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidden"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nascosta"
+          }
+        }
+      }
+    },
+    "HiDPI displays:" : {
+      "comment" : "Viewer settings: label of the menu 'Physical pixels / Logical pixels', for displays such as Retina",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HiDPI displays:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schermi HiDPI:"
+          }
+        }
+      }
+    },
     "Highlight Active Pane" : {
       "comment" : "突出显示活动窗格",
       "localizations" : {
@@ -4048,7 +4150,7 @@
       }
     },
     "Images and videos:" : {
-      "comment" : "Browsing settings: label of the options on going from one image or video to the next",
+      "comment" : "General settings: label of the options on going from one image or video to the next",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4060,6 +4162,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Immagini e video:"
+          }
+        }
+      }
+    },
+    "Images:" : {
+      "comment" : "Viewer settings: label of the options on how the large view shows an image",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immagini:"
           }
         }
       }
@@ -4162,6 +4281,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Info"
+          }
+        }
+      }
+    },
+    "Info bar" : {
+      "comment" : "Viewer settings, View menu and notice over the large image after the key B: the status bar with format, size, dimensions and zoom only",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Info bar"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barra delle info"
           }
         }
       }
@@ -4506,6 +4642,23 @@
         }
       }
     },
+    "Light" : {
+      "comment" : "General settings, Theme",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiaro"
+          }
+        }
+      }
+    },
     "Light theme" : {
       "comment" : "Notice: the light theme is on",
       "localizations" : {
@@ -4642,19 +4795,53 @@
         }
       }
     },
-    "Loop browsing (after the last item, go back to the first)" : {
-      "comment" : "Browsing settings: checkbox; the arrows go from the last image or video to the first, and the other way round",
+    "Logical pixels" : {
+      "comment" : "Viewer settings, HiDPI displays, and notice over the large image: at 100% the image is larger on a Retina display",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loop browsing (after the last item, go back to the first)"
+            "value" : "Logical pixels"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Navigazione ciclica (dopo l'ultimo elemento torna al primo)"
+            "value" : "Pixel logici"
+          }
+        }
+      }
+    },
+    "Logical pixels: at 100% the image is larger on high-density ('Retina') displays. Click to go back to physical pixels." : {
+      "comment" : "Info bar: tooltip of the '◨' button while it uses logical pixels",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logical pixels: at 100% the image is larger on high-density ('Retina') displays. Click to go back to physical pixels."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixel logici: al 100% l'immagine è più grande sugli schermi ad alta densità ('Retina'). Fai clic per tornare ai pixel fisici."
+          }
+        }
+      }
+    },
+    "Loop browsing\n(after the last item, go back to the first)" : {
+      "comment" : "General settings: checkbox; the arrows go from the last image or video to the first, and the other way round. The part in brackets is on a line of its own",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loop browsing\n(after the last item, go back to the first)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigazione ciclica\n(dopo l'ultimo elemento torna al primo)"
           }
         }
       }
@@ -4744,6 +4931,23 @@
         }
       }
     },
+    "Match macOS" : {
+      "comment" : "General settings, Theme: the theme that macOS has",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Match macOS"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come macOS"
+          }
+        }
+      }
+    },
     "Maximize Window" : {
       "comment" : "最大化窗口",
       "localizations" : {
@@ -4762,7 +4966,7 @@
       }
     },
     "Maximized" : {
-      "comment" : "Browsing settings, New window: the window fills the screen without going full screen",
+      "comment" : "General settings, New window: the window fills the screen without going full screen",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4914,6 +5118,23 @@
         }
       }
     },
+    "More information" : {
+      "comment" : "Settings: name for VoiceOver of the ⓘ button next to an option",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More information"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altre informazioni"
+          }
+        }
+      }
+    },
     "Mouse wheel:" : {
       "comment" : "Features settings: label of the option of a mouse with a wheel",
       "localizations" : {
@@ -5051,7 +5272,7 @@
       }
     },
     "Multiple tabs" : {
-      "comment" : "Browsing settings, When opening multiple files: each file opens in a tab of its own, in the window used last",
+      "comment" : "General settings, When opening multiple files: each file opens in a tab of its own, in the window used last",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5131,6 +5352,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nami non riesce a mostrare questo file."
+          }
+        }
+      }
+    },
+    "Navigator" : {
+      "comment" : "Large view: name of the navigator for VoiceOver",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigator"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigatore"
+          }
+        }
+      }
+    },
+    "Navigator off" : {
+      "comment" : "Notice over the large image, after the key V",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigator off"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigatore disattivato"
+          }
+        }
+      }
+    },
+    "Navigator on" : {
+      "comment" : "Notice over the large image, after the key V",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigator on"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigatore attivato"
           }
         }
       }
@@ -5255,7 +5527,7 @@
       }
     },
     "New window:" : {
-      "comment" : "Browsing settings: pop-up menu; the size of a window opened with New Window",
+      "comment" : "General settings: pop-up menu; the size of a window opened with New Window",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5849,6 +6121,40 @@
         }
       }
     },
+    "Physical pixels" : {
+      "comment" : "Viewer settings, HiDPI displays, and notice over the large image: at 100% a pixel of the image matches a pixel of the display",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Physical pixels"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixel fisici"
+          }
+        }
+      }
+    },
+    "Physical pixels: at 100% a pixel of the image matches a pixel of the display. Click to use logical pixels." : {
+      "comment" : "Info bar: tooltip of the '◨' button while it uses physical pixels",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Physical pixels: at 100% a pixel of the image matches a pixel of the display. Click to use logical pixels."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixel fisici: al 100% un pixel dell'immagine corrisponde a un pixel dello schermo. Fai clic per passare ai pixel logici."
+          }
+        }
+      }
+    },
     "Pin Window" : {
       "comment" : "置顶",
       "localizations" : {
@@ -6015,6 +6321,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preferisci le miniature incorporate"
+          }
+        }
+      }
+    },
+    "Press 'B' to change it on the fly." : {
+      "comment" : "Viewer settings: note under the menu 'Status bar'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press 'B' to change it on the fly."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premi 'B' per cambiarla al volo."
+          }
+        }
+      }
+    },
+    "Press 'G' to toggle it on the fly." : {
+      "comment" : "Viewer settings: note under the checkbox 'Enlarge small images'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press 'G' to toggle it on the fly."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premi 'G' per attivare o disattivare al volo."
+          }
+        }
+      }
+    },
+    "Press 'V' to show or hide it on the fly." : {
+      "comment" : "Viewer settings: note under the checkbox 'Show the navigator'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press 'V' to show or hide it on the fly."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premi 'V' per mostrarlo o nasconderlo al volo."
           }
         }
       }
@@ -6223,6 +6580,23 @@
         }
       }
     },
+    "Ratings:" : {
+      "comment" : "Settings > More features: label of the text on the stars of the images",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ratings:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valutazioni:"
+          }
+        }
+      }
+    },
     "RAW files aren't supported" : {
       "comment" : "Notice about ratings: second part of 'Rating not saved: ...'",
       "localizations" : {
@@ -6355,6 +6729,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modalità ricorsiva"
+          }
+        }
+      }
+    },
+    "Recursive mode:" : {
+      "comment" : "Settings > More features: label of the text on the mode that shows the files of the subfolders too",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recursive mode:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modalità ricorsiva:"
           }
         }
       }
@@ -7040,7 +7431,7 @@
       }
     },
     "Selection" : {
-      "comment" : "Browsing settings, When opening multiple files: the first file opens, and the arrows browse only the files opened together",
+      "comment" : "General settings, When opening multiple files: the first file opens, and the arrows browse only the files opened together",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7171,6 +7562,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impostazioni importate"
+          }
+        }
+      }
+    },
+    "settings-general" : {
+      "comment" : "Settings: title of the first pane, on the theme, the windows and going through images",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generali"
           }
         }
       }
@@ -7464,6 +7872,23 @@
         }
       }
     },
+    "Show Navigator" : {
+      "comment" : "View menu: shows or hides the small copy of an image larger than the window",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Navigator"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra il navigatore"
+          }
+        }
+      }
+    },
     "Show RAW/HDR Badge" : {
       "comment" : "显示RAW/HDR标记",
       "localizations" : {
@@ -7532,6 +7957,23 @@
         }
       }
     },
+    "Show the navigator" : {
+      "comment" : "Viewer settings: checkbox; the small copy of an image larger than the window, to move around it",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the navigator"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra il navigatore"
+          }
+        }
+      }
+    },
     "Show Video Files" : {
       "comment" : "显示视频文件",
       "localizations" : {
@@ -7567,7 +8009,7 @@
       }
     },
     "Side buttons to browse images" : {
-      "comment" : "Browsing settings: checkbox; the large view has a button on the left and one on the right that change image",
+      "comment" : "General settings: checkbox; the large view has a button on the left and one on the right that change image",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7613,6 +8055,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salta"
+          }
+        }
+      }
+    },
+    "Small images at 100%" : {
+      "comment" : "Notice over the large image, after the key G: images smaller than the window open at their actual size",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Small images at 100%"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immagini piccole al 100%"
+          }
+        }
+      }
+    },
+    "Small images enlarged" : {
+      "comment" : "Notice over the large image, after the key G: images smaller than the window open as large as the window",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Small images enlarged"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immagini piccole ingrandite"
           }
         }
       }
@@ -8331,6 +8807,23 @@
         }
       }
     },
+    "Sorting:" : {
+      "comment" : "Settings > More features: label of the text on the order of the files",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorting:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordinamento:"
+          }
+        }
+      }
+    },
     "Split Down" : {
       "comment" : "上下分屏",
       "localizations" : {
@@ -8395,6 +8888,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Statistiche"
+          }
+        }
+      }
+    },
+    "Status Bar" : {
+      "comment" : "View menu: submenu with the choices for the bar under the large image",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status Bar"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barra di stato"
+          }
+        }
+      }
+    },
+    "Status bar hidden" : {
+      "comment" : "Notice over the large image, after the key B",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status bar hidden"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barra di stato nascosta"
+          }
+        }
+      }
+    },
+    "Status bar:" : {
+      "comment" : "Viewer settings: label of the menu with the choices for the bar under the large image",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status bar:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barra di stato:"
           }
         }
       }
@@ -8824,6 +9368,23 @@
         }
       }
     },
+    "The navigator is a small copy of the image, in the top right corner. It shows up when the image is larger than the window: click or drag on it to move around." : {
+      "comment" : "Viewer settings: text of the ⓘ next to the checkbox 'Show the navigator'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The navigator is a small copy of the image, in the top right corner. It shows up when the image is larger than the window: click or drag on it to move around."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il navigatore è una copia piccola dell'immagine, in alto a destra. Compare quando l'immagine è più grande della finestra: fai clic o trascina per spostarti."
+          }
+        }
+      }
+    },
     "The settings are already those of the file" : {
       "comment" : "Settings > Advanced > Import settings: alert when the file changes nothing",
       "localizations" : {
@@ -8922,6 +9483,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non è stato possibile ripristinare i nomi originali. Dopo ogni nome originale c'è quello attuale:"
+          }
+        }
+      }
+    },
+    "Theme:" : {
+      "comment" : "General settings: label of the menu 'Match macOS / Light / Dark'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema:"
           }
         }
       }
@@ -9080,7 +9658,7 @@
       }
     },
     "Thumbnails:" : {
-      "comment" : "Advanced settings: label of the button Excluded folders",
+      "comment" : "Settings: label of the button 'Excluded folders', and of a text in the window 'More features'",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9471,7 +10049,7 @@
       }
     },
     "Video:" : {
-      "comment" : "Browsing settings: label of the option on the player of the videos",
+      "comment" : "General settings: label of the option on the player of the videos",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9776,6 +10354,23 @@
         }
       }
     },
+    "Videos:" : {
+      "comment" : "Settings > More features: label of the text on the player of the videos",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video:"
+          }
+        }
+      }
+    },
     "View" : {
       "comment" : "查看\n视图",
       "localizations" : {
@@ -9844,8 +10439,25 @@
         }
       }
     },
+    "When it fits the window" : {
+      "comment" : "Viewer settings: checkbox after 'Brief zoom pause:', the size at which the whole image fits the window",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When it fits the window"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All'adattamento"
+          }
+        }
+      }
+    },
     "When opening multiple files:" : {
-      "comment" : "Browsing settings: pop-up menu; what happens when several files are opened together",
+      "comment" : "General settings: pop-up menu; what happens when several files are opened together",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9930,7 +10542,7 @@
       }
     },
     "Windows:" : {
-      "comment" : "Browsing settings: label of the window settings",
+      "comment" : "General settings: label of the window settings",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9959,6 +10571,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Con più elementi selezionati, 'Rinomina' li apre in %@."
+          }
+        }
+      }
+    },
+    "With physical pixels, at 100% a pixel of the image matches a pixel of the display. With logical pixels, the image is larger on high-density ('Retina') displays. The '◨' button of the info bar switches between them." : {
+      "comment" : "Viewer settings: text of the ⓘ next to the menu 'HiDPI displays'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With physical pixels, at 100% a pixel of the image matches a pixel of the display. With logical pixels, the image is larger on high-density ('Retina') displays. The '◨' button of the info bar switches between them."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con i pixel fisici, al 100% un pixel dell'immagine corrisponde a un pixel dello schermo. Con i pixel logici, l'immagine è più grande sugli schermi ad alta densità ('Retina'). Il pulsante '◨' della barra delle info passa da una modalità all'altra."
           }
         }
       }

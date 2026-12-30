@@ -7,7 +7,7 @@
 //  its own, the rows come out of the grids and go to the pane and to the place they have in Nami.
 //  A row keeps the controller it comes from, which goes on answering its controls.
 //
-//  - Browsing: images and videos, the toolbar and the windows, the pointer, the default app.
+//  - General: the theme, images and videos, the toolbar and the windows, the pointer, the default app.
 //  - Viewer: the backgrounds, the options of the large view (ViewerOptions.swift), thumbnails.
 //  - Features: keys, trackpad and mice, filters, index, and two buttons that open a window.
 //  - Advanced: the file of the settings, the name of the person, and what is seldom needed.
@@ -27,10 +27,10 @@ enum SettingsLayout {
     /// The panes in the order of the toolbar, with their rows in place. The tags of FlowVision
     /// have no pane any more: a button of Features opens them.
     static func panes() -> [SettingsPane] {
-        let browsing = GeneralSettingsViewController(), viewer = CustomSettingsViewController()
+        let general = GeneralSettingsViewController(), viewer = CustomSettingsViewController()
         let features = ActionsSettingsViewController(), advanced = AdvancedSettingsViewController()
-        arrange(browsing, viewer, features, advanced, TaggingSettingsViewController())
-        return [browsing, viewer, features,
+        arrange(general, viewer, features, advanced, TaggingSettingsViewController())
+        return [general, viewer, features,
                 // Settings > File Conversion, the settings and the profiles of the conversion window
                 ConverterSettingsViewController(),
                 advanced,
@@ -38,9 +38,9 @@ enum SettingsLayout {
                 AboutSettingsViewController()]
     }
 
-    private static func arrange(_ browsing: GeneralSettingsViewController, _ viewer: CustomSettingsViewController, _ features: ActionsSettingsViewController,
+    private static func arrange(_ general: GeneralSettingsViewController, _ viewer: CustomSettingsViewController, _ features: ActionsSettingsViewController,
                                 _ advanced: AdvancedSettingsViewController, _ tags: TaggingSettingsViewController) {
-        let fromBrowsing = PaneRows(browsing), fromViewer = PaneRows(viewer), fromFeatures = PaneRows(features)
+        let fromGeneral = PaneRows(general), fromViewer = PaneRows(viewer), fromFeatures = PaneRows(features)
         let fromAdvanced = PaneRows(advanced), fromTags = PaneRows(tags)
         // Nothing else keeps the controller of the tags, and its controls need it
         features.addChild(tags)
@@ -52,24 +52,25 @@ enum SettingsLayout {
         let search = fromViewer.take(viewer.usePinyinSearchCheckbox)
         let filters = fromViewer.take(viewer.keepFilterStateWhenSwitchFolderCheckbox)
         let excluded = fromViewer.take(viewer.excludeContainerView)
-        let permissions = fromBrowsing.take(performing: #selector(GeneralSettingsViewController.openSystemPreferences(_:)))
-        let name = fromBrowsing.take(browsing.userNameField)
+        let permissions = fromGeneral.take(performing: #selector(GeneralSettingsViewController.openSystemPreferences(_:)))
+        let name = fromGeneral.take(general.userNameField)
         let index = fromTags.take(tags.enableEnhancedIndexCheckbox)
         let custom = fromTags.take(tags.customTagView)
 
-        // MARK: Browsing
+        // MARK: General
 
-        viewer.loopBrowsingCheckbox.title = NSLocalizedString("Loop browsing (after the last item, go back to the first)", comment: "Browsing settings: checkbox; the arrows go from the last image or video to the first, and the other way round")
-        viewer.clickEdgeToSwitchImageCheckbox.title = NSLocalizedString("Side buttons to browse images", comment: "Browsing settings: checkbox; the large view has a button on the left and one on the right that change image")
-        fromBrowsing.put([
-            loop.labeled(NSLocalizedString("Images and videos:", comment: "Browsing settings: label of the options on going from one image or video to the next")) + edges,
-            fromBrowsing.take(browsing.autoHideToolbarCheckbox) + fromBrowsing.take(browsing.terminateAfterLastWindowClosedCheckbox)
-                + fromBrowsing.take(browsing.radioHomeFolder),
-            fromBrowsing.take(performing: #selector(GeneralSettingsViewController.createTabsOnTheFlyToggled(_:))),
-            fromBrowsing.take(browsing.autoHideCursorWhenFullscreenCheckbox) + fromBrowsing.take(browsing.collectionViewItemShowTooltipCheckbox)
-                + fromBrowsing.take(browsing.scrollSensitivitySlider),
-            fromBrowsing.take(performing: #selector(GeneralSettingsViewController.setAsDefaultApp(_:))),
-            player.labeled(NSLocalizedString("Video:", comment: "Browsing settings: label of the option on the player of the videos"))
+        viewer.loopBrowsingCheckbox.title = NSLocalizedString("Loop browsing\n(after the last item, go back to the first)", comment: "General settings: checkbox; the arrows go from the last image or video to the first, and the other way round")
+        viewer.clickEdgeToSwitchImageCheckbox.title = NSLocalizedString("Side buttons to browse images", comment: "General settings: checkbox; the large view has a button on the left and one on the right that change image")
+        fromGeneral.put([
+            [AppTheme.row()],
+            loop.labeled(NSLocalizedString("Images and videos:", comment: "General settings: label of the options on going from one image or video to the next")) + edges,
+            fromGeneral.take(general.autoHideToolbarCheckbox) + fromGeneral.take(general.terminateAfterLastWindowClosedCheckbox)
+                + fromGeneral.take(general.radioHomeFolder),
+            fromGeneral.take(performing: #selector(GeneralSettingsViewController.createTabsOnTheFlyToggled(_:))),
+            fromGeneral.take(general.autoHideCursorWhenFullscreenCheckbox) + fromGeneral.take(general.collectionViewItemShowTooltipCheckbox)
+                + fromGeneral.take(general.scrollSensitivitySlider),
+            fromGeneral.take(performing: #selector(GeneralSettingsViewController.setAsDefaultApp(_:))),
+            player.labeled(NSLocalizedString("Video:", comment: "General settings: label of the option on the player of the videos"))
         ])
 
         // MARK: Viewer
@@ -92,7 +93,8 @@ enum SettingsLayout {
         let devices = fromFeatures.take(performing: #selector(ActionsSettingsViewController.twoFingersChangeImageToggled(_:)))
             + fromFeatures.take(MagicMouseSettings.self) + fromFeatures.take(WheelSettings.self)
         // What is left of the pane are texts that tell what Nami does, with nothing to choose
-        let texts = fromFeatures.takeAll { $0.content is NSTextField }
+        var texts = fromFeatures.takeAll { $0.content is NSTextField }
+        texts += guides(like: texts.first?.content as? NSTextField)
         let discover = SettingsWindowButton(NSLocalizedString("Discover more features…", comment: "Features settings: button; opens the window that tells what gestures, shortcuts and profiles do"),
                                             window: NSLocalizedString("More features", comment: "Settings: title of the window that tells what gestures, shortcuts and profiles do"), width: 680) {
             let grid = PaneRows.emptyGrid()
@@ -103,7 +105,9 @@ enum SettingsLayout {
                                               window: NSLocalizedString("Labels", comment: "Settings: title of the window with the custom labels, the tags of the Finder that Nami offers"), width: 480) {
             page([heading(NSLocalizedString("Custom labels", comment: "Settings > Labels: title of the list of the custom labels"))] + custom.map(\.content))
         }
-        fromFeatures.put([keys, devices, filters + index, [PaneRow(content: discover), PaneRow(content: tagsButton)]])
+        let windows = NSStackView(views: [discover, tagsButton])
+        windows.spacing = 12
+        fromFeatures.put([keys, devices, filters + index, [PaneRow(label: windows, isCentered: true)]])
 
         // MARK: Advanced
 
@@ -115,14 +119,36 @@ enum SettingsLayout {
             fromAdvanced.take(performing: #selector(AdvancedSettingsViewController.exportSettings(_:))),
             name,
             permissions,
-            search + [PaneRow(label: caption(NSLocalizedString("Thumbnails:", comment: "Advanced settings: label of the button Excluded folders")), content: folders)],
+            search + [PaneRow(label: caption(NSLocalizedString("Thumbnails:", comment: "Settings: label of the button 'Excluded folders', and of a text in the window 'More features'")), content: folders)],
             fromAdvanced.take(advanced.useFFmpegRadioButton, notes: true),
             fromAdvanced.take(advanced.thumbThreadNumStepper) + fromAdvanced.take(advanced.folderSearchDepthStepper),
             fromAdvanced.takeAll { $0.content == nil } + fromAdvanced.take(advanced.thumbThreadNumStepper_External) + fromAdvanced.take(advanced.folderSearchDepthStepper_External),
             fromAdvanced.take(advanced.memUseLimitSlider)
         ])
 
-        leftOver = [fromBrowsing, fromViewer, fromFeatures, fromAdvanced, fromTags].flatMap(\.titlesLeft)
+        leftOver = [fromGeneral, fromViewer, fromFeatures, fromAdvanced, fromTags].flatMap(\.titlesLeft)
+    }
+
+    /// What FlowVision says in the 'Readme...' of its menus, for what has no option in the settings.
+    private static func guides(like model: NSTextField?) -> [PaneRow] {
+        [(NSLocalizedString("Videos:", comment: "Settings > More features: label of the text on the player of the videos"), NSLocalizedString("video-play-info", comment: "对于视频播放的说明...")),
+         (NSLocalizedString("Sorting:", comment: "Settings > More features: label of the text on the order of the files"), NSLocalizedString("sort-readme", comment: "排序说明...")),
+         (NSLocalizedString("Thumbnails:", comment: "Settings: label of the button 'Excluded folders', and of a text in the window 'More features'"), NSLocalizedString("gen-thumb-info", comment: "对于高清缩略图的说明...")),
+         (NSLocalizedString("Recursive mode:", comment: "Settings > More features: label of the text on the mode that shows the files of the subfolders too"), NSLocalizedString("recursive-mode-info", comment: "对于递归模式的说明...")),
+         (NSLocalizedString("Ratings:", comment: "Settings > More features: label of the text on the stars of the images"), NSLocalizedString("rating-info", comment: "对于评级的说明..."))
+        ].map { PaneRow(label: caption($0), content: guide($1, like: model)) }
+    }
+
+    /// A long text with the size and the color of those of the xibs, and its **titles** in bold.
+    private static func guide(_ text: String, like model: NSTextField?) -> NSTextField {
+        let label = NSTextField(wrappingLabelWithString: "")
+        let marked = NSMutableAttributedString(attributedString: parseSimpleMarkup(text, fontSize: model?.font?.pointSize ?? NSFont.smallSystemFontSize))
+        let whole = NSRange(location: 0, length: marked.length)
+        marked.addAttribute(.foregroundColor, value: model?.textColor ?? .secondaryLabelColor, range: whole)
+        marked.removeAttribute(.paragraphStyle, range: whole)
+        label.attributedStringValue = marked
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return label
     }
 
     // MARK: Pieces
@@ -164,6 +190,8 @@ struct PaneRow {
     var label: NSView?
     /// In the second column; nil where the first view goes through both.
     var content: NSView?
+    /// In the middle of the pane, for a view that goes through both columns.
+    var isCentered = false
 }
 
 extension Array where Element == PaneRow {
@@ -282,7 +310,7 @@ private final class PaneRows {
                 let row = grid.addRow(with: [item.label ?? NSGridCell.emptyContentView, item.content ?? NSGridCell.emptyContentView])
                 if item.content == nil {
                     row.mergeCells(in: NSRange(location: 0, length: 2))
-                    row.cell(at: 0).xPlacement = .leading
+                    row.cell(at: 0).xPlacement = item.isCentered ? .center : .leading
                 } else if item.content is NSControl || item.content is NSStackView {
                     // A plain view, as those of the xibs around two buttons, has no line of text
                     row.rowAlignment = .firstBaseline

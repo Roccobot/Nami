@@ -3,7 +3,8 @@
 Il comportamento che il titolare vuole per Nami per macOS: una finestra sola, riusata per ogni file
 aperto, che torna dov'era e adatta l'immagine mentre cambia misura. Ogni voce ha una sigla del blocco
 `Approdo`, dove vive nel codice e i criteri con cui si collauda. Seguono lo scorrimento sull'immagine,
-lo sfondo del visualizzatore, le impostazioni e l'anteprima dal Finder.
+la barra di stato, il navigatore, lo sfondo del visualizzatore, le impostazioni e l'anteprima dal
+Finder.
 
 ## Approdo-01: una finestra sola, riusata per ogni file
 
@@ -76,7 +77,7 @@ cambia misura insieme alla finestra, senza scatti né ritardi visibili, anche co
 
 **Come funziona**:
 
-- In Impostazioni, scheda Azioni, `Tasto Invio:` offre `Rinomina` (di serie, il comportamento di
+- In Impostazioni, scheda Funzionalità, `Tasto Invio:` offre `Rinomina` (di serie, il comportamento di
   FlowVision) e `Apri / Chiudi`. Con `Apri / Chiudi` Invio apre l'immagine selezionata e la
   richiude, come lo Spazio; su un video lo chiude, dove lo Spazio lo mette in pausa.
 - `⌘⏎` fa sempre quello che Invio fa con `Apri / Chiudi`, qualunque sia la scelta. Vale anche
@@ -145,16 +146,19 @@ mostra la cartella iniziale.
 - Le altre schede della finestra seguono quella mostrata, così passando da una all'altra la testata
   non lampeggia.
 - Con l'impostazione disattivata la testata resta quella di macOS, sempre visibile in finestra.
+- **A tutto schermo la testata è di macOS**, qualunque sia l'impostazione: scorre via all'ingresso e
+  torna, schede comprese, quando il puntatore arriva in cima allo schermo in cui è la finestra.
 
 **Collaudo**: con due o più schede e un'immagine aperta, portare il puntatore in cima e poi
 allontanarlo, in finestra e a tutto schermo: testata e schede compaiono e spariscono nello stesso
-momento e l'immagine non si muove. Poi scegliere una scheda col clic e una con `⌃⇥`.
+momento e l'immagine non si muove. Poi scegliere una scheda col clic e una con `⌃⇥`. Uscendo dallo
+schermo intero la finestra torna com'era, con la testata nascosta o visibile secondo l'impostazione.
 
 ## Lo scorrimento sull'immagine: rotella, Magic Mouse e trackpad
 
-**Nel codice**: le regole in `Common/LargeImageZoom.swift` (mouse) e `Common/LargeImagePan.swift`
-(trackpad e spostamento), il collegamento e le opzioni in `ViewControllerExtension/MouseScroll.swift`
-e `TrackpadPan.swift`.
+**Nel codice**: le regole in `Common/LargeImageZoom.swift` (mouse e pause) e
+`Common/LargeImagePan.swift` (trackpad e spostamento), il collegamento e le opzioni in
+`ViewControllerExtension/MouseScroll.swift` e `TrackpadPan.swift`.
 
 **Come funziona**: il modello è [Decent Image Viewer](https://github.com/Roccobot/userscripts#decent-image-viewer),
 tranne che per le due dita sul trackpad.
@@ -162,32 +166,85 @@ tranne che per le due dita sul trackpad.
 - **Trackpad**: il pizzico ingrandisce e riduce. Due dita spostano un'immagine più grande della
   finestra e non ingrandiscono mai. Si cambia immagine con la strisciata di tre dita, o di due
   secondo l'opzione `Trackpad:`.
-- **Magic Mouse**: su e giù ingrandiscono e riducono in modo continuo, inerzia compresa. Al 100%
-  l'immagine resta ferma per un tratto della strisciata, così quella misura si raggiunge senza mira.
+- **Magic Mouse**: su e giù ingrandiscono e riducono in modo continuo, inerzia compresa.
 - **Rotella**: ogni scatto è un passo di circa il 10%, istantaneo, su percentuali tonde; il 100%
   non è mai saltato.
+- **Le pause dello zoom**: qualunque sia il dispositivo, lo zoom resta fermo per un tratto del gesto
+  quando l'immagine è adattata alla finestra e quando è al 100%, così quelle due misure si
+  raggiungono senza mira. In Impostazioni, scheda Visualizzatore, `Breve pausa dello zoom:` ha le due
+  caselle `All'adattamento` e `Al 100%`, attive di serie.
 - Lo zoom tiene fermo il punto sotto il puntatore. L'immagine che sta tutta nella finestra resta al
   centro, quella più grande non lascia vuoti ai bordi.
-- Con un tasto del mouse premuto, o con `⌘`, ogni dispositivo ingrandisce e riduce.
+- Con un tasto del mouse premuto, o con `⌘`, ogni dispositivo ingrandisce e riduce; con `⇧` lo
+  fanno la rotella e il Magic Mouse.
 - Sui video lo scorrimento non fa zoom.
 
-**Le opzioni** (Impostazioni, scheda Azioni), tutte e due disattivate di serie:
+**Le opzioni** (Impostazioni, scheda Funzionalità), disattivate di serie:
 
 - `Magic Mouse:` `Usa lo scorrimento touch per sfogliare le immagini`, con la direzione. Con
-  `← →` su e giù continuano a fare lo zoom; con `↑ ↓` si cambia immagine, una per strisciata.
-- `Mouse a rotella:` `Sfoglia le immagini scorrendo su o giù`.
+  `← →` su e giù continuano a fare lo zoom; con `↑ ↓` si cambia immagine, una per strisciata.
+- `Mouse a rotella:` `Sfoglia le immagini scorrendo su o giù`: ogni scatto va avanti o indietro di
+  un'immagine.
 - **Quando su e giù cambiano immagine, un'immagine ingrandita si sposta**: vale per la rotella con la
-  sua opzione e per il Magic Mouse con `↑ ↓`, e serve per fumetti e schermate lunghe. Non c'è
-  un'opzione a parte. Con la rotella conta l'altezza: un'immagine soltanto più larga della finestra
-  lascia il posto alla successiva.
+  sua opzione e per il Magic Mouse con `↑ ↓`, e serve per fumetti e schermate lunghe. Si ingrandisce
+  con `⇧`. Con la rotella conta l'altezza: un'immagine soltanto più larga della finestra lascia il
+  posto alla successiva.
+- **Le inversioni**: `Inverti lo scorrimento ← →` e `Inverti lo scorrimento ↑ ↓` per il Magic Mouse,
+  `Inverti la direzione della rotella` per la rotella. Ogni modalità (scorrimento `← →`, scorrimento
+  `↑ ↓`, solo zoom) ricorda la sua: le caselle mostrano quelle della modalità in uso.
 
 **Come si riconosce il dispositivo**: la rotella non dà a macOS le fasi del gesto; il trackpad le dà
 insieme ai tocchi delle dita, il Magic Mouse le dà senza tocchi. È il metodo di Chrome.
 
 **Collaudo**: da un'immagine intera al 74%, cinque scatti della rotella danno 80, 90, 100, 110 e
-125%; col Magic Mouse la stessa immagine cresce seguendo il dito e si ferma al 100%; sul trackpad due
-dita su un'immagine ingrandita la spostano e non ne cambiano la misura. Con le due opzioni attivate,
-la prima immagine intera lascia il posto alla successiva e una ingrandita si sposta.
+125%; col Magic Mouse la stessa immagine cresce seguendo il dito e si ferma al 100%, e lo stesso fa
+il pizzico sul trackpad; due dita su un'immagine ingrandita la spostano e non ne cambiano la misura.
+Con le due opzioni attivate, la prima immagine intera lascia il posto alla successiva e una
+ingrandita si sposta.
+
+## La barra di stato e la barra delle info
+
+**Nel codice**: `Views/ImageStatusBar.swift` (la barra), `Views/ImageSummary.swift` (la barra delle
+info), le opzioni in `SettingsViews/ViewerOptions.swift`.
+
+**Come funziona**:
+
+- In Impostazioni, scheda Visualizzatore, `Barra di stato:` ha tre scelte, che sono anche nel menu
+  Vista e che il tasto `B` fa scorrere:
+
+| Scelta | Che cosa mostra |
+|---|---|
+| `Completa`, di serie | Posizione, nome, peso, dimensioni e misura di stampa del file, coordinate del puntatore, cursore e percentuale dello zoom. |
+| `Barra delle info` | A destra, il pulsante `◨`, formato, peso, dimensioni, cursore e percentuale dello zoom. |
+| `Nascosta` | Niente: la percentuale dello zoom compare per un attimo sull'immagine, in alto a destra, solo in questo caso. |
+
+- Quando lo spazio non basta, dalla barra delle info sparisce per primo il peso.
+- Il pulsante `◨` passa dai pixel fisici ai pixel logici e viceversa. È la scelta `Schermi HiDPI:`
+  delle impostazioni: con i pixel fisici, di serie, al 100% un pixel dell'immagine corrisponde a un
+  pixel dello schermo; con i pixel logici l'immagine è più grande sugli schermi ad alta densità.
+- `Ingrandisci le immagini piccole` (tasto `G`) decide se un'immagine più piccola della finestra si
+  apre grande quanto la finestra, di serie, o al 100%.
+- Su un video la barra delle info ha solo formato, peso e dimensioni.
+
+**Collaudo**: con un'immagine aperta, `B` passa da una scelta all'altra; la percentuale segue lo zoom
+in tutte e tre; su una finestra stretta niente è tagliato.
+
+## Il navigatore
+
+**Nel codice**: `Views/ImageNavigator.swift` (misure e disegno) e `Views/LargeImageNavigator.swift`
+(quando compare e che cosa fa un clic).
+
+**Come funziona**:
+
+- È una copia piccola dell'immagine, in alto a destra, con un riquadro sulla parte visibile. Compare
+  quando l'immagine è più grande della finestra.
+- Un clic porta lì la vista, un trascinamento la sposta insieme al puntatore.
+- In Impostazioni, scheda Visualizzatore, `Mostra il navigatore`, attiva di serie; il tasto `V` e il
+  menu Vista fanno la stessa cosa.
+- Lascia libero il posto del pannello delle info e del pulsante che chiude un riquadro.
+
+**Collaudo**: con un'immagine ingrandita, trascinare nel navigatore: la vista segue il puntatore e il
+riquadro arriva fino ai bordi; adattando l'immagine alla finestra il navigatore sparisce.
 
 ## Lo sfondo del visualizzatore
 
@@ -197,7 +254,7 @@ la prima immagine intera lascia il posto alla successiva e una ingrandita si spo
 
 **Come funziona**:
 
-- In Impostazioni, scheda Vista, `Sfondo:` ha tre scelte per le immagini e tre per i video:
+- In Impostazioni, scheda Visualizzatore, `Sfondo:` ha tre scelte per le immagini e tre per i video:
   `Vetro satinato`, `Colore uniforme` e `Vetro nelle finestre, colore uniforme a schermo intero`. Di
   serie le immagini hanno il vetro e i video il colore uniforme.
 - Sotto le scelte c'è una fila di dieci pillole, dal grigio al 50% al nero, una fila per le immagini
@@ -243,13 +300,14 @@ ingrandisce e sparisce quando la tavola arriva in cima alla finestra.
 
 ## La finestra delle impostazioni
 
-**Nel codice**: `SettingsViews/SettingsWindowFit.swift`; l'elenco delle schede è in `AppDelegate.swift`
+**Nel codice**: `SettingsViews/SettingsWindowFit.swift` (misure), `SettingsViews/SettingsLayout.swift`
+(quale voce è in quale scheda); l'elenco delle schede è in `AppDelegate.swift`
 (`settingsWindowController`).
 
 **Come funziona**:
 
 - La finestra si apre larga 680 punti, al centro dello schermo della finestra da cui è chiesta, e
-  si allarga a mano fra 510 e 780 punti. La larghezza scelta resta per le aperture successive.
+  si allarga a mano fra 600 e 780 punti. La larghezza scelta resta per le aperture successive.
 - È alta quanto la scheda mostrata e mai più dello schermo: dove lo schermo è più basso, la scheda
   scorre. Trascinando il bordo in basso si può tenerla più bassa, finché non si cambia scheda.
 - Una scheda nuova è un `NSViewController` che adotta `SettingsPane`, col suo identificatore in
@@ -258,8 +316,21 @@ ingrandisce e sparisce quando la tavola arriva in cima alla finestra.
 - La scheda `Conversione file` (`ConverterSettingsViewController.swift`) mostra la vista del modulo
   di conversione, descritta in [`Convert.md`](Convert.md). `⌘,` premuto nella finestra di conversione
   apre le impostazioni su questa scheda.
-- `Il tuo nome:`, l'ultima voce della scheda Generale (`SettingsViews/UserName.swift`), è salvato
-  mentre si scrive, nella chiave `userName`. Il modulo di conversione lo riporta nei profili.
+- **Le schede** sono Generali, Visualizzatore, Funzionalità, Conversione file, Avanzate e Info. Le
+  voci di FlowVision nascono nei suoi file xib, che restano come sono: `SettingsLayout` le sposta
+  nella scheda giusta quando la finestra si apre. Una voce di FlowVision che nessuna scheda reclama
+  resta in fondo alla sua, e le prove dell'app la segnalano.
+- **Il tema** (`SettingsViews/AppTheme.swift`) è la prima voce di Generali: `Come macOS`, `Chiaro`,
+  `Scuro`. È anche nel menu Vista.
+- **Una spiegazione lunga è dietro una `ⓘ`** accanto alla sua voce (`SettingsViews/InfoButton.swift`):
+  compare al passaggio del puntatore e, con un clic, in un riquadro. I menu hanno solo comandi. Ciò
+  che non ha una voce nelle impostazioni (gesti, scorciatoie, profili, video, ordinamento) è nella
+  finestra `Altre funzioni`, che si apre con `Scopri altre funzioni…` in fondo a Funzionalità.
+- **`Etichette…`**, accanto, apre la finestra con le etichette personalizzate, cioè i tag del Finder
+  che Nami propone. `Cartelle escluse…`, in Avanzate, apre quella delle cartelle le cui immagini non
+  servono da miniature.
+- `Il tuo nome:`, nella scheda Avanzate (`SettingsViews/UserName.swift`), è salvato mentre si scrive,
+  nella chiave `userName`. Il modulo di conversione lo riporta nei profili.
 
 **Collaudo**: aprire le impostazioni da una finestra su ogni schermo collegato: la finestra è al
 centro di quello schermo; su uno schermo basso le schede lunghe scorrono e nessun pulsante resta
@@ -311,7 +382,7 @@ dopo il riavvio tutto è come all'esportazione. Un file che non è di Nami è ri
   apre il file in una finestra di Nami.
 - Avviata da macOS per il Servizio, Nami mostra solo il pannello, e alla sua chiusura si chiude
   anche lei, come dopo l'ultima finestra (`Esci da Nami quando chiudi l'ultima finestra`, nella
-  scheda Generale delle impostazioni, attiva di serie); se la richiesta non arriva entro tre
+  scheda Generali delle impostazioni, attiva di serie); se la richiesta non arriva entro tre
   secondi, Nami si apre com'è solita.
 - La build di prova ha un Servizio col suo nome e con un tasto suo: due Servizi non dividono mai
   un tasto.

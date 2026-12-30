@@ -57,7 +57,10 @@ class LargeImageView: NSView {
     /// Nami: the file whose pixels, read in the background, showed something through
     var transparentFile: String?
     var ratioView: InfoView!
-    private var ratioViewTop: NSLayoutConstraint!
+    var ratioViewTop: NSLayoutConstraint!
+    // Nami: the small copy of an image larger than the view (LargeImageNavigator.swift)
+    let navigator = ImageNavigator()
+    var navigatorImageKey = ""
     var infoView: InfoView!
     var unsupportedVideoOverlay: NSView!
     var finderTagDotsView: NSView?
@@ -168,6 +171,8 @@ class LargeImageView: NSView {
             infoView.centerXAnchor.constraint(equalTo: self.centerXAnchor),
             infoView.centerYAnchor.constraint(equalTo: self.centerYAnchor)
         ])
+        
+        installNavigator()
         
         // 不支持的视频格式覆盖视图
         // Unsupported video format overlay view
@@ -571,6 +576,7 @@ class LargeImageView: NSView {
         imageView.frame = fittedFrameAfterResize(from: oldSize) ?? CGRect(x: newX, y: newY, width: imageViewSize.width, height: imageViewSize.height)
         placeTransparencyBoard()
         updateScandaglioRoom()
+        refreshNavigator()
         
         // 同步编辑画布位置
         // Sync editing canvas position
@@ -588,6 +594,12 @@ class LargeImageView: NSView {
         // Reset mouse tracking area
         self.trackingAreas.forEach { self.removeTrackingArea($0) }
         setupMouseTracking()
+    }
+    
+    /// Nami: the overlay with the information of the file has its place now, and the navigator keeps clear of it.
+    override func layout() {
+        super.layout()
+        if ratioViewTop != nil { refreshNavigator() }
     }
     
     /// 仅由播放入口调用，避免读取视图或更新布局时建立音频输出路由、阻塞主线程。
@@ -1513,10 +1525,12 @@ class LargeImageView: NSView {
         let ratio = imageView.frame.size.width/customZoomSize().width
         viewController.publicVar.zoomLock = ratio
         
-        if isShowPrompt {
+        // Nami: the status bar always says the zoom, so the note is for when there is no bar
+        if isShowPrompt && ViewerOptions.statusBar == .none {
             let text = String(Int((ratio*100).rounded()))
-            // Nami: below the title bar while it shows over the image, as after a click on its zoom buttons
-            ratioViewTop.constant = 15 + ((window?.windowController as? WindowController)?.titleBarOverlap(on: self) ?? 0)
+            // Nami: below the title bar while it shows over the image, as after a click on its zoom
+            // buttons, and below the navigator (LargeImageNavigator.swift)
+            placeZoomNote()
             ratioView.showInfo(text: NSLocalizedString("Zoom", comment: "缩放")+": "+text+"%")
         }
     }
@@ -1540,12 +1554,18 @@ class LargeImageView: NSView {
         NSWorkspace.shared.open(url)
     }
     
+    /// Nami: how many pixels of the image a point has at 100%: those of the screen, or one with
+    /// logical pixels (ViewerOptions.swift).
+    var pixelsPerPoint: CGFloat {
+        ViewerOptions.usesLogicalPixels ? 1 : window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
+    }
+    
     func getCurrentImageOriginalSizeInScreenScale() -> NSSize? {
         var result: NSSize?
         if let originalSize=file.originalSize{
             // 优先使用当前窗口的倍率，避免其他屏幕上的窗口获得焦点时算错原图尺寸。
             // Use this window's scale even when a window on another display has keyboard focus.
-            let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
+            let scale = pixelsPerPoint
             result=NSSize(width: originalSize.width/scale, height: originalSize.height/scale)
             if file.rotate%2 == 1 {
                 result=NSSize(width: originalSize.height/scale, height: originalSize.width/scale)
@@ -2184,10 +2204,6 @@ class LargeImageView: NSView {
         getViewController(self)?.handleRating(rating: sender.tag)
     }
 
-    @objc func actRateReadmeAction() {
-        getViewController(self)?.handleRatingReadme()
-    }
-
     @objc func actRefresh() {
         // file.rotate = 0
         LargeImageProcessor.clearCache()
@@ -2414,6 +2430,7 @@ class LargeImageView: NSView {
         if file.type == .video {return}
         imageView.isMirroredH.toggle()
         imageView.updateMirror()
+        refreshNavigator()
     }
     
     @objc func actClose() {

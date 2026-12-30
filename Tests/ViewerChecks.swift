@@ -350,6 +350,39 @@ for path in CommandLine.arguments.dropFirst() {
     print(String(format: "  %@: %@, %.1f ms", (path as NSString).lastPathComponent, facts(image), Date().timeIntervalSince(start) * 1000))
 }
 
+print("Navigator")
+do {
+    typealias Geometry = NavigatorGeometry
+    let view = CGSize(width: 1200, height: 800), photo = CGSize(width: 6000, height: 4000)
+    let small = Geometry.picture(for: photo, in: view)!
+    same(small, CGSize(width: 190, height: 127), "a photo, 190 points on its longer side")
+    same(Geometry.picture(for: CGSize(width: 4000, height: 6000), in: view), CGSize(width: 127, height: 190), "upright")
+    same(Geometry.picture(for: photo, in: CGSize(width: 900, height: 400)), CGSize(width: 120, height: 80), "in a low view, 30% of its height")
+    check(Geometry.picture(for: photo, in: CGSize(width: 900, height: 150)) == nil, "in a view as low as a strip there is none")
+    same(Geometry.picture(for: CGSize(width: 20000, height: 100), in: view), CGSize(width: 190, height: 8), "a strip can still be seen")
+    let box = Geometry.box(for: small, in: view)
+    same(box, CGRect(x: 1200 - 16 - 198, y: 800 - 16 - 135, width: 198, height: 135), "in the top right corner")
+    same(Geometry.box(for: small, in: view, below: 52).minY, box.minY - 52, "below the title bar")
+    same(Geometry.box(for: small, in: view, besides: [CGRect(x: 900, y: 100, width: 280, height: 690)]).maxX, 884, "to the left of the information panel")
+    same(Geometry.box(for: small, in: view, besides: [CGRect(x: 900, y: 100, width: 280, height: 300)]), box, "a panel that does not reach it changes nothing")
+
+    let half = CGRect(x: -600, y: -400, width: 2400, height: 1600)
+    same(Geometry.partShown(of: half, in: view, on: CGSize(width: 200, height: 100)), CGRect(x: 50, y: 25, width: 100, height: 50), "twice as large as the view: the middle half")
+    same(Geometry.partShown(of: CGRect(x: 0, y: -800, width: 2400, height: 1600), in: view, on: CGSize(width: 200, height: 100)), CGRect(x: 0, y: 50, width: 100, height: 50), "the top left quarter")
+    same(Geometry.partShown(of: CGRect(x: -600, y: 200, width: 2400, height: 400), in: view, on: CGSize(width: 200, height: 40)), CGRect(x: 50, y: 0, width: 100, height: 40), "lower than the view: the whole height")
+    let far = Geometry.partShown(of: CGRect(x: 1200 - 120000, y: 800 - 80000, width: 120000, height: 80000), in: view, on: small)
+    check(far.width == 6 && far.height == 6 && far.maxX <= small.width && far.maxY <= small.height, "a hundred times as large: the frame can be seen, and is on the image")
+
+    let size = CGSize(width: 2400, height: 1600)
+    same(Geometry.origin(centering: CGPoint(x: 0.5, y: 0.5), of: size, in: view), CGPoint(x: -600, y: -400), "a click in the middle")
+    same(Geometry.origin(centering: CGPoint(x: 0, y: 1), of: size, in: view), CGPoint(x: 0, y: -800), "in a corner: up to the edges")
+    same(Geometry.origin(centering: CGPoint(x: 0.9, y: 0.4), of: CGSize(width: 2400, height: 400), in: view), CGPoint(x: -1200, y: 200), "the side that fits stays in the middle")
+    for unit in [CGPoint(x: 0.3, y: 0.6), CGPoint(x: 0.5, y: 0.45)] {
+        let part = Geometry.partShown(of: CGRect(origin: Geometry.origin(centering: unit, of: size, in: view), size: size), in: view, on: CGSize(width: 1000, height: 1000))
+        check(abs(part.midX / 1000 - unit.x) < 1e-6 && abs(part.midY / 1000 - unit.y) < 1e-6, "the frame goes where the click was: \(unit)")
+    }
+}
+
 print("Keys of the History menu")
 final class MenuOwner: NSObject, NSMenuDelegate {
     var runs = 0

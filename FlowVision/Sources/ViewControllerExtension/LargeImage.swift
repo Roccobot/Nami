@@ -10,22 +10,13 @@ import DiskArbitration
 
 extension ViewController {
     
+    // Nami: one option for every window, in the Viewer settings too (ViewerOptions.swift)
     func switchToActualSizeForLargeImage(){
-        let defaults = UserDefaults.standard
-        defaults.set(false, forKey: "isLargeImageFitWindow")
-        publicVar.isLargeImageFitWindow=false
-        if publicVar.isInLargeView{
-            changeLargeImage(firstShowThumb: false, resetSize: true, triggeredByLongPress: false)
-        }
+        ViewerOptions.enlargesSmallImages = false
     }
     
     func switchToFitToWindowForLargeImage(){
-        let defaults = UserDefaults.standard
-        defaults.set(true, forKey: "isLargeImageFitWindow")
-        publicVar.isLargeImageFitWindow=true
-        if publicVar.isInLargeView{
-            changeLargeImage(firstShowThumb: false, resetSize: true, triggeredByLongPress: false)
-        }
+        ViewerOptions.enlargesSmallImages = true
     }
     
     @objc func doubleClickLargeImage(_ sender: Any) {
@@ -646,6 +637,8 @@ extension ViewController {
             return
         }
         let scale = view.window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
+        // Nami: those of the image in a point at 100%, which are not always those of the screen
+        let pixels = largeImageView.pixelsPerPoint
         let maxBounds=largeImageView.bounds
         // print(maxBounds)
         
@@ -696,15 +689,15 @@ extension ViewController {
             
             // 当原图实际大小小于视图大小时，按实际大小显示
             // When original image actual size is smaller than view size, display at actual size
-            if !publicVar.isLargeImageFitWindow && originalSize.width<largeSize.width*scale {
-                largeSize=NSSize(width: originalSize.width/scale, height: originalSize.height/scale)
+            if !publicVar.isLargeImageFitWindow && originalSize.width<largeSize.width*pixels {
+                largeSize=NSSize(width: originalSize.width/pixels, height: originalSize.height/pixels)
             }
             
             // 缩放锁定
             // Zoom lock
             if publicVar.isZoomLocked,
                let ratio = publicVar.zoomLock {
-                largeSize=NSSize(width: originalSize.width/scale*ratio, height: originalSize.height/scale*ratio)
+                largeSize=NSSize(width: originalSize.width/pixels*ratio, height: originalSize.height/pixels*ratio)
             }
             
             // 整数缩放
@@ -815,6 +808,8 @@ extension ViewController {
         }
         
         let scale = view.window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
+        // Nami: those of the image in a point at 100%, which are not always those of the screen
+        let pixels = largeImageView.pixelsPerPoint
         
         var maxBounds=largeImageView.imageView.bounds
         if resetSize{maxBounds=largeImageView.bounds}
@@ -875,15 +870,15 @@ extension ViewController {
             
             // 当原图实际大小小于视图大小时，按实际大小显示
             // When original image actual size is smaller than view size, display at actual size
-            if !publicVar.isLargeImageFitWindow && originalSize.width<largeSize.width*scale && !triggeredByLongPress {
-                largeSize=NSSize(width: originalSize.width/scale, height: originalSize.height/scale)
+            if !publicVar.isLargeImageFitWindow && originalSize.width<largeSize.width*pixels && !triggeredByLongPress {
+                largeSize=NSSize(width: originalSize.width/pixels, height: originalSize.height/pixels)
             }
             
             // 缩放锁定
             // Zoom lock
             if !isByZoom && publicVar.isZoomLocked,
                let ratio = publicVar.zoomLock {
-                largeSize=NSSize(width: originalSize.width/scale*ratio, height: originalSize.height/scale*ratio)
+                largeSize=NSSize(width: originalSize.width/pixels*ratio, height: originalSize.height/pixels*ratio)
             }
             
             // resetSize则在此处调整frame，否则在largeImageView中调整

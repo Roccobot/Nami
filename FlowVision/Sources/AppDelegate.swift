@@ -272,13 +272,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         // Start applicationDidFinishLaunching
 
         installThemeMenuItem()
+        // Nami: the options of the large view that a menu changes too (ViewerOptions.swift)
+        ViewerMenuItems.shared.install(in: viewMenu, after: showFinderTagsAndRatingMenuItem)
         // Nami: File > New Window and the window used last (ExternalOpen.swift)
         installNewWindowMenuItem()
         // Nami: About Nami in the middle of the screen, then Check for Updates (Updater.swift)
         installAboutAndUpdateMenuItems()
         installLanguageMenuItem()
-        // Nami: no 'Activate Pan Scrolling After Zoom': a mouse that changes image does it by itself (MouseScroll.swift)
-        removePanOption()
+        // Nami: no 'Activate Pan Scrolling After Zoom', as a mouse that changes image does it by itself, and no 'Readme...' (MouseScroll.swift)
+        removeMenuItems()
         // Nami: File > Convert... (BatchConvert.swift)
         BatchConvert.shared.installMenuItem()
         // Nami: the Settings button of the conversion window opens the pane of the converter
@@ -792,10 +794,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
             lockZoomMenuItem.isHidden = !mainViewController.publicVar.isInLargeView
             lockMirrorMenuItem.isHidden = !mainViewController.publicVar.isInLargeView
             toggleRawUseEmbeddedThumbMenuItem.isHidden = !(mainViewController.publicVar.isInLargeView && mainViewController.largeImageView.file.type == .image)
-            toggleRawUseEmbeddedThumbReadmeMenuItem.isHidden = !(mainViewController.publicVar.isInLargeView && mainViewController.largeImageView.file.type == .image)
 
             showFinderTagsAndRatingMenuItem.state = globalVar.largeImageViewShowTagsAndRating ? .on : .off
             showFinderTagsAndRatingMenuItem.isHidden = !mainViewController.publicVar.isInLargeView
+            ViewerMenuItems.shared.update(isInLargeView: mainViewController.publicVar.isInLargeView)
         }
     }
     
@@ -1302,9 +1304,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         getMainViewController()?.toggleRawUseEmbeddedThumb()
     }
     
-    @IBAction func toggleRawUseEmbeddedThumbReadme(_ sender: NSMenuItem){
-        showInformationLong(title: NSLocalizedString("Info", comment: "说明"), message: NSLocalizedString("raw-use-embeded-info", comment: "raw使用exif内嵌缩略图替代浏览的说明..."), width: 300)
-    }
+    // Nami: the storyboard has the item, which removeMenuItems takes out of the menu
+    @IBAction func toggleRawUseEmbeddedThumbReadme(_ sender: NSMenuItem){}
     
     @IBAction func toggleIsShowHiddenFile(_ sender: NSMenuItem){
         getMainViewController()?.toggleIsShowHiddenFile()
@@ -1326,22 +1327,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         getMainViewController()?.toggleIsShowAllTypeFile()
     }
     
+    // Nami: the settings change the theme too (AppTheme.swift)
     @IBAction func switchToSystemTheme(_ sender: NSMenuItem){
-        let defaults = UserDefaults.standard
-        defaults.set("", forKey: "appearance")
-        NSApp.appearance=nil
+        AppTheme.current = .system
     }
     
     @IBAction func switchToLightMode(_ sender: NSMenuItem){
-        let defaults = UserDefaults.standard
-        defaults.set("aqua", forKey: "appearance")
-        NSApp.appearance=NSAppearance(named: .aqua)
+        AppTheme.current = .light
     }
     
     @IBAction func switchToDarkMode(_ sender: NSMenuItem){
-        let defaults = UserDefaults.standard
-        defaults.set("darkAqua", forKey: "appearance")
-        NSApp.appearance=NSAppearance(named: .darkAqua)
+        AppTheme.current = .dark
     }
     
     /// View > Change Theme (⌃⌘T): the theme opposite to the one macOS shows, and back to
@@ -1356,23 +1352,19 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     }
 
     @IBAction func toggleOppositeTheme(_ sender: Any?) {
-        let defaults = UserDefaults.standard
         let text: String
         let symbol: String
-        if NSApp.appearance == nil {
+        if AppTheme.current == .system {
             let systemIsDark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             if systemIsDark {
-                defaults.set("aqua", forKey: "appearance")
-                NSApp.appearance = NSAppearance(named: .aqua)
+                AppTheme.current = .light
                 (text, symbol) = (NSLocalizedString("Light theme", comment: "Notice: the light theme is on"), "sun.max")
             } else {
-                defaults.set("darkAqua", forKey: "appearance")
-                NSApp.appearance = NSAppearance(named: .darkAqua)
+                AppTheme.current = .dark
                 (text, symbol) = (NSLocalizedString("Dark theme", comment: "Notice: the dark theme is on"), "moon")
             }
         } else {
-            defaults.set("", forKey: "appearance")
-            NSApp.appearance = nil
+            AppTheme.current = .system
             (text, symbol) = (NSLocalizedString("macOS theme", comment: "Notice: the theme follows macOS again"), "circle.lefthalf.filled")
         }
         // After the windows have redrawn in the new theme.

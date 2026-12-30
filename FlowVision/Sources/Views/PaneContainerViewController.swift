@@ -382,6 +382,13 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
         }
     }
 
+    /// Nami: where the button that closes a pane is over a view of that pane, in the coordinates of
+    /// the view; nil where there is none.
+    func closeButtonFrame(over view: NSView) -> CGRect? {
+        paneCloseButtons.lazy.filter { !$0.isHidden && $0.pane.map { view.isDescendant(of: $0.view) } == true }
+            .map { view.convert($0.bounds, from: $0) }.first
+    }
+
     private func rebuildPaneCloseButtons() {
         for button in paneCloseButtons { button.removeFromSuperview() }
         paneCloseButtons.removeAll()

@@ -53,7 +53,7 @@ extension ViewController {
     }
     
     func adjustWindowImageActual(refSize:NSSize? = nil, firstShowThumb: Bool = false, animate: Bool = true){
-        let scale = view.window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
+        let scale = largeImageView.pixelsPerPoint
         var tmpSize = refSize ?? largeImageView.file.originalSize ?? NSSize(width: 800, height: 600)
         if largeImageView.file.rotate % 2 == 1 { swap(&tmpSize.width, &tmpSize.height) }
         tmpSize = NSSize(width: tmpSize.width/scale, height: tmpSize.height/scale)
@@ -80,7 +80,7 @@ extension ViewController {
 
     func adjustWindowPortable(refSize:NSSize? = nil, firstShowThumb: Bool, animate: Bool, justAdjustWindowFrame: Bool = false, isToCenter: Bool = false) {
         if publicVar.isInLargeView {
-            var scale = view.window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1.0
+            var scale = largeImageView.pixelsPerPoint
             if publicVar.isZoomLocked,
                let zoomLock = publicVar.zoomLock {
                 scale = scale / zoomLock
@@ -236,7 +236,7 @@ extension ViewController {
             // Calculate window border size
             let windowFrame = window.frame
             let contentRect = window.contentRect(forFrameRect: windowFrame)
-            let titleBarHeight = windowFrame.height - contentRect.height + ImageStatusBar.height // Nami: the image status bar is chrome here
+            let titleBarHeight = windowFrame.height - contentRect.height + imageStatusBarHeight // Nami: the image status bar is chrome here
             
             // 确定最大比例
             // Determine maximum ratio
@@ -300,7 +300,7 @@ extension ViewController {
             
             // 调整窗口的内容尺寸
             // Adjust window content size
-            window.setContentSize(NSSize(width: newContentSize.width, height: newContentSize.height + ImageStatusBar.height))
+            window.setContentSize(NSSize(width: newContentSize.width, height: newContentSize.height + imageStatusBarHeight))
             if !justAdjustWindowFrame{
                 changeLargeImage(firstShowThumb: firstShowThumb, resetSize: true, triggeredByLongPress: true)
             }
@@ -346,7 +346,7 @@ extension ViewController {
             // Calculate window border size
             let windowFrame = window.frame
             let contentRect = window.contentRect(forFrameRect: windowFrame)
-            let titleBarHeight = windowFrame.height - contentRect.height + ImageStatusBar.height // Nami: the image status bar is chrome here
+            let titleBarHeight = windowFrame.height - contentRect.height + imageStatusBarHeight // Nami: the image status bar is chrome here
             
             // 计算可见区域的宽高，减去标题栏的高度
             // Calculate visible area width/height, subtract title bar height
@@ -386,7 +386,7 @@ extension ViewController {
             
             // 调整窗口的内容尺寸
             // Adjust window content size
-            window.setContentSize(NSSize(width: newContentSize.width, height: newContentSize.height + ImageStatusBar.height))
+            window.setContentSize(NSSize(width: newContentSize.width, height: newContentSize.height + imageStatusBarHeight))
             if !justAdjustWindowFrame{
                 changeLargeImage(firstShowThumb: firstShowThumb, resetSize: true, triggeredByLongPress: false)
             }

@@ -24,6 +24,8 @@ Nami is a fork of [FlowVision](https://github.com/netdcy/FlowVision) by netdcy.
  - High-quality scaling (reduces moiré and other issues)
  - Support for video playback
  - Support for HDR display
+ - Navigator: a small copy of an image larger than the window, to move around it
+ - Status bar in three forms: full, a compact info bar, hidden
  - Recursive mode
  - File conversion: resizing and an ordered chain of actions (crop, rotate, watermark, color, metadata and more) on many images at once, SVG included, saved as JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL or GIF; profiles keep the parameters you reuse; for JPEG, PNG, AVIF and HEIC you choose between the encoder from Apple (faster) and an open-source one (more options)
  - SVG preview from the Finder: with SVG files selected, 'Preview in Nami' (in the Services menu, or ⌘⇧V) shows them as Nami draws them; the arrow keys move between the files and Return opens one in Nami
@@ -47,17 +49,17 @@ Download the latest version from the [website](https://roccobot.github.io/Nami/)
 ## Instructions:
 ### In Image View:
  - Double-click to open/close the image
- - Scroll up or down with the mouse, or pinch on the trackpad, to zoom
+ - Pinch on the trackpad, or scroll up or down with the mouse, to zoom. The zoom pauses briefly when the image fits the window and at 100%: the option is in Settings, under Viewer
  - Hold down the middle mouse button and drag to move the window
  - Long press the left mouse button to switch to 100% zoom
  - Long press the right mouse button to fit the image to the view
 ### On a Trackpad:
  - Two fingers move a zoomed image; three fingers go to the previous/next image
- - Two fingers change image too, when the whole image is in view, where macOS keeps the three-finger swipe for itself; the option is in Settings, under Actions
+ - Two fingers change image too, when the whole image is in view, where macOS keeps the three-finger swipe for itself; the option is in Settings, under Features
  - For the three-finger swipe, macOS must leave it to apps: System Settings, Trackpad, More Gestures, 'Swipe between pages' set to 'Swipe with Three Fingers'
 ### With a Mouse:
  - A wheel zooms in steps, one for each click; a Magic Mouse zooms smoothly, following your finger
- - In Settings, under Actions, you can use the wheel or the Magic Mouse to change image instead. If up and down change image, scrolling moves a zoomed image: useful for comics and long screenshots
+ - In Settings, under Features, you can use the wheel or the Magic Mouse to change image instead, and reverse their direction. If up and down change image, hold Shift while you scroll to zoom, and scroll to move the zoomed image: useful for comics and long screenshots
  - Hold down a mouse button, or Command, while you scroll to zoom in any case
 ### Right-Click Gestures:
  - Right/Left: Switch to the next/previous folder with images/videos (logically equivalent to the next folder when sorting all folders on the disk)
@@ -74,6 +76,7 @@ Download the latest version from the [website](https://roccobot.github.io/Nami/)
  - ⌘↑ or ⌘← / ⌘↓ or ⌘→ in the image view: first / last image
  - ⌥← / ⌥→ in a video: one frame back / forward
  - ⇧Space in the image view: back to the thumbnails
+ - V / B / G in the image view: shows or hides the navigator / changes the status bar / enlarges small images or not
  - ⌘Return: opens the selected image or video and closes it, whatever Return is set to do
  - ⌘U: `Convert…`, the `File conversion` window with the selected files
 
@@ -140,6 +143,8 @@ Nami è un visualizzatore di immagini a cascata per macOS, fork di [FlowVision](
  - Ridimensionamento di alta qualità (meno effetto moiré e altri difetti)
  - Riproduzione dei video
  - Supporto agli schermi HDR
+ - Navigatore: una copia piccola di un'immagine più grande della finestra, per spostarsi al suo interno
+ - Barra di stato in tre forme: completa, ridotta alla barra delle info, nascosta
  - Modalità ricorsiva
  - Conversione file: ridimensionamento e una catena ordinata di azioni (ritaglia, ruota, filigrana, colore, metadati e altro) su molte immagini insieme, SVG compresi, salvate in JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL o GIF; i profili conservano i parametri che riusi; per JPEG, PNG, AVIF e HEIC scegli fra il codificatore di Apple (più veloce) e uno open source (più opzioni)
  - Anteprima degli SVG dal Finder: con uno o più SVG selezionati, 'Anteprima in Nami' (nel menu Servizi, o ⌘⇧V) li mostra come li disegna Nami; le frecce passano da un file all'altro e Invio ne apre uno in Nami
@@ -165,7 +170,7 @@ Scarica l'ultima versione dalla [pagina di download](https://roccobot.github.io/
 #### Nel visualizzatore
 
  - Doppio clic per aprire o chiudere l'immagine
- - Scorri su o giù con il mouse, o pizzica sul trackpad, per ingrandire o ridurre
+ - Pizzica sul trackpad, o scorri su o giù con il mouse, per ingrandire o ridurre. Lo zoom fa una breve pausa quando l'immagine è adattata alla finestra e al 100%: l'opzione è nelle impostazioni, scheda Visualizzatore
  - Tieni premuto il tasto centrale e trascina per spostare la finestra
  - Pressione lunga del tasto sinistro: zoom al 100%
  - Pressione lunga del tasto destro: immagine adattata alla vista
@@ -173,13 +178,13 @@ Scarica l'ultima versione dalla [pagina di download](https://roccobot.github.io/
 #### Col trackpad
 
  - Due dita spostano un'immagine ingrandita, tre dita passano alla precedente o alla successiva
- - Anche due dita cambiano immagine, quando si vede per intero, dove macOS tiene per sé il gesto con tre dita; l'opzione è nelle impostazioni, scheda Azioni
+ - Anche due dita cambiano immagine, quando si vede per intero, dove macOS tiene per sé il gesto con tre dita; l'opzione è nelle impostazioni, scheda Funzionalità
  - Per le tre dita, macOS deve lasciare il gesto alle app: Impostazioni di Sistema, Trackpad, Altre azioni, 'Scorri tra le pagine' impostato su 'Scorri con tre dita'
 
 #### Con il mouse
 
  - La rotella ingrandisce e riduce a scatti, uno per ogni clic; il Magic Mouse lo fa in modo continuo, seguendo il dito
- - Nelle impostazioni, scheda Azioni, puoi scegliere di cambiare immagine con la rotella o con il Magic Mouse. Se la cambi scorrendo su o giù, un'immagine ingrandita si sposta: è utile per fumetti e schermate lunghe
+ - Nelle impostazioni, scheda Funzionalità, puoi scegliere di cambiare immagine con la rotella o con il Magic Mouse, e di invertirne la direzione. Se la cambi scorrendo su o giù, per ingrandire scorri tenendo premuto Maiusc, poi scorri per spostare l'immagine ingrandita: è utile per fumetti e schermate lunghe
  - Tenendo premuto un tasto del mouse, o Comando, mentre scorri, lo zoom funziona sempre
 
 #### Gesti col tasto destro
@@ -200,6 +205,7 @@ Scarica l'ultima versione dalla [pagina di download](https://roccobot.github.io/
  - ⌘↑ o ⌘←, ⌘↓ o ⌘→ nel visualizzatore: prima e ultima immagine
  - ⌥← e ⌥→ in un video: un fotogramma indietro o avanti
  - ⇧Spazio nel visualizzatore: ritorno alle miniature
+ - V, B e G nel visualizzatore: mostra o nasconde il navigatore, cambia la barra di stato, ingrandisce o no le immagini piccole
  - ⌘Invio: apre l'immagine o il video selezionato e lo chiude, qualunque sia la scelta per il tasto Invio
  - ⌘U: `Converti…`, la finestra `Conversione file` con gli elementi selezionati
 

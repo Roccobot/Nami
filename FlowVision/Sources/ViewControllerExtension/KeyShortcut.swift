@@ -808,6 +808,22 @@ extension ViewController {
                 }
             }
             
+            // Nami: the options of the viewer (ViewerOptions.swift)
+            if noModifierKey && publicVar.isInLargeView && largeImageView.file.type == .image {
+                if characters == "v" {
+                    toggleNavigator()
+                    return nil
+                }
+                if characters == "g" {
+                    toggleSmallImages()
+                    return nil
+                }
+            }
+            if characters == "b" && noModifierKey && publicVar.isInLargeView {
+                changeStatusBar()
+                return nil
+            }
+            
             // 检查按键是否是 "P"
             // Check if key is "P"
             if characters == "p" && noModifierKey {

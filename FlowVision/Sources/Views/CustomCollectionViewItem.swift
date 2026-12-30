@@ -1339,11 +1339,6 @@ class CustomCollectionViewItem: NSCollectionViewItem {
         viewController.handleRating(rating: sender.tag)
     }
     
-    @objc func actRateReadmeAction() {
-        guard let viewController = getViewController(collectionView) else { return }
-        viewController.handleRatingReadme()
-    }
-
     @objc func actRefresh() {
         guard let viewController = getViewController(collectionView) else { return }
         viewController.handleUserRefresh()
