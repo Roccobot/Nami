@@ -23,7 +23,7 @@ extension LargeImageView {
         guard oldSize.width > 0, oldSize.height > 0, newSize.width > 0, newSize.height > 0 else { return nil }
         let current = imageView.frame.size
         // The two ways changeLargeImage fits an image: with the fit mode of the View menu (small
-        // images at actual size, zoom lock), and the plain fit of 'Fit to window' by zoom
+        // images, not videos, at actual size, zoom lock), and the plain fit of 'Fit to window' by zoom
         for isPlainFit in [false, true] {
             let before = fitSize(original, in: oldSize, isPlainFit: isPlainFit, viewController: viewController)
             guard isSameSize(before, current) else { continue }
@@ -56,7 +56,7 @@ extension LargeImageView {
         }
         if isPlainFit { return size }
         let scale = pixelsPerPoint
-        if !viewController.publicVar.isLargeImageFitWindow && original.width < size.width * scale {
+        if !viewController.publicVar.isLargeImageFitWindow && file.type != .video && original.width < size.width * scale {
             size = NSSize(width: original.width / scale, height: original.height / scale)
         }
         if viewController.publicVar.isZoomLocked, let ratio = viewController.publicVar.zoomLock {

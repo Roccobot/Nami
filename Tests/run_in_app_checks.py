@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """macOS: python3 Tests/run_in_app_checks.py
 
-Build a throwaway copy of the app with Tests/InAppChecks.swift and Tests/InAppInterfaceChecks.swift
-inside and let it drive its own large view: a photo, a video and an SVG must keep their place, zoom
+Build a throwaway copy of the app with Tests/InAppChecks.swift, Tests/InAppInterfaceChecks.swift and
+Tests/InAppVideoChecks.swift inside and let it drive its own large view: a photo, a video and an SVG must keep their place, zoom
 and rotation while the folder they come from changes. It also opens the conversion window on a
 selection and converts a drawing and two photos to WebP and to JPEG XL, and it checks the windows and
 the texts of the interface file. The copy, in build/in-app (ignored by git), differs from the app in
@@ -20,7 +20,7 @@ NamiDbg, the Debug app of scripts/debug-build.sh, which must be closed.
                        over each background, of the name of an artboard and of the preview panel
                        that the Finder service opens
   --only <names>       runs only these parts, separated by commas, as in --only settings,scrolls;
-                       the names are in the two Swift files
+                       the names are in the first two Swift files
   --language en|it     the language of the copy, otherwise the one Nami has on this Mac
   --service-launch     instead of the checks above, starts the copy as macOS starts an app to run
                        one of its services (Tests/ServiceLaunch.swift): the preview panel of the
@@ -41,7 +41,7 @@ beside = ('BTree', 'Settings')  # the project looks for them next to the clone
 register = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
 lock = root.parent / 'roccobot.github.io/.memo/scripts/buildlock.sh'  # one heavy build at a time, on Roccobot's Mac
 limit = 240  # seconds
-checks = ('InAppChecks.swift', 'InAppInterfaceChecks.swift')  # added to the copy
+checks = ('InAppChecks.swift', 'InAppInterfaceChecks.swift', 'InAppVideoChecks.swift')  # added to the copy
 
 options = argparse.ArgumentParser()
 options.add_argument('--window', type=Path)

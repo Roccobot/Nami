@@ -738,6 +738,8 @@ extension ViewController {
     }
     
     func changeLargeImage(firstShowThumb: Bool = true, resetSize: Bool = true, triggeredByLongPress: Bool = false, justChangeLargeImageViewFile: Bool = false, forceRefresh: Bool = false, isByZoom: Bool = false){
+        // Nami: a video is zoomed by its frame alone: there is no sharper image to load (VideoZoom.swift)
+        if !resetSize && !forceRefresh && !justChangeLargeImageViewFile && largeImageView.file.type == .video {return}
         let pos=currLargeImagePos
         var file=FileModel(path: "", ver: 0)
         var isThisFromFinder=false
@@ -870,7 +872,8 @@ extension ViewController {
             
             // 当原图实际大小小于视图大小时，按实际大小显示
             // When original image actual size is smaller than view size, display at actual size
-            if !publicVar.isLargeImageFitWindow && originalSize.width<largeSize.width*pixels && !triggeredByLongPress {
+            // Nami: a video always opens fitted
+            if !publicVar.isLargeImageFitWindow && originalSize.width<largeSize.width*pixels && !triggeredByLongPress && file.type != .video {
                 largeSize=NSSize(width: originalSize.width/pixels, height: originalSize.height/pixels)
             }
             

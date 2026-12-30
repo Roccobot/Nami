@@ -23,6 +23,11 @@ class LargeAVPlayerView: AVPlayerView {
         // Don't respond to scroll events, pass directly to next responder
         self.nextResponder?.scrollWheel(with: event)
     }
+
+    // Nami: the large view pauses, moves and zooms the video, over all of it
+    override func mouseDown(with event: NSEvent) { nextResponder?.mouseDown(with: event) }
+    override func mouseDragged(with event: NSEvent) { nextResponder?.mouseDragged(with: event) }
+    override func mouseUp(with event: NSEvent) { nextResponder?.mouseUp(with: event) }
 }
 
 

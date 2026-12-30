@@ -30,7 +30,7 @@ extension LargeImageView {
     @objc func refreshNavigator() {
         defer { placeZoomNote() }
         let image = imageView.frame
-        guard ViewerOptions.showsNavigator, file.type == .image, !imageView.isHidden, !isInEditMode,
+        guard ViewerOptions.showsNavigator, canZoom, file.type == .video || !imageView.isHidden, !isInEditMode,
               LargeImagePan.overflows(image: image.size, view: bounds.size),
               let picture = NavigatorGeometry.picture(for: image.size, in: bounds.size) else {
             navigator.isHidden = true
@@ -91,7 +91,7 @@ extension LargeImageView {
 
         let wanted = NavigatorGeometry.longSide * (window?.backingScaleFactor ?? 2)
         let pixels = thumbnail?.representations.map { max($0.pixelsWide, $0.pixelsHigh) }.max() ?? 0
-        guard CGFloat(pixels) < wanted * 0.8, let url = URL(string: file.path), url.isFileURL, let full = file.originalSize,
+        guard file.type == .image, CGFloat(pixels) < wanted * 0.8, let url = URL(string: file.path), url.isFileURL, let full = file.originalSize,
               full.width > 0, full.height > 0, max(full.width, full.height) > CGFloat(pixels) else { return }
         // Twice as many pixels as points, whatever the screen (getResizedImage)
         let ratio = min(NavigatorGeometry.longSide / max(full.width, full.height), 1)

@@ -980,10 +980,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         }
         // 锁定缩放、镜像
         // Lock zoom, mirror
-        if menuItem.action == #selector(toggleLockZoom(_:)) || menuItem.action == #selector(toggleLockMirror(_:)) {
-            if mainViewController.largeImageView.file.type != .image {
-                return false
-            }
+        if menuItem.action == #selector(toggleLockMirror(_:)) && mainViewController.largeImageView.file.type != .image {
+            return false
+        }
+        // Nami: a video can be zoomed too (VideoZoom.swift)
+        if menuItem.action == #selector(toggleLockZoom(_:)) && !mainViewController.largeImageView.canZoom {
+            return false
         }
         return true
     }

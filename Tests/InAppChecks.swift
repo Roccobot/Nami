@@ -164,21 +164,26 @@ enum InAppChecks {
         return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1200 800\">\(paths.joined())</svg>"
     }
 
-    /// Twelve seconds of a grey that changes at every frame.
-    private static func makeVideo(at url: URL) throws {
+    /// Twelve seconds, 640 by 360, of a grey that changes at every frame; with `halves`, one second
+    /// with the upper half white and the lower one black. `transform` is the direction that a
+    /// phone writes next to the frames.
+    static func makeVideo(at url: URL, transform: CGAffineTransform = .identity, halves: Bool = false) throws {
         let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
         let input = AVAssetWriterInput(mediaType: .video, outputSettings: [AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 640, AVVideoHeightKey: 360])
+        input.transform = transform
         let frames = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA, kCVPixelBufferWidthKey as String: 640, kCVPixelBufferHeightKey as String: 360])
         writer.add(input)
         writer.startWriting()
         writer.startSession(atSourceTime: .zero)
-        for number in 0..<360 {
+        for number in 0..<(halves ? 30 : 360) {
             while !input.isReadyForMoreMediaData { usleep(1000) }
             var frame: CVPixelBuffer?
-            guard let pool = frames.pixelBufferPool, CVPixelBufferPoolCreatePixelBuffer(nil, pool, &frame) == kCVReturnSuccess, let frame else { break }
-            CVPixelBufferLockBaseAddress(frame, [])
-            memset(CVPixelBufferGetBaseAddress(frame), Int32(number % 256), CVPixelBufferGetDataSize(frame))
+            guard let pool = frames.pixelBufferPool, CVPixelBufferPoolCreatePixelBuffer(nil, pool, &frame) == kCVReturnSuccess, let frame,
+                  CVPixelBufferLockBaseAddress(frame, []) == kCVReturnSuccess, let bytes = CVPixelBufferGetBaseAddress(frame) else { break }
+            let size = CVPixelBufferGetDataSize(frame), half = CVPixelBufferGetBytesPerRow(frame) * 180
+            memset(bytes, halves ? 0 : Int32(number % 256), size)
+            if halves { memset(bytes, 255, half) }
             CVPixelBufferUnlockBaseAddress(frame, [])
             frames.append(frame, withPresentationTime: CMTime(value: CMTimeValue(number), timescale: 30))
         }
@@ -232,7 +237,7 @@ enum InAppChecks {
                     let wanted = environment["NAMI_CHECKS_ONLY"].map { Set($0.split(separator: ",").map(String.init)) }
                     let parts: [(name: String, run: (ViewController) async -> Void)] = [
                         ("conversion", conversion), ("return", commandReturn), ("photo", photo), ("saved", savedAgain), ("loading", stillLoading), ("scrolls", scrolls),
-                        ("video", video), ("other-video", { _ in otherVideo() }), ("vector", vector), ("deleted", deleted), ("trashed", trashed), ("sidebar", sidebar), ("one", onlyOne)
+                        ("video", video), ("clip", videoZoom), ("other-video", { _ in otherVideo() }), ("vector", vector), ("deleted", deleted), ("trashed", trashed), ("sidebar", sidebar), ("one", onlyOne)
                     ] + interfaceParts
                     if let unknown = wanted?.subtracting(parts.map(\.name)), !unknown.isEmpty { check(false, "no checks with this name", unknown.sorted().joined(separator: ", ")) }
                     for part in parts where wanted?.contains(part.name) != false { await part.run(pane) }

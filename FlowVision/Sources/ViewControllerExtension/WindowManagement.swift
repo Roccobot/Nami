@@ -65,12 +65,8 @@ extension ViewController {
     }
     
     func adjustWindowImageCurrent(){
-        var zoomSize = largeImageView.imageView.getIntFrame().size
-        if largeImageView.file.type == .video,
-           let originalSize = largeImageView.file.originalSize {
-            let rect = AVMakeRect(aspectRatio: originalSize, insideRect: largeImageView.frame)
-            zoomSize = NSSize(width: round(rect.size.width), height: round(rect.size.height))
-        }
+        // Nami: a video has the frame an image would have, zoomed or not (VideoZoom.swift)
+        let zoomSize = largeImageView.imageView.getIntFrame().size
         adjustWindowTo(zoomSize, firstShowThumb: false, animate: true, isToCenter: false)
     }
     

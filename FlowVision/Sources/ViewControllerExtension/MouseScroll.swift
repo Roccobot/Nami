@@ -97,7 +97,7 @@ extension ViewController {
         let device = mouseScroll.device.device(isTouch: LargeImagePan.isTouch(precise: event.hasPreciseScrollingDeltas, phase: phase, momentum: momentum),
                                                phase: phase, momentum: momentum,
                                                hasFingers: TrackpadFingers.now.areThere(at: event.timestamp))
-        let isImage = largeImageView.file.type == .image
+        let canZoom = largeImageView.canZoom
         if phase.contains(.began) || phase.contains(.mayBegin) { mouseScroll.glide.begin() }
 
         // With Shift macOS gives the turn of a wheel as a sideways one: it zooms all the same
@@ -119,12 +119,12 @@ extension ViewController {
             mouseScroll.magicMouse.spend()
             if device == .wheel {
                 let clicks = clicksOfWheel()
-                return isImage && clicks != 0 ? .clicks(clicks) : .none
+                return canZoom && clicks != 0 ? .clicks(clicks) : .none
             }
-            return isImage && delta.dy != 0 ? .glide(delta.dy) : .none
+            return canZoom && delta.dy != 0 ? .glide(delta.dy) : .none
         }
 
-        let isLarger = isImage && LargeImagePan.overflows(image: imageView.frame.size, view: largeImageView.bounds.size)
+        let isLarger = canZoom && LargeImagePan.overflows(image: imageView.frame.size, view: largeImageView.bounds.size)
         switch device {
         case .wheel:
             if MouseOptions.wheelChangesImage, isLarger {
@@ -133,11 +133,11 @@ extension ViewController {
             }
             let clicks = clicksOfWheel()
             guard clicks != 0 else { return .none }
-            return MouseOptions.wheelChangesImage ? .browse(clicks) : isImage ? .clicks(clicks) : .none
+            return MouseOptions.wheelChangesImage ? .browse(clicks) : canZoom ? .clicks(clicks) : .none
         case .magicMouse:
             let plan = mouseScroll.magicMouse.step(deltaX: delta.dx, deltaY: delta.dy, phase: phase, momentum: momentum,
                                                    use: MouseOptions.magicMouseUse, canPan: isLarger)
-            if case .glide = plan, !isImage { return .none }
+            if case .glide = plan, !canZoom { return .none }
             return plan
         case .trackpad:
             return trackpadPlan(for: event, isLarger: isLarger)
@@ -177,7 +177,7 @@ extension ViewController {
     /// Zooms as a scroll asks, around the pointer and with no animation. False when it asks for
     /// something else, or when the zoom is at its limit.
     func zoomAsScrolled(_ event: NSEvent) -> Bool {
-        guard let largeImageView, let imageView = largeImageView.imageView, largeImageView.file.type == .image else { return false }
+        guard let largeImageView, let imageView = largeImageView.imageView, largeImageView.canZoom else { return false }
         let actualSize = largeImageView.customZoomSize()
         guard actualSize.width > 0, actualSize.height > 0, imageView.frame.width > 0 else { return false }
         let ratio = imageView.frame.width / actualSize.width, rests = largeImageView.zoomRests
@@ -229,7 +229,7 @@ extension LargeImageView {
     /// caller loads the sharp image afterwards. False when there is nothing to change.
     @discardableResult
     func zoom(to ratio: CGFloat, around point: NSPoint, isShowPrompt: Bool = true) -> Bool {
-        guard file.type == .image, let imageView else { return false }
+        guard canZoom, let imageView else { return false }
         let actualSize = customZoomSize(), old = imageView.frame
         guard actualSize.width > 0, actualSize.height > 0, old.width > 0, old.height > 0,
               abs(ratio * actualSize.width / old.width - 1) > 1e-9 else { return false }

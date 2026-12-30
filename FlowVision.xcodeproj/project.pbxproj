@@ -90,6 +90,7 @@
 		F7790EDB2BA8581600406D35 /* BTree in Frameworks */ = {isa = PBXBuildFile; productRef = F7790EDA2BA8581600406D35 /* BTree */; };
 		F78960F22BDCC26B00C2571B /* LargeImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F78960F12BDCC26B00C2571B /* LargeImageView.swift */; };
 		749AFB24124E9FF06396AAE8 /* LargeImageFit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53058A0403FCA4FB1B26062B /* LargeImageFit.swift */; };
+		A78EF542E1F9AD7122CF283D /* VideoZoom.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBBC85A35E2F6F777D1AA46C /* VideoZoom.swift */; };
 		FA839B6842E5E62E6B559A7B /* LargeImageNavigator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8C540C792031299E1FD3F51 /* LargeImageNavigator.swift */; };
 		090B803AC1D7571B364F522E /* ImageNavigator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9673A4FB6D9FD96C3B44C50C /* ImageNavigator.swift */; };
 		AF696D9694C645D57E160971 /* RenameDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E158C73B85A9216D5755C085 /* RenameDialog.swift */; };
@@ -333,6 +334,7 @@
 		F7790ED62BA5FB6A00406D35 /* CustomCollectionViewItem.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = CustomCollectionViewItem.xib; sourceTree = "<group>"; };
 		F78960F12BDCC26B00C2571B /* LargeImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargeImageView.swift; sourceTree = "<group>"; };
 		53058A0403FCA4FB1B26062B /* LargeImageFit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargeImageFit.swift; sourceTree = "<group>"; };
+		EBBC85A35E2F6F777D1AA46C /* VideoZoom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoZoom.swift; sourceTree = "<group>"; };
 		E8C540C792031299E1FD3F51 /* LargeImageNavigator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargeImageNavigator.swift; sourceTree = "<group>"; };
 		9673A4FB6D9FD96C3B44C50C /* ImageNavigator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageNavigator.swift; sourceTree = "<group>"; };
 		E158C73B85A9216D5755C085 /* RenameDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenameDialog.swift; sourceTree = "<group>"; };
@@ -505,6 +507,7 @@
 				888F2EDF1699E6A2E9473050 /* ScandaglioBytes.swift */,
 				F78960F12BDCC26B00C2571B /* LargeImageView.swift */,
 				53058A0403FCA4FB1B26062B /* LargeImageFit.swift */,
+				EBBC85A35E2F6F777D1AA46C /* VideoZoom.swift */,
 				E8C540C792031299E1FD3F51 /* LargeImageNavigator.swift */,
 				9673A4FB6D9FD96C3B44C50C /* ImageNavigator.swift */,
 				E158C73B85A9216D5755C085 /* RenameDialog.swift */,
@@ -876,6 +879,7 @@
 				C86D5B88E72C59885E8B6C61 /* Relaunch.swift in Sources */,
 				F78960F22BDCC26B00C2571B /* LargeImageView.swift in Sources */,
 				749AFB24124E9FF06396AAE8 /* LargeImageFit.swift in Sources */,
+				A78EF542E1F9AD7122CF283D /* VideoZoom.swift in Sources */,
 				FA839B6842E5E62E6B559A7B /* LargeImageNavigator.swift in Sources */,
 				090B803AC1D7571B364F522E /* ImageNavigator.swift in Sources */,
 				AF696D9694C645D57E160971 /* RenameDialog.swift in Sources */,

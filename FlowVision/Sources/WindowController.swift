@@ -381,7 +381,7 @@ extension WindowController: NSToolbarDelegate {
                         identifiers.append(.isEnableHDR)
                     }
                 }
-                if viewController.largeImageView.file.type == .image {
+                if viewController.largeImageView.canZoom {
                     identifiers.append(.zoomOut)
                     identifiers.append(.zoomIn)
                 }
@@ -1766,7 +1766,7 @@ extension WindowController: NSToolbarDelegate {
             let lockZoom = menu.addItem(withTitle: NSLocalizedString("Lock Zoom", comment: "锁定缩放"), action: #selector(toggleLockZoom), keyEquivalent: "")
             lockZoom.keyEquivalentModifierMask = []
             lockZoom.state = viewController.publicVar.isZoomLocked ? .on : .off
-            lockZoom.isEnabled = viewController.largeImageView.file.type == .image
+            lockZoom.isEnabled = viewController.largeImageView.canZoom
 
             let lockMirror = menu.addItem(withTitle: NSLocalizedString("Lock Mirror", comment: "锁定镜像"), action: #selector(toggleLockMirror), keyEquivalent: "")
             lockMirror.keyEquivalentModifierMask = []

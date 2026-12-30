@@ -809,15 +809,13 @@ extension ViewController {
             }
             
             // Nami: the options of the viewer (ViewerOptions.swift)
-            if noModifierKey && publicVar.isInLargeView && largeImageView.file.type == .image {
-                if characters == "v" {
-                    toggleNavigator()
-                    return nil
-                }
-                if characters == "g" {
-                    toggleSmallImages()
-                    return nil
-                }
+            if characters == "v" && noModifierKey && publicVar.isInLargeView && largeImageView.canZoom {
+                toggleNavigator()
+                return nil
+            }
+            if characters == "g" && noModifierKey && publicVar.isInLargeView && largeImageView.file.type == .image {
+                toggleSmallImages()
+                return nil
             }
             if characters == "b" && noModifierKey && publicVar.isInLargeView {
                 toggleImageStatusBar()

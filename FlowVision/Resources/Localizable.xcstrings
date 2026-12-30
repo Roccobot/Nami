@@ -5696,19 +5696,19 @@
         }
       }
     },
-    "On the left, position in the folder, name and print size of the file; on the right, format, size, dimensions and zoom. Without the status bar, the zoom shows up over the image for a moment when it changes." : {
+    "On the left, position in the folder, name and type of the file; on the right, size, dimensions and zoom. Point at the dimensions to see the print size too. Without the status bar, the zoom shows up over the image for a moment when it changes." : {
       "comment" : "Viewer settings: text of the ⓘ next to the checkbox 'Show under the image' of the status bar",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On the left, position in the folder, name and print size of the file; on the right, format, size, dimensions and zoom. Without the status bar, the zoom shows up over the image for a moment when it changes."
+            "value" : "On the left, position in the folder, name and type of the file; on the right, size, dimensions and zoom. Point at the dimensions to see the print size too. Without the status bar, the zoom shows up over the image for a moment when it changes."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A sinistra ci sono posizione nella cartella, nome e misura di stampa del file; a destra formato, peso, dimensioni e zoom. Senza la barra di stato, lo zoom compare per un attimo sull'immagine quando cambia."
+            "value" : "A sinistra ci sono posizione nella cartella, nome e tipo del file; a destra peso, dimensioni e zoom. Passa il puntatore sulle dimensioni per vedere anche la misura di stampa. Senza la barra di stato, lo zoom compare per un attimo sull'immagine quando cambia."
           }
         }
       }
@@ -6359,19 +6359,19 @@
         }
       }
     },
-    "Print size at %d DPI" : {
-      "comment" : "Status bar under the large image: tooltip of the print size in centimeters; %d is the resolution read from the file, 72 when it has none",
+    "Print size at %1$d DPI: %2$@" : {
+      "comment" : "Status bar under the large image: first line of the tooltip of the image dimensions; %1$d is the resolution read from the file, 72 when it has none, %2$@ the size, such as 50.80×33.87 cm",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Print size at %d DPI"
+            "value" : "Print size at %1$d DPI: %2$@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Misura di stampa a %d DPI"
+            "value" : "Misura di stampa a %1$d DPI: %2$@"
           }
         }
       }

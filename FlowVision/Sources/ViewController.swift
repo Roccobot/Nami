@@ -715,16 +715,19 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
                 // 统一在largeImageView坐标系中判断，避免分屏窗格偏移影响命中区域
                 // Hit-test in largeImageView coordinates to account for split pane offsets
                 let clickLocation = largeImageView.convert(event.locationInWindow, from: nil)
-                let videoControlYmin = videoView.frame.minY
-                let videoControlYmax = videoView.frame.maxY
-                let videoControlXmin = videoView.frame.minX
-                let videoControlXmax = videoView.frame.maxX
+                // Nami: a zoomed video goes beyond the view, and the navigator takes its own clicks
+                let videoFrame = videoView.frame.intersection(largeImageView.bounds)
+                let isOnNavigator = !largeImageView.navigator.isHidden && largeImageView.navigator.frame.contains(clickLocation)
+                let videoControlYmin = videoFrame.minY
+                let videoControlYmax = videoFrame.maxY
+                let videoControlXmin = videoFrame.minX
+                let videoControlXmax = videoFrame.maxX
                 let coreAreaBounds = largeImageView.convert(coreAreaView.bounds, from: coreAreaView)
                 let coreAreaYmax = coreAreaBounds.maxY
                 
                 if clickLocation.y > videoControlYmin + 40 && clickLocation.y < videoControlYmax,
                    clickLocation.x > videoControlXmin && clickLocation.x < videoControlXmax,
-                   clickLocation.y < coreAreaYmax,
+                   clickLocation.y < coreAreaYmax, !isOnNavigator,
                    !self.isPointInAutoHiddenToolbar(event.locationInWindow) {
                     // 仅在视频范围内响应，范围外的由largeImageView中的鼠标事件正常处理
                     // Only respond within video range, outside range handled normally by mouse events in largeImageView
@@ -798,6 +801,10 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
                 if publicVar.isInLargeView && largeImageView.file.type == .video {
                     // 视频播放器默认行为会利用滚动事件调整播放进度，所以不传递事件
                     // The default behavior of the video player will use the scroll event to adjust the playback progress, so don't pass the event
+                    // Nami: the large view zooms the video, as it does an image
+                    if largeImageView.bounds.contains(largeImageView.convert(event.locationInWindow, from: nil)) {
+                        largeImageView.scrollWheel(with: event)
+                    }
                     return nil
                 }
             }

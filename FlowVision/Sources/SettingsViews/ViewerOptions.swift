@@ -101,7 +101,7 @@ enum ViewerOptions {
 
     /// Every image open takes the size it would open at now.
     private static func fitAgain() {
-        for pane in panes where pane.publicVar.isInLargeView && pane.largeImageView.file.type == .image {
+        for pane in panes where pane.publicVar.isInLargeView && pane.largeImageView.canZoom {
             pane.changeLargeImage(firstShowThumb: false, resetSize: true, triggeredByLongPress: false)
         }
     }
@@ -181,7 +181,7 @@ extension ViewerOptions {
 
         let bar = column([
             InfoButton.beside(OptionCheckbox(NSLocalizedString("Show under the image", comment: "Viewer settings: checkbox after 'Status bar:'"), value: { showsStatusBar }, change: { showsStatusBar = $0 }),
-                              NSLocalizedString("On the left, position in the folder, name and print size of the file; on the right, format, size, dimensions and zoom. Without the status bar, the zoom shows up over the image for a moment when it changes.", comment: "Viewer settings: text of the ⓘ next to the checkbox 'Show under the image' of the status bar")),
+                              NSLocalizedString("On the left, position in the folder, name and type of the file; on the right, size, dimensions and zoom. Point at the dimensions to see the print size too. Without the status bar, the zoom shows up over the image for a moment when it changes.", comment: "Viewer settings: text of the ⓘ next to the checkbox 'Show under the image' of the status bar")),
             note(NSLocalizedString("Press 'B' to show or hide it on the fly.", comment: "Viewer settings: note under the checkbox 'Show under the image' of the status bar"))
         ])
         let view = column([

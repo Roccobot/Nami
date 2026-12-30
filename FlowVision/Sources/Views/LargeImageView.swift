@@ -102,6 +102,8 @@ class LargeImageView: NSView {
     private var middleMouseInitialLocation: NSPoint?
     
     private var doNotPopRightMenu: Bool = false
+    /// Nami: the press under way has moved or zoomed the video, so its end doesn't pause it (VideoZoom.swift)
+    var hasPressZoomedVideo = false
     
     var isInOcrState: Bool = false
     private var ocrTask: Task<Void, Never>?
@@ -173,6 +175,7 @@ class LargeImageView: NSView {
         ])
         
         installNavigator()
+        followImageFrameWithVideo()
         
         // 不支持的视频格式覆盖视图
         // Unsupported video format overlay view
@@ -875,9 +878,12 @@ class LargeImageView: NSView {
                         if rotation != 0,
                            let videoTrack = playerItem.asset.tracks(withMediaType: .video).first {
                             let composition = AVMutableVideoComposition()
+                            // Nami: the size and the direction the video has before it is turned, which a
+                            // phone held upright writes apart from its frames
+                            let upright = CGRect(origin: .zero, size: videoTrack.naturalSize).applying(videoTrack.preferredTransform)
                             composition.renderSize = rotation == 90 || rotation == 270 ?
-                                CGSize(width: videoTrack.naturalSize.height, height: videoTrack.naturalSize.width) :
-                                videoTrack.naturalSize
+                                CGSize(width: upright.height, height: upright.width) :
+                                upright.size
                             composition.frameDuration = CMTime(value: 1, timescale: 30)
                             
                             let instruction = AVMutableVideoCompositionInstruction()
@@ -889,16 +895,19 @@ class LargeImageView: NSView {
                             // 先平移再旋转，确保视频在正确位置
                             // Translate first then rotate to ensure video is in correct position
                             if rotation == 90 {
-                                transform = transform.translatedBy(x: videoTrack.naturalSize.height, y: 0)
+                                transform = transform.translatedBy(x: upright.height, y: 0)
                                 transform = transform.rotated(by: .pi/2)
                             } else if rotation == 270 {
-                                transform = transform.translatedBy(x: 0, y: videoTrack.naturalSize.width)
+                                transform = transform.translatedBy(x: 0, y: upright.width)
                                 transform = transform.rotated(by: -.pi/2)
                             } else if rotation == 180 {
-                                transform = transform.translatedBy(x: videoTrack.naturalSize.width, y: videoTrack.naturalSize.height)
+                                transform = transform.translatedBy(x: upright.width, y: upright.height)
                                 transform = transform.rotated(by: .pi)
                             }
                             
+                            transform = videoTrack.preferredTransform
+                                .concatenating(CGAffineTransform(translationX: -upright.minX, y: -upright.minY))
+                                .concatenating(transform)
                             transformer.setTransform(transform, at: .zero)
                             instruction.layerInstructions = [transformer]
                             composition.instructions = [instruction]
@@ -1344,47 +1353,18 @@ class LargeImageView: NSView {
     var isBlackBgShown: Bool { blackOverlayView != nil }
     var solidBgColor: CGColor? { blackOverlayView?.layer?.backgroundColor }
     
-    func enableBlackBgForVideo() {
-        // Nami: black is what the player paints around the video; another color is behind it, and
-        // the player takes the room of the video alone
-        let tint = SolidTint.nearest(to: globalVar.solidBgLevelForVideo)
-        if tint != .black {
-            enableBlackBg(tint)
-            disableBlackBgForVideo()
-            return
-        }
-        disableBlackBg()
-        videoView?.frame = bounds
-    }
-    
-    func disableBlackBgForVideo() {
-        guard let videoView = videoView else { return }
-        let originalSize = file.originalSize ?? imageView.frame.size
-        let zoomFrame = AVMakeRect(aspectRatio: originalSize, insideRect: bounds)
-        videoView.frame = NSRect(x: round(zoomFrame.origin.x), y: round(zoomFrame.origin.y), width: round(zoomFrame.width), height: round(zoomFrame.height))
-    }
-    
     func determineBlackBg() {
         // Nami: the solid background has the color chosen in the settings
         let tint = SolidTint.nearest(to: globalVar.solidBgLevel)
         if file.type == .video {
-            if let window = self.window,
-               window.styleMask.contains(.fullScreen) {
-                if globalVar.blackBgInFullScreenForVideo || globalVar.blackBgAlwaysForVideo {
-                    enableBlackBgForVideo()
-                } else {
-                    disableBlackBg()
-                    disableBlackBgForVideo()
-                }
+            // Nami: the background is behind the player, which takes the room of the video alone (VideoZoom.swift)
+            let isFullScreen = window?.styleMask.contains(.fullScreen) ?? false
+            if globalVar.blackBgAlwaysForVideo || (isFullScreen && globalVar.blackBgInFullScreenForVideo) {
+                enableBlackBg(SolidTint.nearest(to: globalVar.solidBgLevelForVideo))
             } else {
-                if globalVar.blackBgAlwaysForVideo {
-                    enableBlackBgForVideo()
-                } else {
-                    disableBlackBg()
-                    disableBlackBgForVideo()
-                }
+                disableBlackBg()
             }
-            
+            placeVideo()
         } else {
             if let window = self.window,
                window.styleMask.contains(.fullScreen) {
@@ -1405,7 +1385,8 @@ class LargeImageView: NSView {
     
     func zoom(direction: Int = 0){
         guard let viewController = getViewController(self) else { return }
-        if file.type == .video {return}
+        // Nami: a video can be zoomed too (VideoZoom.swift)
+        guard canZoom else { return }
         
         // guard let originalSize = viewController.getCurrentImageOriginalSizeInScreenScale() else { return }
         // let currentSize = imageView.bounds.size
@@ -1457,7 +1438,7 @@ class LargeImageView: NSView {
 
     func zoomFit() {
         guard let viewController = getViewController(self) else { return }
-        if file.type == .image {
+        if canZoom {
             viewController.changeLargeImage(firstShowThumb: false, resetSize: true, triggeredByLongPress: true, isByZoom: true)
             
             // 同步编辑画布位置和大小
@@ -1469,7 +1450,7 @@ class LargeImageView: NSView {
     }
     
     func zoom100(point _point: NSPoint? = nil) {
-        if file.type == .image{
+        if canZoom {
             let zoomSize=customZoomSize()
             // 传入的鼠标位置是窗口坐标；默认中心已经是本视图坐标
             // An explicit mouse position is in window coordinates; the default center is local
@@ -1495,7 +1476,7 @@ class LargeImageView: NSView {
     
     @objc private func handleMagnification(_ gesture: NSMagnificationGestureRecognizer) {
         guard let viewController = getViewController(self) else { return }
-        if file.type == .video {return}
+        guard canZoom else { return }
         
         // Nami: a pinch zooms as the scrolls do, with the same pauses (LargeImageZoom.swift)
         switch gesture.state {
@@ -1543,10 +1524,13 @@ class LargeImageView: NSView {
         guard file.type == .video else { return }
         hideVideoControls()
         unsupportedVideoOverlay.isHidden = false
+        zoomDidChange()
     }
     
     func hideUnsupportedVideoOverlay() {
+        guard !unsupportedVideoOverlay.isHidden else { return }
         unsupportedVideoOverlay.isHidden = true
+        zoomDidChange()
     }
     
     @objc func actOpenWithExternalPlayer() {
@@ -1690,6 +1674,7 @@ class LargeImageView: NSView {
         initialPos =  self.convert(event.locationInWindow, from: nil)
         lastDragLocation = initialPos
         doNotPopRightMenu = false
+        hasPressZoomedVideo = false
         
         // 设置定时器实现长按检测
         // Set timer to implement long press detection
@@ -1719,7 +1704,8 @@ class LargeImageView: NSView {
             return
         }
         
-        if file.type == .image {
+        if canZoom {
+            hasPressZoomedVideo = true
             
             if !viewController.publicVar.isRightMouseDown {
                 zoom100(point: point)
@@ -1802,7 +1788,7 @@ class LargeImageView: NSView {
         // 暂停/恢复视频
         // Pause/resume video
         if !(viewController.publicVar.isRightMouseDown) && isKeyWindowWhenMouseDown {
-            if file.type == .video && viewController.publicVar.isInLargeViewAfterAnimate {
+            if file.type == .video && viewController.publicVar.isInLargeViewAfterAnimate && !hasPressZoomedVideo {
                 pauseOrResumeVideo()
             }
         }
@@ -1827,7 +1813,7 @@ class LargeImageView: NSView {
             let dx = newLocation.x - lastLocation.x
             let dy = newLocation.y - lastLocation.y
 
-            if file.type == .image {
+            if file.type == .image || dragsVideo(hasMoved: doNotPopRightMenu) {
                 imageView.frame.origin.x += dx
                 imageView.frame.origin.y += dy
                 
@@ -2062,6 +2048,7 @@ class LargeImageView: NSView {
             longPressZoomTimer?.invalidate()
             longPressZoomTimer = nil
             doNotPopRightMenu=true
+            hasPressZoomedVideo = true
         }
 
         // Nami: how much each device zooms, and when, is in MouseScroll.swift
@@ -2391,6 +2378,7 @@ class LargeImageView: NSView {
         if file.type == .video {
             lastActionTriggerdReload = "Rotate"
             playVideo(reloadForAB: true)
+            fitVideoAgain()
         }else{
             unSetOcr()
             // 同步旋转编辑画布内容
@@ -2412,6 +2400,7 @@ class LargeImageView: NSView {
         if file.type == .video {
             lastActionTriggerdReload = "Rotate"
             playVideo(reloadForAB: true)
+            fitVideoAgain()
         }else{
             unSetOcr()
             // 同步旋转编辑画布内容

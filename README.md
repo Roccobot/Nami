@@ -22,10 +22,10 @@ Nami is a fork of [FlowVision](https://github.com/netdcy/FlowVision) by netdcy.
  - Right-click gestures, quickly find the previous/next folder with images/videos
  - Performance optimizations for directories with a large number of images
  - High-quality scaling (reduces moiré and other issues)
- - Support for video playback
+ - Support for video playback, with zoom and pan
  - Support for HDR display
  - Navigator: a small copy of an image larger than the window, to move around it
- - Status bar with position, name, print size, format, size, dimensions and zoom of the file
+ - Status bar with position, name, type, size, dimensions and zoom of the file
  - Recursive mode
  - File conversion: resizing and an ordered chain of actions (crop, rotate, watermark, color, metadata and more) on many images at once, SVG included, saved as JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL or GIF; profiles keep the parameters you reuse; for JPEG, PNG, AVIF and HEIC you choose between the encoder from Apple (faster) and an open-source one (more options)
  - SVG preview from the Finder: with SVG files selected, 'Preview in Nami' (in the Services menu, or ⌘⇧V) shows them as Nami draws them; the arrow keys move between the files and Return opens one in Nami
@@ -141,10 +141,10 @@ Nami è un visualizzatore di immagini a cascata per macOS, fork di [FlowVision](
  - Gesti col tasto destro per trovare subito la cartella precedente o successiva con immagini o video
  - Prestazioni ottimizzate per le cartelle con moltissime immagini
  - Ridimensionamento di alta qualità (meno effetto moiré e altri difetti)
- - Riproduzione dei video
+ - Riproduzione dei video, che si possono ingrandire e spostare
  - Supporto agli schermi HDR
  - Navigatore: una copia piccola di un'immagine più grande della finestra, per spostarsi al suo interno
- - Barra di stato con posizione, nome, misura di stampa, formato, peso, dimensioni e zoom del file
+ - Barra di stato con posizione, nome, tipo, peso, dimensioni e zoom del file
  - Modalità ricorsiva
  - Conversione file: ridimensionamento e una catena ordinata di azioni (ritaglia, ruota, filigrana, colore, metadati e altro) su molte immagini insieme, SVG compresi, salvate in JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL o GIF; i profili conservano i parametri che riusi; per JPEG, PNG, AVIF e HEIC scegli fra il codificatore di Apple (più veloce) e uno open source (più opzioni)
  - Anteprima degli SVG dal Finder: con uno o più SVG selezionati, 'Anteprima in Nami' (nel menu Servizi, o ⌘⇧V) li mostra come li disegna Nami; le frecce passano da un file all'altro e Invio ne apre uno in Nami

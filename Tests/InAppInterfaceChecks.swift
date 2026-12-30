@@ -30,7 +30,7 @@ extension InAppChecks {
 
     // MARK: Tools
 
-    private static func every(_ view: NSView?) -> [NSView] {
+    static func every(_ view: NSView?) -> [NSView] {
         guard let view = view else { return [] }
         return [view] + view.subviews.flatMap(every)
     }
@@ -78,7 +78,7 @@ extension InAppChecks {
     }
 
     /// Texts change with the theme a moment after their window does.
-    private static func settledPicture(_ view: NSView, _ name: String) async {
+    static func settledPicture(_ view: NSView, _ name: String) async {
         guard interfacePictures != nil, let window = view.window else { return }
         let kept = window.appearance
         for theme in [NSAppearance.Name.aqua, .darkAqua] {
@@ -963,11 +963,12 @@ extension InAppChecks {
         await open("Clip.mp4", in: pane)
         await wait(0.8)
         videos.pills[9].performClick(nil)
-        check(shade() == nil && large.videoView?.frame == large.bounds, "background, a video over black: the player fills the view", "\(large.videoView?.frame ?? .zero)")
+        let overBlack = large.videoView?.frame ?? .zero
+        check(shade() == 0 && overBlack == large.imageView.getIntFrame(), "background, a video over black: the black is behind the player", "gray \(shade() ?? -1), \(overBlack)")
         videos.pills[0].performClick(nil)
         let player = large.videoView?.frame ?? .zero
         check(shade() == 128 && defaults.integer(forKey: "solidBgLevelForVideo") == 128 && globalVar.solidBgLevel == 0
-              && large.bounds.contains(player) && (player.width < large.bounds.width || player.height < large.bounds.height),
+              && player == overBlack && (player.width < large.bounds.width || player.height < large.bounds.height),
               "background, a video over a gray: the gray is around the video", "gray \(shade() ?? -1), \(player) in \(large.bounds)")
         pane.closeLargeImage(0)
         await wait(3) { large.isHidden }
@@ -1046,13 +1047,17 @@ extension InAppChecks {
         check(await !zoomNote(), "status bar: no note with the zoom over the image")
         bar.layoutSubtreeIfNeeded()
         let zoom = percent()?.frame ?? .zero, summary = bar.summary.frame
-        check(left().count == 3 && left()[0].stringValue.contains("/") && left()[1].stringValue == "Large 2.jpg" && left()[2].stringValue.hasSuffix(" cm") && left().allSatisfy { $0.frame.maxX < summary.minX },
-              "status bar: position, name and print size on the left", left().map(\.stringValue).joined(separator: " | "))
+        check(left().map(\.stringValue).dropFirst() == ["Large 2.jpg", "JPG"] && left()[0].stringValue.contains("/") && left().allSatisfy { $0.frame.maxX < summary.minX },
+              "status bar: position, name and type on the left", left().map(\.stringValue).joined(separator: " | "))
         check(summary.maxX <= slider.frame.minX && slider.frame.maxX <= zoom.minX && bar.bounds.maxX - zoom.maxX < 20 && !slider.isHidden, "status bar: the info on the right, then the slider and the zoom last", "\(summary), \(slider.frame), \(zoom), bar \(bar.bounds.width)")
         let last = bar.summary.subviews.filter { !$0.isHidden }.map(\.frame.maxX).max() ?? 0
         check(abs(last - bar.summary.bounds.maxX) <= 2, "status bar: the info ends next to the slider", "\(last) of \(bar.summary.bounds.maxX)")
         let fields = bar.summary.shownText.components(separatedBy: " | ")
-        check(fields.count == 3 && fields[0] == "JPG" && fields[2].range(of: "^[0-9]+×[0-9]+\u{A0}px \\([0-9.,]+:[0-9.,]+\\)$", options: .regularExpression) != nil, "status bar: format, size, dimensions with their proportions", bar.summary.shownText)
+        check(fields.count == 2 && fields[1].range(of: "^[0-9]+×[0-9]+\u{A0}px \\([0-9.,]+:[0-9.,]+\\)$", options: .regularExpression) != nil, "status bar: size, then dimensions with their proportions", bar.summary.shownText)
+        let help = bar.summary.dimensionsHelp.components(separatedBy: "\n")
+        check(help.count > 1 && help[0].contains(" DPI: ") && help[0].hasSuffix(" cm"), "status bar: the print size is in the tooltip of the dimensions", help.joined(separator: " / "))
+        let texts = left() + every(bar.summary).compactMap { $0 as? NSTextField }
+        check(texts.allSatisfy { text in !text.font!.fontDescriptor.symbolicTraits.contains(.bold) }, "status bar: only the zoom is in bold")
         await settledPicture(bar, "status-bar")
         let size = bar.frame.size
         for width in stride(from: CGFloat(260), through: 1300, by: 40) {
@@ -1121,7 +1126,11 @@ extension InAppChecks {
 
         // A video
         await open("Clip.mp4", in: pane)
-        check(navigator.isHidden && bar.summary.pixelsButton.isHidden && slider.isHidden && bar.summary.shownText.hasPrefix("MP4"), "status bar, a video: no navigator, zoom or pixels", bar.summary.shownText)
+        await wait(0.5)
+        bar.layoutSubtreeIfNeeded()
+        check(navigator.isHidden && !bar.summary.pixelsButton.isHidden && !slider.isHidden && percent() != nil && left().last?.stringValue == "MP4", "status bar, a video: the zoom, as for an image",
+              left().map(\.stringValue).joined(separator: " | "))
+        check(bar.summary.shownText.hasSuffix("640×360\u{A0}px (16:9)") && !bar.summary.dimensionsHelp.contains("DPI"), "status bar, a video: its dimensions, and no print size", "\(bar.summary.shownText), \(bar.summary.dimensionsHelp)")
         await settledPicture(bar, "status-bar-video")
         pane.closeLargeImage(0)
         await wait(3) { large.isHidden }

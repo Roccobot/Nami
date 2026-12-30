@@ -177,7 +177,11 @@ tranne che per le due dita sul trackpad.
   centro, quella più grande non lascia vuoti ai bordi.
 - Con un tasto del mouse premuto, o con `⌘`, ogni dispositivo ingrandisce e riduce; con `⇧` lo
   fanno la rotella e il Magic Mouse.
-- Sui video lo scorrimento non fa zoom.
+- **I video si ingrandiscono e si spostano come le immagini** (`Views/VideoZoom.swift`): gesti,
+  rotella, tasti (`W`, `S`, `Z`, `X`, `0`), cursore della barra di stato e navigatore. Un video si apre
+  sempre adattato alla finestra. `+` e `-` restano il volume. Il trascinamento lo sposta solo quando è
+  più grande della finestra, il clic lo mette in pausa e il trascinamento col tasto destro va avanti e
+  indietro nel tempo. Non ha zoom un video che Nami non riproduce.
 
 **Le opzioni** (Impostazioni, scheda Funzionalità), disattivate di serie:
 
@@ -209,13 +213,13 @@ info, cioè la sua parte destra), le opzioni in `SettingsViews/ViewerOptions.swi
 
 **Come funziona**:
 
-- **A sinistra** ci sono la posizione nella cartella, il nome e la misura di stampa del file.
-- **A destra** ci sono il pulsante `◨`, il formato, il peso, le dimensioni con le proporzioni
+- **A sinistra** ci sono la posizione nella cartella, il nome e il tipo del file.
+- **A destra** ci sono il pulsante `◨`, il peso, le dimensioni con le proporzioni
   (`6000×4000 px (3:2)`), il cursore e la percentuale dello zoom. Quando il puntatore è
-  sull'immagine, alla loro sinistra compaiono le sue coordinate. I bit per pixel sono nel
-  suggerimento delle dimensioni.
-- Quando lo spazio non basta spariscono, nell'ordine: coordinate, misura di stampa, peso, posizione,
-  formato. Il nome si accorcia al centro.
+  sull'immagine, alla loro sinistra compaiono le sue coordinate. La misura di stampa e i bit per
+  pixel sono nel suggerimento delle dimensioni. In grassetto c'è solo la percentuale.
+- Quando lo spazio non basta spariscono, nell'ordine: coordinate, peso, posizione, tipo, dimensioni.
+  Il cursore si restringe e il nome si accorcia al centro.
 - In Impostazioni, scheda Visualizzatore, `Barra di stato:` ha la casella `Mostra sotto l'immagine`,
   attiva di serie; il tasto `B` e il menu Vista fanno la stessa cosa. Con la barra nascosta, e solo
   allora, la percentuale dello zoom compare per un attimo sull'immagine, in alto a destra.
@@ -224,7 +228,8 @@ info, cioè la sua parte destra), le opzioni in `SettingsViews/ViewerOptions.swi
   pixel dello schermo; con i pixel logici l'immagine è più grande sugli schermi ad alta densità.
 - `Ingrandisci le immagini piccole` (tasto `G`) decide se un'immagine più piccola della finestra si
   apre grande quanto la finestra, di serie, o al 100%.
-- Su un video non ci sono misura di stampa, coordinate, pulsante `◨` né zoom.
+- Su un video non ci sono misura di stampa né coordinate; il pulsante `◨` e lo zoom mancano solo su
+  quelli che Nami non riproduce.
 
 **Collaudo**: con un'immagine aperta, `B` nasconde la barra e la fa tornare; la percentuale segue lo
 zoom nella barra o, senza, sull'immagine; stringendo la finestra niente è tagliato.
@@ -237,7 +242,7 @@ zoom nella barra o, senza, sull'immagine; stringendo la finestra niente è tagli
 **Come funziona**:
 
 - È una copia piccola dell'immagine, in alto a destra, con un riquadro sulla parte visibile. Compare
-  quando l'immagine è più grande della finestra.
+  quando l'immagine è più grande della finestra. Di un video mostra la miniatura.
 - Un clic porta lì la vista, un trascinamento la sposta insieme al puntatore.
 - In Impostazioni, scheda Visualizzatore, `Mostra il navigatore`, attiva di serie; il tasto `V` e il
   menu Vista fanno la stessa cosa.
@@ -269,8 +274,8 @@ riquadro arriva fino ai bordi; adattando l'immagine alla finestra il navigatore 
 - Un'immagine senza parti trasparenti tiene lo sfondo semplice, anche se il file ha un canale alfa.
 - Un SVG o un file `.ai` ha la scacchiera piena sulla tavola da disegno e tenue attorno, su ogni
   sfondo. Un `.psd` è un'immagine come le altre: macOS ne dà la versione unita, senza le tavole.
-- Attorno ai video non c'è scacchiera. Con una tinta diversa dal nero il lettore occupa solo lo
-  spazio del video, perché i bordi che disegna da sé sono neri.
+- Attorno ai video non c'è scacchiera. Il lettore occupa solo lo spazio del video, e dietro c'è lo
+  sfondo scelto, nero compreso.
 
 **Collaudo**: con un PNG trasparente aperto, passare da `Vetro satinato` a `Colore uniforme` e
 toccare le pillole: la scacchiera copre tutta la finestra, tenue sul vetro e quasi piena sul colore,

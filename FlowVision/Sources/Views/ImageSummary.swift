@@ -3,25 +3,21 @@
 //  Nami
 //
 //  The info bar, as in DIV and in Aomidori: the button that goes from the physical to the logical
-//  pixels and back, format, file size and dimensions. It is the right part of the status bar under
-//  the large image (ImageStatusBar.swift), next to the zoom.
+//  pixels and back, file size and dimensions. It is the right part of the status bar under the large
+//  image (ImageStatusBar.swift), next to the zoom.
 //
 
 import Cocoa
 
 final class ImageSummaryView: NSView {
     private static let gap: CGFloat = 14
-    static let regular = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular)
-    static let bold = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .bold)
 
     let pixelsButton = PixelsButton()
-    private let format = ImageSummaryView.makeLabel()
     private let size = ImageSummaryView.makeLabel()
     private let dimensions = ImageSummaryView.makeLabel()
-    private var labels: [NSTextField] { [format, size, dimensions] }
-    /// The fields in the order they go where there is no room for everything.
-    private var droppable: [NSTextField] { [size, format, dimensions] }
-    static let droppableCount = 3
+    /// In the order they go where there is no room for everything.
+    private var labels: [NSTextField] { [size, dimensions] }
+    static let fieldCount = 2
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -32,6 +28,7 @@ final class ImageSummaryView: NSView {
 
     private static func makeLabel() -> NSTextField {
         let label = NSTextField(labelWithString: "")
+        label.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
         label.maximumNumberOfLines = 1
         label.lineBreakMode = .byClipping
         return label
@@ -43,43 +40,24 @@ final class ImageSummaryView: NSView {
         return name == "JPEG" ? "JPG" : name
     }
 
-    /// `size` as readableFileSize gives it: a number, a space and its unit. The dimensions are in
-    /// pixels, with their proportions: 6000×4000 px (3:2). Each with its tooltip.
-    func show(format: String, size: (text: String, help: String)?, dimensions: (text: String, ratio: String, help: String)?) {
-        self.format.attributedStringValue = Self.text((format, true))
-        let split = size?.text.lastIndex { $0.isWhitespace }
-        self.size.attributedStringValue = size.map { size in
-            split.map { Self.text((String(size.text[...$0]), false), (String(size.text[size.text.index(after: $0)...]), true)) } ?? Self.text((size.text, false))
-        } ?? NSAttributedString()
+    /// The dimensions are in pixels, with their proportions: 6000×4000 px (3:2). Each with its tooltip.
+    func show(size: (text: String, help: String)?, dimensions: (text: String, ratio: String, help: String)?) {
+        self.size.stringValue = size?.text ?? ""
         self.size.toolTip = size?.help
-        self.dimensions.attributedStringValue = dimensions.map { Self.text(($0.text + "\u{A0}", false), ("px", true), (" (\($0.ratio))", false)) } ?? NSAttributedString()
+        self.dimensions.stringValue = dimensions.map { "\($0.text)\u{A0}px (\($0.ratio))" } ?? ""
         self.dimensions.toolTip = dimensions?.help
         needsLayout = true
     }
 
-    /// A label with attributes keeps the colors of the theme it was drawn in.
-    override func viewDidChangeEffectiveAppearance() {
-        super.viewDidChangeEffectiveAppearance()
-        for label in labels { label.attributedStringValue = NSAttributedString(attributedString: label.attributedStringValue) }
-    }
-
-    private static func text(_ pieces: (text: String, isBold: Bool)...) -> NSAttributedString {
-        let text = NSMutableAttributedString()
-        for piece in pieces {
-            text.append(NSAttributedString(string: piece.text, attributes: [.font: piece.isBold ? bold : regular, .foregroundColor: NSColor.labelColor]))
-        }
-        return text
-    }
-
-    /// Everything on show, for the checks.
+    /// Everything on show, and the tooltip of the dimensions, for the checks.
     var shownText: String {
         labels.filter { !$0.isHidden }.map(\.stringValue).joined(separator: " | ")
     }
+    var dimensionsHelp: String { dimensions.toolTip ?? "" }
 
     /// The room it takes once the first `count` of the fields that can go are gone.
     func width(dropping count: Int) -> CGFloat {
-        let gone = droppable.prefix(count)
-        return width(of: labels.filter { label in !label.stringValue.isEmpty && !gone.contains { $0 === label } })
+        width(of: labels.dropFirst(count).filter { !$0.stringValue.isEmpty })
     }
 
     private func width(of shown: [NSTextField]) -> CGFloat {
@@ -91,7 +69,7 @@ final class ImageSummaryView: NSView {
     override func layout() {
         super.layout()
         var shown = labels.filter { !$0.stringValue.isEmpty }
-        for label in droppable where width(of: shown) > bounds.width { shown.removeAll { $0 === label } }
+        for label in labels where width(of: shown) > bounds.width { shown.removeAll { $0 === label } }
 
         var x = bounds.width - width(of: shown)
         pixelsButton.frame = NSRect(x: max(x, 0).rounded(), y: (bounds.midY - PixelsButton.side / 2).rounded(), width: PixelsButton.side, height: PixelsButton.side)
