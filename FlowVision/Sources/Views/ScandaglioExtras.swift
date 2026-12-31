@@ -3,8 +3,8 @@
 //  Nami
 //
 //  Scandaglio's extended information, behind 'Show more fields': the data Nami showed before the
-//  AIV fields (aperture, camera, lens, flash, profile, dates, rating, HDR mode, place on a map,
-//  container and streams of a video, and the full EXIF, XMP/IPTC and video metadata). It reuses
+//  AIV fields (aperture, camera, lens, flash, profile, dates, rating, HDR mode, container and
+//  streams of a video, and the full EXIF, XMP/IPTC and video metadata). It reuses
 //  Nami's own readers (convertExifData, formatExifData, the FFprobe functions) and leaves out
 //  what the AIV rows already say.
 //
@@ -15,8 +15,6 @@ import ImageIO
 enum ScandaglioExtra {
     case row(ScandaglioRow)
     case heading(String)
-    /// GPS coordinates, with a button that opens them in Maps.
-    case location(latitude: Double, longitude: Double)
     /// A collapsible block of raw metadata.
     case block(title: String, text: String)
 }
@@ -86,9 +84,8 @@ extension ScandaglioReader {
         }
 
         if !isVideo {
-            if let place = coordinates(gps) {
-                extras.append(.location(latitude: place.0, longitude: place.1))
-            } else if let high = altitude(gps) {
+            // With the coordinates the altitude is among the rows above
+            if coordinates(gps) == nil, let high = altitude(gps) {
                 extras.append(.row(ScandaglioRow(label: NSLocalizedString("Exif-GPSAltitude", comment: "GPS海拔"),
                                                  value: String(format: ScandaglioText.altitudeValue, high))))
             }

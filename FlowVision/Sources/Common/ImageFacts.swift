@@ -119,6 +119,24 @@ enum ImageFacts {
     private static let fillers = CharacterSet(charactersIn: "-_.?*/ \u{2013}\u{2014}")
     private static let missingValues: Set<String> = ["unknown", "undefined", "unspecified", "none", "null", "(null)", "n/a", "und", "0/0"]
 
+    /// The place that a file declares, nil when it isn't on Earth. Nil for two zeros as well, which is
+    /// what a camera without a position writes: that point is in the open sea.
+    static func place(latitude: Double, longitude: Double) -> (latitude: Double, longitude: Double)? {
+        guard abs(latitude) <= 90, abs(longitude) <= 180, latitude != 0 || longitude != 0 else { return nil }
+        return (latitude, longitude)
+    }
+
+    /// The place of a video as its container has it, in decimal degrees and with the meters above sea
+    /// level when it knows them (ISO 6709): +44.0600+012.5700+010.000/
+    static func place(iso6709 text: String) -> (latitude: Double, longitude: Double, altitude: Double?)? {
+        let number = #"([+-]\d+(?:\.\d+)?)"#
+        guard let pattern = try? NSRegularExpression(pattern: #"^([+-]\d{1,2}(?:\.\d+)?)([+-]\d{1,3}(?:\.\d+)?)"# + number + "?(?:CRS.*)?/?$"),
+              let match = pattern.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) else { return nil }
+        let values = (1...3).map { Range(match.range(at: $0), in: text).flatMap { Double(text[$0]) } }
+        guard let latitude = values[0], let longitude = values[1], Self.place(latitude: latitude, longitude: longitude) != nil else { return nil }
+        return (latitude, longitude, values[2])
+    }
+
     /// Meters above sea level. The highest and the lowest place on Earth are 8.849 m and
     /// -10.935 m; the limit leaves room for photos from an airplane, a balloon or a satellite.
     static func altitude(_ meters: Double) -> Int? {

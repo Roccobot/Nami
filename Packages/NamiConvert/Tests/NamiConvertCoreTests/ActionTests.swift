@@ -79,6 +79,54 @@ final class ColorActionTests: XCTestCase {
         for y in 0..<r.after.height { for x in 0..<r.after.width { set.insert(Array(r.after.at(x, y).prefix(3))) } }
         XCTAssertLessThanOrEqual(set.count, 8)
     }
+    /// Many parts of the picture are dithered together: the pixels are the ones that come out one after the other.
+    func testReduceColorsGivesTheSamePixelsInParallel() {
+        for (width, height, dither) in [(1, 1, true), (1, 200, true), (300, 1, true), (255, 64, true), (193, 65, true),
+                                        (257, 129, true), (700, 331, true), (1_031, 130, true), (700, 331, false)] {
+            // Colors that change from a pixel to the next, some of them on a transparent ground.
+            var seed: UInt32 = 7
+            func random(_ n: Int) -> Int { seed = seed &* 1_664_525 &+ 1_013_904_223; return Int(seed >> 16) % n }
+            var data = [UInt8]()
+            for y in 0..<height {
+                for x in 0..<width {
+                    let alpha = (x / 40 + y / 30) % 4 == 3 ? random(256) : 255
+                    for c in 0..<3 { data.append(UInt8(((x * (c + 1) + y * (3 - c)) / 6 % 200 + random(56)) * alpha / 255)) }
+                    data.append(UInt8(alpha))
+                }
+            }
+            let picture = ImageToolkit.Pixels(width: width, height: height, data: data, space: ColorSpaces.sRGB)
+            var reduced = picture
+            Quantizer.reduce(&reduced, colors: 12, dither: dither)
+            let palette = Quantizer.palette(of: picture, colors: 12)
+            XCTAssertTrue(reduced.data == reducedOneByOne(picture, palette, dither: dither), "\(width) x \(height), dithering \(dither)")
+        }
+    }
+
+    private func reducedOneByOne(_ p: ImageToolkit.Pixels, _ palette: Quantizer.Palette, dither: Bool) -> [UInt8] {
+        var data = p.data
+        var row = [Int](repeating: 0, count: (p.width + 2) * 3), next = row
+        for y in 0..<p.height {
+            for x in 0..<p.width {
+                let o = (y * p.width + x) * 4
+                var rgb = [Int(data[o]), Int(data[o + 1]), Int(data[o + 2])]
+                if dither { for c in 0..<3 { rgb[c] = min(max(rgb[c] + row[(x + 1) * 3 + c] / 16, 0), 255) } }
+                let color = palette.colors[Int(palette.nearest[Quantizer.key(rgb[0], rgb[1], rgb[2])])]
+                let new = [color.0, color.1, color.2]
+                for c in 0..<3 {
+                    data[o + c] = UInt8(min(new[c], Int(data[o + 3])))
+                    let error = rgb[c] - new[c]
+                    row[(x + 2) * 3 + c] += error * 7
+                    next[x * 3 + c] += error * 3
+                    next[(x + 1) * 3 + c] += error * 5
+                    next[(x + 2) * 3 + c] += error
+                }
+            }
+            row = next
+            next = [Int](repeating: 0, count: next.count)
+        }
+        return data
+    }
+
     func testBitDepth() async {
         guard let r = await apply(ActionStep(.bitDepth, params: ["depth": .text("16")])) else { return }
         XCTAssertEqual(Fixture.properties(r.output)["Depth"] as? Int, 16)
@@ -121,9 +169,31 @@ final class ColorActionTests: XCTestCase {
         // The color stays the same to the eye.
         XCTAssertEqual(r.after.at(10, 110)[0], 255, accuracy: 2)
     }
-    func testAssignProfile() async {
+    func testAssignProfile() async throws {
         guard let r = await apply(ActionStep(.assignProfile, params: ["profile": .text("adobeRGB")])) else { return }
         XCTAssertTrue((Fixture.properties(r.output)["ProfileName"] as? String ?? "").contains("Adobe"))
+        /// The numbers a file holds, whatever its profile says they are.
+        func numbers(_ url: URL) throws -> [UInt8] {
+            let image = try XCTUnwrap(CGImageSourceCreateWithURL(url as CFURL, nil).flatMap { CGImageSourceCreateImageAtIndex($0, 0, nil) })
+            let bytes = try XCTUnwrap(image.dataProvider?.data) as Data, pixel = image.bitsPerPixel / 8
+            return (0..<image.height).flatMap { y in (0..<image.width).flatMap { x in (0..<3).map { bytes[y * image.bytesPerRow + x * pixel + $0] } } }
+        }
+        // The sample is in sRGB: its colors are its numbers.
+        let before = r.before.data.indices.filter { $0 % 4 != 3 }.map { r.before.data[$0] }, after = try numbers(r.output)
+        XCTAssertEqual(before.count, after.count)
+        XCTAssertLessThanOrEqual(zip(before, after).map { abs(Int($0) - Int($1)) }.max() ?? 255, 1)
+        // They are numbers of a file: what an exposure has taken beyond white is white.
+        let dir = Fixture.tempDir()
+        let white = dir.appendingPathComponent("white.png")
+        let ctx = try XCTUnwrap(CGContext(data: nil, width: 8, height: 8, bitsPerComponent: 8, bytesPerRow: 0, space: Fixture.sRGB, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+        ctx.setFillColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1))
+        ctx.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+        _ = Fixture.write([try XCTUnwrap(ctx.makeImage())], to: white, type: "public.png")
+        func exposure(_ stops: Double) -> ActionStep { ActionStep(.exposure, params: ["stops": .number(stops)]) }
+        let chain = [exposure(2), ActionStep(.assignProfile, params: ["profile": .text("sRGB")]), exposure(-2)]
+        let s = await convert([white], recipe(chain, folder: dir.appendingPathComponent("out")))
+        // A quarter of the light of white.
+        XCTAssertEqual(Int(try numbers(try XCTUnwrap(s.results.first?.outputs.first))[0]), 137, accuracy: 1)
     }
 }
 

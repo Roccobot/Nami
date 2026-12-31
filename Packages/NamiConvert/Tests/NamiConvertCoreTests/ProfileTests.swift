@@ -1,86 +1,10 @@
 import XCTest
 @testable import NamiConvertCore
 
-/// The resize of the conversion, the general settings and the profiles.
+/// The general settings and the profiles.
 final class ProfileTests: XCTestCase {
-    private func json(_ text: String) throws -> Recipe { try Recipe(jsonData: Data(text.utf8)) }
-
     private func object(_ data: Data) throws -> [String: Any] {
         try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
-    }
-
-    // MARK: Resize of the conversion
-
-    func testTheResizeAndTheChainAreAppliedWhenTheyAreOn() {
-        var r = Recipe(actions: [ActionStep(.invert), ActionStep(.mirror)])
-        XCTAssertFalse(r.resize.isEnabled)
-        XCTAssertEqual(r.steps.map(\.kind), [.invert, .mirror])
-        r.resize.isEnabled = true
-        XCTAssertEqual(r.steps.map(\.kind), [.resize, .invert, .mirror])
-        r.resizeAfterActions = true
-        XCTAssertEqual(r.steps.map(\.kind), [.invert, .mirror, .resize])
-        r.actionsEnabled = false
-        XCTAssertEqual(r.steps.map(\.kind), [.resize])
-        // What is off stays in the recipe.
-        XCTAssertEqual(r.actions.count, 2)
-        r.resize.isEnabled = false
-        XCTAssertEqual(r.steps.count, 0)
-        // Only a resize can be the resize of the conversion.
-        XCTAssertEqual(Recipe(resize: ActionStep(.invert)).resize.kind, .resize)
-    }
-
-    func testTheOrderOfTheResizeChangesTheResult() async {
-        let dir = Fixture.tempDir()
-        let input = Fixture.png(in: dir, width: 400, height: 200)
-        // A border of 10 pixels: added after the resize it stays 10, added before it is halved.
-        var r = recipe([ActionStep(.addBorder, params: ["width": .number(10)])],
-                       folder: dir.appendingPathComponent("first"))
-        r.resize = ActionStep(.resize, params: ["mode": .text("width"), "width": .number(200)])
-        let first = await convert([input], r)
-        r.output.folderPath = dir.appendingPathComponent("last").path
-        r.resizeAfterActions = true
-        let last = await convert([input], r)
-        guard let a = first.results.first?.outputs.first, let b = last.results.first?.outputs.first else {
-            return XCTFail("\(String(describing: first.results.first?.status)) \(String(describing: last.results.first?.status))")
-        }
-        XCTAssertEqual(Fixture.pixels(b).width, 200)
-        XCTAssertGreaterThan(Fixture.pixels(a).width, 200)
-    }
-
-    func testARecipeOfTheFirstVersionKeepsItsResize() throws {
-        // One resize at the start of the chain becomes the resize of the conversion, before the actions.
-        let first = try json(#"{"version":1,"actions":[{"kind":"resize","params":{"mode":"width","width":640}},{"kind":"invert"}]}"#)
-        XCTAssertEqual(first.version, Recipe.currentVersion)
-        XCTAssertEqual(first.actions.map(\.kind), [.invert])
-        XCTAssertTrue(first.resize.isEnabled)
-        XCTAssertEqual(first.resize.number("width"), 640)
-        XCTAssertFalse(first.resizeAfterActions)
-        XCTAssertEqual(first.steps.map(\.kind), [.resize, .invert])
-        // At the end of the chain it comes after the actions.
-        let last = try json(#"{"version":1,"actions":[{"kind":"invert"},{"kind":"resize","enabled":false}]}"#)
-        XCTAssertEqual(last.actions.map(\.kind), [.invert])
-        XCTAssertTrue(last.resizeAfterActions)
-        XCTAssertFalse(last.resize.isEnabled)
-        // In the middle of the chain, or more than once, it stays where it is: the work does not change.
-        let middle = try json(#"{"version":1,"actions":[{"kind":"invert"},{"kind":"resize"},{"kind":"mirror"}]}"#)
-        XCTAssertEqual(middle.actions.map(\.kind), [.invert, .resize, .mirror])
-        XCTAssertFalse(middle.resize.isEnabled)
-        let twice = try json(#"{"version":1,"actions":[{"kind":"resize"},{"kind":"resize"}]}"#)
-        XCTAssertEqual(twice.actions.count, 2)
-        XCTAssertEqual(twice.steps.map(\.kind), [.resize, .resize])
-        // A recipe of today is read as it is written.
-        let now = try json(#"{"version":2,"actions":[{"kind":"resize"},{"kind":"invert"}],"actionsEnabled":false,"resizeAfterActions":true}"#)
-        XCTAssertEqual(now.actions.map(\.kind), [.resize, .invert])
-        XCTAssertFalse(now.actionsEnabled)
-        XCTAssertTrue(now.resizeAfterActions)
-        // A recipe without a version is one of today.
-        XCTAssertEqual(try json(#"{"actions":[{"kind":"resize"}]}"#).actions.count, 1)
-        XCTAssertThrowsError(try json(#"{"version":99}"#))
-        // What is written is read back the same.
-        var r = Recipe(name: "x", actions: [ActionStep(.invert)], resize: ActionStep(.resize, params: ["width": .number(300)]),
-                       resizeAfterActions: true, actionsEnabled: false)
-        r.output.format = .webp
-        XCTAssertEqual(try Recipe(jsonData: r.jsonData()), r)
     }
 
     // MARK: General settings
@@ -113,11 +37,11 @@ final class ProfileTests: XCTestCase {
     }
 
     func testAProfileKeepsTheParametersAndNotTheGeneralSettings() throws {
-        var r = Recipe(name: "old", actions: [ActionStep(.watermark, params: ["path": .text(NSHomeDirectory() + "/Pictures/logo.svg")])])
+        let logo = ActionStep(.watermark, params: ["path": .text(NSHomeDirectory() + "/Pictures/logo.svg")])
+        var r = Recipe(name: "old", actions: [logo, ActionStep(.rotate)], watermark: logo)
         r.output.format = .jpeg
         r.output.folderPath = NSHomeDirectory() + "/Pictures/Web"
         r.output.conflictPolicy = .replace
-        r.output.allowOverwritingOriginals = true
         r.output.keepFileDates = true
         r.resize.isEnabled = true
         let profile = r.asProfile(named: "Web")
@@ -127,11 +51,12 @@ final class ProfileTests: XCTestCase {
         // The paths work on another Mac.
         XCTAssertEqual(profile.output.folderPath, "~/Pictures/Web")
         XCTAssertEqual(profile.actions.first?.text("path"), "~/Pictures/logo.svg")
+        XCTAssertEqual(profile.watermark.text("path"), "~/Pictures/logo.svg")
+        XCTAssertTrue(profile.watermark.isEnabled)
         XCTAssertEqual(Recipe.portable("/Volumes/Disk/x"), "/Volumes/Disk/x")
         XCTAssertEqual(Recipe.portable(""), "")
-        // The two choices that can make files disappear are never kept.
+        // The choice that can make files disappear is never kept.
         XCTAssertEqual(profile.output.conflictPolicy, OutputSettings().conflictPolicy)
-        XCTAssertFalse(profile.output.allowOverwritingOriginals)
         XCTAssertEqual(GeneralSettings(of: profile.output), GeneralSettings())
         // The file of a profile has no key of the general settings, and is read back as the profile.
         let data = try r.profileData(named: "Web")
@@ -156,6 +81,13 @@ final class ProfileTests: XCTestCase {
         b.actionsEnabled = false
         XCTAssertFalse(a.isSameProfile(as: b))
         b.actionsEnabled = true
+        b.resizeFirst = true
+        XCTAssertFalse(a.isSameProfile(as: b))
+        b.resizeFirst = false
+        b.watermark.params["opacity"] = .number(12)
+        XCTAssertFalse(a.isSameProfile(as: b))
+        b.watermark = Recipe.noWatermark
+        XCTAssertTrue(a.isSameProfile(as: b))
         b.actions[0].params["x"] = .number(1)
         XCTAssertFalse(a.isSameProfile(as: b))
         // The same folder written in the two ways.
@@ -279,6 +211,42 @@ final class ProfileTests: XCTestCase {
         // Twice gives the same profiles.
         XCTAssertEqual(target.restore(fromObjects: objects), 2)
         XCTAssertEqual(target.userProfiles.count, 2)
+    }
+
+    func testTheProfilesWithoutAnAuthorAreSigned() throws {
+        let dir = Fixture.tempDir()
+        let profiles = store(dir)
+        XCTAssertEqual(profiles.sign(as: "Ada"), 0)
+        var bobs = Recipe(actions: [ActionStep(.rotate)]), nobodys = Recipe()
+        bobs.author = "Bob"
+        nobodys.author = ""
+        try profiles.add(Recipe(actions: [ActionStep(.addBorder)]), named: "Mine")
+        try profiles.add(bobs, named: "Bobs")
+        // An imported profile that names nobody could come from anyone.
+        try profiles.add(nobodys, named: "Unknown")
+        func files() throws -> [String: Data] {
+            Dictionary(uniqueKeysWithValues: try ["Mine.ncp", "Bobs.ncp", "Unknown.ncp"].map { ($0, try Data(contentsOf: profiles.directory.appendingPathComponent($0))) })
+        }
+        // A key this version does not know stays in the file.
+        let mine = profiles.directory.appendingPathComponent("Mine.ncp")
+        var known = try object(Data(contentsOf: mine))
+        known["later"] = ["x": 1]
+        try JSONSerialization.data(withJSONObject: known).write(to: mine)
+        profiles.reload()
+        let before = try files()
+        XCTAssertEqual(profiles.sign(as: "Ada"), 1)
+        XCTAssertEqual(profiles.userProfiles.map { [$0.name, $0.recipe.author ?? "-"] }, [["Bobs", "Bob"], ["Mine", "Ada"], ["Unknown", ""]])
+        let after = try files()
+        XCTAssertEqual(after["Bobs.ncp"], before["Bobs.ncp"])
+        XCTAssertEqual(after["Unknown.ncp"], before["Unknown.ncp"])
+        var signed = try object(XCTUnwrap(after["Mine.ncp"]))
+        XCTAssertEqual(signed["author"] as? String, "Ada")
+        signed["author"] = nil
+        XCTAssertEqual(signed as NSDictionary, known as NSDictionary)
+        // Signed once, it stays with its author.
+        XCTAssertEqual(profiles.sign(as: "Eve"), 0)
+        XCTAssertEqual(try files(), after)
+        XCTAssertNil(profiles.builtIns[0].recipe.author)
     }
 
     /// A file of settings has `removeGPS`, the opposite of what the settings show.

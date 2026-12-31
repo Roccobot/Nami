@@ -5016,23 +5016,6 @@
         }
       }
     },
-    "More information" : {
-      "comment" : "Settings: name for VoiceOver of the ⓘ button next to an option",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "More information"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Altre informazioni"
-          }
-        }
-      }
-    },
     "Mouse wheel:" : {
       "comment" : "Features settings: label of the option of a mouse with a wheel",
       "localizations" : {

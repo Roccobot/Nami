@@ -108,6 +108,7 @@ public final class NamiConvertWindowController: NSWindowController, NSWindowDele
     public func windowWillClose(_ notification: Notification) {
         model.stop()
         model.stopScan()
+        model.releasePictures()
         onClose?()
     }
 }

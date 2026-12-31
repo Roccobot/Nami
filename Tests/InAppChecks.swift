@@ -167,8 +167,15 @@ enum InAppChecks {
     /// Twelve seconds, 640 by 360, of a grey that changes at every frame; with `halves`, one second
     /// with the upper half white and the lower one black. `transform` is the direction that a
     /// phone writes next to the frames.
-    static func makeVideo(at url: URL, transform: CGAffineTransform = .identity, halves: Bool = false) throws {
-        let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
+    static func makeVideo(at url: URL, transform: CGAffineTransform = .identity, halves: Bool = false, place: String? = nil) throws {
+        let writer = try AVAssetWriter(outputURL: url, fileType: place == nil ? .mp4 : .mov)
+        if let place = place {
+            let item = AVMutableMetadataItem()
+            item.identifier = .quickTimeMetadataLocationISO6709
+            item.dataType = kCMMetadataDataType_QuickTimeMetadataLocation_ISO6709 as String
+            item.value = place as NSString
+            writer.metadata = [item]
+        }
         let input = AVAssetWriterInput(mediaType: .video, outputSettings: [AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 640, AVVideoHeightKey: 360])
         input.transform = transform
         let frames = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
@@ -458,9 +465,8 @@ enum InAppChecks {
         await wait(60) { quits.value == 1 }
         check(quits.value == 1 && !model.isRunning, "the quit goes on once the files in progress are finished", "\(quits.value) calls")
 
-        // The two choices that can make files disappear do not pass to the next window.
+        // The choice that can make files disappear does not pass to the next window.
         model.recipe.output.conflictPolicy = .replace
-        model.recipe.output.allowOverwritingOriginals = true
         controller.window?.close()
         await wait(0.3)
         let saved = UserDefaults.standard.data(forKey: BatchConvert.recipeKey).flatMap { try? Recipe(jsonData: $0) }
@@ -470,9 +476,8 @@ enum InAppChecks {
         let next = controllers().first
         check(next != nil && next !== controller && next?.model.recipe.output.format == .jpegXL && next?.model.inputs.isEmpty == true,
               "the next conversion window opens with that recipe and an empty list")
-        check(next?.model.recipe.output.conflictPolicy == .rename && next?.model.recipe.output.allowOverwritingOriginals == false,
-              "the next conversion window replaces no file until it is told to",
-              "\(String(describing: next?.model.recipe.output.conflictPolicy)), originals \(String(describing: next?.model.recipe.output.allowOverwritingOriginals))")
+        check(next?.model.recipe.output.conflictPolicy == .rename, "the next conversion window replaces no file until it is told to",
+              String(describing: next?.model.recipe.output.conflictPolicy))
         next?.window?.close()
         await wait(0.3)
         check(controllers().isEmpty && !BatchConvert.shared.isWindowOpen && !pane.view.window!.isMiniaturized, "the conversion window closes and Nami stays open")
@@ -589,6 +594,9 @@ enum InAppChecks {
         model.panel = .resize
         await wait(0.6)
         save(content, as: "2 resize", in: directory)
+        model.panel = .watermark
+        await wait(0.6)
+        save(content, as: "2 watermark", in: directory)
         model.panel = .actions
         for format in OutputFormat.allCases {
             model.recipe.output.format = format

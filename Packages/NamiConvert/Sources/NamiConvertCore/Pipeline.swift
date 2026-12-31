@@ -7,6 +7,8 @@ import ImageIO
 final class ActionRunner {
     let kit: ImageToolkit
     let namer: FileNamer
+    /// Asked before every step: the chain then ends with `NamiConvertError.cancelled`.
+    var isCancelled: (() -> Bool)?
 
     init(kit: ImageToolkit, namer: FileNamer) { self.kit = kit; self.namer = namer }
 
@@ -14,6 +16,7 @@ final class ActionRunner {
         // Core Image is lazy: the size is checked before anything is decoded, and again after every step.
         try kit.limits.check(width: w.image.extent.width, height: w.image.extent.height)
         for step in steps where step.isEnabled {
+            if isCancelled?() == true { throw NamiConvertError.cancelled }
             let before = w.image.extent
             if try extra(step, &w, file: file) {
                 // handled
@@ -72,13 +75,15 @@ struct SourceImage {
     let dpi: Double
     /// Bits per channel of the original.
     let bitDepth: Int
+    /// The pixels of the main frame, when they are kept in memory (see `holdingPixels`).
+    private(set) var held: Held?
 
     /// Opens a file. A vector original is drawn first, with `vector` or with AppKit, and opened as
     /// the PNG of that drawing: sRGB, longest side of `VectorImages.inputLongestSide`, transparency kept.
     init(url: URL, vector: VectorRasterizer? = nil) throws {
         let opened: CGImageSource?
         if VectorImages.handles(url) {
-            let drawing = (vector ?? VectorImages.appKit)(url, VectorImages.inputLongestSide)
+            let drawing = VectorImages.draw(url, longestSide: VectorImages.inputLongestSide, with: vector ?? VectorImages.appKit)
             opened = drawing.flatMap(VectorImages.png).flatMap { CGImageSourceCreateWithData($0 as CFData, nil) }
         } else {
             opened = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary)
@@ -134,11 +139,50 @@ struct SourceImage {
         (CGImageSourceCopyPropertiesAtIndex(source, i, nil) as? [CFString: Any]) ?? [:]
     }
 
-    func working(frame i: Int, output: OutputSettings) throws -> WorkingImage {
+    /// The pixels of the main frame in memory, with the space and the depth the file declares.
+    struct Held {
+        let image: CIImage
+        let space: CGColorSpace
+        let bits: Int
+        let bytes: UInt64
+    }
+
+    /// Memory the pixels of a picture of this size take when they are held, in bytes.
+    static func heldBytes(_ size: CGSize) -> Double { Double(size.width) * Double(size.height) * 8 }
+
+    /// A frame as ImageIO gives it: its pixels are decoded when they are needed.
+    private func frameImage(_ i: Int) throws -> CGImage {
         guard let cg = CGImageSourceCreateImageAtIndex(source, i, [kCGImageSourceShouldCacheImmediately: false] as CFDictionary) else {
             throw NamiConvertError.unreadableImage
         }
-        var image = CIImage(cgImage: cg)
+        return cg
+    }
+
+    /// The same file with its main frame decoded once and held in memory. The pixels are the ones a chain reads
+    /// from the file, in the space and in the 16-bit floats Core Image works in. A copy of what ImageIO decodes
+    /// would not do: Core Image enlarges the chroma of a JPEG, a HEIC or an AVIF in a way of its own.
+    func holdingPixels(_ kit: ImageToolkit) throws -> SourceImage {
+        try kit.limits.check(width: pixelSize.width, height: pixelSize.height)
+        let cg = try frameImage(primaryIndex), image = CIImage(cgImage: cg), space = ColorSpaces.linearSRGB
+        let row = cg.width * 8, count = row * cg.height
+        guard let pixels = calloc(cg.height, row) else { throw NamiConvertError.imageTooLarge }
+        kit.context.render(image, toBitmap: pixels, rowBytes: row, bounds: image.extent, format: .RGBAh, colorSpace: space)
+        let data = Data(bytesNoCopy: pixels, count: count, deallocator: .free)
+        var copy = self
+        copy.held = Held(image: CIImage(bitmapData: data, bytesPerRow: row, size: image.extent.size, format: .RGBAh, colorSpace: space),
+                         space: cg.colorSpace ?? ColorSpaces.sRGB, bits: cg.bitsPerComponent, bytes: UInt64(count))
+        return copy
+    }
+
+    func working(frame i: Int, output: OutputSettings) throws -> WorkingImage {
+        var image: CIImage
+        let cs: CGColorSpace, bits: Int
+        if i == primaryIndex, let held = held {
+            image = held.image; cs = held.space; bits = held.bits
+        } else {
+            let cg = try frameImage(i)
+            image = CIImage(cgImage: cg); cs = cg.colorSpace ?? ColorSpaces.sRGB; bits = cg.bitsPerComponent
+        }
         // A page of a TIFF has an orientation and a resolution of its own. The frames of an
         // animation follow the first one, unless they say otherwise.
         let own = i == primaryIndex ? properties : frameProperties(i)
@@ -158,9 +202,8 @@ struct SourceImage {
         image = image.transformed(by: CGAffineTransform(translationX: -e.minX, y: -e.minY))
         let md = metadata.flatMap { CGImageMetadataCreateMutableCopy($0) } ?? CGImageMetadataCreateMutable()
         MetadataBlocks.apply(output.metadata, to: md)
-        let cs = cg.colorSpace ?? ColorSpaces.sRGB
         return WorkingImage(image: image, metadata: md, sourceColorSpace: cs, orientation: orient,
-                            dpi: resolution, bitsPerComponent: cg.bitsPerComponent > 8 ? 16 : 8, sourceSize: displaySize)
+                            dpi: resolution, bitsPerComponent: bits > 8 ? 16 : 8, sourceSize: displaySize)
     }
 }
 

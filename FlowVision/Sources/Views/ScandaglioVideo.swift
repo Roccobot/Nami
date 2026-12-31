@@ -4,7 +4,8 @@
 //
 //  Scandaglio for videos: AVFoundation for the containers macOS opens, FFprobe (FFmpegKit.swift) for
 //  the others, such as MKV and WebM. Rows in AIV's order: format, the two codecs, frame,
-//  color mode, size, duration, FPS, last modified, folder.
+//  color mode, size, duration, FPS, last modified, folder. Nami adds the coordinates of the videos
+//  that have them, in the place they have among those of a photo.
 //
 
 import AVFoundation
@@ -21,6 +22,8 @@ struct ScandaglioVideoFacts {
     var hdr = false
     var durationMs: Int64?
     var fps: Double?
+    /// The place as the container has it (ImageFacts.place).
+    var place: String?
 }
 
 extension ScandaglioReader {
@@ -48,6 +51,9 @@ extension ScandaglioReader {
         rows += sizeRow(common.bytes)
         add(ScandaglioText.duration, facts?.durationMs.flatMap(clipDuration))
         add("FPS", facts?.fps.flatMap { $0 > 0 ? fpsText($0) : nil })
+        if let place = facts?.place.flatMap(ImageFacts.place(iso6709:)) {
+            rows += placeRows(ScandaglioPlace(latitude: place.latitude, longitude: place.longitude), altitude: place.altitude.flatMap(ImageFacts.altitude))
+        }
         add(ScandaglioText.lastModified, common.modified.map(moment))
         rows.append(ScandaglioRow(label: ScandaglioText.folder, value: common.folder, isPath: true))
         return rows
@@ -91,6 +97,7 @@ extension ScandaglioReader {
         if let audio = asset.tracks(withMediaType: .audio).first, let desc = formatDescription(audio) {
             facts.audioCodec = audioCodecName(fourCC: CMFormatDescriptionGetMediaSubType(desc))
         }
+        facts.place = AVMetadataItem.metadataItems(from: asset.commonMetadata, filteredByIdentifier: .commonIdentifierLocation).lazy.compactMap(\.stringValue).first
         return facts
     }
 
@@ -178,10 +185,13 @@ extension ScandaglioReader {
             facts.fps = rate(video["r_frame_rate"] as? String) ?? rate(video["avg_frame_rate"] as? String)
         }
         facts.audioCodec = audio.flatMap { audioCodecName(ffmpeg: $0["codec_name"] as? String) }
-        if let text = (root["format"] as? [String: Any])?["duration"] as? String, let seconds = Double(text), seconds > 0,
+        let format = root["format"] as? [String: Any]
+        if let text = format?["duration"] as? String, let seconds = Double(text), seconds > 0,
            let ms = ImageFacts.whole(seconds * 1000) {
             facts.durationMs = Int64(ms)
         }
+        let tags = format?["tags"] as? [String: Any]
+        facts.place = tags?["com.apple.quicktime.location.ISO6709"] as? String ?? tags?["location"] as? String
         return video == nil && audio == nil ? nil : facts
     }
 

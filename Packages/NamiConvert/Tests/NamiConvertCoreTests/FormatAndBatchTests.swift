@@ -201,7 +201,7 @@ final class BatchBehaviourTests: XCTestCase {
         XCTAssertEqual(s.converted, 1)
     }
 
-    func testOriginalsAreNeverOverwrittenByDefault() async {
+    func testOriginalsAreNeverOverwritten() async {
         let dir = Fixture.tempDir()
         let input = Fixture.png(in: dir)
         let before = try? Data(contentsOf: input)
@@ -211,11 +211,6 @@ final class BatchBehaviourTests: XCTestCase {
         let s = await convert([input], r)
         XCTAssertEqual(try? Data(contentsOf: input), before)
         XCTAssertEqual(s.results[0].outputs.first?.lastPathComponent, "sample_1.png")
-        // With the explicit choice, the original is replaced.
-        r.output.allowOverwritingOriginals = true
-        let s2 = await convert([input], r)
-        XCTAssertEqual(s2.results[0].outputs.first?.lastPathComponent, "sample.png")
-        XCTAssertNotEqual(try? Data(contentsOf: input), before)
     }
 
     func testErrorDoesNotStopBatch() async {
@@ -237,7 +232,6 @@ final class BatchBehaviourTests: XCTestCase {
         XCTAssertEqual(defaults.destination, .folder)
         XCTAssertEqual(defaults.folderPath, "~/Desktop/NamiConvert")
         XCTAssertEqual(defaults.conflictPolicy, .rename)
-        XCTAssertFalse(defaults.allowOverwritingOriginals)
         var r = Recipe(); r.output.format = .png; r.output.destination = .subfolder
         let s = await convert([input], r)
         XCTAssertEqual(s.results[0].outputs.first?.deletingLastPathComponent().lastPathComponent, "NamiConvert")

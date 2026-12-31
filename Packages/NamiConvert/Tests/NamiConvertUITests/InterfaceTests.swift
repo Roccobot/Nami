@@ -75,6 +75,38 @@ final class InterfaceTests: XCTestCase {
         XCTAssertEqual(L10n.choice("24"), "24")
     }
 
+    /// What the chain is made of is a module, in every text and in both languages.
+    func testTheTextsSpeakOfModules() throws {
+        for (name, bundle) in [("interface", L10n.bundle), ("core", NamiConvertError.texts)] {
+            for language in ["en", "it"] {
+                for (key, text) in try table(bundle, language) {
+                    XCTAssertNil(text.range(of: "\\b(azion[ei]|actions?)\\b", options: [.regularExpression, .caseInsensitive]), "\(name) \(language) \(key): \(text)")
+                }
+            }
+        }
+        let it = try table(L10n.bundle, "it"), en = try table(L10n.bundle, "en")
+        func names(_ texts: [String: String], _ group: ActionGroup) -> [String] {
+            group.actions { texts["action.\($0.rawValue)"] ?? "" }.map { texts["action.\($0.rawValue)"] ?? "" }
+        }
+        // The one group with an order of its own.
+        XCTAssertEqual(names(it, .metadata), ["Modifica di IPTC e XMP", "Risoluzione in stampa", "Spostamento data EXIF",
+                                              "Profilo colore: assegnazione", "Profilo colore: conversione"])
+        XCTAssertEqual(names(en, .metadata), ["IPTC and XMP editing", "Print resolution", "EXIF date shift", "Color profile: assignment", "Color profile: conversion"])
+        for (language, texts) in [("en", en), ("it", it)] {
+            for group in [ActionGroup.geometry, .adjustments, .filters] {
+                let list = names(texts, group)
+                XCTAssertEqual(list, list.sorted { $0.compare($1, options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: language)) == .orderedAscending },
+                               "\(language) \(group)")
+            }
+        }
+        XCTAssertTrue(names(it, .geometry).contains("Rimozione margini"))
+        // The watermark has a place of its own; the text stays in the chain.
+        XCTAssertFalse(ActionGroup.allCases.contains { $0.actions(name: { $0.rawValue }).contains(.watermark) })
+        XCTAssertTrue(names(it, .filters).contains("Testo"))
+        XCTAssertEqual([it["group.metadata"], it["group.metadataShort"]], ["Metadati e colore", "Metadati"])
+        XCTAssertEqual([en["group.metadata"], en["group.metadataShort"]], ["Metadata and color", "Metadata"])
+    }
+
     func testCountsHaveSingularAndPlural() throws {
         for language in ["en", "it"] {
             let texts = try table(L10n.bundle, language)
@@ -185,6 +217,23 @@ final class InterfaceTests: XCTestCase {
         XCTAssertEqual(model.formatsOfInputs, [.jpeg, .png])
     }
 
+    func testDrawingsAreTakenLikeImages() throws {
+        let dir = temporaryFolder()
+        for name in ["a.svg", "b.SVGZ", "c.ai", "d.jpg", "e.pdf", "f.eps"] { touch(dir.appendingPathComponent(name)) }
+        let found = ConversionModel.scan([dir])
+        XCTAssertEqual(found.images.map(\.lastPathComponent), ["a.svg", "b.SVGZ", "c.ai", "d.jpg"])
+        XCTAssertEqual(found.ignored, 2)
+        let model = ConversionModel(store: temporaryStore().store)
+        let added = expectation(description: "added")
+        model.add([dir.appendingPathComponent("c.ai"), dir.appendingPathComponent("b.SVGZ")]) { added.fulfill() }
+        wait(for: [added], timeout: 10)
+        XCTAssertEqual(model.inputs.count, 2)
+        // A drawing is converted as a PNG when the files keep the format of their originals.
+        model.recipe.output.format = .sameAsSource
+        XCTAssertEqual(model.formatsOfInputs, [.png])
+        XCTAssertEqual(model.exampleName, "c.png")
+    }
+
     // MARK: Numbers written by hand
 
     func testANumberIsReadTheWayItIsWritten() {
@@ -258,13 +307,15 @@ final class InterfaceTests: XCTestCase {
 
     /// A store of its own: its settings and its profiles are thrown away with the test.
     private func temporaryStore(_ name: String = UUID().uuidString) -> (store: ConverterStore, defaults: UserDefaults, dir: URL) {
-        let suite = "NamiConvertTests-\(name)"
+        let place = FileManager.default.temporaryDirectory.appendingPathComponent("NamiConvertTests-\(name)", isDirectory: true)
+        // Preferences named by a path are in that place, not among the ones of the person.
+        let suite = place.appendingPathComponent("preferences").path
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(suite, isDirectory: true)
+        let dir = place.appendingPathComponent("profiles", isDirectory: true)
         addTeardownBlock {
             defaults.removePersistentDomain(forName: suite)
-            try? FileManager.default.removeItem(at: dir)
+            try? FileManager.default.removeItem(at: place)
         }
         return (ConverterStore(defaults: defaults, directory: dir), defaults, dir)
     }
@@ -469,9 +520,10 @@ final class InterfaceTests: XCTestCase {
     // MARK: A part of the list
 
     /// A list of pictures, read by a model that opens no folder.
-    private func model(_ names: [String], in dir: URL, size: CGSize = CGSize(width: 40, height: 30)) throws -> ConversionModel {
+    private func model(_ names: [String], in dir: URL, size: CGSize = CGSize(width: 40, height: 30),
+                       converter: NamiConverter = NamiConverter()) throws -> ConversionModel {
         for name in names { try picture(dir.appendingPathComponent("in/\(name).png"), width: Int(size.width), height: Int(size.height)) }
-        let model = ConversionModel(store: temporaryStore().store)
+        let model = ConversionModel(converter: converter, store: temporaryStore().store)
         model.openFolder = { _ in }
         model.recipe.output.format = .jpeg
         model.recipe.output.folderPath = dir.appendingPathComponent("out").path
@@ -646,6 +698,162 @@ final class InterfaceTests: XCTestCase {
         XCTAssertFalse(try converter.resultPreview(of: url, recipe: Recipe(), index: 0, maxSide: 1_600).image.showsGround)
     }
 
+    /// The size the picture has with this width of the resize.
+    private func shows(_ width: Int, in model: ConversionModel) -> Bool {
+        model.preview.image != nil && !model.preview.isLoading && model.preview.pixelSize?.width == CGFloat(width)
+    }
+
+    private func resizeTo(_ width: Int) -> ActionStep { ActionStep(.resize, params: ["mode": .text("width"), "width": .number(Double(width))]) }
+
+    /// Convert pressed right after a change: the picture is the one of the new value, with the batch still running.
+    func testThePictureFollowsAValueChangedRightBeforeTheConversion() throws {
+        let dir = temporaryFolder()
+        // The batch goes on until its drawing is let through.
+        let gate = DispatchSemaphore(value: 0)
+        let model = try self.model(["a", "b"], in: dir, converter: NamiConverter(options: .init(vectorRasterizer: { _, _ in gate.wait(); return nil })))
+        let drawing = dir.appendingPathComponent("drawing.svg"), added = expectation(description: "added")
+        try Data("<svg/>".utf8).write(to: drawing)
+        model.add([drawing]) { added.fulfill() }
+        wait(for: [added], timeout: 10)
+        waitUntil("the first picture") { self.shows(40, in: model) }
+
+        model.recipe.resize = resizeTo(20)
+        model.start(askingConflicts: false)
+        waitUntil("the picture of the new value") { self.shows(20, in: model) }
+        // Another file can be looked at, and a value can change again.
+        model.chooseInputs([model.inputs[1].url])
+        waitUntil("the picture of another file") { model.preview.url == model.inputs[1].url && self.shows(20, in: model) }
+        model.recipe.resize = resizeTo(10)
+        waitUntil("the picture of a value changed meanwhile") { self.shows(10, in: model) }
+        XCTAssertTrue(model.isRunning)
+
+        gate.signal()
+        waitUntil("the batch ends", timeout: 60) { model.summary != nil }
+        XCTAssertEqual(model.summary?.converted, 2)
+        XCTAssertEqual(model.summary?.failed, 1)
+        XCTAssertTrue(shows(10, in: model))
+    }
+
+    /// A value that moves without a pause leaves the picture of its last position.
+    func testThePictureIsTheOneOfTheLastValue() throws {
+        let dir = temporaryFolder()
+        let model = try self.model(["a"], in: dir, size: CGSize(width: 1_200, height: 900))
+        waitUntil("the first picture") { self.shows(1_200, in: model) }
+        for last in [400, 1_200] {
+            for step in 0..<25 {
+                model.recipe.resize = resizeTo(500 + step * 10)
+                RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
+            }
+            // Also when it goes back to where it started from.
+            model.recipe.resize = resizeTo(last)
+            waitUntil("the last value") { self.shows(last, in: model) }
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.4))
+            XCTAssertTrue(shows(last, in: model))
+        }
+        // The window that closes lets the originals go, and what it asked for does not come back.
+        model.recipe.resize = resizeTo(300)
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+        model.releasePictures()
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+        XCTAssertFalse(model.preview.isLoading)
+    }
+
+    /// A ground as an app gives it, which keeps what it is told.
+    private final class Ground: NSView, PreviewGround {
+        var shown: [(image: CGImage?, frame: CGRect)] = []
+        func show(_ image: CGImage?, in frame: CGRect) { shown.append((image, frame)) }
+    }
+
+    private func transparentPicture(width: Int = 100, height: Int = 50) throws -> CGImage {
+        let ctx = try XCTUnwrap(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                                          space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        ctx.setFillColor(CGColor(red: 1, green: 0, blue: 0, alpha: 1))
+        ctx.fill(CGRect(x: 0, y: 0, width: width / 2, height: height))
+        return try XCTUnwrap(ctx.makeImage())
+    }
+
+    func testTheGroundOfTheAppFollowsThePicture() throws {
+        let ground = Ground(), image = try transparentPicture()
+        let view = PictureView.Backed(ground: ground)
+        view.frame = NSRect(x: 0, y: 0, width: 400, height: 300)
+        // Behind the picture, as large as its whole area.
+        XCTAssertEqual(view.subviews.map { $0 === ground }, [true, false])
+        XCTAssertEqual(ground.frame, view.bounds)
+        XCTAssertEqual(view.area.frame, view.bounds)
+        /// The place the ground was told last is the one of the picture, from the bottom left.
+        func check(_ zoom: CGFloat?, center: CGPoint = CGPoint(x: 0.5, y: 0.5), line: UInt = #line) throws {
+            let told = try XCTUnwrap(ground.shown.last, line: line)
+            let g = PictureGeometry(picture: CGSize(width: 1_000, height: 500), area: view.bounds.size, backing: NSScreen.main?.backingScaleFactor ?? 2)
+            let frame = g.frame(zoom: zoom ?? g.fit, center: center)
+            XCTAssertTrue(told.image === image, line: line)
+            XCTAssertEqual(told.frame.minX, frame.minX, accuracy: 0.01, line: line)
+            XCTAssertEqual(told.frame.minY, view.bounds.height - frame.maxY, accuracy: 0.01, line: line)
+            XCTAssertEqual(told.frame.width, frame.width, accuracy: 0.01, line: line)
+            XCTAssertEqual(told.frame.height, frame.height, accuracy: 0.01, line: line)
+        }
+        func show(zoom: CGFloat?) { view.area.show(image, source: nil, pixelSize: CGSize(width: 1_000, height: 500), isTransparent: true, zoom: zoom) }
+        show(zoom: nil)
+        try check(nil)
+        // The same picture again is not told again.
+        var count = ground.shown.count
+        show(zoom: nil)
+        XCTAssertEqual(ground.shown.count, count)
+        // Larger, and with the area of another size.
+        show(zoom: 4)
+        XCTAssertGreaterThan(ground.shown.count, count)
+        try check(4)
+        count = ground.shown.count
+        view.setFrameSize(NSSize(width: 500, height: 260))
+        XCTAssertGreaterThan(ground.shown.count, count)
+        XCTAssertEqual(ground.frame, view.bounds)
+        try check(4)
+        // Moved with two fingers: down and to the right, by points.
+        let scroll = try XCTUnwrap(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: 30, wheel2: 40, wheel3: 0).flatMap(NSEvent.init(cgEvent:)))
+        XCTAssertTrue(scroll.hasPreciseScrollingDeltas)
+        let start = try XCTUnwrap(ground.shown.last).frame
+        view.area.scrollWheel(with: scroll)
+        let end = try XCTUnwrap(ground.shown.last).frame
+        XCTAssertEqual(end.minX - start.minX, scroll.scrollingDeltaX, accuracy: 0.01)
+        XCTAssertEqual(end.minY - start.minY, -scroll.scrollingDeltaY, accuracy: 0.01)
+        XCTAssertEqual(end.size, start.size)
+        // The picture goes away, and its ground with it.
+        PictureView.dismantleNSView(view, coordinator: ())
+        XCTAssertNil(try XCTUnwrap(ground.shown.last).image)
+    }
+
+    /// The color in the middle of the transparent half of the picture.
+    private func groundColor(of view: NSView) throws -> NSColor {
+        let copy = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+        view.cacheDisplay(in: view.bounds, to: copy)
+        return try XCTUnwrap(copy.colorAt(x: copy.pixelsWide * 3 / 4, y: copy.pixelsHigh / 2)?.usingColorSpace(.deviceRGB))
+    }
+
+    func testWithoutAGroundOfTheAppThePictureHasItsSquares() throws {
+        let image = try transparentPicture()
+        func area(_ ground: PreviewGround?, isTransparent: Bool = true) -> NSView {
+            let view = PictureView.Backed(ground: ground)
+            view.frame = NSRect(x: 0, y: 0, width: 220, height: 120)
+            view.area.show(image, source: nil, pixelSize: CGSize(width: 100, height: 50), isTransparent: isTransparent, zoom: nil)
+            return view.area
+        }
+        let squares = try groundColor(of: area(nil))
+        XCTAssertEqual(squares.alphaComponent, 1, accuracy: 0.01)
+        XCTAssertGreaterThan(squares.redComponent, 0.7)
+        // The ground of the app is a view behind: over it the picture draws nothing of its own.
+        XCTAssertEqual(try groundColor(of: area(Ground())).alphaComponent, 0, accuracy: 0.01)
+        XCTAssertEqual(try groundColor(of: area(nil, isTransparent: false)).alphaComponent, 0, accuracy: 0.01)
+        // The window asks the app for it when it makes the picture.
+        var made: [Ground] = []
+        ConverterLooks.makeGround = { let next = Ground(); made.append(next); return next }
+        defer { ConverterLooks.makeGround = nil }
+        let host = NSHostingView(rootView: PictureView(image: image, source: nil, pixelSize: CGSize(width: 100, height: 50), isTransparent: true,
+                                                       zoom: .constant(nil), label: "picture"))
+        host.frame = NSRect(x: 0, y: 0, width: 220, height: 120)
+        host.layoutSubtreeIfNeeded()
+        XCTAssertEqual(made.count, 1)
+        XCTAssertTrue(made.first?.shown.last?.image === image)
+    }
+
     // MARK: Actions
 
     func testSeveralActionsAreRemovedTogether() {
@@ -672,6 +880,59 @@ final class InterfaceTests: XCTestCase {
         XCTAssertNil(model.selectedStep)
     }
 
+    /// The window opens with the text that says what the actions do, whatever the recipe holds.
+    func testNoActionIsSelectedUntilOneIsChosen() throws {
+        let store = temporaryStore().store
+        let recipe = Recipe(actions: [ActionStep(.exposure), ActionStep(.addBorder)])
+        let model = ConversionModel(recipe: recipe, store: store)
+        XCTAssertNil(model.selectedStep)
+        XCTAssertTrue(model.selectedSteps.isEmpty)
+        // Nothing to move and nothing to remove.
+        XCTAssertFalse(model.canMoveSelectedAction(by: 1))
+        XCTAssertFalse(model.canMoveSelectedAction(by: -1))
+        model.removeSelectedActions()
+        XCTAssertEqual(model.recipe.actions.count, 2)
+        model.selectStep(recipe.actions[0].id)
+        XCTAssertTrue(model.canMoveSelectedAction(by: 1))
+        XCTAssertFalse(model.canMoveSelectedAction(by: -1))
+        // Another profile starts again without one.
+        let saved = try store.add(recipe, named: "Two")
+        model.selectProfile(saved.id)
+        XCTAssertNil(model.selectedStep)
+    }
+
+    /// Over and under the list of the actions, in both languages.
+    func testTheNamesOfTheGroupsAndOfTheCommandsFitTheColumn() throws {
+        for language in ["en", "it"] {
+            let texts = try table(L10n.bundle, language)
+            let groups = try ["geometry", "adjustments", "filters", "metadataShort"].map { try XCTUnwrap(texts["group.\($0)"]) }
+            let commands = try ["moveUp", "moveDown", "remove"].map { try XCTUnwrap(texts["actions.\($0)"]) }
+            for column in stride(from: CGFloat(200), through: 500, by: 10) {
+                let size = ActionsPanel.tileFontSize(column: column, names: groups)
+                XCTAssertGreaterThanOrEqual(size, 8)
+                XCTAssertLessThanOrEqual(size, 11)
+                // Four buttons with 4 points between them, in a column with 5 points at its sides. From the
+                // narrowest column the window gives, every name is whole and the commands have theirs.
+                guard column >= 260 else { continue }
+                let room = (column - 2 * 5 - 3 * 4) / 4
+                for name in groups {
+                    let width = (name as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: size, weight: .medium)]).width
+                    XCTAssertLessThanOrEqual(width, room, "\(name) in \(column)")
+                }
+                XCTAssertNotNil(ActionsPanel.commandGap(column: column, names: commands), "\(language) in \(column)")
+            }
+            // Where there is no room for the names, the commands are their icons.
+            XCTAssertNil(ActionsPanel.commandGap(column: 200, names: commands))
+        }
+    }
+
+    func testTheBoldPartsOfATextAreBold() {
+        let text = ActionsPanel.emphasized("**One** two\nthree")
+        XCTAssertEqual(String(text.characters), "One two\nthree")
+        let bold = text.runs.filter { $0.inlinePresentationIntent?.contains(.stronglyEmphasized) == true }.map { String(text[$0.range].characters) }
+        XCTAssertEqual(bold, ["One"])
+    }
+
     func testAValueOfTheResizeTurnsItOn() {
         let model = ConversionModel(store: temporaryStore().store)
         XCTAssertFalse(model.recipe.resize.isEnabled)
@@ -681,6 +942,51 @@ final class InterfaceTests: XCTestCase {
         // The same values again change nothing.
         model.resizeStep.wrappedValue = model.recipe.resize
         XCTAssertFalse(model.recipe.resize.isEnabled)
+    }
+
+    func testAValueOfTheWatermarkTurnsItOn() {
+        let model = ConversionModel(store: temporaryStore().store)
+        XCTAssertFalse(model.recipe.watermark.isEnabled)
+        model.watermarkStep.wrappedValue.params["opacity"] = .number(33)
+        XCTAssertTrue(model.recipe.watermark.isEnabled)
+        model.recipe.watermark.isEnabled = false
+        model.watermarkStep.wrappedValue = model.recipe.watermark
+        XCTAssertFalse(model.recipe.watermark.isEnabled)
+        // It is no part of the chain.
+        XCTAssertTrue(model.recipe.actions.isEmpty)
+    }
+
+    func testAWatermarkWithoutItsFileSaysSo() throws {
+        let dir = temporaryFolder()
+        let model = try self.model(["a", "b"], in: dir)
+        XCTAssertNil(model.watermarkProblem)
+        model.recipe.watermark.isEnabled = true
+        XCTAssertEqual(model.watermarkProblem, L10n.t("watermark.noFile"))
+        // Every file says why it was not converted, and the panel on screen is the one to look at.
+        XCTAssertEqual(model.panel, .actions)
+        model.start(askingConflicts: false)
+        XCTAssertEqual(model.panel, .watermark)
+        waitUntil("the batch ends", timeout: 60) { model.summary != nil }
+        let why = NamiConvertError.noFileChosen(.watermark).localizedDescription
+        XCTAssertEqual(model.inputs.map(\.status), [.failed(why), .failed(why)])
+        XCTAssertEqual(written(dir), [])
+        waitUntil("the reason in place of the picture") { model.preview.image == nil && model.preview.message == why }
+        // A file that is no longer there.
+        let mark = dir.appendingPathComponent("mark.png")
+        model.watermarkStep.wrappedValue.params["path"] = .text(mark.path)
+        XCTAssertEqual(model.watermarkProblem, NamiConvertError.missingFile(mark.path).localizedDescription)
+        // With its file the conversion goes, and the panel stays where the person is.
+        try picture(mark, width: 12, height: 8)
+        XCTAssertNil(model.watermarkProblem)
+        model.panel = .actions
+        model.start(askingConflicts: false)
+        XCTAssertEqual(model.panel, .actions)
+        waitUntil("the second batch ends", timeout: 60) { model.summary != nil }
+        XCTAssertEqual(written(dir), ["a.jpg", "b.jpg"])
+        // Off, a watermark without a file keeps nobody.
+        model.recipe.watermark.params["path"] = .text("")
+        model.recipe.watermark.isEnabled = false
+        XCTAssertNil(model.watermarkProblem)
     }
 
     // MARK: Authors of the profiles
@@ -713,17 +1019,73 @@ final class InterfaceTests: XCTestCase {
         XCTAssertFalse(model.isProfileModified)
     }
 
-    func testAProfileNeverWritesOverTheOriginals() throws {
+    /// The author each file of the folder of a store states.
+    private func authors(in dir: URL) -> [String: String?] {
+        let files = ((try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []).filter { $0.pathExtension == "ncp" }
+        return Dictionary(uniqueKeysWithValues: files.map { file in
+            let object = (try? Data(contentsOf: file)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+            return (file.deletingPathExtension().lastPathComponent, object?["author"] as? String)
+        })
+    }
+
+    func testTheProfilesWithoutAnAuthorTakeTheNameWhenTheAppStarts() throws {
+        let (store, defaults, dir) = temporaryStore("authors-start")
+        try store.add(Recipe(actions: [ActionStep(.invert)]), named: "Mine")
+        var other = Recipe(name: "Hers", actions: [ActionStep(.sepia)])
+        other.author = "Bob"
+        let files = temporaryFolder()
+        try FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
+        let hers = files.appendingPathComponent("Hers.ncp"), unknown = files.appendingPathComponent("Unknown.ncp")
+        try other.profileData().write(to: hers)
+        try Data(#"{"name": "Unknown", "actions": []}"#.utf8).write(to: unknown)
+        store.importFiles([hers, unknown])
+        XCTAssertEqual(authors(in: dir), ["Mine": nil, "Hers": "Bob", "Unknown": ""])
+        // The app starts again after a name was written: the profile made here states it, the others are as they were.
+        defaults.set("Ada", forKey: ConverterStore.userNameKey)
+        let next = ConverterStore(defaults: defaults, directory: dir)
+        XCTAssertEqual(authors(in: dir), ["Mine": "Ada", "Hers": "Bob", "Unknown": ""])
+        XCTAssertEqual(next.userProfiles.map { next.origin(of: $0) }, [L10n.f("profiles.author", "Bob"), L10n.f("profiles.author", "Ada"), ""])
+        XCTAssertEqual(next.userProfiles.first { $0.name == "Mine" }?.recipe.actions.map(\.kind), [.invert])
+        // A name changed later signs nothing again.
+        defaults.set("Eve", forKey: ConverterStore.userNameKey)
+        _ = ConverterStore(defaults: defaults, directory: dir)
+        XCTAssertEqual(authors(in: dir), ["Mine": "Ada", "Hers": "Bob", "Unknown": ""])
+    }
+
+    func testTheProfilesWithoutAnAuthorTakeTheNameOnceItIsWritten() throws {
+        let (store, defaults, dir) = temporaryStore("authors-typed")
+        store.nameRest = 0.4
+        try store.add(Recipe(), named: "Mine")
+        // One key after the other, as in a text field: the list follows, the file waits for the whole name.
+        for name in ["A", "Ad", "Ada"] {
+            defaults.set(name, forKey: ConverterStore.userNameKey)
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.12))
+            XCTAssertEqual(authors(in: dir), ["Mine": nil])
+            XCTAssertEqual(store.origin(of: store.userProfiles[0]), L10n.f("profiles.author", name))
+        }
+        waitUntil("the file states the author") { self.authors(in: dir) == ["Mine": "Ada"] }
+        XCTAssertEqual(store.userProfiles.map(\.recipe.author), ["Ada"])
+        // Another setting of the app, or another name, leaves the files alone.
+        let written = try Data(contentsOf: dir.appendingPathComponent("Mine.ncp"))
+        defaults.set(true, forKey: "something")
+        defaults.set("Eve", forKey: ConverterStore.userNameKey)
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.7))
+        XCTAssertEqual(try Data(contentsOf: dir.appendingPathComponent("Mine.ncp")), written)
+        XCTAssertEqual(store.origin(of: store.userProfiles[0]), L10n.f("profiles.author", "Ada"))
+        // Without a name the next one is unsigned, and stays so.
+        defaults.removeObject(forKey: ConverterStore.userNameKey)
+        try store.add(Recipe(), named: "Nobody")
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.7))
+        XCTAssertEqual(authors(in: dir), ["Mine": "Ada", "Nobody": nil])
+        XCTAssertEqual(store.origin(of: try XCTUnwrap(store.userProfiles.last)), "")
+    }
+
+    func testAProfileNeverReplacesTheFilesThatExist() throws {
         let store = temporaryStore().store
         let model = ConversionModel(store: store)
         model.recipe.output.conflictPolicy = .replace
-        model.recipe.output.allowOverwritingOriginals = true
-        XCTAssertTrue(model.recipe.output.overwritesOriginals)
         let saved = try store.add(model.recipe, named: "Careful")
-        XCTAssertFalse(try XCTUnwrap(store.profile(saved.id)).recipe.output.overwritesOriginals)
-        // With the question before each file nothing is lost without an answer.
-        model.recipe.output.conflictPolicy = .ask
-        XCTAssertFalse(model.recipe.output.overwritesOriginals)
+        XCTAssertEqual(store.profile(saved.id)?.recipe.output.conflictPolicy, .rename)
     }
 
     func testTheWindowKeepsItsParts() {
@@ -789,6 +1151,46 @@ final class InterfaceTests: XCTestCase {
         XCTAssertEqual(more.items.map(\.isEnabled), [false, true])
         _ = more.items[1].target?.perform(try XCTUnwrap(more.items[1].action))
         XCTAssertEqual(chosen, "Three")
+    }
+
+    func testAMenuOpensWhereThereIsRoom() {
+        let screen = NSRect(x: 0, y: 40, width: 1_440, height: 820)
+        func opensUp(_ height: CGFloat, at y: CGFloat) -> Bool { MenuAreaView.opensUp(height, button: NSRect(x: 100, y: y, width: 70, height: 42), screen: screen) }
+        // Under the button while it fits there.
+        XCTAssertFalse(opensUp(300, at: 600))
+        XCTAssertFalse(opensUp(300, at: 345))
+        XCTAssertTrue(opensUp(300, at: 344))
+        // Too tall for both sides: where there is more room.
+        XCTAssertFalse(opensUp(900, at: 500))
+        XCTAssertTrue(opensUp(900, at: 200))
+        // A screen beside the main one has its own coordinates.
+        XCTAssertTrue(MenuAreaView.opensUp(300, button: NSRect(x: -500, y: -300, width: 70, height: 42), screen: NSRect(x: -1_000, y: -400, width: 1_000, height: 800)))
+    }
+
+    /// The text of a sign ⓘ is whole: as wide as it needs, within its limit, and as tall as its lines.
+    func testTheTextOfASignIsWhole() throws {
+        var texts = ["Short.", String(repeating: "word ", count: 90).trimmingCharacters(in: .whitespaces)]
+        for language in ["en", "it"] { texts.append(try XCTUnwrap(table(L10n.bundle, language)["resize.firstHelp"])) }
+        for text in texts {
+            let page = InfoSignButton.page(text)
+            let label = try XCTUnwrap(page.view.subviews.first as? NSTextField)
+            XCTAssertEqual(label.stringValue, text)
+            let room = label.frame.size
+            XCTAssertLessThanOrEqual(room.width, InfoSignButton.widestText)
+            let needed = (text as NSString).boundingRect(with: NSSize(width: room.width - 4, height: 10_000), options: [.usesLineFragmentOrigin, .usesFontLeading],
+                                                         attributes: [.font: try XCTUnwrap(label.font)])
+            XCTAssertGreaterThanOrEqual(room.height, needed.height.rounded(.down), text)
+            XCTAssertLessThan(room.height, needed.height + 20, text)
+            // The text has a margin on every side, and the sign asks for a page of that size.
+            XCTAssertEqual(page.preferredContentSize, page.view.frame.size)
+            XCTAssertTrue(page.view.bounds.insetBy(dx: 10, dy: 10).contains(label.frame), text)
+        }
+        XCTAssertLessThan(InfoSignButton.page("Short.").view.frame.width, 80)
+        // The sign tells the text to VoiceOver as well.
+        let sign = InfoSignButton("One")
+        XCTAssertEqual(sign.accessibilityHelp(), "One")
+        sign.text = "Two"
+        XCTAssertEqual(sign.accessibilityHelp(), "Two")
     }
 
     func testANameOfAProfileStopsAtItsLimit() {

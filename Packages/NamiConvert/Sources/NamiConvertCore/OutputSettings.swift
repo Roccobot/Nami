@@ -125,8 +125,6 @@ public struct OutputSettings: Codable, Hashable, Sendable {
     public var counterStart = 1
 
     public var conflictPolicy: ConflictPolicy = .rename
-    /// Allows the originals to be replaced. Without this explicit choice it never happens.
-    public var allowOverwritingOriginals = false
 
     public var metadata = MetadataPolicy()
     public var colorProfile: ColorProfilePolicy = .keep
@@ -147,7 +145,7 @@ public struct OutputSettings: Codable, Hashable, Sendable {
 
     private enum Keys: String, CodingKey {
         case format, formats, destination, subfolderName, folderPath, keepFolderStructure
-        case filenamePattern, letterCase, counterStart, conflictPolicy, allowOverwritingOriginals
+        case filenamePattern, letterCase, counterStart, conflictPolicy
         case metadata, colorProfile, colorProfilePath, renderingIntent, autoOrient, keepFileDates, keepAnimation, flattenColor
     }
 
@@ -164,7 +162,6 @@ public struct OutputSettings: Codable, Hashable, Sendable {
         letterCase = c.value(.letterCase, d.letterCase)
         counterStart = c.value(.counterStart, d.counterStart)
         conflictPolicy = c.value(.conflictPolicy, d.conflictPolicy)
-        allowOverwritingOriginals = c.value(.allowOverwritingOriginals, d.allowOverwritingOriginals)
         metadata = c.value(.metadata, d.metadata)
         colorProfile = c.value(.colorProfile, d.colorProfile)
         colorProfilePath = c.value(.colorProfilePath, d.colorProfilePath)

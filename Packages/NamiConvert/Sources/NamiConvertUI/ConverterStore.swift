@@ -70,6 +70,11 @@ public final class ConverterStore: ObservableObject {
 
     private let defaults: UserDefaults
     private let files: ProfileStore
+    private var nameChanges: AnyCancellable?
+    private var signing: DispatchWorkItem?
+    /// How long the name of the person has to stay the same before the profiles take it: it changes
+    /// at every key while it is being typed.
+    var nameRest = 3.0
 
     public init(defaults: UserDefaults = .standard, directory: URL = ProfileStore.defaultDirectory()) {
         self.defaults = defaults
@@ -83,7 +88,15 @@ public final class ConverterStore: ObservableObject {
         layout = defaults.data(forKey: Self.layoutKey).flatMap { try? JSONDecoder().decode(Layout.self, from: $0) } ?? Layout()
         let chosen = defaults.string(forKey: Self.selectedKey) ?? Self.defaultProfileID
         selectedProfileID = files.profile(chosen) == nil ? Self.defaultProfileID : chosen
+        if !userName.isEmpty { files.sign(as: userName) }
         profiles = files.all
+        nameChanges = NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification, object: defaults)
+            .receive(on: DispatchQueue.main)
+            .compactMap { [weak self] _ in self?.userName }
+            .prepend(userName)
+            .removeDuplicates()
+            .dropFirst()
+            .sink { [weak self] _ in self?.signLater() }
     }
 
     /// The profiles of the module: the factory values, and a JPEG for the web.
@@ -130,6 +143,27 @@ public final class ConverterStore: ObservableObject {
         return author.isEmpty ? "" : L10n.f("profiles.author", author)
     }
 
+    /// The profiles of the person that name nobody get the name of the person in their file, once the
+    /// name is written: not while it is still in the hands of a text field.
+    private func signLater() {
+        signing?.cancel()
+        signing = nil
+        guard !userName.isEmpty, files.userProfiles.contains(where: { $0.recipe.author == nil }) else { return }
+        let work = DispatchWorkItem { [weak self] in
+            guard let self = self else { return }
+            self.signing = nil
+            if Self.isTyping { self.signLater() } else { self.reload() }
+        }
+        signing = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + nameRest, execute: work)
+    }
+
+    /// A text field of the app is being written in.
+    private static var isTyping: Bool {
+        guard let app = NSApp else { return false }
+        return app.windows.contains { $0.isVisible && ($0.firstResponder as? NSTextView)?.isFieldEditor == true }
+    }
+
     private func signed(_ recipe: Recipe, by author: String?) -> Recipe {
         var next = recipe
         next.author = author ?? (userName.isEmpty ? nil : userName)
@@ -143,9 +177,11 @@ public final class ConverterStore: ObservableObject {
     public func profile(_ id: String) -> ConversionProfile? { files.profile(id) }
     public func isNameFree(_ name: String, except id: String? = nil) -> Bool { files.isNameFree(name, except: id) }
 
-    /// Reads the folder of the profiles again.
+    /// Reads the folder of the profiles again. The ones of the person without an author get the name
+    /// of the person, unless it is being written now.
     public func reload() {
         files.reload()
+        if signing == nil, !userName.isEmpty { files.sign(as: userName) }
         profiles = files.all
         if files.profile(selectedProfileID) == nil { selectedProfileID = Self.defaultProfileID }
     }

@@ -35,8 +35,8 @@ enum NavigatorGeometry {
                       height: max((image.height * ratio).rounded(), leastShortSide))
     }
 
-    /// Where the box goes in the view (y upwards): in the top right corner, below what covers the
-    /// top of the view, and to the left of what is there already.
+    /// Where the box goes in the view (y upwards): in the top right corner, or to the left of what
+    /// is there already.
     static func box(for picture: CGSize, in view: CGSize, besides taken: [CGRect] = []) -> CGRect {
         var box = CGRect(x: view.width - margin - picture.width - padding * 2,
                          y: view.height - margin - picture.height - padding * 2,

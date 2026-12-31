@@ -1,6 +1,6 @@
 "error.cancelled" = "Conversion stopped.";
 "error.destinationNotSet" = "Destination folder not set.";
-"error.emptyResult" = "The actions left an empty image.";
+"error.emptyResult" = "The modules left an empty image.";
 "error.formatNotAvailable" = "This Mac can't write the %@ format.";
 "error.imageTooLarge" = "The image is too large for this Mac's memory.";
 "error.inputNotSupported" = "%@ files can't be converted.";

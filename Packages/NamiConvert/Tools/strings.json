@@ -9,8 +9,8 @@
    "it": "Cartella di destinazione non impostata."
   },
   "error.emptyResult": {
-   "en": "The actions left an empty image.",
-   "it": "Le azioni hanno lasciato un'immagine vuota."
+   "en": "The modules left an empty image.",
+   "it": "I moduli hanno lasciato un'immagine vuota."
   },
   "error.formatNotAvailable": {
    "en": "This Mac can't write the %@ format.",
@@ -95,8 +95,8 @@
    "it": "Estensione alle proporzioni"
   },
   "action.assignProfile": {
-   "en": "Color profile assignment",
-   "it": "Assegnazione profilo colore"
+   "en": "Color profile: assignment",
+   "it": "Profilo colore: assegnazione"
   },
   "action.autoContrast": {
    "en": "Automatic contrast",
@@ -104,7 +104,7 @@
   },
   "action.autoCrop": {
    "en": "Margin removal",
-   "it": "Elimina margini"
+   "it": "Rimozione margini"
   },
   "action.autoLevels": {
    "en": "Automatic levels",
@@ -155,8 +155,8 @@
    "it": "Trasparenza di un colore"
   },
   "action.convertProfile": {
-   "en": "Color profile conversion",
-   "it": "Conversione profilo colore"
+   "en": "Color profile: conversion",
+   "it": "Profilo colore: conversione"
   },
   "action.crop": {
    "en": "Crop",
@@ -311,8 +311,8 @@
    "it": "Seppia"
   },
   "action.setResolution": {
-   "en": "Resolution",
-   "it": "Risoluzione"
+   "en": "Print resolution",
+   "it": "Risoluzione in stampa"
   },
   "action.shadowsHighlights": {
    "en": "Shadows and highlights",
@@ -363,24 +363,24 @@
    "it": "Filigrana"
   },
   "actions.add": {
-   "en": "Add action",
-   "it": "Aggiungi un'azione"
-  },
-  "actions.addShort": {
-   "en": "Add",
-   "it": "Aggiungi"
+   "en": "Add a module: %@",
+   "it": "Aggiungi un modulo: %@"
   },
   "actions.choose": {
    "en": "Choose…",
    "it": "Scegli…"
   },
   "actions.empty": {
-   "en": "No actions: the conversion only changes the format of the files.",
-   "it": "Nessuna azione: la conversione cambia solo il formato dei file."
+   "en": "No modules: add one with the buttons below.",
+   "it": "Nessun modulo: aggiungine uno con i pulsanti qui sotto."
   },
   "actions.enabled": {
    "en": "Active",
-   "it": "Attivata"
+   "it": "Attivo"
+  },
+  "actions.intro": {
+   "en": "**Modules act on each image from top to bottom**, and each one works on the result of the ones before.\nDrag them to set the order.",
+   "it": "**I moduli agiscono su ogni immagine dall'alto al basso**, e ciascuno interviene sul risultato dei precedenti.\nPuoi trascinarli per definire l'ordine."
   },
   "actions.moveDown": {
    "en": "Move down",
@@ -391,24 +391,24 @@
    "it": "Sposta su"
   },
   "actions.noParams": {
-   "en": "This action has no settings.",
-   "it": "Questa azione non ha impostazioni."
+   "en": "This module has no settings.",
+   "it": "Questo modulo non ha impostazioni."
   },
   "actions.remove": {
-   "en": "Remove the selected actions",
-   "it": "Rimuovi le azioni selezionate"
+   "en": "Remove",
+   "it": "Rimuovi"
   },
   "actions.reset": {
    "en": "Default values",
    "it": "Valori predefiniti"
   },
   "actions.selectHint": {
-   "en": "Select an action to change its values.",
-   "it": "Seleziona un'azione per cambiarne i valori."
+   "en": "**Choose a module**:\nits settings will appear here.",
+   "it": "**Scegli un modulo**:\nle sue impostazioni appariranno qui."
   },
   "actions.several": {
-   "en": "%ld actions selected",
-   "it": "%ld azioni selezionate"
+   "en": "%ld modules selected",
+   "it": "%ld moduli selezionati"
   },
   "bar.convert": {
    "en": "Convert",
@@ -870,17 +870,9 @@
    "en": "Same choice for the next files",
    "it": "Stessa scelta per i file successivi"
   },
-  "conflict.applyAllOriginals": {
-   "en": "Same choice for the next originals",
-   "it": "Stessa scelta per gli originali successivi"
-  },
   "conflict.ask": {
    "en": "Ask",
    "it": "Chiedi"
-  },
-  "conflict.button.overwrite": {
-   "en": "Overwrite",
-   "it": "Sovrascrivi"
   },
   "conflict.button.rename": {
    "en": "Keep both",
@@ -897,10 +889,6 @@
   "conflict.detail": {
    "en": "Folder: %@",
    "it": "Cartella: %@"
-  },
-  "conflict.detailOriginal": {
-   "en": "It's the original file. If you overwrite it, the original is lost.",
-   "it": "È il file originale. Se lo sovrascrivi, l'originale va perso."
   },
   "conflict.question": {
    "en": "%@ already exists.",
@@ -1019,8 +1007,16 @@
    "it": "Geometria"
   },
   "group.metadata": {
+   "en": "Metadata and color",
+   "it": "Metadati e colore"
+  },
+  "group.metadataShort": {
    "en": "Metadata",
    "it": "Metadati"
+  },
+  "info.label": {
+   "en": "Information",
+   "it": "Informazioni"
   },
   "input.add": {
    "en": "Add…",
@@ -1089,10 +1085,6 @@
   "output.adaptiveQuantization": {
    "en": "Adaptive quantization",
    "it": "Quantizzazione adattiva"
-  },
-  "output.allowOriginals": {
-   "en": "Overwrite",
-   "it": "Sovrascrivi"
   },
   "output.autoOrient": {
    "en": "Orientation correction (from EXIF)",
@@ -1210,10 +1202,6 @@
    "en": "Huffman table optimization",
    "it": "Ottimizzazione delle tabelle di Huffman"
   },
-  "output.overwriteWarning": {
-   "en": "The conversion will overwrite without asking for confirmation.\nPrevious versions can't be recovered.",
-   "it": "La conversione sovrascriverà senza chiedere conferma.\nNon sarà possibile recuperare le versioni precedenti."
-  },
   "output.pattern": {
    "en": "Name pattern",
    "it": "Schema del nome"
@@ -1303,12 +1291,12 @@
    "it": "Priorità"
   },
   "panel.actionsTitle": {
-   "en": "Actions",
-   "it": "Azioni"
+   "en": "Modules",
+   "it": "Moduli"
   },
   "panel.actionsToggle": {
-   "en": "Apply the actions. While they're off, they stay saved.",
-   "it": "Applica le azioni. Se le disattivi, restano salvate."
+   "en": "Apply the modules. While they're off, they stay saved.",
+   "it": "Applica i moduli. Se li disattivi, restano salvati."
   },
   "panel.resizeTitle": {
    "en": "Resize",
@@ -1317,6 +1305,14 @@
   "panel.resizeToggle": {
    "en": "Apply the resize. While it's off, its settings stay saved.",
    "it": "Applica il ridimensionamento. Se lo disattivi, le impostazioni restano salvate."
+  },
+  "panel.watermarkTitle": {
+   "en": "Watermark",
+   "it": "Filigrana"
+  },
+  "panel.watermarkToggle": {
+   "en": "Apply the watermark. While it's off, its settings stay saved.",
+   "it": "Applica la filigrana. Se la disattivi, le impostazioni restano salvate."
   },
   "param.amount": {
    "en": "Amount",
@@ -1927,8 +1923,8 @@
    "it": "Nessun profilo"
   },
   "profiles.author": {
-   "en": "by %@",
-   "it": "di %@"
+   "en": "Created by %@",
+   "it": "Creato da %@"
   },
   "profiles.builtIn": {
    "en": "Nami default",
@@ -2050,13 +2046,13 @@
    "en": "Web",
    "it": "Web"
   },
-  "resize.afterActions": {
-   "en": "After the actions",
-   "it": "Dopo le azioni"
+  "resize.first": {
+   "en": "Apply before the other modules",
+   "it": "Applica prima degli altri moduli"
   },
-  "resize.afterActionsHelp": {
-   "en": "While this is off, the actions work on the resized image.",
-   "it": "Se è disattivata, le azioni lavorano sull'immagine già ridimensionata."
+  "resize.firstHelp": {
+   "en": "While this is on, the modules work on the resized image. Otherwise the resize comes after the modules, before the watermark.",
+   "it": "Se l'opzione è attiva, i moduli lavorano sull'immagine già ridimensionata. Altrimenti il ridimensionamento arriva dopo i moduli e prima della filigrana."
   },
   "scope.all": {
    "en": "All",
@@ -2205,6 +2201,10 @@
   "token.width": {
    "en": "Width",
    "it": "Larghezza"
+  },
+  "watermark.noFile": {
+   "en": "The watermark has no file: choose an image.",
+   "it": "La filigrana non ha un file: scegli un'immagine."
   },
   "webpPreset.drawing": {
    "en": "Drawing",

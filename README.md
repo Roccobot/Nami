@@ -26,6 +26,7 @@ Nami is a fork of [FlowVision](https://github.com/netdcy/FlowVision) by netdcy.
  - Support for HDR display
  - Navigator: a small copy of an image larger than the window, to move around it
  - Status bar with position, name, type, size, dimensions and zoom of the file
+ - Information about photos and videos: camera, exposure, dates, metadata; where a file has coordinates, two buttons show the place in Apple Maps or Google Maps
  - Vector files (SVG, SVGZ and Illustrator) drawn again at every zoom, so they stay sharp; in an Illustrator file with several artboards you choose the one to see
  - Go to Folder: type or paste a path, with suggestions from the folders on your disk
  - Recursive mode
@@ -42,7 +43,7 @@ Nami is a fork of [FlowVision](https://github.com/netdcy/FlowVision) by netdcy.
 ### Privacy and Security
 
  - Open source
- - Your files stay on your Mac. Nami connects only to GitHub to check for and download updates.
+ - Your files stay on your Mac. Nami connects only to GitHub, to check for and download updates. The coordinates of a photo leave your Mac only when you open them in a map.
 
 ### Download
 
@@ -149,6 +150,7 @@ Nami è un visualizzatore di immagini a cascata per macOS, fork di [FlowVision](
  - Supporto agli schermi HDR
  - Navigatore: una copia piccola di un'immagine più grande della finestra, per spostarsi al suo interno
  - Barra di stato con posizione, nome, tipo, peso, dimensioni e zoom del file
+ - Informazioni su foto e video: fotocamera, esposizione, date, metadati; se il file ha le coordinate, due pulsanti mostrano il luogo in Apple Maps o in Google Maps
  - File vettoriali (SVG, SVGZ e Illustrator) disegnati di nuovo a ogni zoom, quindi sempre nitidi; in un file di Illustrator con più tavole da disegno scegli quale vedere
  - Vai alla cartella: si scrive o si incolla un percorso, con suggerimenti presi dalle cartelle del disco
  - Modalità ricorsiva
@@ -165,7 +167,7 @@ Nami è un visualizzatore di immagini a cascata per macOS, fork di [FlowVision](
 #### Privacy e sicurezza
 
  - Open source
- - I file restano sul Mac. Nami si collega solo a GitHub per controllare e scaricare gli aggiornamenti.
+ - I file restano sul Mac. Nami si collega solo a GitHub, per controllare e scaricare gli aggiornamenti. Le coordinate di una foto lasciano il Mac solo quando le apri in una mappa.
 
 #### Download
 

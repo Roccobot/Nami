@@ -167,15 +167,13 @@ extension ActionRunner {
             w.stripProfile = false
 
         case .assignProfile:
-            // The pixel numbers stay those of the original: only their meaning changes.
+            // The pixel numbers stay those of the original, from 0 to 1 as a file holds them: only their meaning changes.
             let target = try ColorSpaces.named(step.text("profile"), path: step.text("path"))
-            let normalizedImage = kit.normalized(img)
             let src = w.sourceColorSpace.model == .rgb ? w.sourceColorSpace : ColorSpaces.sRGB
-            guard let cg = kit.context.createCGImage(normalizedImage, from: normalizedImage.extent, format: .RGBA16, colorSpace: src) else {
-                throw NamiConvertError.renderFailed
-            }
-            if target.model == .rgb, let relabeled = cg.copy(colorSpace: target) {
-                w.image = CIImage(cgImage: relabeled)
+            if target.model == .rgb {
+                guard let relabeled = kit.normalized(img).matchedFromWorkingSpace(to: src)?.applyingFilter("CIColorClamp")
+                    .matchedToWorkingSpace(from: target) else { throw NamiConvertError.renderFailed }
+                w.image = relabeled
             }
             w.sourceColorSpace = target
             w.outputColorSpace = target
@@ -297,15 +295,37 @@ extension ActionRunner {
 
 /// Color reduction: median cut on a 15-bit histogram, with optional Floyd-Steinberg dithering.
 enum Quantizer {
+    /// The colors a picture is reduced to.
+    struct Palette {
+        var colors: [(Int, Int, Int)]
+        /// The place in `colors` of the nearest one to each color of 15 bits (see `key`).
+        var nearest: [UInt8]
+    }
+
+    /// The place of a color among the ones of 15 bits: five for each channel.
+    @inline(__always)
+    static func key<T: BinaryInteger>(_ r: T, _ g: T, _ b: T) -> Int { Int(r >> 3) << 10 | Int(g >> 3) << 5 | Int(b >> 3) }
+
     static func reduce(_ p: inout ImageToolkit.Pixels, colors: Int, dither: Bool) {
-        let n = max(2, min(colors, 256))
-        var hist = [UInt32](repeating: 0, count: 32_768)
-        let count = p.width * p.height
-        for i in 0..<count {
-            let o = i * 4
-            let key = (Int(p.data[o]) >> 3) << 10 | (Int(p.data[o + 1]) >> 3) << 5 | (Int(p.data[o + 2]) >> 3)
-            hist[key] += 1
+        let palette = self.palette(of: p, colors: colors), w = p.width, h = p.height
+        p.data.withUnsafeMutableBufferPointer { data in
+            palette.colors.withUnsafeBufferPointer { colors in
+                palette.nearest.withUnsafeBufferPointer { nearest in
+                    let paint = Paint(data: data, colors: colors, nearest: nearest)
+                    if dither { return diffuse(paint, width: w, height: h) }
+                    DispatchQueue.concurrentPerform(iterations: h) { y in
+                        for o in stride(from: y * w * 4, to: (y + 1) * w * 4, by: 4) {
+                            _ = paint(o, Int32(data[o]), Int32(data[o + 1]), Int32(data[o + 2]))
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    static func palette(of p: ImageToolkit.Pixels, colors: Int) -> Palette {
+        let n = max(2, min(colors, 256))
+        let hist = histogram(p)
         struct Box { var keys: [Int] }
         var boxes = [Box(keys: (0..<32_768).filter { hist[$0] > 0 })]
         func comp(_ k: Int, _ c: Int) -> Int { (k >> (10 - 5 * c)) & 31 }
@@ -337,7 +357,7 @@ enum Quantizer {
             return t == 0 ? (0, 0, 0) : (Int(r / t), Int(g / t), Int(bl / t))
         }
         if palette.isEmpty { palette = [(0, 0, 0)] }
-        var lookup = [UInt8](repeating: 0, count: 32_768)
+        var nearest = [UInt8](repeating: 0, count: 32_768)
         for k in 0..<32_768 {
             let r = comp(k, 0) * 8 + 4, g = comp(k, 1) * 8 + 4, b = comp(k, 2) * 8 + 4
             var best = 0, bestD = Int.max
@@ -345,30 +365,103 @@ enum Quantizer {
                 let d = (r - c.0) * (r - c.0) + (g - c.1) * (g - c.1) + (b - c.2) * (b - c.2)
                 if d < bestD { bestD = d; best = i }
             }
-            lookup[k] = UInt8(best)
+            nearest[k] = UInt8(best)
         }
-        let w = p.width
-        var errCur = [Int](repeating: 0, count: (w + 2) * 3), errNext = errCur
-        for y in 0..<p.height {
-            for x in 0..<w {
-                let o = (y * w + x) * 4
-                var rgb = [Int(p.data[o]), Int(p.data[o + 1]), Int(p.data[o + 2])]
-                if dither { for c in 0..<3 { rgb[c] = min(max(rgb[c] + errCur[(x + 1) * 3 + c] / 16, 0), 255) } }
-                let key = (rgb[0] >> 3) << 10 | (rgb[1] >> 3) << 5 | (rgb[2] >> 3)
-                let c = palette[Int(lookup[key])]
-                let q = [c.0, c.1, c.2]
-                for k in 0..<3 {
-                    p.data[o + k] = UInt8(min(q[k], Int(p.data[o + 3])))
-                    if dither {
-                        let e = rgb[k] - q[k]
-                        errCur[(x + 2) * 3 + k] += e * 7
-                        errNext[x * 3 + k] += e * 3
-                        errNext[(x + 1) * 3 + k] += e * 5
-                        errNext[(x + 2) * 3 + k] += e
+        return Palette(colors: palette, nearest: nearest)
+    }
+
+    /// How many pixels have each color of 15 bits.
+    private static func histogram(_ p: ImageToolkit.Pixels) -> [UInt32] {
+        let size = 32_768, parts = 8, h = p.height, row = p.width * 4
+        // Every part of the picture has a histogram of its own, and the first one takes the sum.
+        var hist = [UInt32](repeating: 0, count: size * parts)
+        hist.withUnsafeMutableBufferPointer { hist in
+            p.data.withUnsafeBufferPointer { data in
+                DispatchQueue.concurrentPerform(iterations: parts) { n in
+                    for o in stride(from: h * n / parts * row, to: h * (n + 1) / parts * row, by: 4) {
+                        hist[n * size + key(data[o], data[o + 1], data[o + 2])] += 1
                     }
                 }
             }
-            if dither { errCur = errNext; errNext = [Int](repeating: 0, count: errNext.count) }
+            for i in size..<size * parts { hist[i % size] += hist[i] }
+        }
+        return Array(hist[..<size])
+    }
+
+    /// Gives a pixel the color of the palette nearest to some values.
+    private struct Paint {
+        let data: UnsafeMutableBufferPointer<UInt8>
+        let colors: UnsafeBufferPointer<(Int, Int, Int)>
+        let nearest: UnsafeBufferPointer<UInt8>
+
+        /// `o` is where the pixel starts. The pixels are premultiplied: none of its values exceeds its alpha.
+        /// Returns the color of the palette.
+        @inline(__always)
+        func callAsFunction(_ o: Int, _ r: Int32, _ g: Int32, _ b: Int32) -> (Int, Int, Int) {
+            let c = colors[Int(nearest[key(r, g, b)])], alpha = Int(data[o + 3])
+            data[o] = UInt8(min(c.0, alpha)); data[o + 1] = UInt8(min(c.1, alpha)); data[o + 2] = UInt8(min(c.2, alpha))
+            return c
+        }
+    }
+
+    /// The error of a channel on its way to the next pixels, in sixteenths.
+    private struct Spread {
+        /// What goes to the pixel on the right, and what is summed so far for the pixels below, on the left and under.
+        var right: Int32 = 0, left: Int32 = 0, under: Int32 = 0
+
+        /// Shares the error of a pixel out (7, 3, 5 and 1 sixteenths). Returns what the pixel below on the left gets.
+        @inline(__always)
+        mutating func add(_ d: Int32) -> Int32 {
+            let done = left + d * 3
+            right = d * 7; left = under + d * 5; under = d
+            return done
+        }
+    }
+
+    /// Floyd-Steinberg dithering. The error of a pixel goes to the one on its right and to three of the row
+    /// below, so a pixel waits for the one on its left and for the row above, up to one pixel further. The
+    /// picture is cut in bands of rows and every band in tiles, which move one pixel to the left at each row:
+    /// the tiles that have what they wait for are done together, with the result of a pixel after the other.
+    private static func diffuse(_ paint: Paint, width w: Int, height h: Int) {
+        let rows = 64, side = 256
+        let bands = (h + rows - 1) / rows, tiles = (w + rows - 1 + side - 1) / side
+        // The errors for the row below, for each band: three values for a pixel, one pixel to the right, as
+        // the first ones are of a pixel outside. The first band reads zeros.
+        let line = (w + 1) * 3
+        var errors = [Int32](repeating: 0, count: (bands + 1) * line)
+        // Where each row is, from one tile to the next.
+        var spreads = [Spread](repeating: Spread(), count: h * 3)
+        let data = paint.data
+        errors.withUnsafeMutableBufferPointer { errors in
+            spreads.withUnsafeMutableBufferPointer { spreads in
+                // A tile comes after the one on its left and after the next one of the band above.
+                for wave in 0..<tiles + 2 * (bands - 1) {
+                    let first = wave < tiles ? 0 : (wave - tiles) / 2 + 1, last = min(bands - 1, wave / 2)
+                    DispatchQueue.concurrentPerform(iterations: last - first + 1) { n in
+                        let band = first + n, tile = wave - 2 * band
+                        let below = errors.baseAddress! + (band + 1) * line
+                        for y in band * rows..<min((band + 1) * rows, h) {
+                            let moved = y - band * rows
+                            let start = max(tile * side - moved, 0), end = min((tile + 1) * side - moved, w)
+                            guard start < end else { continue }
+                            let above = moved == 0 ? below - line : below
+                            var red = spreads[y * 3], green = spreads[y * 3 + 1], blue = spreads[y * 3 + 2]
+                            for x in start..<end {
+                                let o = (y * w + x) * 4, e = x * 3
+                                let r = min(max(Int32(data[o]) + (above[e + 3] + red.right) / 16, 0), 255)
+                                let g = min(max(Int32(data[o + 1]) + (above[e + 4] + green.right) / 16, 0), 255)
+                                let b = min(max(Int32(data[o + 2]) + (above[e + 5] + blue.right) / 16, 0), 255)
+                                let c = paint(o, r, g, b)
+                                below[e] = red.add(r - Int32(c.0))
+                                below[e + 1] = green.add(g - Int32(c.1))
+                                below[e + 2] = blue.add(b - Int32(c.2))
+                            }
+                            spreads[y * 3] = red; spreads[y * 3 + 1] = green; spreads[y * 3 + 2] = blue
+                            if end == w { below[w * 3] = red.left; below[w * 3 + 1] = green.left; below[w * 3 + 2] = blue.left }
+                        }
+                    }
+                }
+            }
         }
     }
 }

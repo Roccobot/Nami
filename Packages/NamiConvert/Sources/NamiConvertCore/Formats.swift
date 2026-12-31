@@ -188,7 +188,8 @@ let unsupportedSourceTypes: Set<String> = ["com.microsoft.ico", "com.microsoft.c
 /// Formats that the module converts on this Mac (UTI): what ImageIO reads, minus the types left out,
 /// plus the vector files it draws first.
 public func readableTypeIdentifiers() -> [String] {
-    ((CGImageSourceCopyTypeIdentifiers() as? [String]) ?? []).filter { !unsupportedSourceTypes.contains($0) } + [VectorImages.typeIdentifier]
+    ((CGImageSourceCopyTypeIdentifiers() as? [String]) ?? []).filter { !unsupportedSourceTypes.contains($0) }
+        + VectorImages.types.map(\.identifier).reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
 }
 
 /// Types of the files the module converts on this Mac, read once.
@@ -209,8 +210,8 @@ public func convertibleContentTypes() -> [UTType] { ConvertibleTypes.readable }
 public func isConvertibleImage(_ url: URL) -> Bool {
     if VectorImages.handles(url) { return true }
     guard let type = UTType(filenameExtension: url.pathExtension) else { return false }
-    // Of the vector files only the ones the module draws: a compressed SVG is not one of them.
-    if UTType(VectorImages.typeIdentifier).map({ type.conforms(to: $0) }) == true { return false }
+    // Of the vector files only the ones the module draws, which it knows by their extension.
+    if VectorImages.types.contains(where: { type.conforms(to: $0) }) { return false }
     return ConvertibleTypes.contains(type)
 }
 

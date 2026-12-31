@@ -6,7 +6,8 @@
 //  the left (secondary text, one line) and the value on the right, aligned to the edge and
 //  wrapping when needed, with a faint rule between rows. The file name sits at the bottom in an
 //  accent pill of up to three lines, cut in the middle with the extension kept and in bold.
-//  Clicking a value copies it; clicking the pill copies the name.
+//  Clicking a value copies it; clicking the pill copies the name. Under the coordinates two buttons
+//  open them in Apple Maps and in Google Maps.
 //
 
 import Cocoa
@@ -259,10 +260,6 @@ final class ScandaglioPanel: NSView {
                 rule()
                 add(ScandaglioRowView(row: row, style: style, width: Self.contentWidth))
                 afterRow = true
-            case .location(let latitude, let longitude):
-                rule()
-                add(ScandaglioLocationRow(latitude: latitude, longitude: longitude, style: style))
-                afterRow = true
             case .heading(let title):
                 let label = NSTextField(labelWithString: title.uppercased())
                 label.font = .systemFont(ofSize: 10, weight: .semibold)
@@ -383,12 +380,22 @@ private final class ScandaglioRowView: NSView {
 
         addSubview(label)
         addSubview(value)
+        var last: NSView = value
+        if let place = row.place {
+            let maps = ScandaglioMapButtons(place, style: style)
+            addSubview(maps)
+            NSLayoutConstraint.activate([
+                maps.topAnchor.constraint(equalTo: value.bottomAnchor, constant: 5),
+                maps.trailingAnchor.constraint(equalTo: trailingAnchor),
+            ])
+            last = maps
+        }
         NSLayoutConstraint.activate([
             label.leadingAnchor.constraint(equalTo: leadingAnchor),
             value.trailingAnchor.constraint(equalTo: trailingAnchor),
             value.leadingAnchor.constraint(greaterThanOrEqualTo: label.trailingAnchor, constant: gap),
             value.topAnchor.constraint(equalTo: topAnchor, constant: 5),
-            value.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -5),
+            last.bottomAnchor.constraint(equalTo: bottomAnchor, constant: last === value ? -5 : -7),
             label.firstBaselineAnchor.constraint(equalTo: value.firstBaselineAnchor),
             label.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 5),
         ])
@@ -397,42 +404,34 @@ private final class ScandaglioRowView: NSView {
     required init?(coder: NSCoder) { fatalError("init(coder:) not implemented") }
 }
 
-/// The place of a photo: the button opens the coordinates in Maps, as the old EXIF overlay did.
-private final class ScandaglioLocationRow: NSView {
-    private let latitude: Double
-    private let longitude: Double
+/// Under the coordinates: each button opens them in its maps.
+private final class ScandaglioMapButtons: NSStackView {
+    private let place: ScandaglioPlace
 
-    init(latitude: Double, longitude: Double, style: ScandaglioStyle) {
-        self.latitude = latitude
-        self.longitude = longitude
+    init(_ place: ScandaglioPlace, style: ScandaglioStyle) {
+        self.place = place
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
-        let label = NSTextField(labelWithString: NSLocalizedString("Location", comment: "位置"))
-        label.font = .systemFont(ofSize: 11)
-        label.textColor = style.secondaryText
-        label.translatesAutoresizingMaskIntoConstraints = false
-        let button = NSButton(title: NSLocalizedString("Open in Map", comment: "在地图中打开"), target: self, action: #selector(openInMap))
-        button.bezelStyle = .rounded
-        button.controlSize = .small
-        button.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-        button.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(label)
-        addSubview(button)
-        NSLayoutConstraint.activate([
-            label.leadingAnchor.constraint(equalTo: leadingAnchor),
-            label.centerYAnchor.constraint(equalTo: button.centerYAnchor),
-            button.trailingAnchor.constraint(equalTo: trailingAnchor),
-            button.topAnchor.constraint(equalTo: topAnchor, constant: 4),
-            button.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4),
-        ])
+        spacing = 8
+        distribution = .fillEqually
+        for map in ScandaglioPlace.Map.allCases {
+            let button = NSButton(title: map.name, target: self, action: #selector(showPlace(_:)))
+            button.tag = map.rawValue
+            button.bezelStyle = .rounded
+            button.controlSize = .small
+            button.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+            button.focusRingType = .none
+            // Over an image the keys stay with the image
+            button.refusesFirstResponder = style == .overlay
+            addArrangedSubview(button)
+        }
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) not implemented") }
 
-    @objc private func openInMap() {
-        if let url = URL(string: "http://maps.apple.com/?q=\(latitude),\(longitude)") {
-            NSWorkspace.shared.open(url)
-        }
+    @objc private func showPlace(_ sender: NSButton) {
+        guard let url = ScandaglioPlace.Map(rawValue: sender.tag).flatMap(place.url) else { return }
+        NSWorkspace.shared.open(url)
     }
 }
 

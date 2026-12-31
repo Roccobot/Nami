@@ -359,7 +359,7 @@ extension InAppChecks {
         let long = (first + second + last).flatMap(every).compactMap { $0 as? NSTextField }.filter { !$0.isEditable && $0.stringValue.count > 130 }
         check(long.isEmpty, "settings layout: no long text under an option", long.map { String($0.stringValue.prefix(50)) }.joined(separator: " | "))
         let infos = [first, second, third, last].map { rows in rows.flatMap(every).compactMap { $0 as? InfoButton } }
-        check(infos.allSatisfy { !$0.isEmpty } && infos.joined().allSatisfy { $0.text.count > 40 && $0.toolTip == $0.text }, "settings layout: every ⓘ has its text", infos.map { "\($0.count)" }.joined(separator: ", "))
+        check(infos.allSatisfy { !$0.isEmpty } && infos.joined().allSatisfy { $0.text.count > 40 && $0.accessibilityHelp() == $0.text }, "settings layout: every ⓘ has its text", infos.map { "\($0.count)" }.joined(separator: ", "))
         [browsing, viewer, features, advanced].forEach { $0.view.layoutSubtreeIfNeeded() }
         let far = infos.joined().filter { info in
             guard let views = (info.superview as? NSStackView)?.arrangedSubviews, let place = views.firstIndex(of: info), place > 0 else { return true }
@@ -1287,9 +1287,10 @@ extension InAppChecks {
         check(ViewerOptions.usesLogicalPixels, "viewer: the menu of the pixels works")
         menus[0].menu?.performActionForItem(at: 0)
         let infos = every(window.contentView).compactMap { $0 as? InfoButton }
-        check(infos.count == 5 && infos.allSatisfy { ($0.toolTip ?? "").count > 80 && $0.makePage().view.fittingSize.width <= InfoButton.textWidth + 28 && $0.makePage().view.fittingSize.height < 220 },
-              "viewer: the five explanations are next to their options", infos.map { "\($0.makePage().view.fittingSize)" }.joined(separator: ", "))
-        for (index, info) in infos.enumerated() { picture({ let page = info.makePage().view; page.setFrameSize(page.fittingSize); page.layoutSubtreeIfNeeded(); return page }(), "settings-info-\(index)", themes: [.aqua]) }
+        let pages = infos.map { InfoButton.page($0.text).view }
+        check(infos.count == 5 && infos.allSatisfy { $0.text.count > 80 } && pages.allSatisfy { $0.frame.width <= InfoButton.widestText + 28 && $0.frame.height < 220 },
+              "viewer: the five explanations are next to their options", pages.map { "\($0.frame.size)" }.joined(separator: ", "))
+        for (index, page) in pages.enumerated() { picture(page, "settings-info-\(index)", themes: [.aqua]) }
         let usesThumbnail = ViewerOptions.usesThumbnailOfRAW
         boxes[4].performClick(nil)
         check(ViewerOptions.usesThumbnailOfRAW != usesThumbnail && pane.publicVar.isRawUseEmbeddedThumb != usesThumbnail, "viewer: the option of the RAW files is the one of the menu")

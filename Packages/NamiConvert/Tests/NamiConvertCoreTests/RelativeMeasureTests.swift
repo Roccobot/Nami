@@ -203,16 +203,24 @@ final class RelativeMeasureTests: XCTestCase {
 
     // MARK: Actions an editor offers
 
-    func testTheActionsOfferedAreInAlphabeticalOrder() {
-        let groups = ActionGroup.allCases.map { $0.actions { $0.rawValue } }
-        for list in groups {
-            XCTAssertFalse(list.isEmpty)
-            XCTAssertEqual(list.map(\.rawValue), list.map(\.rawValue).sorted { $0.localizedStandardCompare($1) == .orderedAscending })
+    func testTheActionsOfferedAreInTheirOrder() {
+        // The alphabetical one, whatever the language of the names. The metadata have their own.
+        for group in ActionGroup.allCases where group != .metadata {
+            for name in [{ $0.rawValue }, { String($0.rawValue.reversed()) }] as [(ActionKind) -> String] {
+                let list = group.actions(name: name).map(name)
+                XCTAssertFalse(list.isEmpty)
+                XCTAssertEqual(list, list.sorted { $0.localizedStandardCompare($1) == .orderedAscending })
+            }
         }
-        let offered = groups.flatMap { $0 }
+        XCTAssertEqual(ActionGroup.metadata.actions { $0.rawValue }, [.editIPTC, .setResolution, .shiftDate, .assignProfile, .convertProfile])
+        let offered = ActionGroup.allCases.flatMap { $0.actions { $0.rawValue } }
         XCTAssertEqual(offered.count, 29)
-        XCTAssertEqual(Set(offered).count, 29)
-        XCTAssertFalse(offered.contains(.resize) || offered.contains(.qrCode) || offered.contains(.convertProfile) || offered.contains(.sepia))
+        XCTAssertEqual(Set(offered), Set(ActionKind.allCases.filter(\.isOffered)))
+        for group in ActionGroup.allCases { XCTAssertTrue(group.actions { $0.rawValue }.allSatisfy { $0.group == group }) }
+        // The resize and the watermark are settings of the conversion; the text is an action like the others.
+        XCTAssertFalse(offered.contains(.resize) || offered.contains(.watermark) || offered.contains(.qrCode) || offered.contains(.sepia))
+        XCTAssertTrue(offered.contains(.text))
+        // An action left out still has its group, for the recipes that hold it.
         XCTAssertEqual(ActionKind.watermark.group, .filters)
         XCTAssertEqual(ActionKind.curves.group, .adjustments)
     }

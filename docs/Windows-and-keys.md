@@ -178,8 +178,12 @@ uno con `⌃⇥`. Con `Visualizzatore`, chiudendo l'immagine la testata torna co
 - Nelle miniature, con `Usa il percorso completo nel titolo della finestra` (`Layout…`), al posto del
   titolo c'è il percorso: ogni sua cartella si apre con un clic, e resta allineato a sinistra.
 
+- `Barra laterale`, `Preferiti`, `Indietro` e `Avanti` ci sono solo nelle miniature
+  (`getItemIdentifiers`): nel visualizzatore non hanno effetto, e lì la barra non li ha.
+
 **Collaudo**: con un'immagine dal nome breve, allargare e stringere la finestra: il centro del nome
-resta il centro della finestra finché non incontra un pulsante.
+resta il centro della finestra finché non incontra un pulsante. Aprendo e chiudendo un'immagine i
+quattro pulsanti a sinistra spariscono e tornano.
 
 ## Il percorso scritto o incollato: `⌘G` e la matita
 
@@ -415,7 +419,9 @@ ingrandisce e sparisce quando la tavola arriva in cima alla finestra.
 
 ## La finestra Informazioni
 
-**Nel codice**: `Views/ScandaglioWindow.swift` (la finestra) e `Views/ScandaglioPanel.swift` (i campi).
+**Nel codice**: `Views/ScandaglioWindow.swift` (la finestra), `Views/ScandaglioPanel.swift` (i campi),
+`Views/ScandaglioReader.swift`, `ScandaglioVideo.swift` e `ScandaglioExtras.swift` (la lettura),
+`Common/ImageFacts.swift` (che cosa dice un valore).
 
 **Come funziona**:
 
@@ -424,9 +430,17 @@ ingrandisce e sparisce quando la tavola arriva in cima alla finestra.
 - A mano si cambia l'altezza, da 160 punti fino a quella del contenuto. La larghezza è fissa.
 - `Mostra meno campi` vale per quella finestra sola. Il pannello delle informazioni sull'immagine ha
   una scelta sua, che resta da una volta all'altra.
+- **Un campo che non dice niente non c'è**, nella finestra, nel pannello e nei blocchi dei metadati
+  (`ImageFacts.saying`): un valore vuoto o di soli spazi, trattini o punti, `unknown`, `undefined`,
+  `none`, `n/a`, `0/0`, un'apertura o una focale pari a zero, una valutazione di zero stelle.
+- **Con le coordinate ci sono due pulsanti**, sotto la riga `Coordinate`, sia nella finestra sia nel
+  pannello, anche con pochi campi: `Apple Maps` apre il luogo nell'app Mappe, `Google Maps` nella sua
+  pagina web, col browser predefinito (`ScandaglioPlace`). Un video ha coordinate e pulsanti come una
+  foto. Due coordinate a zero, o fuori dalla Terra, valgono come assenti.
 
 **Collaudo**: aprire le informazioni di una foto scattata con una fotocamera: si vedono tutti i campi
-senza scorrere; accorciata a mano, la finestra scorre e resta larga uguale.
+senza scorrere, e nessuno è vuoto; accorciata a mano, la finestra scorre e resta larga uguale. Con una
+foto fatta col telefono i due pulsanti aprono lo stesso punto nelle due mappe.
 
 ## Le finestrelle che aspettano una risposta
 
@@ -498,8 +512,10 @@ insieme alla finestra.
 - **Il tema** (`SettingsViews/AppTheme.swift`) è la prima voce di Generali: `macOS`, `Chiaro`, `Scuro`.
   Nel menu Visualizza c'è solo `Cambia tema`.
 - **Una spiegazione lunga è dietro una `ⓘ`** accanto alla sua voce (`SettingsViews/InfoButton.swift`):
-  compare al passaggio del puntatore e, con un clic, in un riquadro. I menu hanno solo comandi. Un
-  suggerimento di macOS compare dopo 0,75 secondi, la metà del solito, in tutta l'app
+  il testo compare in un riquadro al passaggio del puntatore, e un clic lo tiene aperto finché non si
+  preme `Esc` o si fa clic altrove. È lo stesso segno del convertitore (`InfoSignButton`, nel
+  pacchetto). I menu hanno solo comandi.
+- **Un suggerimento di macOS** compare dopo 0,75 secondi, la metà del solito, in tutta l'app
   (`NSInitialToolTipDelay` in `AppDelegate.swift`): un'attesa scelta dall'utente per tutto il Mac vince.
 - **In fondo a Funzionalità** ci sono due pulsanti. `Etichette…` apre la finestra con le etichette
   personalizzate, cioè i tag del Finder che Nami propone. `Scopri le funzionalità di Nami` apre quella

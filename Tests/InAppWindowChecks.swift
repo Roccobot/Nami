@@ -585,6 +585,42 @@ extension InAppChecks {
         check(names.filter { $0 != names[1] }.allSatisfy(labels(something).contains), "info: the same fields with something in them have their row", names.filter { !labels(something).contains($0) }.joined(separator: ", "))
     }
 
+    /// With the coordinates there are the two maps, with few fields and with every one; without them, none.
+    private static func maps(of photo: URL) {
+        let names = ScandaglioPlace.Map.allCases.map(\.name)
+        func buttons(_ info: ScandaglioInfo, _ style: ScandaglioStyle) -> [NSButton] {
+            let panel = ScandaglioPanel(style: style), theme = style == .window ? NSAppearance.Name.aqua : .darkAqua
+            panel.appearance = NSAppearance(named: theme)
+            panel.show(info)
+            panel.setFrameSize(panel.fittingSize)
+            panel.layoutSubtreeIfNeeded()
+            if info.rows.contains(where: { $0.place != nil }) { picture(panel, "info-maps-\(info.name)-\(style)", themes: [theme]) }
+            return every(panel).compactMap { $0 as? NSButton }.filter { names.contains($0.title) && !$0.isHiddenOrHasHiddenAncestor }
+        }
+        let place = ScandaglioPlace(latitude: 44.06, longitude: 12.57), info = ScandaglioReader.read(url: photo)
+        check(names == ["Apple Maps", "Google Maps"] && info.rows.first { $0.label == ScandaglioText.coordinates }?.place == place && info.extras == nil, "info: the coordinates have their place", "\(info.rows.compactMap(\.place))")
+        check(place?.url(in: .apple)?.absoluteString == "maps://?q=44.060000,12.570000"
+                && place?.url(in: .google)?.absoluteString == "https://www.google.com/maps/search/?api=1&query=44.060000%2C12.570000", "info: the two maps get the coordinates")
+        for style in [ScandaglioStyle.window, .overlay] {
+            let found = buttons(info, style)
+            check(found.map(\.title) == names && Set(found.map(\.frame.width)).count == 1 && found.allSatisfy { $0.target != nil && $0.action != nil && $0.isEnabled }, "info: the two maps are among the first fields (\(style))",
+                  found.map { "\($0.title) \($0.frame)" }.joined(separator: ", "))
+        }
+        let nowhere = photo.deletingLastPathComponent().appendingPathComponent("Nowhere.jpg")
+        makePhoto(at: nowhere, exif: [:], tiff: [:], gps: [kCGImagePropertyGPSLatitude: 0, kCGImagePropertyGPSLatitudeRef: "N", kCGImagePropertyGPSLongitude: 0, kCGImagePropertyGPSLongitudeRef: "E"])
+        for file in [nowhere, folder.appendingPathComponent("Photo 1.jpg")] {
+            let info = ScandaglioReader.read(url: file, extended: true)
+            check(!info.rows.map(\.label).contains(ScandaglioText.coordinates) && buttons(info, .window).isEmpty, "info: without coordinates there are no maps (\(file.lastPathComponent))")
+        }
+
+        // A video that knows its place, as those of a phone
+        let video = photo.deletingLastPathComponent().appendingPathComponent("Place.mov")
+        try? makeVideo(at: video, halves: true, place: "+44.0600+012.5700+010.000/")
+        let filmed = ScandaglioReader.read(url: video)
+        check(filmed.rows.compactMap(\.place) == [place].compactMap { $0 } && buttons(filmed, .window).count == 2, "info: a video with coordinates has them and the maps", filmed.rows.map { "\($0.label): \($0.value)" }.joined(separator: ", "))
+        check(filmed.rows.contains { $0.label == ScandaglioText.altitude && $0.value.hasPrefix("10 ") }, "info: and its altitude")
+    }
+
     /// It opens whole and with every field, inside the screen; by hand only its height changes.
     private static func information(_ pane: ViewController) async {
         guard let anchor = pane.view.window else { return check(false, "info: the window is there") }
@@ -594,6 +630,7 @@ extension InAppChecks {
         check((info.extras?.count ?? 0) > 8, "info: the photo has the fields that were behind 'Show more fields'", "\(info.extras?.count ?? 0)")
 
         silentFields(in: file.deletingLastPathComponent())
+        maps(of: file)
 
         let window = ScandaglioWindowController.present(info, anchorWindow: anchor)
         await wait(0.5)

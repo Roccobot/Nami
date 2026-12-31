@@ -73,22 +73,17 @@ extension Recipe {
         return r
     }
 
-    /// The recipe as a profile keeps it. The general settings take their default values, the two
-    /// choices that can make files disappear (replacing the files that exist, writing over the
-    /// originals) are left out, and the paths inside the home folder start with `~`, so that the
-    /// profile works on another Mac.
+    /// The recipe as a profile keeps it. The general settings take their default values, the choice
+    /// that can make files disappear (replacing the files that exist) is left out, and the paths
+    /// inside the home folder start with `~`, so that the profile works on another Mac.
     public func asProfile(named name: String? = nil) -> Recipe {
         var r = self
         if let name = name { r.name = name }
         GeneralSettings().apply(to: &r.output)
         if r.output.conflictPolicy == .replace { r.output.conflictPolicy = OutputSettings().conflictPolicy }
-        r.output.allowOverwritingOriginals = false
         r.output.folderPath = Recipe.portable(r.output.folderPath)
-        for i in r.actions.indices {
-            for spec in r.actions[i].kind.paramSpecs where spec.kind == .file {
-                if let path = r.actions[i].params[spec.key]?.text { r.actions[i].params[spec.key] = .text(Recipe.portable(path)) }
-            }
-        }
+        for i in r.actions.indices { r.actions[i].makePathsPortable() }
+        r.watermark.makePathsPortable()
         return r
     }
 
@@ -117,10 +112,19 @@ extension Recipe {
             r.version = Recipe.currentVersion
             r.author = nil
             r.resize.id = none
+            r.watermark.id = none
             for i in r.actions.indices { r.actions[i].id = none }
             return r
         }
         return plain(self) == plain(other)
+    }
+}
+
+extension ActionStep {
+    fileprivate mutating func makePathsPortable() {
+        for spec in kind.paramSpecs where spec.kind == .file {
+            if let path = params[spec.key]?.text { params[spec.key] = .text(Recipe.portable(path)) }
+        }
     }
 }
 
@@ -287,6 +291,25 @@ public final class ProfileStore {
         if file != id { try? FileManager.default.removeItem(at: directory.appendingPathComponent(id)) }
         reload()
         return profile(file) ?? current
+    }
+
+    /// Writes the name of its author in the profiles of the person that state none. A profile with an
+    /// author stays as it is, and so does an imported one, whose author is stated as unknown.
+    /// Returns how many were written.
+    @discardableResult
+    public func sign(as author: String) -> Int {
+        var signed = 0
+        for profile in userProfiles where profile.recipe.author == nil {
+            let file = directory.appendingPathComponent(profile.id)
+            guard let data = try? Data(contentsOf: file),
+                  var object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { continue }
+            object["author"] = author
+            guard let next = try? JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]),
+                  (try? next.write(to: file, options: .atomic)) != nil else { continue }
+            signed += 1
+        }
+        if signed > 0 { reload() }
+        return signed
     }
 
     public func delete(_ id: String) throws {

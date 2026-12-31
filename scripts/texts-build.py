@@ -75,7 +75,7 @@ PARTS = [
     (r'^(?:CustomProfile|LayoutProfile)', 'Profili e aspetto'),
     (r'^(?:FileSystem|Search)', 'Ricerca, filtri e ordinamento'),
     (r'^(?:Tagging|FinderTag)', 'Tag'),
-    (r'^(?:SplitPane|PaneContainer|WindowManagement)', 'Finestre e schede'),
+    (r'^(?:SplitPane|PaneContainer|WindowManagement)', 'Finestre e pannelli'),
 ]
 OTHER = 'Avvisi e altri testi'
 # The conversion module keeps its texts in one file of its own: the section of that file for each
@@ -86,21 +86,22 @@ MODULE_TABLES = {'Convert': 'ui', 'ConvertEngine': 'core'}
 CONVERT = 'Conversione file'
 GENERAL = r'(?:autoOrient|flatten|keepAnimation|keepDates|keepEXIF|keepIPTC|keepXMP|profile|removeGPS|section\.metadata|section\.options)'
 NAMES = r'(?:case|counterStart|example|pattern|patternHelp|section\.name)'
-PLACE = r'(?:allowOriginals|choose|conflict|destination|folder|keepStructure|section\.destination|subfolderName)'
+PLACE = r'(?:choose|conflict|destination|folder|keepStructure|section\.destination|subfolderName)'
 CONVERT_PARTS = [
-    (r'^(?:tab|window|bar|preview|settings)\.|^panel\.back$', f'{CONVERT} › Finestra', ''),
-    (r'^(?:input|status)\.', f'{CONVERT} › Origine e Destinazione', ''),
+    (r'^(?:tab|window|bar|preview|settings|zoom|info)\.', f'{CONVERT} › Finestra', ''),
+    (r'^(?:input|status|scope)\.', f'{CONVERT} › Origine e Destinazione', ''),
     (r'^profiles\.', f'{CONVERT} › Profili', ''),
     (rf'^output\.{GENERAL}$|^profile\.', f'{CONVERT} › Impostazioni generali', ''),
     (rf'^output\.{PLACE}$|^destination\.|^conflict\.(?:rename|ask|skip|replace)$', f'{CONVERT} › Parametri', 'Destinazione'),
     (rf'^output\.{NAMES}$|^(?:case|token)\.', f'{CONVERT} › Parametri', 'Nomi dei file'),
     (r'^(?:output|format|tiff|chroma|depth|pngFilter|webpPreset|x265Preset|x265Tune)\.', f'{CONVERT} › Parametri', 'Formato'),
     (r'^(?:resize\.|panel\.resize)', f'{CONVERT} › Ridimensiona', ''),
-    (r'^(?:actions\.|panel\.actions)', f'{CONVERT} › Azioni', ''),
-    (r'^category\.', f'{CONVERT} › Azioni', 'Categorie'),
-    (r'^action\.', f'{CONVERT} › Azioni', 'Nomi delle azioni'),
-    (r'^(?:param|font)\.', f'{CONVERT} › Azioni', 'Valori'),
-    (r'^choice\.', f'{CONVERT} › Azioni', 'Scelte'),
+    (r'^(?:watermark\.|panel\.watermark)', f'{CONVERT} › Filigrana', ''),
+    (r'^(?:actions\.|panel\.actions)', f'{CONVERT} › Moduli', ''),
+    (r'^group\.', f'{CONVERT} › Moduli', 'Categorie'),
+    (r'^action\.', f'{CONVERT} › Moduli', 'Nomi dei moduli'),
+    (r'^(?:param|font|number)\.', f'{CONVERT} › Moduli', 'Valori'),
+    (r'^choice\.', f'{CONVERT} › Moduli', 'Scelte'),
 ]
 CONVERT_ALERTS = (f'{CONVERT} › Domande e avvisi', '')
 CONVERT_ERRORS = (f'{CONVERT} › Errori', '')
@@ -108,7 +109,7 @@ CONVERT_ERRORS = (f'{CONVERT} › Errori', '')
 # name of an area inside its module is what follows the prefix in the second pattern.
 MODULES = [
     ('Menu', r'^(?:Menu |Barra dei menu$)', r'^Menu '),
-    ('Finestra principale', r'^(?:Barra degli strumenti|Griglia|Cartelle|Ricerca|Finestre e schede|Tag$|Profili e aspetto)', None),
+    ('Finestra principale', r'^(?:Barra degli strumenti|Griglia|Cartelle|Ricerca|Finestre e pannelli|Tag$|Profili e aspetto)', None),
     ('Immagine e file', rf"^(?:Immagine grande|Barra sotto|Annotazioni|Informazioni sul file|Dati EXIF|Operazioni sui file|{FINDER}$|{VIDEOS}$)", None),
     ('Impostazioni', r'^Impostazioni › ', r'^Impostazioni › '),
     (CONVERT, rf'^{CONVERT} › ', rf'^{CONVERT} › '),

@@ -1,6 +1,6 @@
 "error.cancelled" = "Conversione interrotta.";
 "error.destinationNotSet" = "Cartella di destinazione non impostata.";
-"error.emptyResult" = "Le azioni hanno lasciato un'immagine vuota.";
+"error.emptyResult" = "I moduli hanno lasciato un'immagine vuota.";
 "error.formatNotAvailable" = "Questo Mac non può scrivere il formato %@.";
 "error.imageTooLarge" = "L'immagine è troppo grande per la memoria di questo Mac.";
 "error.inputNotSupported" = "I file %@ non si possono convertire.";

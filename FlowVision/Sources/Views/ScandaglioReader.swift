@@ -20,6 +20,37 @@ struct ScandaglioRow {
     var isPath: Bool = false
     /// More of the same value, shown in parentheses when it fits the line.
     var detail: String? = nil
+    /// The place that the value tells: the maps that show it are under it.
+    var place: ScandaglioPlace? = nil
+}
+
+/// Where a photo or a video was taken.
+struct ScandaglioPlace: Equatable {
+    let latitude: Double
+    let longitude: Double
+
+    init?(latitude: Double, longitude: Double) {
+        guard let place = ImageFacts.place(latitude: latitude, longitude: longitude) else { return nil }
+        self.latitude = place.latitude
+        self.longitude = place.longitude
+    }
+
+    /// With the decimal point in every language, as the maps want it.
+    var text: String { String(format: "%.6f, %.6f", latitude, longitude) }
+
+    enum Map: Int, CaseIterable {
+        case apple, google
+        /// The names of the two services, the same in every language.
+        var name: String { self == .apple ? "Apple Maps" : "Google Maps" }
+    }
+
+    /// Apple's opens in the Maps app, Google's is a page of the web and opens in the default browser.
+    func url(in map: Map) -> URL? {
+        switch map {
+        case .apple: return URL(string: String(format: "maps://?q=%.6f,%.6f", latitude, longitude))
+        case .google: return URL(string: String(format: "https://www.google.com/maps/search/?api=1&query=%.6f%%2C%.6f", latitude, longitude))
+        }
+    }
 }
 
 struct ScandaglioInfo {
@@ -111,12 +142,7 @@ enum ScandaglioReader {
             add(ScandaglioText.frames, String(motion.frames))
         }
         add(ScandaglioText.shot, shotText(exif: exif))
-        if let place = coordinates(gps) {
-            add(ScandaglioText.coordinates, String(format: "%.6f, %.6f", place.0, place.1))
-            if let high = altitude(gps) {
-                add(ScandaglioText.altitude, String(format: ScandaglioText.altitudeValue, high))
-            }
-        }
+        rows += placeRows(coordinates(gps), altitude: altitude(gps))
         let taken = (exif[kCGImagePropertyExifDateTimeOriginal as String] as? String).flatMap(exifDate)
             ?? (tiff[kCGImagePropertyTIFFDateTime as String] as? String).flatMap(exifDate)
         add(ScandaglioText.dateTaken, taken.map(moment))
@@ -180,12 +206,20 @@ enum ScandaglioReader {
         return iso.map { "\(head)\n\($0)" } ?? head
     }
 
-    static func coordinates(_ gps: [String: Any]) -> (Double, Double)? {
+    /// The coordinates, which have the buttons of the maps, and the altitude of the same place.
+    static func placeRows(_ place: ScandaglioPlace?, altitude: Int?) -> [ScandaglioRow] {
+        guard let place else { return [] }
+        var rows = [ScandaglioRow(label: ScandaglioText.coordinates, value: place.text, place: place)]
+        if let altitude { rows.append(ScandaglioRow(label: ScandaglioText.altitude, value: String(format: ScandaglioText.altitudeValue, altitude))) }
+        return rows
+    }
+
+    static func coordinates(_ gps: [String: Any]) -> ScandaglioPlace? {
         guard let lat = gps[kCGImagePropertyGPSLatitude as String] as? Double,
               let lon = gps[kCGImagePropertyGPSLongitude as String] as? Double else { return nil }
         let south = (gps[kCGImagePropertyGPSLatitudeRef as String] as? String) == "S"
         let west = (gps[kCGImagePropertyGPSLongitudeRef as String] as? String) == "W"
-        return (south ? -lat : lat, west ? -lon : lon)
+        return ScandaglioPlace(latitude: south ? -lat : lat, longitude: west ? -lon : lon)
     }
 
     /// Whole meters, nil when the file declares an altitude that is not a number or cannot be true.

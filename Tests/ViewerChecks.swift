@@ -40,6 +40,18 @@ print("Values from damaged files")
 check(ImageFacts.whole(.infinity) == nil && ImageFacts.whole(.nan) == nil && ImageFacts.whole(1e30) == nil, "infinity, not a number and 1e30 give nothing")
 check(ImageFacts.altitude(.infinity) == nil && ImageFacts.altitude(4_294_967_295) == nil, "absurd altitudes give nothing")
 check(ImageFacts.altitude(-86.4) == -86, "altitude below sea level: -86")
+check(ImageFacts.place(latitude: 0, longitude: 0) == nil && ImageFacts.place(latitude: .nan, longitude: 12) == nil && ImageFacts.place(latitude: 91, longitude: 12) == nil && ImageFacts.place(latitude: 44, longitude: -181) == nil,
+      "two zeros, not a number and a place out of the Earth are no place")
+check(ImageFacts.place(latitude: 0, longitude: 32.5)?.longitude == 32.5 && ImageFacts.place(latitude: -90, longitude: 180)?.latitude == -90, "the equator, the pole and the date line are places")
+let filmed: [(String, Double, Double, Double?)] = [
+    ("+44.0600+012.5700+010.000/", 44.06, 12.57, 10), ("+44.0600+012.5700/", 44.06, 12.57, nil), ("-33.8568-070.6500", -33.8568, -70.65, nil),
+    ("+27.5916+086.5640+8850CRSWGS_84/", 27.5916, 86.564, 8850), ("+00.0000-078.4500-003.5/", 0, -78.45, -3.5),
+]
+check(filmed.allSatisfy { text, latitude, longitude, altitude in
+    ImageFacts.place(iso6709: text).map { $0.latitude == latitude && $0.longitude == longitude && $0.altitude == altitude } ?? false
+}, "the place of a video, with and without its altitude")
+let unplaced = ["", "/", "+00.0000+000.0000/", "44.06, 12.57", "+4403.6+01234.2/", "+44.0600/", "Rimini", "+99.0000+012.5700/"]
+check(unplaced.allSatisfy { ImageFacts.place(iso6709: $0) == nil }, "a text that is no place gives nothing: \(unplaced.filter { ImageFacts.place(iso6709: $0) != nil })")
 check(ImageFacts.pixels(width: 1e19, height: 10) == nil && ImageFacts.pixels(width: 100, height: 0) == nil, "absurd or empty sizes give nothing")
 let silent = ["", "    ", "\0\0\0", " \n\t", "----", "- - -", "...", "?", "unknown", " Unknown ", "N/A", "und", "None", "0/0"]
 check(silent.allSatisfy { ImageFacts.saying($0) == nil }, "a field that says nothing gives nothing: \(silent.filter { ImageFacts.saying($0) != nil })")

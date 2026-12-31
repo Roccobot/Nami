@@ -262,14 +262,13 @@ final class BatchConvert: NSObject {
 
     // MARK: - Last recipe
 
-    /// The recipe the last window left, without the two choices that can make files disappear:
-    /// replacing the files that exist and writing over the originals are chosen anew in every
-    /// window, so that a choice made for one folder never acts on another days later.
+    /// The recipe the last window left, without the choice that can make files disappear: replacing
+    /// the files that exist is chosen anew in every window, so that a choice made for one folder
+    /// never acts on another days later. The originals are never written over, whatever the recipe says.
     private static func savedRecipe() -> Recipe {
         guard let data = UserDefaults.standard.data(forKey: recipeKey),
               var recipe = try? Recipe(jsonData: data) else { return Recipe() }
         if recipe.output.conflictPolicy == .replace { recipe.output.conflictPolicy = OutputSettings().conflictPolicy }
-        recipe.output.allowOverwritingOriginals = false
         return recipe
     }
 

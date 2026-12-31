@@ -59,12 +59,8 @@ public struct ConflictQuestion: Sendable {
     public let existing: URL
     /// The original being converted.
     public let source: URL
-    /// The file that is there is the original itself: replacing it loses the original.
-    public let replacesSource: Bool
 
-    public init(existing: URL, source: URL, replacesSource: Bool) {
-        self.existing = existing; self.source = source; self.replacesSource = replacesSource
-    }
+    public init(existing: URL, source: URL) { self.existing = existing; self.source = source }
 }
 
 /// Asked when the output file exists and the rule is `ask`. One question is open at a time.
@@ -133,8 +129,7 @@ public final class NamiConverter: @unchecked Sendable {
         // A preset can hold anything: the batch works on a copy with every value inside its range.
         let recipe = unchecked.sanitized()
         onEvent?(.started(total: urls.count))
-        let registry = OutputRegistry(inputs: urls, policy: recipe.output.conflictPolicy,
-                                      allowOriginals: recipe.output.allowOverwritingOriginals, handler: conflictHandler)
+        let registry = OutputRegistry(originals: urls + (list ?? []), policy: recipe.output.conflictPolicy, handler: conflictHandler)
         let gate = MemoryGate(budget: options.memoryBudget)
         let commonBase = Self.commonDirectory(list ?? urls)
         let places = list.map { Dictionary($0.enumerated().map { ($0.element, $0.offset) }, uniquingKeysWith: { first, _ in first }) }
@@ -205,23 +200,6 @@ public final class NamiConverter: @unchecked Sendable {
         return ConversionHandle(task: task)
     }
 
-    /// True when the batch could write over its own originals without a question for each file: the
-    /// option is on, the rule replaces the files that exist and at least one file is written to the
-    /// folder it comes from. An interface asks for a confirmation only in that case.
-    public func mayReplaceOriginals(_ urls: [URL], recipe unchecked: Recipe) -> Bool {
-        let output = unchecked.sanitized().output
-        guard output.allowOverwritingOriginals, output.conflictPolicy == .replace else { return false }
-        let base = Self.commonDirectory(urls)
-        var seen = Set<String>()
-        for url in urls {
-            let parent = url.deletingLastPathComponent()
-            guard seen.insert(parent.path).inserted,
-                  let dir = try? destinationDirectory(for: url, output: output, base: base) else { continue }
-            if FolderKey(dir) == FolderKey(parent) { return true }
-        }
-        return false
-    }
-
     // MARK: Single file
 
     /// `index` is the place of the file in the batch, `place` the one in the whole list.
@@ -257,7 +235,7 @@ public final class NamiConverter: @unchecked Sendable {
 
         // With the rule 'skip', a name that does not depend on the result is checked before the work is done.
         if output.conflictPolicy == .skip, !Self.nameDependsOnResult(output.filenamePattern),
-           await registry.wouldSkip(dir.appendingPathComponent(name(.zero)), source: url) {
+           await registry.wouldSkip(dir.appendingPathComponent(name(.zero))) {
             return result(.skipped(NamiConvertError.outputExists.localizedDescription))
         }
 
@@ -295,7 +273,6 @@ public final class NamiConverter: @unchecked Sendable {
                          threads: Int, registry: OutputRegistry, progress: @escaping @Sendable (Double) -> Void) async throws -> (URL?, Int64) {
         let output = recipe.output
         let url = src.url
-        // The dates are read before anything is written: the output may take the place of the original.
         let dates = output.keepFileDates ? Self.dates(of: url) : [:]
         let job = FileJob(kit: kit, recipe: recipe, encoderThreads: threads)
         // The pixels are the first part of the work, the encoding the second.
@@ -311,7 +288,7 @@ public final class NamiConverter: @unchecked Sendable {
             // The file gets its dates before it appears in the folder, and again after: replacing a file
             // keeps the creation date of the one that was there.
             Self.setDates(dates, on: temp)
-            let target = try await registry.commit(temp: temp, claim: claim, source: url)
+            let target = try await registry.commit(temp: temp, claim: claim)
             Self.setDates(dates, on: target)
             let bytes = Int64((try? target.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
             return (target, bytes)
@@ -436,8 +413,8 @@ struct NameKey: Hashable, Sendable {
 }
 
 /// Gives every output file its name and moves it there. It knows the originals of the batch and the files
-/// the batch has written, by their identity on disk: an output never takes the place of the original of
-/// another file, of a file written in the same batch, of a folder or of a link. Those names get `_1`, `_2`...
+/// the batch has written, by their identity on disk: an output never takes the place of an original of the
+/// batch, of a file written in the same batch, of a folder or of a link. Those names get `_1`, `_2`...
 /// whatever the rule for existing files says.
 actor OutputRegistry {
     struct Claim: Sendable {
@@ -450,11 +427,12 @@ actor OutputRegistry {
         let replacesExisting: Bool
     }
 
-    private enum State { case free, taken, ownOriginal, existing }
+    private enum State { case free, taken, existing }
 
     private let originals: Set<FileIdentity>
+    /// The names of the originals: a file saved again while the batch works has a new identity.
+    private let originalNames: Set<NameKey>
     private let policy: ConflictPolicy
-    private let allowOriginals: Bool
     private let handler: ConflictHandler?
     /// Names given to a file of the batch.
     private var promised = Set<NameKey>()
@@ -462,9 +440,8 @@ actor OutputRegistry {
     private var written = Set<FileIdentity>()
     /// Next number to try after a name, so that a long run of `_1`, `_2`... is not walked again every time.
     private var nextIndex: [NameKey: Int] = [:]
-    /// Answers that hold for the files that follow. An answer given for an ordinary file does not
-    /// extend to the originals, and the other way round: the key says which of the two it was given for.
-    private var remembered: [Bool: ConflictDecision.Action] = [:]
+    /// The answer that holds for the files that follow.
+    private var remembered: ConflictDecision.Action?
     private var asking = false
     private var waiting: [CheckedContinuation<Void, Never>] = []
     /// Folders where the files are written before they move to their destination, one per destination.
@@ -473,31 +450,25 @@ actor OutputRegistry {
     /// Staging folders that hold a file the batch did not write (see `putBack`): they are not removed.
     private var spared = Set<FolderKey>()
 
-    init(inputs: [URL], policy: ConflictPolicy, allowOriginals: Bool, handler: ConflictHandler?) {
-        originals = Set(inputs.compactMap { FileIdentity.following($0.path) })
+    init(originals files: [URL], policy: ConflictPolicy, handler: ConflictHandler?) {
+        originals = Set(files.compactMap { FileIdentity.following($0.path) })
+        originalNames = Set(files.map(NameKey.init))
         self.policy = policy; self.handler = handler
-        // Only a rule that can replace a file makes use of the option.
-        self.allowOriginals = allowOriginals && (policy == .replace || policy == .ask)
     }
 
     // MARK: Names
 
     /// What is at a path now, seen as the place of an output file.
-    private func diskState(_ url: URL, source: FileIdentity?) -> State {
+    private func diskState(_ url: URL, key: NameKey) -> State {
         var s = stat()
         guard lstat(url.path, &s) == 0 else { return .free }
         // A folder, a link or anything else that is not a plain file is never replaced.
         guard s.st_mode & S_IFMT == S_IFREG else { return .taken }
         let id = FileIdentity(s)
-        if written.contains(id) { return .taken }
-        if let source = source, id == source { return .ownOriginal }
-        if originals.contains(id) { return .taken }
-        return .existing
+        return written.contains(id) || originals.contains(id) || originalNames.contains(key) ? .taken : .existing
     }
 
-    private func state(_ url: URL, key: NameKey, source: FileIdentity?) -> State {
-        promised.contains(key) ? .taken : diskState(url, source: source)
-    }
+    private func state(_ url: URL, key: NameKey) -> State { promised.contains(key) ? .taken : diskState(url, key: key) }
 
     private func exists(_ url: URL) -> Bool {
         var s = stat()
@@ -505,28 +476,18 @@ actor OutputRegistry {
     }
 
     /// With the rule 'skip': the file at this name would be left as it is, so the work can be spared.
-    func wouldSkip(_ wanted: URL, source: URL) -> Bool {
-        guard policy == .skip else { return false }
-        switch state(wanted, key: NameKey(wanted), source: FileIdentity.following(source.path)) {
-        case .existing: return true
-        case .ownOriginal, .free, .taken: return false
-        }
-    }
+    func wouldSkip(_ wanted: URL) -> Bool { policy == .skip && state(wanted, key: NameKey(wanted)) == .existing }
 
     /// Returns the name to write to, or nil when the file is skipped.
     func claim(_ wanted: URL, source: URL) async -> Claim? {
-        let sourceID = FileIdentity.following(source.path)
         var decided: ConflictDecision.Action?
         while true {
             let key = NameKey(wanted)
-            let found = state(wanted, key: key, source: sourceID)
-            switch found {
+            switch state(wanted, key: key) {
             case .free: return reserve(wanted, wanted: wanted, key: key, replaces: false)
             case .taken: return reserveUnique(wanted)
-            case .ownOriginal where !allowOriginals: return reserveUnique(wanted)
-            case .ownOriginal, .existing: break
+            case .existing: break
             }
-            let isSource = found == .ownOriginal
             // A file is there, and the rule for existing files applies to it.
             var action = decided
             if action == nil {
@@ -535,11 +496,11 @@ actor OutputRegistry {
                 case .skip: action = .skip
                 case .replace: action = .replace
                 case .ask:
-                    if let all = remembered[isSource] {
+                    if let all = remembered {
                         action = all
                     } else if let handler = handler {
                         if Task.isCancelled { return nil }
-                        let question = ConflictQuestion(existing: Self.asOnDisk(wanted), source: source, replacesSource: isSource)
+                        let question = ConflictQuestion(existing: Self.asOnDisk(wanted), source: source)
                         decided = await ask(question, handler)
                         // The answer took time: the name is looked at again before it is used.
                         continue
@@ -566,7 +527,7 @@ actor OutputRegistry {
         asking = true
         let decision = await handler(question)
         asking = false
-        if decision.applyToAll { remembered[question.replacesSource] = decision.action }
+        if decision.applyToAll { remembered = decision.action }
         let woken = waiting
         waiting.removeAll()
         for c in woken { c.resume() }
@@ -619,24 +580,21 @@ actor OutputRegistry {
 
     /// Moves the finished file to its name. Returns the name it has in the end: another one when
     /// something appeared there after the name was given.
-    func commit(temp: URL, claim first: Claim, source: URL) throws -> URL {
-        let sourceID = FileIdentity.following(source.path)
+    func commit(temp: URL, claim first: Claim) throws -> URL {
         var claim = first
         var replaces = first.replacesExisting
         do {
             while true {
                 if replaces {
                     // The file to replace is looked at again: only a plain file that the batch did not
-                    // write, and that is not the original of another file, gives way.
-                    switch diskState(claim.url, source: sourceID) {
+                    // write, and that is not an original, gives way.
+                    switch diskState(claim.url, key: claim.key) {
                     case .free:
                         replaces = false
                         continue
                     case .existing:
                         break
-                    case .ownOriginal where allowOriginals:
-                        break
-                    default:
+                    case .taken:
                         claim = renamed(claim)
                         replaces = false
                         continue
