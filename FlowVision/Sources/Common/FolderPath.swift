@@ -47,10 +47,12 @@ enum FolderPath {
 
     /// The same path with the names as they are on the disk, which finds them whatever their case.
     private static func asOnDisk(_ path: String) -> String {
-        (path as NSString).pathComponents.dropFirst().reduce("/") { parent, name in
-            let real = try? URL(fileURLWithPath: step(parent, name)).resourceValues(forKeys: [.nameKey]).name
-            return step(parent, real ?? name)
-        }
+        (path as NSString).pathComponents.dropFirst().reduce("/", stepOnDisk)
+    }
+
+    private static func stepOnDisk(_ parent: String, _ name: String) -> String {
+        let real = try? URL(fileURLWithPath: step(parent, name)).resourceValues(forKeys: [.nameKey]).name
+        return step(parent, real ?? name)
     }
 
     /// The folders that go on from a text, best first. `others` are folders known from elsewhere, such
@@ -148,8 +150,8 @@ enum FolderPath {
 
     /// The folders that a name in the middle of a path can stand for.
     private static func next(_ name: String, in parent: String) -> [String] {
-        let path = step(parent, name)
-        if name == "." || name == ".." || isFolder(path) { return [path] }
+        if name == "." || name == ".." { return [step(parent, name)] }
+        if isFolder(step(parent, name)) { return [stepOnDisk(parent, name)] }
         let names = folders(in: parent)
         let found = matches(name, in: names)
         // A name cut short stands for those that begin with it, or for those that have it when none does

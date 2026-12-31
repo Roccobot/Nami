@@ -20,6 +20,7 @@ final class ToolbarTitle: NSView {
         let whole = NSMutableAttributedString(attributedString: text)
         whole.enumerateAttribute(.paragraphStyle, in: NSRange(location: 0, length: whole.length)) { value, range, _ in
             let style = (value as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle ?? NSMutableParagraphStyle()
+            style.alignment = .center
             style.lineBreakMode = .byTruncatingHead
             style.allowsDefaultTighteningForTruncation = false
             whole.addAttribute(.paragraphStyle, value: style, range: range)
@@ -35,8 +36,26 @@ final class ToolbarTitle: NSView {
 
     var textHeight: CGFloat { ceil(label.intrinsicContentSize.height) }
 
-    // A drag or a double click on the title belongs to the title bar under it.
-    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    /// macOS 27 draws the text of a toolbar heavier than the label measures it, so in a room of that
+    /// size its first letters would be cut: this one has room for the heavier text too.
+    lazy var textWidth: CGFloat = {
+        let heavier = NSMutableAttributedString(attributedString: label.attributedStringValue)
+        heavier.enumerateAttribute(.font, in: NSRange(location: 0, length: heavier.length)) { value, range, _ in
+            let size = (value as? NSFont)?.pointSize ?? NSFont.systemFontSize
+            heavier.addAttribute(.font, value: NSFont.monospacedDigitSystemFont(ofSize: size, weight: .semibold), range: range)
+        }
+        return ceil(max(label.intrinsicContentSize.width, heavier.size().width + 8))
+    }()
+
+    /// A drag or a double click on the title belongs to the title bar under it. The pointer alone finds
+    /// the title, which has a tooltip when it is cut.
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard toolTip != nil, let superview = superview, label.frame.contains(convert(point, from: superview)) else { return nil }
+        switch NSApp.currentEvent?.type {
+        case .leftMouseDown, .leftMouseDragged, .leftMouseUp, .rightMouseDown, .rightMouseUp, .otherMouseDown, .otherMouseUp, .scrollWheel: return nil
+        default: return self
+        }
+    }
 
     /// The room can move without a change of size, when what is next to it changes.
     override func viewDidMoveToWindow() {
@@ -59,8 +78,8 @@ final class ToolbarTitle: NSView {
         super.layout()
         guard let window = window else { return }
         let center = convert(NSPoint(x: window.frame.width / 2, y: 0), from: nil).x
-        label.frame = Self.place(width: ceil(label.intrinsicContentSize.width), height: textHeight, center: center, in: bounds)
-        toolTip = label.intrinsicContentSize.width > label.frame.width + 1 ? label.stringValue : nil
+        label.frame = Self.place(width: textWidth, height: textHeight, center: center, in: bounds)
+        toolTip = textWidth > label.frame.width ? label.stringValue : nil
     }
 
     /// Where a text of that size goes: around `center` when it fits there, else as near as it can.

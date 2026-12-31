@@ -93,7 +93,9 @@ extension InAppChecks {
                   !sequence(first: view, next: { $0.superview }).contains(where: { $0 is HoverOwner }) else { return nil }
             switch control {
             // macOS has an answer of its own for the buttons of a toolbar
-            case let button as NSButton: if button.showsBorderOnlyWhileMouseInside { return nil }
+            case let button as NSButton:
+                let isTabOnShow = button.state == .on && window.contentView.map(button.isDescendant) == false
+                if button.showsBorderOnlyWhileMouseInside || isTabOnShow { return nil }
             case let field as NSTextField: if !field.isEditable || !(field.isBezeled || field.isBordered) || field.currentEditor() != nil { return nil }
             case is NSSlider, is NSSegmentedControl, is NSStepper, is NSColorWell, is NSSwitch, is NSDatePicker: break
             default: return nil
@@ -124,8 +126,9 @@ extension InAppChecks {
                 silent.append(describe(control))
                 continue
             }
-            // The triangle of a title that opens as a whole gives the title
-            let isPart = sequence(first: control as NSView, next: { $0.superview }).contains { ($0 as? HoverMarking)?.isOneTarget == true }
+            // The triangle of a title that opens as a whole gives the title, the button of a tab gives the tab
+            let isPart = window.contentView.map(control.isDescendant) == false
+                || sequence(first: control as NSView, next: { $0.superview }).contains { ($0 as? HoverMarking)?.isOneTarget == true }
             if mark.view !== control, !(isPart && mark.view.map(control.isDescendant) == true) { elsewhere.append("\(describe(control)) gives \(describe(mark.view))") }
             // The area is around the point, in the view that has the mark
             if let view = mark.view, !mark.area.insetBy(dx: -1, dy: -1).contains(view.convert(point, from: nil)) { elsewhere.append("\(describe(control)): \(mark.area)") }
@@ -169,7 +172,8 @@ extension InAppChecks {
                 inside.open(over: settings)
                 await wait(0.3)
                 checkMarks(of: inside, "window of \(button.title.filter { $0.isLetter || $0 == " " })", least: 0)
-                inside.orderOut(nil)
+                inside.cancelOperation(nil)
+                check(!inside.isVisible && NSApp.orderedWindows.first { $0 === settings || $0 === window } === settings, "hover: \(button.title) closes on the settings, not on the main window")
             }
             // The sheet with the options of the thumbnails: the window under it doesn't answer
             if let layout = every(settings.contentView).compactMap({ $0 as? LayoutButton }).first {
@@ -430,12 +434,18 @@ extension InAppChecks {
         await open("Short.jpg", in: pane)
         await isInTheMiddle("over an image")
         picture(root(of: window), "title-viewer")
+        if let title = shownTitle() {
+            check(title.label.frame.width >= title.label.intrinsicContentSize.width * 1.02 + 4, "title: it has room for the heavier text that macOS draws in a toolbar",
+                  "\(title.label.frame.width) for \(title.label.intrinsicContentSize.width)")
+        }
         await open(long, in: pane)
         await wait(0.4)
         if let title = shownTitle() {
             check(title.label.frame.width <= title.bounds.width && title.label.stringValue.contains("A long name") && title.toolTip == title.label.stringValue
                     && (title.label.attributedStringValue.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle)?.lineBreakMode == .byTruncatingHead,
                   "title: one longer than its room is cut at the start, and its tooltip has it whole", "\(title.label.frame) in \(title.bounds), tooltip of \(title.toolTip?.count ?? 0) characters")
+            let middle = NSPoint(x: title.label.frame.midX, y: title.label.frame.midY)
+            check(title.hitTest(title.convert(middle, to: title.superview)) === title, "title: the pointer finds one that is cut, so its tooltip can come")
         } else {
             check(false, "title: it is in the toolbar")
         }
@@ -700,6 +710,9 @@ extension InAppChecks {
         await wait(0.5)
         check(abs(window.frame.height - whole.height) <= 1 && area.contains(window.frame), "info: and so has the first one, asked for them", "\(window.frame)")
         window.close()
+        // An invisible window gets no keys: this is what macOS calls for Esc when no view takes it
+        other.cancelOperation(nil)
+        check(!other.isVisible, "info: Esc closes it")
         other.close()
     }
 

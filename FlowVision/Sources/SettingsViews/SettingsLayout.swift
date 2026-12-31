@@ -419,6 +419,9 @@ final class SettingsWindowButton: NSButton {
 /// As tall as its content, which scrolls where the screen is lower. Esc closes it.
 final class SettingsSubwindow: NSWindow {
     private static let margin: CGFloat = 20
+    /// The window it was opened from, which comes back in front when this one closes: macOS would
+    /// choose the main window, and that one would cover it.
+    private weak var opener: NSWindow?
 
     init(title: String, width: CGFloat, content: NSView) {
         super.init(contentRect: NSRect(x: 0, y: 0, width: width, height: 300), styleMask: [.titled, .closable], backing: .buffered, defer: true)
@@ -461,7 +464,13 @@ final class SettingsSubwindow: NSWindow {
                                    y: max(min((middle.midY - frame.height / 2).rounded(), screen.maxY - frame.height), screen.minY)))
             scroll.contentView.scroll(to: .zero)
         }
+        opener = other
         makeKeyAndOrderFront(nil)
+    }
+
+    override func close() {
+        super.close()
+        if let opener = opener, opener.isVisible { opener.makeKeyAndOrderFront(nil) }
     }
 
     override func cancelOperation(_ sender: Any?) {

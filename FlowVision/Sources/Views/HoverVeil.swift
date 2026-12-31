@@ -220,7 +220,15 @@ final class HoverGuide: NSObject {
             if let view = view as? HoverMarking { return view.hoverMark(at: place) }
             if let mark = Self.mark(of: view, at: place) { return mark }
         }
-        return nil
+        return Self.mark(ofTab: hit)
+    }
+
+    /// A tab at the top of the settings: macOS draws only the one on show. Its button is a small part
+    /// of it, and what macOS draws can be lower than the view that takes the clicks.
+    private static func mark(ofTab view: NSView) -> HoverMark? {
+        guard let window = view.window, window.toolbarStyle == .preference, let content = window.contentView, !view.isDescendant(of: content),
+              let button = view.subviews.lazy.compactMap({ $0 as? NSButton }).first, button.isEnabled, button.state != .on, let around = view.superview else { return nil }
+        return HoverMark(view: view, area: view.bounds.intersection(view.convert(around.bounds, from: around)), radius: 8, strength: HoverMark.raised)
     }
 
     /// Not a window under a sheet, or behind one that waits for an answer.

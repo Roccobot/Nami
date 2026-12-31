@@ -42,7 +42,7 @@ final class FileInfoWindowController: NSWindowController, NSWindowDelegate {
         let vc = FileInfoViewController(header: header, sections: sections, revealURLs: revealURLs)
 
         let initialSize = NSSize(width: FileInfoLayout.windowWidth, height: 500)
-        let window = NSWindow(
+        let window = InfoWindow(
             contentRect: NSRect(origin: .zero, size: initialSize),
             styleMask: [.titled, .closable],
             backing: .buffered,
@@ -192,10 +192,6 @@ final class FileInfoViewController: NSViewController {
         guard isViewLoaded else { return }
         rebuildSectionViews()
         view.layoutSubtreeIfNeeded()
-    }
-
-    override func cancelOperation(_ sender: Any?) {
-        view.window?.performClose(nil)
     }
 
     // MARK: Build subviews

@@ -64,6 +64,7 @@ same("Developer/", ["Developer", "Developer/_TestFiles", "Developer/Nami"], "a s
 same(tree + "/dev/te/na", [], "nothing in the folder that has that very name")
 same(tree + "/devel/te/na", ["Developer/_TestFiles/Nami"], "names cut short at every level")
 same("devel/na/do", ["Developer/Nami/docs"], "names cut short from the folder on show")
+same("DEVELOPER/na", ["Developer/Nami"], "a name in the middle is written as it is on the disk")
 same("Too", [], "an app is not a folder to go to")
 same("photo.jpg", ["photo.jpg"], "a file that is there can be opened")
 same("pho", [], "a file is not proposed")

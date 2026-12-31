@@ -33,7 +33,7 @@ final class ScandaglioWindowController: NSWindowController, NSWindowDelegate {
         panel.show(info)
         let content = ScandaglioContentController(panel: panel)
 
-        let window = NSWindow(contentRect: .zero, styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: true)
+        let window = InfoWindow(contentRect: .zero, styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: true)
         window.title = ScandaglioText.information
         window.contentViewController = content
         window.isReleasedWhenClosed = false
@@ -102,10 +102,13 @@ final class ScandaglioWindowController: NSWindowController, NSWindowDelegate {
         panelWatch = nil
         Self.openControllers.removeAll { $0 === self }
     }
+}
 
-    // Esc closes the window, as in the other info window.
+/// Esc closes it. The window answers by itself: with nothing in it that takes the keys, the key would
+/// stop here and never get to its controller.
+final class InfoWindow: NSWindow {
     override func cancelOperation(_ sender: Any?) {
-        window?.performClose(nil)
+        performClose(sender)
     }
 }
 
@@ -150,9 +153,6 @@ private final class ScandaglioContentController: NSViewController {
         view = container
     }
 
-    override func cancelOperation(_ sender: Any?) {
-        view.window?.performClose(nil)
-    }
 }
 
 private final class ScandaglioFlippedView: NSView {
