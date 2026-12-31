@@ -51,7 +51,7 @@ final class RenameDialog {
     func run() -> Bool {
         let panel = makePanel()
         let fields = panel.fields
-        panel.place(on: NSApp.keyWindow?.screen ?? NSApp.mainWindow?.screen ?? NSScreen.main)
+        WindowPlacement.putInTheMiddle(panel)
         panel.makeKeyAndOrderFront(nil)
         panel.makeFirstResponder(fields.nameField)
         if subject == .batch {
@@ -138,13 +138,6 @@ final class RenamePanel: NSPanel {
         let half = (width - 12) / 2
         cancelButton.frame = NSRect(x: margin, y: margin, width: half, height: Self.buttonHeight)
         okButton.frame = NSRect(x: margin + half + 12, y: margin, width: half, height: Self.buttonHeight)
-    }
-
-    /// Where an alert would be on that screen: centered, in its upper part.
-    func place(on screen: NSScreen?) {
-        guard let area = screen?.visibleFrame else { return center() }
-        setFrameOrigin(NSPoint(x: (area.midX - frame.width / 2).rounded(),
-                               y: (area.minY + (area.height - frame.height) * 2 / 3).rounded()))
     }
 
     @objc private func accept() {

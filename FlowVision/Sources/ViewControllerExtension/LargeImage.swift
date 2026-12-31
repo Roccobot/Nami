@@ -266,6 +266,8 @@ extension ViewController {
                     // 为了使可见范围自动播放的视频停止
                     setLoadThumbPriority(ifNeedVisable: true, stopPlayVideo: true)
 
+                    // Nami: the title bar hides first, so the image is measured for the whole window (TitleBarAutoHide.swift)
+                    (view.window?.windowController as? WindowController)?.applyTitleBarHiding(opening: self)
                     changeLargeImage(justChangeLargeImageViewFile: globalVar.portableMode)
                     largeImageView.isHidden=false
                     largeImageBgEffectView.isHidden=false
@@ -486,7 +488,7 @@ extension ViewController {
         // publicVar.toolbarTitle = shortTitle
         
         // Nami: the status bar under the large image shows the same file and position
-        imageStatusBar?.update(file: file, indexInfo: indexInfo)
+        imageStatusBar?.update(file: file, size: file === largeImageView.file ? largeImageView.shownOriginalSize : file.originalSize, indexInfo: indexInfo)
 
         // 只有活动窗格改写窗口标题与工具栏
         // Only the active pane writes the window title and toolbar
@@ -511,6 +513,7 @@ extension ViewController {
         lastUseHDR=false
         lastLargeImageRotate=0
 
+        (view.window?.windowController as? WindowController)?.applyTitleBarHiding(opening: self)
         changeLargeImage(justChangeLargeImageViewFile: globalVar.portableMode)
         largeImageView.isHidden=false
         largeImageBgEffectView.isHidden=false
@@ -735,7 +738,7 @@ extension ViewController {
             
             // 使用原图的格式
             // The format of using original image
-            if ["gif", "svg", "ai"].contains(url.pathExtension.lowercased()){
+            if url.pathExtension.lowercased() == "gif" || SVGDocument.handles(url){
                 doNotGenResized=true
             }
 
@@ -806,6 +809,8 @@ extension ViewController {
         }
         
         largeImageView.file=file
+        // Nami: every file opens on its first artboard, also one that has changed (ArtboardPicker.swift)
+        if forceRefresh || largeImageView.artboardChoice?.path != file.path { largeImageView.artboardChoice = nil }
         largeImageView.refreshFinderTagDots()
         largeImageView.refreshRatingStars()
 
@@ -836,6 +841,8 @@ extension ViewController {
 
         // 当文件被修改，列表重新读取但大小还没来得及获取时可能为空，此时需要获取一下
         // 或者由于外置卷，使用的默认大小 || VolumeManager.shared.isExternalVolume(url)
+        // Nami: the artboard on show can have a size of its own
+        if largeImageView.artboard > 0 { originalSize = largeImageView.shownOriginalSize }
         if originalSize == nil {
             imageInfo = getImageInfo(url: url, needMetadata: true)
             originalSize = imageInfo?.size
@@ -928,7 +935,7 @@ extension ViewController {
             
             // 使用原图的格式
             // Use original image format
-            if ["gif", "svg", "ai"].contains(url.pathExtension.lowercased()){
+            if url.pathExtension.lowercased() == "gif" || SVGDocument.handles(url){
                 doNotGenResized=true
             }
             
@@ -971,7 +978,7 @@ extension ViewController {
             // 先显示小图
             // First show thumbnail
             if isSVG {
-                largeImageView.imageView.showSVG(url, quarterTurns: rotate, placeholder: file.getThumbFailed ? nil : file.image, isReloading: forceRefresh)
+                largeImageView.imageView.showSVG(url, artboard: largeImageView.artboard, quarterTurns: rotate, placeholder: file.getThumbFailed || largeImageView.artboard > 0 ? nil : file.image, isReloading: forceRefresh)
             // Nami: the vector file next to this one, crossed while the folder is refreshed, does not stay on screen
             }else if (firstShowThumb || largeImageView.imageView.isShowingSVG) && !isImageCached {
                 largeImageView.imageView.image=file.image?.rotated(by: CGFloat(-90*rotate))

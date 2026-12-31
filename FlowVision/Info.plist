@@ -138,6 +138,18 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeName</key>
+			<string>Illustrator document</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.adobe.illustrator.ai-image</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
 			<string>Folder</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
@@ -267,6 +279,7 @@
 			<key>NSSendFileTypes</key>
 			<array>
 				<string>public.svg-image</string>
+				<string>com.adobe.illustrator.ai-image</string>
 			</array>
 		</dict>
 	</array>

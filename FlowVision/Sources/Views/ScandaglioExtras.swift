@@ -53,6 +53,14 @@ extension ScandaglioReader {
                         kCGImagePropertyExifFocalLength, kCGImagePropertyExifDateTimeOriginal] {
                 exif[key as String] = nil
             }
+            // A lens that does not talk to the camera leaves zeros here, which mean 'unknown'. The
+            // zero of ApertureValue is also f/1.0, which FNumber says.
+            func isKnown(_ key: CFString) -> Bool { (exif[key as String] as? Double).map { $0.isFinite && $0 > 0 } ?? false }
+            let hasAperture = isKnown(kCGImagePropertyExifFNumber)
+            for key in [kCGImagePropertyExifFNumber, kCGImagePropertyExifFocalLenIn35mmFilm] where !isKnown(key) { exif[key as String] = nil }
+            if let value = exif[kCGImagePropertyExifApertureValue as String] as? Double, !value.isFinite || (value == 0 && !hasAperture) {
+                exif[kCGImagePropertyExifApertureValue as String] = nil
+            }
             props[exifKey] = exif
             // Without DateTimeOriginal, 'Date taken' already shows the TIFF date.
             if !hasOriginal, var tiff = props[tiffKey] as? [String: Any] {
@@ -67,13 +75,14 @@ extension ScandaglioReader {
             guard let text = (props[dictionary] as? [String: Any])?[key as String] as? String, let date = exifDate(text) else { continue }
             props[key as String] = moment(date)
         }
+        // Without a rating, and without a depth, some programs write a zero
+        for key in ["Rating", kCGImagePropertyDepth as String] where props[key] as? Int == 0 { props[key] = nil }
         let gps = props[kCGImagePropertyGPSDictionary as String] as? [String: Any] ?? [:]
         props[kCGImagePropertyGPSDictionary as String] = nil
 
         var extras: [ScandaglioExtra] = formatExifData(props, isVideo: isVideo, needWarp: false).compactMap { key, value in
             if key == "-" { return nil }
-            let text = (value as? String) ?? String(describing: value)
-            return text.isEmpty ? nil : .row(ScandaglioRow(label: key, value: text))
+            return ImageFacts.saying((value as? String) ?? String(describing: value)).map { .row(ScandaglioRow(label: key, value: $0)) }
         }
 
         if !isVideo {
@@ -83,10 +92,10 @@ extension ScandaglioReader {
                 extras.append(.row(ScandaglioRow(label: NSLocalizedString("Exif-GPSAltitude", comment: "GPS海拔"),
                                                  value: String(format: ScandaglioText.altitudeValue, high))))
             }
-            if !properties.isEmpty {
-                extras.append(.block(title: NSLocalizedString("EXIF Metadata", comment: "EXIF元数据"), text: jsonDump(properties)))
+            if let exif = told(properties) as? [String: Any] {
+                extras.append(.block(title: NSLocalizedString("EXIF Metadata", comment: "EXIF元数据"), text: jsonDump(exif)))
             }
-            if let xmp = xmpTags(file.imageInfo?.metadata), !xmp.isEmpty {
+            if let xmp = xmpTags(file.imageInfo?.metadata).flatMap(told) as? [String: Any] {
                 extras.append(.block(title: NSLocalizedString("XMP / IPTC Metadata", comment: "XMP/IPTC元数据"), text: jsonDump(xmp)))
             }
         } else {
@@ -98,6 +107,25 @@ extension ScandaglioReader {
             }
         }
         return extras
+    }
+
+    /// A value of the metadata without the texts that say nothing, the numbers that are not numbers
+    /// and what they leave empty. Nil when nothing is left.
+    private static func told(_ value: Any) -> Any? {
+        switch value {
+        case let text as String:
+            return ImageFacts.saying(text) == nil ? nil : text
+        case let list as [Any]:
+            let kept = list.compactMap(told)
+            return kept.isEmpty ? nil : kept
+        case let dictionary as [String: Any]:
+            let kept = dictionary.compactMapValues(told)
+            return kept.isEmpty ? nil : kept
+        case let number as NSNumber:
+            return number.doubleValue.isFinite ? number : nil
+        default:
+            return value
+        }
     }
 
     /// The XMP and IPTC tags, without the EXIF and TIFF ones that the EXIF block already has.
@@ -131,7 +159,9 @@ extension ScandaglioReader {
                 audios += 1
                 result.append(.heading(audios > 1 ? "\(audio) \(audios)" : audio))
             }
-            result.append(.row(ScandaglioRow(label: key, value: key == created ? withoutSeconds(value) : value)))
+            // FFprobe writes 'unknown' for what a stream does not declare
+            guard let text = ImageFacts.saying(value) else { continue }
+            result.append(.row(ScandaglioRow(label: key, value: key == created ? withoutSeconds(text) : text)))
         }
         return result
     }

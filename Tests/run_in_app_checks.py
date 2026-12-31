@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """macOS: python3 Tests/run_in_app_checks.py
 
-Build a throwaway copy of the app with Tests/InAppChecks.swift, Tests/InAppInterfaceChecks.swift and
-Tests/InAppVideoChecks.swift inside and let it drive its own large view: a photo, a video and an SVG must keep their place, zoom
-and rotation while the folder they come from changes. It also opens the conversion window on a
-selection and converts a drawing and two photos to WebP and to JPEG XL, and it checks the windows and
-the texts of the interface file. The copy, in build/in-app (ignored by git), differs from the app in
+Build a throwaway copy of the app with Tests/InAppChecks.swift, Tests/InAppInterfaceChecks.swift,
+Tests/InAppVideoChecks.swift and Tests/InAppWindowChecks.swift inside and let it drive its own large
+view: a photo, a video and an SVG must keep their place, zoom and rotation while the folder they come
+from changes. It also opens the conversion window on a selection and converts a drawing and two photos
+to WebP and to JPEG XL, and it checks the windows and the texts of the interface file and what is
+around the pictures: title bar, path field, Information window, answers to the pointer, alerts,
+menus. The copy, in build/in-app (ignored by git), differs from the app in
 a few lines: its windows are invisible, it has no Dock icon and it does not look for updates. Nothing
 appears on screen and nothing is clicked; it draws its own samples and quits by itself.
 
@@ -17,10 +19,11 @@ NamiDbg, the Debug app of scripts/debug-build.sh, which must be closed.
                        (they are on screen for an instant)
   --pictures <folder>  also saves in the folder the pictures of the rename window, of the settings
                        window, of the icons of the views, of the checkerboard of an SVG and of a PNG
-                       over each background, of the name of an artboard and of the preview panel
-                       that the Finder service opens
+                       over each background, of the name of an artboard, of the preview panel that
+                       the Finder service opens, of every window with all the marks of the pointer,
+                       of the title, of the path field and of the Information window
   --only <names>       runs only these parts, separated by commas, as in --only settings,scrolls;
-                       the names are in the first two Swift files
+                       the names are at the top of the Swift files
   --language en|it     the language of the copy, otherwise the one Nami has on this Mac
   --service-launch     instead of the checks above, starts the copy as macOS starts an app to run
                        one of its services (Tests/ServiceLaunch.swift): the preview panel of the
@@ -41,7 +44,7 @@ beside = ('BTree', 'Settings')  # the project looks for them next to the clone
 register = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
 lock = root.parent / 'roccobot.github.io/.memo/scripts/buildlock.sh'  # one heavy build at a time, on Roccobot's Mac
 limit = 420  # seconds
-checks = ('InAppChecks.swift', 'InAppInterfaceChecks.swift', 'InAppVideoChecks.swift')  # added to the copy
+checks = ('InAppChecks.swift', 'InAppInterfaceChecks.swift', 'InAppVideoChecks.swift', 'InAppWindowChecks.swift')  # added to the copy
 
 options = argparse.ArgumentParser()
 options.add_argument('--window', type=Path)
@@ -59,6 +62,13 @@ edits = {
     'FlowVision/Sources/Views/FinderPreview.swift': [
         ('            panel.orderFrontRegardless()\n            panel.makeKey()\n            NSApp.activate(ignoringOtherApps: true)\n',
          '            panel.alphaValue = 0\n            panel.ignoresMouseEvents = true\n            panel.orderFront(nil)\n')],
+    'FlowVision/Sources/Views/ScandaglioWindow.swift': [
+        ('        controller.showWindow(nil)\n        window.makeKeyAndOrderFront(nil)\n        return window\n',
+         '        window.alphaValue = 0\n        window.ignoresMouseEvents = true\n        controller.showWindow(nil)\n        return window\n')],
+    'FlowVision/Sources/Views/CustomProfileView.swift': [
+        ('    parentWindow.beginSheet(profileOptionsWindow) { response in\n',
+         '    profileOptionsWindow.alphaValue = 0\n    profileOptionsWindow.ignoresMouseEvents = true\n'
+         '    parentWindow.beginSheet(profileOptionsWindow) { response in\n')],
     'FlowVision/Sources/AppDelegate.swift': [
         ('    func applicationWillFinishLaunching(_ aNotification: Notification) {\n',
          '    func applicationWillFinishLaunching(_ aNotification: Notification) {\n        NSApp.setActivationPolicy(.accessory)\n'),

@@ -33,7 +33,7 @@ CATALOGS = {
 }
 PANES = {'General': 'Generali', 'Actions': 'Funzionalità', 'Tagging': 'Etichette', 'Custom': 'Visualizzatore',
          'Advanced': 'Avanzate', 'Demo': 'Demo', 'About': 'Info', 'Converter': 'Conversione file'}
-GUIDE = 'Altre funzioni'
+GUIDE = 'Funzionalità di Nami'
 # The rows that SettingsLayout.swift takes to another pane, by the pane of their xib and the
 # identifier of the text, and the texts of the xibs that the panes no longer show.
 MOVED = {
@@ -192,7 +192,8 @@ def main():
         if '"' not in key and re.search(rf'NSLocalizedString\({re.escape(literal)}, comment: "[^"]*(?:Settings|settings)', sources['SettingsLayout.swift']):
             comment = re.search(rf'NSLocalizedString\({re.escape(literal)}, comment: "([^"]*)"', sources['SettingsLayout.swift'])[1]
             named = {'General': 'Generali', 'Viewer': 'Visualizzatore', 'Features': 'Funzionalità', 'Advanced': 'Avanzate'}
-            return f"Impostazioni › {named.get(comment.split()[0], GUIDE if 'More features' in comment else 'Etichette' if 'ags' in comment else 'Avanzate')}", ''
+            other = GUIDE if "Nami's features" in comment else 'Etichette' if 'ags' in comment else 'Avanzate'
+            return f'Impostazioni › {named.get(comment.split()[0], other)}', ''
         for name, text in sources.items():
             if literal in text:
                 pane = re.match(r'(\w+)SettingsViewController', name)

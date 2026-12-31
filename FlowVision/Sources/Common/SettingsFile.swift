@@ -53,7 +53,7 @@ enum SettingsFile {
     static let kinds: [String: Kind] = [
         // General
         "openLastFolder": .bool, "homeFolder": .string, "terminateAfterLastWindowClosed": .bool,
-        "autoHideToolbar": .bool, "autoHideCursorWhenFullscreen": .bool, "collectionViewItemShowTooltip": .bool,
+        "titleBarHiding": .string, "autoHideToolbar": .bool, "autoHideCursorWhenFullscreen": .bool, "collectionViewItemShowTooltip": .bool,
         "scrollSensitivity": .number, "appearance": .string, "portableMode": .bool,
         "createTabsOnTheFly": .bool, "openMultipleFilesAs": .string, "newWindowSize": .string,
         "highlightActivePane": .bool, "showPaneCloseButtons": .bool, "userName": .string,
@@ -112,6 +112,7 @@ enum SettingsFile {
         "videoVolumeBeforeMute": "the volume to go back to when the sound comes back",
         "currentTag": "read at launch and never written",
         "dirTreeExpandedItems": "the folders open in the sidebar",
+        "goToRecentPaths": "the last paths gone to with Go to Folder...",
     ]
 
     /// The same, for names that begin in a certain way.

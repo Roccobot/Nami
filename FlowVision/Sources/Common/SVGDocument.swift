@@ -6,6 +6,9 @@
 //
 
 import AppKit
+#if canImport(NamiConvertCore)
+import NamiConvertCore
+#endif
 
 /// Shared by the grid, the large view and the preloads. The bytes are read and scanned once per
 /// version of the file; AppKit's drawings are parsed on demand and lent to one thread at a time.
@@ -13,8 +16,13 @@ final class SVGDocument {
     enum Engine { case appKit, webKit }
 
     let url: URL
-    /// Path, modification date and length: a file saved again is a new document.
+    /// Path, modification date and length: a file saved again is a new document. Then the artboard,
+    /// after the first one.
     let key: String
+    /// The artboard drawn, from 0, and how many the file has: an Illustrator file is a PDF with a
+    /// page for each.
+    let artboard: Int
+    let artboardCount: Int
     /// The bytes to draw; empty for an Illustrator file, which AppKit opens by itself.
     let data: Data
     /// The size of the drawing in points, as `NSImage` gives it.
@@ -57,9 +65,12 @@ final class SVGDocument {
     private let cost: Int
 
     /// `weight` is the memory that a parsed copy takes, in bytes.
-    private init(url: URL, key: String, data: Data, size: NSSize, engine: Engine, firstRep: NSImageRep?, weight: Int, isTooLarge: Bool = false) {
+    private init(url: URL, key: String, artboard: Int = 0, artboardCount: Int = 1, data: Data, size: NSSize, engine: Engine,
+                 firstRep: NSImageRep?, weight: Int, isTooLarge: Bool = false) {
         self.url = url
         self.key = key
+        self.artboard = artboard
+        self.artboardCount = artboardCount
         self.data = data
         self.size = size
         self.engine = engine
@@ -84,43 +95,57 @@ final class SVGDocument {
     /// The memory that the parsed copies of one file may take together, unless one takes more.
     private static let memoryOfCopies = 200 * 1024 * 1024
 
-    static func handles(_ url: URL) -> Bool {
-        ["svg", "ai"].contains(url.pathExtension.lowercased())
-    }
+    /// SVG, SVG kept with gzip, and Illustrator.
+    static let extensions: Set<String> = ["svg", "svgz", "ai"]
 
-    private static func key(for url: URL) -> String {
+    static func handles(_ url: URL) -> Bool { extensions.contains(url.pathExtension.lowercased()) }
+
+    private static func isIllustrator(_ url: URL) -> Bool { url.pathExtension.lowercased() == "ai" }
+
+    private static func key(for url: URL, artboard: Int) -> String {
         var fresh = url
         fresh.removeAllCachedResourceValues()
         let values = try? fresh.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
-        return "\(url.path)|\(values?.contentModificationDate?.timeIntervalSince1970 ?? 0)|\(values?.fileSize ?? 0)"
+        let version = "\(url.path)|\(values?.contentModificationDate?.timeIntervalSince1970 ?? 0)|\(values?.fileSize ?? 0)"
+        return artboard == 0 ? version : "\(version)|\(artboard)"
     }
 
     /// False once the file has been saved again after this reading.
-    var isCurrent: Bool { Self.key(for: url) == key }
+    var isCurrent: Bool { Self.key(for: url, artboard: artboard) == key }
 
     /// The document if it was already read, without touching the bytes: safe on the main thread.
-    static func cached(_ url: URL) -> SVGDocument? {
-        cache.object(forKey: key(for: url) as NSString)
+    static func cached(_ url: URL, artboard: Int = 0) -> SVGDocument? {
+        cache.object(forKey: key(for: url, artboard: artboard) as NSString)
     }
 
     /// Reads the file, or returns it from the cache. Not for the main thread: a large file takes time.
-    static func load(_ url: URL) -> SVGDocument? {
-        let key = key(for: url)
+    static func load(_ url: URL, artboard: Int = 0) -> SVGDocument? {
+        let key = key(for: url, artboard: artboard)
         if let document = cache.object(forKey: key as NSString) { return document }
-        guard let document = read(url, key: key) else { return nil }
+        guard let document = read(url, artboard: artboard, key: key) else { return nil }
         cache.setObject(document, forKey: key as NSString, cost: max(document.cost, 1024))
         return document
     }
 
-    private static func read(_ url: URL, key: String) -> SVGDocument? {
-        if url.pathExtension.lowercased() != "svg" {
-            guard let image = NSImage(contentsOf: url), let rep = image.representations.first,
-                  isDrawable(image.size) else { return nil }
+    private static func read(_ url: URL, artboard: Int, key: String) -> SVGDocument? {
+        if isIllustrator(url) {
+            guard let image = NSImage(contentsOf: url), let rep = image.representations.first else { return nil }
+            var size = image.size, count = 1
+            if let pages = rep as? NSPDFImageRep {
+                count = max(1, pages.pageCount)
+                guard artboard < count else { return nil }
+                if artboard > 0 {
+                    pages.currentPage = artboard
+                    size = pages.bounds.size
+                }
+            }
+            guard isDrawable(size) else { return nil }
             // Every copy keeps the whole file
             let bytes = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
-            return SVGDocument(url: url, key: key, data: Data(), size: image.size, engine: .appKit, firstRep: rep, weight: bytes)
+            return SVGDocument(url: url, key: key, artboard: artboard, artboardCount: count, data: Data(), size: size, engine: .appKit,
+                               firstRep: rep, weight: bytes)
         }
-        guard let bytes = try? Data(contentsOf: url) else { return nil }
+        guard artboard == 0, let bytes = contents(of: url) else { return nil }
         let data = svgDataForNativeRendering(bytes)
         let declared = headerSize(data).flatMap { isDrawable($0) ? $0 : nil }
         let elements = SVGElementCounter.elements(in: data, upTo: maxElements)
@@ -137,6 +162,13 @@ final class SVGDocument {
         }
         // AppKit refuses some valid files, such as one with an embedded photo over 10 MB.
         return declared.map { document($0, .webKit, nil) }
+    }
+
+    /// The bytes of the SVG in a file, taken out of the gzip of an SVGZ. A file is what it holds: one
+    /// with the wrong extension opens all the same.
+    private static func contents(of url: URL) -> Data? {
+        guard let bytes = try? Data(contentsOf: url) else { return nil }
+        return Gzip.isGzip(bytes) ? Gzip.inflate(bytes) : bytes
     }
 
     /// AppKit needs about a kilobyte for each element, copies included.
@@ -190,7 +222,9 @@ final class SVGDocument {
     }
 
     private func makeRepresentation() -> NSImageRep? {
-        (data.isEmpty ? NSImage(contentsOf: url) : NSImage(data: data))?.representations.first
+        let rep = (data.isEmpty ? NSImage(contentsOf: url) : NSImage(data: data))?.representations.first
+        if artboard > 0 { (rep as? NSPDFImageRep)?.currentPage = artboard }
+        return rep
     }
 
     /// AppKit cannot be interrupted, and some files keep it busy for minutes: while a drawing has
@@ -228,10 +262,12 @@ final class SVGDocument {
     /// every SVG, and the others are read, once.
     static func size(of url: URL) -> NSSize? {
         if let document = cached(url) { return document.size }
-        if url.pathExtension.lowercased() == "svg", let file = try? FileHandle(forReadingFrom: url) {
+        if !isIllustrator(url), let file = try? FileHandle(forReadingFrom: url) {
             defer { try? file.close() }
-            if let head = try? file.read(upToCount: headerLength), let size = headerSize(head), isDrawable(size) {
-                return size
+            if var head = try? file.read(upToCount: headerLength) {
+                // The start of a gzip can't be read by itself
+                if Gzip.isGzip(head) { head = contents(of: url) ?? head }
+                if let size = headerSize(head), isDrawable(size) { return size }
             }
         }
         return load(url)?.size

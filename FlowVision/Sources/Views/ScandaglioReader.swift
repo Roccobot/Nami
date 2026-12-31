@@ -4,7 +4,8 @@
 //
 //  Scandaglio: the information of a single image or video, with the same fields and in the same
 //  order as AIV (Roccobot's image viewer for Android). One flat list without sections; a field
-//  without data writes no row. The file name is not a row: the panel shows it in a pill.
+//  without data writes no row, and neither does one that says nothing (ImageFacts.saying). The file
+//  name is not a row: the panel shows it in a pill.
 //
 
 import Cocoa
@@ -98,7 +99,7 @@ enum ScandaglioReader {
         let header = ScandaglioBytes.header(of: url)
         var rows: [ScandaglioRow] = []
         func add(_ label: String, _ value: String?) {
-            if let value, !value.isEmpty { rows.append(ScandaglioRow(label: label, value: value)) }
+            if let value = value.flatMap(ImageFacts.saying) { rows.append(ScandaglioRow(label: label, value: value)) }
         }
 
         add(ScandaglioText.format, imageFormat(source: source, ext: ext))
@@ -153,8 +154,8 @@ enum ScandaglioReader {
             let orientation = props[kCGImagePropertyOrientation as String] as? Int ?? 1
             return (5...8).contains(orientation) ? (h, w) : (w, h)
         }
-        // SVG and AI: ImageIO does not read them.
-        guard ext == "svg" || ext == "ai", let size = SVGDocument.size(of: url) else { return nil }
+        // Vector files: ImageIO does not read them.
+        guard SVGDocument.handles(url), let size = SVGDocument.size(of: url) else { return nil }
         return ImageFacts.pixels(width: size.width, height: size.height)
     }
 

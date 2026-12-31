@@ -79,7 +79,7 @@ class PaneFocusIndicatorView: NSView {
 }
 
 // 位于容器层，图片放大后仍可命中；只在有多个窗格时显示。
-private class PaneCloseButton: NSButton {
+private class PaneCloseButton: NSButton, HoverOwner {
     weak var pane: ViewController?
     private var hoverArea: NSTrackingArea?
     static let size: CGFloat = 18
@@ -212,6 +212,8 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
             updateFocusIndicator()
         }
         notifyPanesOfLayoutChange()
+        // Nami: with 'Viewer' the title bar hides only while every pane shows an image or a video
+        (view.window?.windowController as? WindowController)?.applyTitleBarHiding()
     }
 
     // 把窗格从容器中摘出来但不销毁，用于移动到其它窗口
@@ -232,6 +234,7 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
         }
         updateFocusIndicator()
         notifyPanesOfLayoutChange()
+        (view.window?.windowController as? WindowController)?.applyTitleBarHiding()
         return pane
     }
 
@@ -413,7 +416,7 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
             }
             let frame = view.convert(pane.view.bounds, from: pane.view)
             var top = frame.maxY - PaneCloseButton.edgeInset
-            if globalVar.autoHideToolbar, let window = view.window, !window.styleMask.contains(.fullScreen) {
+            if let window = view.window, window.styleMask.contains(.fullSizeContentView), !window.styleMask.contains(.fullScreen) {
                 // Nami: below the tab bar too, when there is one (TitleBarAutoHide.swift)
                 let barHeight = (window.windowController as? WindowController)?.titleBarHeight ?? WindowController.titleBarRevealHeight
                 let toolbarBottom = view.convert(NSPoint(x: 0, y: window.frame.height - barHeight), from: nil).y

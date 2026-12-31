@@ -619,3 +619,13 @@ enum FileInfoTextRenderer {
         return out.joined(separator: "\n")
     }
 }
+
+// Nami: the title that opens and closes a section answers to the pointer (HoverVeil.swift)
+extension FileInfoSectionView: HoverMarking {
+    var isOneTarget: Bool { true }
+
+    func hoverMark(at point: NSPoint) -> HoverMark? {
+        guard let title = disclosure?.superview, title.bounds.contains(convert(point, to: title)) else { return nil }
+        return HoverMark(view: title, area: title.bounds.insetBy(dx: -4, dy: 0), radius: 5, strength: HoverMark.raised)
+    }
+}

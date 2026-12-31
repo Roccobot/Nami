@@ -664,6 +664,23 @@
         }
       }
     },
+    "All windows" : {
+      "comment" : "General settings, Auto-hide: the toolbar hides in the windows with the thumbnails too",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All windows"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutte le finestre"
+          }
+        }
+      }
+    },
     "Altitude" : {
       "comment" : "Information panel row: GPS altitude",
       "localizations" : {
@@ -834,19 +851,53 @@
         }
       }
     },
+    "Artboard %1$d of %2$d" : {
+      "comment" : "Large view, Illustrator file with several artboards: which one is on show",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artboard %1$d of %2$d"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavola %1$d di %2$d"
+          }
+        }
+      }
+    },
+    "Artboard %d" : {
+      "comment" : "Large view, Illustrator file with several artboards: one of them, by its number",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artboard %d"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavola %d"
+          }
+        }
+      }
+    },
     "ask-to-delete" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Are you sure you want to move these files to the trash?"
+            "value" : "Confirm deletion? The files will be moved to the macOS Trash."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vuoi spostare questi file nel Cestino?"
+            "value" : "Confermi l'eliminazione? I file saranno spostati nel cestino di macOS."
           }
         }
       }
@@ -857,13 +908,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This directory does not support moving to the trash. These items will be deleted immediately and this action cannot be undone."
+            "value" : "Confirm deletion? The Trash isn't available in this folder: the files will be permanently deleted and can't be restored."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In questa cartella il Cestino non è disponibile. Gli elementi saranno eliminati subito, e l'eliminazione non si può annullare."
+            "value" : "Confermi l'eliminazione? In questa cartella il cestino non è disponibile: i file saranno eliminati definitivamente e non sarà possibile ripristinarli."
           }
         }
       }
@@ -874,13 +925,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Are you sure you want to move the selected items to the Trash?\n\nNami hasn’t been granted Automation permission to control Finder. Without this permission, Nami must use a macOS API that doesn’t preserve the items’ original locations.\n\nAs a result, “Put Back” won’t appear when you right-click these items in the Trash."
+            "value" : "Confirm deletion? The files will be moved to the macOS Trash.\n\nNami doesn't have the Automation permission to control the Finder yet. Without it, the Trash doesn't keep the original location of the files, and 'Put Back' won't appear when you right-click them."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vuoi spostare gli elementi selezionati nel Cestino?\n\nNami non ha ancora l'autorizzazione 'Automazione' per controllare il Finder. Senza questa autorizzazione, Nami deve usare un'API di macOS che non conserva la posizione originale degli elementi.\n\nDi conseguenza, nel Cestino il menu del tasto destro su questi elementi non conterrà 'Ripristina'."
+            "value" : "Confermi l'eliminazione? I file saranno spostati nel cestino di macOS.\n\nNami non ha ancora l'autorizzazione 'Automazione' per controllare il Finder. Senza questa autorizzazione, il cestino non conserva la posizione originale dei file, e il menu del tasto destro non conterrà 'Ripristina'."
           }
         }
       }
@@ -891,13 +942,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Are you sure you want to permanently delete these files? This action cannot be undone."
+            "value" : "Confirm deletion? The files will be permanently deleted and can't be restored."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vuoi davvero eliminare definitivamente questi file? L'eliminazione non si può annullare."
+            "value" : "Confermi l'eliminazione? I file saranno eliminati definitivamente e non sarà possibile ripristinarli."
           }
         }
       }
@@ -1170,6 +1221,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rinomina automaticamente"
+          }
+        }
+      }
+    },
+    "Auto-hide:" : {
+      "comment" : "General settings, after the label 'Toolbar:': label of the menu 'Never / Viewer / All windows'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-hide:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nascondi automaticamente:"
           }
         }
       }
@@ -1531,19 +1599,36 @@
         }
       }
     },
-    "Choose the app that 'Rename' uses to change the names of several files at once." : {
-      "comment" : "Features settings: text under the checkbox 'Use an external app to rename'",
+    "Choose an artboard" : {
+      "comment" : "Large view, Illustrator file with several artboards: tooltip of the text that opens their list",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose the app that 'Rename' uses to change the names of several files at once."
+            "value" : "Choose an artboard"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scegli l'app che 'Rinomina' userà per modificare il nome di più file alla volta."
+            "value" : "Scegli una tavola"
+          }
+        }
+      }
+    },
+    "Choose the external app that Rename uses to change the names of several files at once." : {
+      "comment" : "Features settings: text under the checkbox 'Use an external app to rename'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the external app that Rename uses to change the names of several files at once."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli l'app esterna che la funzione Rinomina userà per modificare il nome di più file alla volta."
           }
         }
       }
@@ -1595,6 +1680,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rimuovi tutti i filtri"
+          }
+        }
+      }
+    },
+    "Clear the text" : {
+      "comment" : "Go to Folder field: tooltip of the button that empties it",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear the text"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancella il testo"
           }
         }
       }
@@ -1662,7 +1764,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiudi altre schede"
+            "value" : "Chiudi altri pannelli"
           }
         }
       }
@@ -1696,7 +1798,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiudi scheda"
+            "value" : "Chiudi pannello"
           }
         }
       }
@@ -1900,7 +2002,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crea schede al volo"
+            "value" : "Crea pannelli al volo"
           }
         }
       }
@@ -2228,19 +2330,19 @@
         }
       }
     },
-    "Discover more features…" : {
+    "Discover Nami's features" : {
       "comment" : "Features settings: button; opens the window that tells what gestures, shortcuts and profiles do",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Discover more features…"
+            "value" : "Discover Nami's features"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scopri altre funzioni…"
+            "value" : "Scopri le funzionalità di Nami"
           }
         }
       }
@@ -2308,7 +2410,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ogni file aperto dal Finder, dal Dock o con 'Apri…' va in una scheda nuova. Se la disattivi, sostituisce quello della scheda attiva."
+            "value" : "Ogni file aperto dal Finder, dal Dock o con 'Apri…' va in un nuovo pannello. Se la disattivi, sostituisce quello del pannello attivo."
           }
         }
       }
@@ -3809,6 +3911,23 @@
         }
       }
     },
+    "Go to:" : {
+      "comment" : "Go to Folder field: over the folders that go on from the text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vai a:"
+          }
+        }
+      }
+    },
     "GPS" : {
       "comment" : "GPS",
       "localizations" : {
@@ -4251,23 +4370,6 @@
         }
       }
     },
-    "Invalid current path" : {
-      "comment" : "当前路径无效",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Invalid current path"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Percorso attuale non valido"
-          }
-        }
-      }
-    },
     "Invalid input, please enter a positive number" : {
       "comment" : "输入不合法，请输入一个正数",
       "localizations" : {
@@ -4281,23 +4383,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Valore non valido: inserisci un numero positivo"
-          }
-        }
-      }
-    },
-    "Invalid relative path" : {
-      "comment" : "相对路径无效",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Invalid relative path"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Percorso relativo non valido"
           }
         }
       }
@@ -4744,19 +4829,19 @@
         }
       }
     },
-    "Match macOS" : {
+    "macOS" : {
       "comment" : "General settings, Theme: the theme that macOS has",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Match macOS"
+            "value" : "macOS"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Come macOS"
+            "value" : "macOS"
           }
         }
       }
@@ -4841,7 +4926,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unisci tutte le schede nella vista divisa"
+            "value" : "Unisci tutti i pannelli nella vista divisa"
           }
         }
       }
@@ -4914,19 +4999,19 @@
         }
       }
     },
-    "More features" : {
+    "Nami's features" : {
       "comment" : "Settings: title of the window that tells what gestures, shortcuts and profiles do",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "More features"
+            "value" : "Nami's features"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Altre funzioni"
+            "value" : "Funzionalità di Nami"
           }
         }
       }
@@ -5028,7 +5113,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sposta riquadro in una nuova scheda"
+            "value" : "Sposta riquadro in un nuovo pannello"
           }
         }
       }
@@ -5096,7 +5181,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Più schede"
+            "value" : "Più pannelli"
           }
         }
       }
@@ -5220,6 +5305,23 @@
         }
       }
     },
+    "Never" : {
+      "comment" : "General settings, Auto-hide: the toolbar always stays on screen",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Never"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mai"
+          }
+        }
+      }
+    },
     "New" : {
       "comment" : "新建",
       "localizations" : {
@@ -5283,7 +5385,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nuova scheda"
+            "value" : "Nuovo pannello"
           }
         }
       }
@@ -5356,6 +5458,23 @@
         }
       }
     },
+    "Next artboard" : {
+      "comment" : "Large view, Illustrator file with several artboards: tooltip of the button that shows the next one",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next artboard"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavola successiva"
+          }
+        }
+      }
+    },
     "next-folder" : {
       "comment" : "下一个目录",
       "localizations" : {
@@ -5424,6 +5543,23 @@
         }
       }
     },
+    "No folder found" : {
+      "comment" : "Go to Folder field: in place of the list, when no folder goes on from the text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No folder found"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna cartella trovata"
+          }
+        }
+      }
+    },
     "No Other Tabs to Merge" : {
       "comment" : "没有可合并的标签页",
       "localizations" : {
@@ -5436,7 +5572,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessun'altra scheda da unire"
+            "value" : "Nessun altro pannello da unire"
           }
         }
       }
@@ -5657,7 +5793,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vuoi davvero aprire %d schede?"
+            "value" : "Vuoi davvero aprire %d pannelli?"
           }
         }
       }
@@ -5708,7 +5844,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri in una nuova scheda"
+            "value" : "Apri in un nuovo pannello"
           }
         }
       }
@@ -5770,13 +5906,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open with External Player"
+            "value" : "Open in External Player"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri con lettore esterno"
+            "value" : "Apri nel lettore esterno"
           }
         }
       }
@@ -5917,19 +6053,19 @@
         }
       }
     },
-    "Path does not exist" : {
-      "comment" : "路径不存在",
+    "Path of a folder or an image" : {
+      "comment" : "Go to Folder field: what goes in it, while it is empty",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Path does not exist"
+            "value" : "Path of a folder or an image"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il percorso non esiste"
+            "value" : "Percorso di una cartella o di un'immagine"
           }
         }
       }
@@ -6189,6 +6325,23 @@
         }
       }
     },
+    "Previous artboard" : {
+      "comment" : "Large view, Illustrator file with several artboards: tooltip of the button that shows the one before",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous artboard"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavola precedente"
+          }
+        }
+      }
+    },
     "previous-folder" : {
       "comment" : "上一个目录",
       "localizations" : {
@@ -6377,7 +6530,7 @@
       }
     },
     "Ratings:" : {
-      "comment" : "Settings > More features: label of the text on the stars of the images",
+      "comment" : "Settings > Nami's features: label of the text on the stars of the images",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6461,6 +6614,23 @@
         }
       }
     },
+    "Recent paths" : {
+      "comment" : "Go to Folder field: over the last paths gone to, before anything is typed",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent paths"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultimi percorsi"
+          }
+        }
+      }
+    },
     "recognize-OCR" : {
       "comment" : "识别文本",
       "localizations" : {
@@ -6530,7 +6700,7 @@
       }
     },
     "Recursive mode:" : {
-      "comment" : "Settings > More features: label of the text on the mode that shows the files of the subfolders too",
+      "comment" : "Settings > Nami's features: label of the text on the mode that shows the files of the subfolders too",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8655,7 +8825,7 @@
       }
     },
     "Sorting:" : {
-      "comment" : "Settings > More features: label of the text on the order of the files",
+      "comment" : "Settings > Nami's features: label of the text on the order of the files",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9300,6 +9470,23 @@
         }
       }
     },
+    "The toolbar and the tabs appear when you move the pointer to the top of the window. With 'Viewer' they hide only while an image or a video is open." : {
+      "comment" : "General settings: text of the ⓘ next to the menu 'Auto-hide'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The toolbar and the tabs appear when you move the pointer to the top of the window. With 'Viewer' they hide only while an image or a video is open."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La barra degli strumenti e i pannelli compaiono quando porti il puntatore in cima alla finestra. Con 'Visualizzatore' si nascondono solo mentre è aperta un'immagine o un video."
+          }
+        }
+      }
+    },
     "The value of '%@' isn't valid." : {
       "comment" : "Settings > Advanced > Import settings: why a file can't be imported; %@ is the name of a setting in the file",
       "localizations" : {
@@ -9335,7 +9522,7 @@
       }
     },
     "Theme:" : {
-      "comment" : "General settings: label of the menu 'Match macOS / Light / Dark'",
+      "comment" : "General settings: label of the menu 'macOS / Light / Dark'",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9505,7 +9692,7 @@
       }
     },
     "Thumbnails:" : {
-      "comment" : "Settings: label of the button 'Excluded folders', and of a text in the window 'More features'",
+      "comment" : "Settings: label of the button 'Excluded folders', and of a text in the window Nami's features",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9568,6 +9755,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scrivi un nome."
+          }
+        }
+      }
+    },
+    "Type or paste a path" : {
+      "comment" : "Toolbar: tooltip of the pencil next to the path of the folder, which turns the path into a text field",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type or paste a path"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi o incolla un percorso"
           }
         }
       }
@@ -9884,13 +10088,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In the player interface, pressing the left mouse button pauses playback, and right-click dragging adjusts the video playback progress. The keyboard left and right arrow keys can fast forward and rewind, and holding the Opt key allows for frame-by-frame navigation. Shift+Space goes back to the thumbnails.\n\nmacOS natively supports video formats such as \"mp4\", \"mov\", \"m2ts\", \"ts\", \"mpeg\", \"mpg\", \"m4v\", and \"vob\". Other formats still require an external player for playback.\n\nFor HEVC-encoded videos, macOS's built-in decoder only recognizes codec tags of hvc1 and does not recognize tags of hev1. You can use FFmpeg to perform a lossless conversion: ffmpeg -i input.mp4 -c copy -movflags +faststart -tag:v hvc1 output.mp4.\n\nPress Cmd+Shift+V to \"Auto Play Visible Videos,\" meaning in thumbnail view, it will loop videos within the visible area. Pressing the shortcut again or switching folders will exit this mode."
+            "value" : "In the player, a click pauses the video, and dragging with the right button moves through it. While the video plays, the left and right arrows go back and forward 10 seconds, and the up and down arrows change the volume. With the video paused, the arrows go to the previous and the next file, as with images: hold Shift to give them back to the video. With Opt, the left and right arrows move one frame at a time. Shift+Space goes back to the thumbnails.\n\nmacOS natively supports video formats such as \"mp4\", \"mov\", \"m2ts\", \"ts\", \"mpeg\", \"mpg\", \"m4v\", and \"vob\". Other formats still require an external player for playback.\n\nFor HEVC-encoded videos, macOS's built-in decoder only recognizes codec tags of hvc1 and does not recognize tags of hev1. You can use FFmpeg to perform a lossless conversion: ffmpeg -i input.mp4 -c copy -movflags +faststart -tag:v hvc1 output.mp4.\n\nPress Cmd+Shift+V to \"Auto Play Visible Videos,\" meaning in thumbnail view, it will loop videos within the visible area. Pressing the shortcut again or switching folders will exit this mode."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nel lettore, un clic con il tasto sinistro mette in pausa, e trascinando con il tasto destro ti sposti nella riproduzione. Le frecce sinistra e destra della tastiera mandano indietro e avanti; tenendo premuto Opt si va un fotogramma alla volta. Shift+Spazio torna alle miniature.\n\nmacOS riproduce da sé alcuni formati video (es. mp4, mov, m2ts, ts, mpeg, mpg, m4v, vob): per gli altri serve un lettore esterno.\n\nPer i video HEVC, il decodificatore di macOS riconosce solo il tag hvc1, non hev1. Con FFmpeg puoi convertirli senza perdita di qualità: ffmpeg -i input.mp4 -c copy -movflags +faststart -tag:v hvc1 output.mp4\n\nPremi Cmd+Shift+V per 'Riproduci automaticamente i video visibili': nella vista delle miniature, i video visibili si ripetono di continuo. Per uscire, premi di nuovo la scorciatoia o cambia cartella."
+            "value" : "Nel lettore, un clic mette in pausa il video, e trascinando con il tasto destro ti sposti nella riproduzione. Durante la riproduzione, le frecce sinistra e destra vanno indietro e avanti di 10 secondi, e le frecce su e giù regolano il volume. Con il video in pausa, le frecce passano al file precedente e al successivo, come con le immagini: tieni premuto Shift per usarle sul video. Con Opt, le frecce sinistra e destra si spostano di un fotogramma alla volta. Shift+Spazio torna alle miniature.\n\nmacOS riproduce da sé alcuni formati video (es. mp4, mov, m2ts, ts, mpeg, mpg, m4v, vob): per gli altri serve un lettore esterno.\n\nPer i video HEVC, il decodificatore di macOS riconosce solo il tag hvc1, non hev1. Con FFmpeg puoi convertirli senza perdita di qualità: ffmpeg -i input.mp4 -c copy -movflags +faststart -tag:v hvc1 output.mp4\n\nPremi Cmd+Shift+V per 'Riproduci automaticamente i video visibili': nella vista delle miniature, i video visibili si ripetono di continuo. Per uscire, premi di nuovo la scorciatoia o cambia cartella."
           }
         }
       }
@@ -10202,7 +10406,7 @@
       }
     },
     "Videos:" : {
-      "comment" : "Settings > More features: label of the text on the player of the videos",
+      "comment" : "Settings > Nami's features: label of the text on the player of the videos",
       "localizations" : {
         "en" : {
           "stringUnit" : {

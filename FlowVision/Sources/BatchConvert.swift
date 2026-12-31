@@ -45,11 +45,18 @@ final class BatchConvert: NSObject {
     /// A batch is running, or its files in progress are being finished after a stop.
     var isConverting: Bool { controller?.isConverting ?? false }
 
-    /// The conversion window, or a sheet or a popover of it, is the one taking the keys.
-    var isWindowKey: Bool {
-        guard let window = controller?.window, let key = NSApp.keyWindow else { return false }
-        return key === window || key.sheetParent === window || key.parent === window
+    /// The conversion window, or a sheet or a popover of it.
+    func owns(_ window: NSWindow) -> Bool {
+        guard let own = controller?.window else { return false }
+        return window === own || window.sheetParent === own || window.parent === own
     }
+
+    /// The conversion window is the one taking the keys.
+    var isWindowKey: Bool { NSApp.keyWindow.map(owns) ?? false }
+
+    /// The menus of the menu bar that are out of sight while the conversion window is in front.
+    private var hiddenMenus: [NSMenuItem] = []
+    private var keyWindowWatch: NSObjectProtocol?
 
     static var menuTitle: String {
         NSLocalizedString("Convert…", comment: "File menu and context menus: opens the batch conversion window on the selected files")
@@ -77,6 +84,30 @@ final class BatchConvert: NSObject {
         item.keyEquivalentModifierMask = Self.menuKeyModifiers
         item.target = self
         menu.insertItem(item, at: menu.index(of: printItem))
+    }
+
+    /// With the conversion window in front the menu bar has what concerns it: Nami, Window and Help.
+    /// The other menus are for the browser. Their keys still work, so a text field keeps copy and paste.
+    private func updateMenuBar() {
+        guard let bar = NSApp.mainMenu else { return }
+        if isWindowOpen && isWindowKey {
+            guard hiddenMenus.isEmpty else { return }
+            hiddenMenus = bar.items.dropFirst().filter { !$0.isHidden && $0.submenu !== NSApp.windowsMenu && $0.submenu !== NSApp.helpMenu }
+            hiddenMenus.forEach { $0.isHidden = true }
+        } else {
+            hiddenMenus.forEach { $0.isHidden = false }
+            hiddenMenus = []
+        }
+    }
+
+    /// Follows the window in front from the first time the conversion window opens. A panel for the
+    /// files, which is no part of any window, and Nami in the background change nothing.
+    private func watchKeyWindow() {
+        guard keyWindowWatch == nil else { return }
+        keyWindowWatch = NotificationCenter.default.addObserver(forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main) { [weak self] notification in
+            let isPanel = notification.object is NSSavePanel
+            MainActor.assumeIsolated { if !isPanel { self?.updateMenuBar() } }
+        }
     }
 
     /// The items of a menu and of its submenus, at every depth.
@@ -158,6 +189,9 @@ final class BatchConvert: NSObject {
     private func makeController() -> NamiConvertWindowController {
         let recipe = Self.savedRecipe()
         _ = store
+        watchKeyWindow()
+        // The preview has the ground of the large view (TransparencyBoards.swift)
+        ConverterLooks.makeGround = { ConverterGround(frame: .zero) }
         let controller = NamiConvertWindowController(urls: [], recipe: recipe, converter: converter)
         controller.onClose = { [weak self] in self?.windowClosed() }
         controller.model.onOpenSettings = { [weak self] in self?.openConverterSettings?() }
@@ -201,6 +235,7 @@ final class BatchConvert: NSObject {
     private func windowClosed() {
         guard let controller = controller else { return }
         isWindowOpen = false
+        updateMenuBar()
         saveRecipe()
         if controller.isConverting {
             // Closing stops the batch: the controller stays until the files in progress are

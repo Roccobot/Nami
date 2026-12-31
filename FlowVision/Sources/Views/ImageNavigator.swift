@@ -37,9 +37,9 @@ enum NavigatorGeometry {
 
     /// Where the box goes in the view (y upwards): in the top right corner, below what covers the
     /// top of the view, and to the left of what is there already.
-    static func box(for picture: CGSize, in view: CGSize, below covered: CGFloat = 0, besides taken: [CGRect] = []) -> CGRect {
+    static func box(for picture: CGSize, in view: CGSize, besides taken: [CGRect] = []) -> CGRect {
         var box = CGRect(x: view.width - margin - picture.width - padding * 2,
-                         y: view.height - covered - margin - picture.height - padding * 2,
+                         y: view.height - margin - picture.height - padding * 2,
                          width: picture.width + padding * 2, height: picture.height + padding * 2)
         for other in taken where other.intersects(box) {
             box.origin.x = max(margin, min(box.minX, other.minX - margin - box.width))
@@ -136,7 +136,7 @@ final class ImageNavigator: NSView {
         withoutAnimation {
             if frame != box { frame = box }
             if picture.frame != pictureFrame { picture.frame = pictureFrame }
-            if !board.isHidden { board.place(pictureFrame, anchor: nil) }
+            if !board.isHidden { board.place(pictureFrame) }
             self.shown = shown
             part.frame = shown.offsetBy(dx: pictureFrame.minX, dy: pictureFrame.minY)
         }

@@ -4,7 +4,7 @@
 //  drives its own large view from the inside, with a window that nobody sees. It draws the photos,
 //  the video and the SVG it needs. It also opens the conversion window, as invisible as the other,
 //  and converts two photos with it. The checks of the windows and of the texts on screen are in
-//  InAppInterfaceChecks.swift.
+//  InAppInterfaceChecks.swift, those of what is around the pictures in InAppWindowChecks.swift.
 //
 
 import AVFoundation
@@ -238,7 +238,7 @@ enum InAppChecks {
                     let parts: [(name: String, run: (ViewController) async -> Void)] = [
                         ("conversion", conversion), ("return", commandReturn), ("photo", photo), ("saved", savedAgain), ("loading", stillLoading), ("scrolls", scrolls),
                         ("video", video), ("clip", videoZoom), ("other-video", { _ in otherVideo() }), ("vector", vector), ("deleted", deleted), ("trashed", trashed), ("sidebar", sidebar), ("one", onlyOne)
-                    ] + interfaceParts
+                    ] + interfaceParts + windowParts
                     if let unknown = wanted?.subtracting(parts.map(\.name)), !unknown.isEmpty { check(false, "no checks with this name", unknown.sorted().joined(separator: ", ")) }
                     for part in parts where wanted?.contains(part.name) != false { await part.run(pane) }
                 }
@@ -530,6 +530,7 @@ enum InAppChecks {
         let timer = Timer(timeInterval: 0.05, repeats: true) { _ in
             guard let window = NSApp.modalWindow else { return }
             window.alphaValue = 0
+            window.ignoresMouseEvents = true
             press(button, in: window)
         }
         RunLoop.main.add(timer, forMode: .modalPanel)

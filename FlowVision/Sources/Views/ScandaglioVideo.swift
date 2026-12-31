@@ -33,7 +33,7 @@ extension ScandaglioReader {
         if facts == nil { facts = ffprobeFacts(url: url) }
         var rows: [ScandaglioRow] = []
         func add(_ label: String, _ value: String?) {
-            if let value, !value.isEmpty { rows.append(ScandaglioRow(label: label, value: value)) }
+            if let value = value.flatMap(ImageFacts.saying) { rows.append(ScandaglioRow(label: label, value: value)) }
         }
         add(ScandaglioText.format, containerName(ext: ext))
         add(ScandaglioText.videoCodec, facts?.videoCodec)

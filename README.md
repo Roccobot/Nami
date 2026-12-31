@@ -26,9 +26,11 @@ Nami is a fork of [FlowVision](https://github.com/netdcy/FlowVision) by netdcy.
  - Support for HDR display
  - Navigator: a small copy of an image larger than the window, to move around it
  - Status bar with position, name, type, size, dimensions and zoom of the file
+ - Vector files (SVG, SVGZ and Illustrator) drawn again at every zoom, so they stay sharp; in an Illustrator file with several artboards you choose the one to see
+ - Go to Folder: type or paste a path, with suggestions from the folders on your disk
  - Recursive mode
- - File conversion: resizing and an ordered chain of actions (crop, rotate, watermark, color, metadata and more) on many images at once, SVG included, saved as JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL or GIF; profiles keep the parameters you reuse; for JPEG, PNG, AVIF and HEIC you choose between the encoder from Apple (faster) and an open-source one (more options)
- - SVG preview from the Finder: with SVG files selected, 'Preview in Nami' (in the Services menu, or ⌘⇧V) shows them as Nami draws them; the arrow keys move between the files and Return opens one in Nami
+ - File conversion: resizing, an ordered chain of modules (crop, rotate, text, color, metadata and more) and a watermark on many images at once, SVG and Illustrator files included, saved as JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL or GIF; the originals are never overwritten; profiles keep the parameters you reuse; for JPEG, PNG, AVIF and HEIC you choose between the encoder from Apple (faster) and an open-source one (more options)
+ - Preview of vector files from the Finder: with SVG or Illustrator files selected, 'Preview in Nami' (in the Services menu, or ⌘⇧V) shows them as Nami draws them; the arrow keys move between the files and Return opens one in Nami
  - Videos macOS cannot open (MKV, WebM, FLV, WMV) in the Finder: their thumbnails, and with the space bar a preview that plays; of a long video it shows the beginning
 
 ## Installation and Usage
@@ -74,10 +76,12 @@ Download the latest version from the [website](https://roccobot.github.io/Nami/)
  - ⌘↑ / ⌘↓ in the thumbnails: go up one folder / open the selected item
  - ⌘← / ⌘→ in the thumbnails: back / forward
  - ⌘↑ or ⌘← / ⌘↓ or ⌘→ in the image view: first / last image
+ - ← / → in a video that is playing: 10 seconds back / forward; ↑ / ↓: volume. In a paused video they go to the previous / next file, as with an image: hold ⇧ to use them on the video
  - ⌥← / ⌥→ in a video: one frame back / forward
  - ⇧Space in the image view: back to the thumbnails
  - V / B / G in the image view: shows or hides the navigator / shows or hides the status bar / enlarges small images or not
  - ⌘Return: opens the selected image or video and closes it, whatever Return is set to do
+ - ⌘G: `Go to Folder…`, to type or paste a path
  - ⌘U: `Convert…`, the `File conversion` window with the selected files
 
 ## Build
@@ -145,9 +149,11 @@ Nami è un visualizzatore di immagini a cascata per macOS, fork di [FlowVision](
  - Supporto agli schermi HDR
  - Navigatore: una copia piccola di un'immagine più grande della finestra, per spostarsi al suo interno
  - Barra di stato con posizione, nome, tipo, peso, dimensioni e zoom del file
+ - File vettoriali (SVG, SVGZ e Illustrator) disegnati di nuovo a ogni zoom, quindi sempre nitidi; in un file di Illustrator con più tavole da disegno scegli quale vedere
+ - Vai alla cartella: si scrive o si incolla un percorso, con suggerimenti presi dalle cartelle del disco
  - Modalità ricorsiva
- - Conversione file: ridimensionamento e una catena ordinata di azioni (ritaglia, ruota, filigrana, colore, metadati e altro) su molte immagini insieme, SVG compresi, salvate in JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL o GIF; i profili conservano i parametri che riusi; per JPEG, PNG, AVIF e HEIC scegli fra il codificatore di Apple (più veloce) e uno open source (più opzioni)
- - Anteprima degli SVG dal Finder: con uno o più SVG selezionati, 'Anteprima in Nami' (nel menu Servizi, o ⌘⇧V) li mostra come li disegna Nami; le frecce passano da un file all'altro e Invio ne apre uno in Nami
+ - Conversione file: ridimensionamento, una catena ordinata di moduli (ritaglio, rotazione, testo, colore, metadati e altro) e una filigrana su molte immagini insieme, SVG e file di Illustrator compresi, salvate in JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL o GIF; gli originali non sono mai sovrascritti; i profili conservano i parametri che riusi; per JPEG, PNG, AVIF e HEIC scegli fra il codificatore di Apple (più veloce) e uno open source (più opzioni)
+ - Anteprima dei file vettoriali dal Finder: con uno o più SVG o file di Illustrator selezionati, 'Anteprima in Nami' (nel menu Servizi, o ⌘⇧V) li mostra come li disegna Nami; le frecce passano da un file all'altro e Invio ne apre uno in Nami
  - I video che macOS non apre (MKV, WebM, FLV, WMV) nel Finder: le miniature e, con la barra spaziatrice, un'anteprima che si riproduce; di un video lungo mostra l'inizio
 
 ### Installazione e uso
@@ -193,7 +199,7 @@ Scarica l'ultima versione dalla [pagina di download](https://roccobot.github.io/
  - Su: cartella superiore
  - Giù: ritorno alla cartella precedente
  - Su e poi destra: cartella successiva con immagini, allo stesso livello di quella attuale
- - Giù e poi destra: chiude la scheda o la finestra
+ - Giù e poi destra: chiude il pannello o la finestra
 
 #### Scorciatoie da tastiera
 
@@ -203,10 +209,12 @@ Scarica l'ultima versione dalla [pagina di download](https://roccobot.github.io/
  - ⌘↑ e ⌘↓ nelle miniature: cartella superiore e apertura dell'elemento selezionato
  - ⌘← e ⌘→ nelle miniature: indietro e avanti
  - ⌘↑ o ⌘←, ⌘↓ o ⌘→ nel visualizzatore: prima e ultima immagine
+ - ← e → in un video in riproduzione: 10 secondi indietro o avanti; ↑ e ↓: volume. Con il video in pausa passano al file precedente o successivo, come con un'immagine: con ⇧ valgono per il video
  - ⌥← e ⌥→ in un video: un fotogramma indietro o avanti
  - ⇧Spazio nel visualizzatore: ritorno alle miniature
  - V, B e G nel visualizzatore: mostra o nasconde il navigatore, mostra o nasconde la barra di stato, ingrandisce o no le immagini piccole
  - ⌘Invio: apre l'immagine o il video selezionato e lo chiude, qualunque sia la scelta per il tasto Invio
+ - ⌘G: `Vai alla cartella…`, per scrivere o incollare un percorso
  - ⌘U: `Converti…`, la finestra `Conversione file` con gli elementi selezionati
 
 ### Build

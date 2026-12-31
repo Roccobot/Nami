@@ -38,7 +38,7 @@ final class ConverterSettingsViewController: NSViewController, SettingsPane {
 
 /// A view as tall as its SwiftUI content is at the width it gets: the settings window asks a
 /// pane how tall it is at a width, and scrolls it where the screen is lower.
-private final class HostedPane<Content: View>: NSView {
+private final class HostedPane<Content: View>: NSView, HoverOwner {
     private let host: NSHostingController<Content>
     private lazy var height = heightAnchor.constraint(equalToConstant: 0)
     private var measuredWidth: CGFloat = 0

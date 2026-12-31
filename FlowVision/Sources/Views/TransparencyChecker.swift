@@ -2,12 +2,12 @@
 //  TransparencyChecker.swift
 //  Nami
 //
-//  The checkerboard behind transparent images, in the thumbnails and in the large view, with the
-//  tile colors of AIV (Roccobot's image viewer for Android) and the same choice between the light
-//  and the dark tiles. One view draws it in both places:
-//  a layer with one pixel per tile, scaled up without smoothing, so it costs a small texture at
-//  any size and never redraws while the image moves or zooms. Also the dashed outline of the
-//  artboard of a vector file, which Nami does not show now.
+//  The checkerboard behind transparent images, in the large view, in the thumbnails and in the
+//  previews, with the tile colors of AIV (Roccobot's image viewer for Android). The tiles are those
+//  of the theme as long as they set the drawing off, and otherwise the opposite ones. One view draws
+//  them everywhere: a layer with one pixel per tile, scaled up without smoothing, so it costs a small
+//  texture at any size and never redraws while the image moves or zooms. TransparencyGroundView adds
+//  the thin dashed lines that mark the edges of the image.
 //  No app types, so Tests/run_viewer_checks.py compiles it alone.
 //
 
@@ -24,6 +24,11 @@ enum CheckerTiles {
         case .dark: return (0x33, 0x22)
         }
     }
+
+    var grays: [Double] { [Double(levels.first), Double(levels.second)] }
+
+    static func matching(isDark: Bool) -> CheckerTiles { isDark ? .dark : .light }
+    var opposite: CheckerTiles { self == .light ? .dark : .light }
 
     /// A square of 64 x 64 tiles, one pixel each.
     var pattern: CGImage { self == .light ? Self.lightPattern : Self.darkPattern }
@@ -49,17 +54,12 @@ enum CheckerTiles {
 }
 
 /// The checkerboard as a view, for the place right behind an image view. The tiles have a fixed
-/// size on screen.
+/// size on screen, and start at the top left corner of the view.
 final class CheckerboardView: NSView {
     private let tileSide: CGFloat
     /// The board is made of squares of `CheckerTiles.patternSide` tiles a side, as many as the
     /// view needs.
     private var squares: [CALayer] = []
-    /// Where the first tile starts, in the coordinates of this view; nil for the top left corner.
-    private var anchor: CGPoint?
-
-    /// Set by the owner when its image can be seen through; the view does not look at the image.
-    var isWanted = false
 
     init(tileSide: CGFloat, opacity: CGFloat) {
         self.tileSide = tileSide
@@ -88,15 +88,12 @@ final class CheckerboardView: NSView {
     // Clicks and drops belong to the image in front.
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
-    /// Moves the board to `frame`, with the first tile at `anchor`, in one step.
-    func place(_ frame: CGRect, anchor: CGPoint?) {
-        guard frame != self.frame || anchor != self.anchor else { return }
+    /// Moves the board to `frame`, without the animation of a layer.
+    func place(_ frame: CGRect) {
+        guard frame != self.frame else { return }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        self.anchor = anchor
-        let isResized = frame.size != self.frame.size
         self.frame = frame
-        if !isResized { arrange() }
         CATransaction.commit()
     }
 
@@ -111,12 +108,9 @@ final class CheckerboardView: NSView {
         CATransaction.setDisableActions(true)
         defer { CATransaction.commit() }
 
-        let start = anchor ?? CGPoint(x: 0, y: bounds.maxY)
         let side = tileSide * CGFloat(CheckerTiles.patternSide)
-        // The squares that touch the view, counted from the anchor rightwards and downwards
-        let columns = Int(((bounds.minX - start.x) / side).rounded(.down))...Int(((bounds.maxX - start.x) / side).rounded(.down))
-        let rows = Int(((start.y - bounds.maxY) / side).rounded(.down))...Int(((start.y - bounds.minY) / side).rounded(.down))
-        while squares.count < columns.count * rows.count {
+        let columns = Int((bounds.width / side).rounded(.up)), rows = Int((bounds.height / side).rounded(.up))
+        while squares.count < columns * rows {
             let square = CALayer()
             square.magnificationFilter = .nearest
             square.minificationFilter = .nearest
@@ -124,108 +118,168 @@ final class CheckerboardView: NSView {
             layer.addSublayer(square)
             squares.append(square)
         }
-        while squares.count > columns.count * rows.count { squares.removeLast().removeFromSuperlayer() }
-        var index = 0
-        for row in rows {
-            for column in columns {
-                squares[index].frame = CGRect(x: start.x + CGFloat(column) * side, y: start.y - CGFloat(row + 1) * side,
-                                              width: side, height: side)
-                index += 1
-            }
+        while squares.count > columns * rows { squares.removeLast().removeFromSuperlayer() }
+        for (index, square) in squares.enumerated() {
+            square.frame = CGRect(x: CGFloat(index % columns) * side, y: bounds.maxY - CGFloat(index / columns + 1) * side, width: side, height: side)
         }
     }
 }
 
-/// The dashed outline of the artboard of a vector file, one point outside it so that it covers
-/// nothing of the drawing. It fills the large view and draws only the part of the outline near it.
-final class ArtboardOutlineView: NSView {
-    /// Whether artboards have their outline: true brings it back in the large view and in the
-    /// preview of the Finder. A variable for the checks alone.
-    static var isInUse = false
+/// Four thin dashed lines along the edges of an image, right outside it, from one side of the view to
+/// the other. An edge that is out of the view has no line.
+final class EdgeLinesView: NSView {
+    private let lines = CAShapeLayer()
 
-    private let outline = CAShapeLayer()
-    /// Farther than this from the view the outline is cut: a zoomed artboard is many times the
-    /// screen, and a shape that large is not worth drawing.
-    private static let reach: CGFloat = 64
-    static let cornerRadius: CGFloat = 4
-
-    /// The tiles of the board the outline lies on: it is dark on the light ones and light on the dark ones.
+    /// The tiles under the lines, which are dark on the light ones and light on the dark ones.
     var tiles: CheckerTiles = .light {
-        didSet { outline.strokeColor = Self.color(on: tiles) }
+        didSet { if tiles != oldValue { lines.strokeColor = Self.color(on: tiles) } }
     }
 
-    private(set) var artboard: CGRect?
+    private(set) var image: CGRect?
 
     init() {
         super.init(frame: .zero)
         wantsLayer = true
         layer?.masksToBounds = true
-        outline.fillColor = nil
-        outline.lineWidth = 1
-        outline.lineDashPattern = [5, 4]
-        outline.strokeColor = Self.color(on: tiles)
-        layer?.addSublayer(outline)
-        isHidden = true
+        lines.fillColor = nil
+        lines.lineWidth = 1
+        lines.lineDashPattern = [4, 3]
+        lines.strokeColor = Self.color(on: tiles)
+        layer?.addSublayer(lines)
         setAccessibilityElement(false)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) not implemented") }
 
     private static func color(on tiles: CheckerTiles) -> CGColor {
-        tiles == .light ? CGColor(gray: 0, alpha: 0.45) : CGColor(gray: 1, alpha: 0.55)
+        tiles == .light ? CGColor(gray: 0, alpha: 0.45) : CGColor(gray: 1, alpha: 0.5)
     }
 
-    // Clicks and drops belong to the image in front.
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
-    /// Draws the outline around `artboard`, in the coordinates of this view; nil hides it.
-    func show(_ artboard: CGRect?) {
-        self.artboard = artboard
-        guard Self.isInUse, let artboard, let path = Self.path(around: artboard, in: bounds) else {
-            isHidden = true
-            return
-        }
+    /// Draws the lines of an image at `image`, in the coordinates of this view; nil for none.
+    func show(_ image: CGRect?) {
+        self.image = image
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        outline.frame = bounds
-        outline.path = path
+        lines.frame = bounds
+        lines.path = image.flatMap { Self.path(around: $0, in: bounds) }
         CATransaction.commit()
-        isHidden = false
     }
 
     override func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)
-        if !isHidden { show(artboard) }
+        show(image)
     }
 
-    /// The outline half a point outside `artboard`, cut where it is far from `view`; nil when
-    /// nothing of it is near the view.
-    static func path(around artboard: CGRect, in view: CGRect) -> CGPath? {
-        let rect = artboard.insetBy(dx: -0.5, dy: -0.5).intersection(view.insetBy(dx: -reach, dy: -reach))
-        guard !rect.isNull, rect.width >= 2, rect.height >= 2 else { return nil }
-        let radius = min(cornerRadius, rect.width / 2, rect.height / 2)
-        return CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
+    /// The lines half a point outside `image`, so that they cover nothing of it; nil with every
+    /// edge out of `view`.
+    static func path(around image: CGRect, in view: CGRect) -> CGPath? {
+        let path = CGMutablePath(), edges = image.insetBy(dx: -0.5, dy: -0.5)
+        for x in [edges.minX, edges.maxX] where x > view.minX && x < view.maxX {
+            path.move(to: CGPoint(x: x, y: view.maxY))
+            path.addLine(to: CGPoint(x: x, y: view.minY))
+        }
+        for y in [edges.maxY, edges.minY] where y > view.minY && y < view.maxY {
+            path.move(to: CGPoint(x: view.minX, y: y))
+            path.addLine(to: CGPoint(x: view.maxX, y: y))
+        }
+        return path.isEmpty ? nil : path
     }
 }
 
-/// What a thumbnail shows through its transparent pixels, and which tiles set the drawing off.
+/// What the board lies on: the frosted glass, a solid color or a plain window.
+struct TransparencySurface: Equatable {
+    /// The theme.
+    var isDark: Bool
+    /// The gray of the surface, 0-255.
+    var level: Double
+    /// How much of the board shows when the tiles of the theme set the drawing off.
+    var opacity: Double
+
+    /// The frosted glass has the colors of what is behind the window: about these, on a common desktop.
+    static func glass(isDark: Bool, opacity: Double) -> TransparencySurface {
+        TransparencySurface(isDark: isDark, level: isDark ? 0x2A : 0xE6, opacity: opacity)
+    }
+}
+
+/// The ground of a view that shows one image: one checkerboard over the whole of it, always of the
+/// same strength, and the lines along the edges of the image. It is there only for an image that
+/// lets something through.
+class TransparencyGroundView: NSView {
+    let board = CheckerboardView(tileSide: 12, opacity: 1)
+    let lines = EdgeLinesView()
+
+    /// Whether the image lets something through; the ground can be hidden all the same, while the
+    /// image has no room.
+    private(set) var isWanted = false
+    var tiles: CheckerTiles { board.tiles }
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        for view in [board, lines] {
+            view.autoresizingMask = [.width, .height]
+            view.frame = bounds
+            addSubview(view)
+        }
+        board.isHidden = false
+        isHidden = true
+        setAccessibilityElement(false)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) not implemented") }
+
+    // Clicks and drops belong to the image in front.
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    /// The look for an image with `facts`; nil, or an opaque image, for no ground.
+    func show(_ facts: TransparencyFacts?, on surface: TransparencySurface) {
+        isWanted = facts?.isTransparent == true
+        guard isWanted, let facts else { return }
+        let look = facts.look(on: surface)
+        board.tiles = look.tiles
+        lines.tiles = look.tiles
+        if board.alphaValue != look.opacity { board.alphaValue = look.opacity }
+    }
+
+    /// Follows the image, at `frame` in the coordinates of this view. The tiles stay still and keep
+    /// their size while it moves and zooms over them.
+    func place(image frame: CGRect) {
+        isHidden = !isWanted || frame.width <= 0 || frame.height <= 0
+        lines.show(isHidden ? nil : frame)
+    }
+}
+
+/// What an image shows through its transparent pixels, and which board sets the drawing off.
 struct TransparencyFacts {
     let isTransparent: Bool
-    let tiles: CheckerTiles
+    /// How much of the drawing has each gray, by its luminance, in equal steps from black to white.
+    /// Together they are 1; empty for an opaque image.
+    private let shares: [Float]
 
-    static let opaque = TransparencyFacts(isTransparent: false, tiles: .light)
+    static let opaque = TransparencyFacts(isTransparent: false, shares: [])
+    /// An image not read yet that is taken for transparent: it gets the tiles of the theme.
+    static let unread = TransparencyFacts(isTransparent: true, shares: [])
 
+    private static let steps = 64
     private static let sampleSide = 48
-    /// WCAG 2.2, success criterion 1.4.11: the least contrast for a shape to be told apart.
-    static let leastContrast = 3.0
+    /// Below this contrast a part of the drawing gets lost in the tiles. It is less than the 3 that
+    /// WCAG 2.2 asks for the parts of an interface: no gray reaches it on both pairs of tiles, so no
+    /// plain drawing would ever keep those of the theme.
+    static let leastContrast = 2.0
     /// Below this alpha a sampled pixel lets the background through. Sampling averages an area,
     /// so the rounded corner of a window still counts.
     private static let opaqueAlpha = 252.0 / 255
+    /// The tiles of the theme stay as long as they lose no more than this share of the drawing.
+    private static let bearableLoss = 0.25
+    /// The opposite tiles have to save at least this much more of it.
+    private static let leastGain = 0.1
+    /// The board when it has to set a drawing off that the usual strength would lose.
+    static let strongOpacity = 0.92
 
-    /// Reads a small sample of `image`. The light tiles are the rule, in both themes: they set
-    /// off black and dark drawings, the common ones. The dark tiles take over when more of the
-    /// drawing would be lost on the light ones.
-    static func read(_ image: NSImage) -> TransparencyFacts {
+    /// Reads a small sample of `image`. `isTransparent` is for an image whose pixels were read one
+    /// by one: the sample can miss a hole.
+    static func read(_ image: NSImage, isTransparent: Bool? = nil) -> TransparencyFacts {
         guard mayHaveTransparency(image), image.size.width > 0, image.size.height > 0 else { return .opaque }
         let side = sampleSide
         var pixels = [UInt8](repeating: 0, count: side * side * 4)
@@ -241,25 +295,50 @@ struct TransparencyFacts {
             return true
         }
         guard drawn else { return .opaque }
-        return read(premultipliedRGBA: pixels)
+        return read(premultipliedRGBA: pixels, isTransparent: isTransparent)
     }
 
-    static func read(premultipliedRGBA pixels: [UInt8]) -> TransparencyFacts {
+    private static func read(premultipliedRGBA pixels: [UInt8], isTransparent known: Bool?) -> TransparencyFacts {
         var isTransparent = false
-        var total = 0.0, lostOnLight = 0.0, lostOnDark = 0.0
+        var total: Float = 0, shares = [Float](repeating: 0, count: steps)
         for at in stride(from: 0, to: pixels.count - 3, by: 4) {
             let alpha = Double(pixels[at + 3]) / 255
             if alpha < opaqueAlpha { isTransparent = true }
             guard alpha > 0.05 else { continue }
             func channel(_ offset: Int) -> Double { min(Double(pixels[at + offset]) / 255 / alpha, 1) }
-            let luminance = Contrast.luminance(red: channel(0), green: channel(1), blue: channel(2))
-            total += alpha
-            if Contrast.least(luminance, on: .light) < leastContrast { lostOnLight += alpha }
-            if Contrast.least(luminance, on: .dark) < leastContrast { lostOnDark += alpha }
+            let gray = Contrast.gray(luminance: Contrast.luminance(red: channel(0), green: channel(1), blue: channel(2)))
+            shares[min(Int(gray / 255 * Double(steps)), steps - 1)] += Float(alpha)
+            total += Float(alpha)
         }
-        guard isTransparent else { return .opaque }
-        // A tenth of the drawing apart, so a few pixels do not flip the board
-        return TransparencyFacts(isTransparent: true, tiles: total > 0 && lostOnLight > lostOnDark + total / 10 ? .dark : .light)
+        guard known ?? isTransparent else { return .opaque }
+        return TransparencyFacts(isTransparent: true, shares: total > 0 ? shares.map { $0 / total } : [])
+    }
+
+    /// The share of the drawing that can't be told apart from a board with `grays`.
+    private func lost(on grays: [Double]) -> Double {
+        let grounds = grays.map { Contrast.luminance(gray: $0) }
+        return shares.enumerated().reduce(0) { sum, share in
+            guard share.element > 0 else { return sum }
+            let drawing = Contrast.luminance(gray: (Double(share.offset) + 0.5) * 255 / Double(shares.count))
+            return grounds.contains { Contrast.ratio(drawing, $0) < Self.leastContrast } ? sum + Double(share.element) : sum
+        }
+    }
+
+    /// The tiles of the theme, unless they lose a good part of the drawing and the others lose less.
+    func tiles(isDark: Bool) -> CheckerTiles {
+        let own = CheckerTiles.matching(isDark: isDark), loss = lost(on: own.grays)
+        return loss <= Self.bearableLoss || loss <= lost(on: own.opposite.grays) + Self.leastGain ? own : own.opposite
+    }
+
+    /// The tiles, and how much of them shows on `surface`. The tiles of the theme are as faint as the
+    /// surface wants, unless what shows through them loses the drawing; the opposite ones are there
+    /// to set it off, and almost full.
+    func look(on surface: TransparencySurface) -> (tiles: CheckerTiles, opacity: Double) {
+        let tiles = tiles(isDark: surface.isDark)
+        guard tiles == .matching(isDark: surface.isDark) else { return (tiles, Self.strongOpacity) }
+        let loss = lost(on: tiles.grays.map { $0 * surface.opacity + surface.level * (1 - surface.opacity) })
+        let isEnough = loss <= Self.bearableLoss || loss <= lost(on: tiles.grays) + Self.leastGain
+        return (tiles, isEnough ? surface.opacity : Self.strongOpacity)
     }
 
     /// Whether the image can have transparent pixels, from its representations alone: vector
@@ -277,8 +356,9 @@ struct TransparencyFacts {
 extension TransparencyFacts {
     /// Whether some pixel of the image lets the background through, however few they are: the
     /// sample misses a small hole or the thin edge of a rounded corner. It reads every pixel, up to
-    /// `scanSide` on the longest side: not for the main thread.
-    static func hasTransparentPixel(_ image: CGImage) -> Bool {
+    /// `scanSide` on the longest side: not for the main thread. `margin` pixels on each side don't
+    /// count: the edge of a vector drawing can be blended with nothing.
+    static func hasTransparentPixel(_ image: CGImage, margin: Int = 0) -> Bool {
         guard ![.none, .noneSkipFirst, .noneSkipLast].contains(image.alphaInfo) else { return false }
         let shrink = min(1, Double(scanSide) / Double(max(image.width, image.height, 1)))
         let width = max(1, Int(Double(image.width) * shrink)), height = max(1, Int(Double(image.height) * shrink))
@@ -289,8 +369,9 @@ extension TransparencyFacts {
         context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
         guard let pixels = context.data?.assumingMemoryBound(to: UInt8.self) else { return false }
         let opaque = UInt8(opaqueAlpha * 255)
-        for row in 0..<height {
-            let line = UnsafeBufferPointer(start: pixels + row * context.bytesPerRow, count: width)
+        guard width > 2 * margin, height > 2 * margin else { return false }
+        for row in margin..<(height - margin) {
+            let line = UnsafeBufferPointer(start: pixels + row * context.bytesPerRow + margin, count: width - 2 * margin)
             if line.contains(where: { $0 < opaque }) { return true }
         }
         return false
@@ -308,6 +389,11 @@ enum Contrast {
 
     static func luminance(gray level: Double) -> Double {
         luminance(red: level / 255, green: level / 255, blue: level / 255)
+    }
+
+    /// The gray, 0-255, with this luminance.
+    static func gray(luminance: Double) -> Double {
+        255 * (luminance <= 0.0031308 ? luminance * 12.92 : 1.055 * pow(luminance, 1 / 2.4) - 0.055)
     }
 
     static func ratio(_ a: Double, _ b: Double) -> Double {
@@ -343,7 +429,7 @@ extension NSImage {
         guard let pixels = cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
         DispatchQueue.global(qos: .userInitiated).async {
             let isTransparent = TransparencyFacts.hasTransparentPixel(pixels)
-            let facts = isTransparent ? TransparencyFacts.read(NSImage(cgImage: pixels, size: .zero)) : .opaque
+            let facts = isTransparent ? TransparencyFacts.read(NSImage(cgImage: pixels, size: .zero), isTransparent: true) : .opaque
             DispatchQueue.main.async {
                 objc_setAssociatedObject(self, &transparencyFactsKey, Box(facts), .OBJC_ASSOCIATION_RETAIN)
                 objc_setAssociatedObject(self, &transparentPixelKey, NSNumber(value: isTransparent), .OBJC_ASSOCIATION_RETAIN)

@@ -25,7 +25,7 @@ enum AppTheme: String, CaseIterable {
 
     private var title: String {
         switch self {
-        case .system: return NSLocalizedString("Match macOS", comment: "General settings, Theme: the theme that macOS has")
+        case .system: return NSLocalizedString("macOS", comment: "General settings, Theme: the theme that macOS has")
         case .light: return NSLocalizedString("Light", comment: "General settings, Theme")
         case .dark: return NSLocalizedString("Dark", comment: "General settings, Theme")
         }
@@ -33,7 +33,7 @@ enum AppTheme: String, CaseIterable {
 
     /// The row of the General pane.
     static func row() -> PaneRow {
-        PaneRow(label: SettingsLayout.caption(NSLocalizedString("Theme:", comment: "General settings: label of the menu 'Match macOS / Light / Dark'")),
+        PaneRow(label: SettingsLayout.caption(NSLocalizedString("Theme:", comment: "General settings: label of the menu 'macOS / Light / Dark'")),
                 content: OptionMenu(allCases.map(\.title), follows: changed, value: { allCases.firstIndex(of: current)! }, change: { current = allCases[$0] }))
     }
 }

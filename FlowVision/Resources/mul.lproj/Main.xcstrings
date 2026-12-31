@@ -1202,7 +1202,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unisci tutte le schede nella vista divisa"
+            "value" : "Unisci tutti i pannelli nella vista divisa"
           }
         }
       }
@@ -1220,7 +1220,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sposta riquadro in una nuova scheda"
+            "value" : "Sposta riquadro in un nuovo pannello"
           }
         }
       }
@@ -2532,7 +2532,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nuova scheda"
+            "value" : "Nuovo pannello"
           }
         }
       }
@@ -3396,7 +3396,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riapri l'ultima scheda chiusa"
+            "value" : "Riapri l'ultimo pannello chiuso"
           }
         }
       }

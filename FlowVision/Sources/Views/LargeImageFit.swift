@@ -39,7 +39,7 @@ extension LargeImageView {
 
     /// The size of the file as shown, rotation included
     private var displayedOriginalSize: NSSize? {
-        guard var size = file.originalSize, size.width > 0, size.height > 0 else { return nil }
+        guard var size = shownOriginalSize, size.width > 0, size.height > 0 else { return nil }
         if file.rotate % 2 == 1 {
             size = NSSize(width: size.height, height: size.width)
         }

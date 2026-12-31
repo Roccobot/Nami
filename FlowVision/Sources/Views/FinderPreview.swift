@@ -2,7 +2,7 @@
 //  FinderPreview.swift
 //  Nami
 //
-//  The preview of SVG files asked from the Finder. macOS draws the space bar preview of an SVG
+//  The preview of vector files asked from the Finder. macOS draws the space bar preview of an SVG
 //  with a component of its own, which no app can replace, so Nami offers a service: 'Preview in
 //  Nami', in the context menu and in the Services menu of the Finder, with a keyboard shortcut
 //  (NSServices in Info.plist, the title in ServicesMenu.xcstrings). The service opens a panel
@@ -249,12 +249,9 @@ final class FinderPreviewPanel: NSPanel, NSWindowDelegate {
 
 // MARK: - Content
 
-/// The content of the panel: the checkerboard on the artboard, and the drawing over it. Where a
-/// very long artboard leaves room around itself the board goes on faintly, as in the large view.
+/// The content of the panel: the drawing, and the same ground as in the large view behind it.
 final class FinderPreviewView: NSView {
-    let board = CheckerboardView(tileSide: 12, opacity: 1)
-    let surround = CheckerboardView(tileSide: 12, opacity: LargeImageView.surroundOpacity)
-    private let outline = ArtboardOutlineView()
+    let ground = TransparencyGroundView(frame: .zero)
     private let drawing = NSView()
     let message = NSTextField(wrappingLabelWithString: NSLocalizedString("Nami can't show this file.", comment: "Preview panel opened from the Finder: the SVG file can't be read or drawn"))
 
@@ -273,7 +270,8 @@ final class FinderPreviewView: NSView {
         message.textColor = .secondaryLabelColor
         message.isHidden = true
         message.translatesAutoresizingMaskIntoConstraints = false
-        for view in [surround, board, outline, drawing, message] { addSubview(view) }
+        ground.autoresizingMask = [.width, .height]
+        for view in [ground, drawing, message] { addSubview(view) }
         NSLayoutConstraint.activate([
             message.centerXAnchor.constraint(equalTo: centerXAnchor),
             message.centerYAnchor.constraint(equalTo: centerYAnchor),
@@ -295,35 +293,35 @@ final class FinderPreviewView: NSView {
         message.isHidden = size != nil
         guard let size = size else {
             artboard = .zero
-            for view in [surround, board, outline, drawing] { view.isHidden = true }
+            drawing.isHidden = true
             return
         }
         artboard = NSRect(x: ((bounds.width - size.width) / 2).rounded(), y: ((bounds.height - size.height) / 2).rounded(),
                           width: size.width, height: size.height)
-        let hasSurround = artboard.size != bounds.size
-        if hasSurround { surround.place(bounds, anchor: nil) }
-        surround.isHidden = !hasSurround
-        if outline.frame != bounds { outline.frame = bounds }
-        outline.show(hasSurround ? artboard : nil)
-        // The tiles start at the corner of the view, as those of the faint board
-        board.place(artboard, anchor: CGPoint(x: -artboard.minX, y: bounds.maxY - artboard.minY))
-        board.isHidden = false
         drawing.frame = artboard
         drawing.isHidden = false
     }
 
-    /// Puts `image` on the artboard, on the tiles that set it off: the light ones as a rule, the
-    /// dark ones under a light drawing. Nil clears the artboard.
+    /// Puts `image` on the artboard, on a ground that sets it off; nil clears the artboard.
     func show(_ image: CGImage?) {
         self.image = image
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         drawing.layer?.contents = image
         CATransaction.commit()
-        guard let image = image else { return }
-        let tiles = TransparencyFacts.read(NSImage(cgImage: image, size: artboard.size)).tiles
-        board.tiles = tiles
-        surround.tiles = tiles
-        outline.tiles = tiles
+        facts = image.map { TransparencyFacts.hasTransparentPixel($0, margin: 1) ? .read(NSImage(cgImage: $0, size: .zero), isTransparent: true) : .opaque }
+        refreshGround()
+    }
+
+    private var facts: TransparencyFacts?
+
+    private func refreshGround() {
+        ground.show(facts, on: .glass(isDark: effectiveAppearance.isDark, opacity: LargeImageView.boardOnGlass))
+        ground.place(image: artboard)
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        refreshGround()
     }
 }

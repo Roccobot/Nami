@@ -2,9 +2,14 @@
 
 Il comportamento che il titolare vuole per Nami per macOS: una finestra sola, riusata per ogni file
 aperto, che torna dov'era e adatta l'immagine mentre cambia misura. Ogni voce ha una sigla del blocco
-`Approdo`, dove vive nel codice e i criteri con cui si collauda. Seguono lo scorrimento sull'immagine,
-la barra di stato, il navigatore, lo sfondo del visualizzatore, le impostazioni e l'anteprima dal
-Finder.
+`Approdo`, dove vive nel codice e i criteri con cui si collauda. Seguono il titolo e il percorso nella
+barra, lo scorrimento e le frecce nel visualizzatore, la barra di stato, il navigatore, lo sfondo, i
+file vettoriali, la finestra Informazioni, le finestrelle, gli effetti al passaggio, le impostazioni e
+l'anteprima dal Finder.
+
+**Le parole**: quelle che macOS chiama schede di una finestra, in italiano, per Nami sono
+**pannelli** (in inglese `tab`, il nome di macOS); **scheda** è solo una scheda delle Impostazioni, e
+**riquadro** una parte della vista divisa.
 
 ## Approdo-01: una finestra sola, riusata per ogni file
 
@@ -21,23 +26,23 @@ Finder.
   video e cartelle, anche più di uno per volta.
 - Con più finestre aperte si usa l'**ultima usata**, cioè quella in primo piano o l'ultima attiva
   prima di passare a un'altra app.
-- **Dentro la finestra, `Crea schede al volo` decide dove va il file**. È attiva di serie.
-  - **Attiva**: ogni file aperto dall'esterno si apre in una scheda nuova della finestra, come con
+- **Dentro la finestra, `Crea pannelli al volo` decide dove va il file**. È attiva di serie.
+  - **Attiva**: ogni file aperto dall'esterno si apre in un pannello nuovo della finestra, come con
     `⌘T`.
-  - **Disattivata**: il file sostituisce quello mostrato nella scheda attiva, o nel riquadro attivo
-    se la scheda è divisa, senza schede nuove.
-  - In tutti e due i casi `⌘T` apre comunque una scheda nuova.
-- **Le schede ci sono sempre**, anche con `Nascondi automaticamente la barra degli strumenti`:
-  quell'impostazione nasconde la barra delle schede, non le schede (Approdo-07).
+  - **Disattivata**: il file sostituisce quello mostrato nel pannello attivo, o nel riquadro attivo
+    se il pannello è diviso, senza pannelli nuovi.
+  - In tutti e due i casi `⌘T` apre comunque un pannello nuovo.
+- **I pannelli ci sono sempre**, qualunque sia la scelta di `Nascondi automaticamente`:
+  quell'impostazione nasconde la barra dei pannelli, non i pannelli (Approdo-07).
 - Senza finestre aperte (app nel Dock senza finestre) se ne apre una, nella posizione dell'ultima
   chiusa (Approdo-02).
 
 **Collaudo**: con una finestra grande un quarto dello schermo in alto a sinistra, il doppio clic su
-un'immagine nel Finder la mostra in quella finestra, che non si sposta e non cambia misura, in una
-scheda nuova; con `Crea schede al volo` disattivata, la stessa prova sostituisce l'immagine nella
-scheda attiva; con due finestre, l'immagine va in quella usata per ultima; `⌘N` e il menu dell'icona
-nel Dock aprono una finestra nuova. Le stesse prove danno lo stesso esito con la barra degli
-strumenti nascosta automaticamente.
+un'immagine nel Finder la mostra in quella finestra, che non si sposta e non cambia misura, in un
+pannello nuovo; con `Crea pannelli al volo` disattivata, la stessa prova sostituisce l'immagine nel
+pannello attivo; con due finestre, l'immagine va in quella usata per ultima; `⌘N` e il menu
+dell'icona nel Dock aprono una finestra nuova. Le stesse prove danno lo stesso esito con la barra
+degli strumenti che si nasconde da sé.
 
 ## Approdo-02: all'avvio una finestra, dov'era
 
@@ -51,7 +56,7 @@ strumenti nascosta automaticamente.
 - Se quella posizione non è più su uno schermo collegato (monitor staccato), la finestra si apre
   sullo schermo principale, con la stessa misura quando ci sta.
 - Fa eccezione il riavvio che Nami propone dopo l'importazione delle impostazioni (`Riavvia l'app`):
-  la finestra usata per ultima torna con tutte le sue schede, ognuna sul suo file o sulla sua
+  la finestra usata per ultima torna con tutti i suoi pannelli, ognuno sul suo file o sulla sua
   cartella (`Common/Relaunch.swift`).
 
 **Collaudo**: con due finestre aperte, usare per ultima quella in basso a destra e uscire con `⌘Q`;
@@ -100,14 +105,14 @@ aperta, `⌘O` o `⌘↓` su una selezione nel Finder, doppio clic su un file di
 |---|---|
 | `Cartella`, di serie | Si apre il primo file nella finestra di Approdo-01, e le frecce sfogliano la sua cartella. |
 | `Selezione` | Si apre il primo file, e le frecce sfogliano solo i file aperti insieme, nell'ordine della griglia. |
-| `Più schede` | Ogni file si apre in una scheda della finestra usata per ultima, ad app aperta come ad app chiusa; da 10 file in su prima compare la domanda `Vuoi davvero aprire %d schede?` (`Open %d tabs?`). |
+| `Più pannelli` | Ogni file si apre in un pannello della finestra usata per ultima, ad app aperta come ad app chiusa; da 10 file in su prima compare la domanda `Vuoi davvero aprire %d pannelli?` (`Open %d tabs?`). |
 
-`Più schede` vale anche con `Crea schede al volo` disattivata e con la barra degli strumenti nascosta
-automaticamente.
+`Più pannelli` vale anche con `Crea pannelli al volo` disattivata e con la barra degli strumenti che
+si nasconde da sé.
 
 **Collaudo**: con ognuna delle tre scelte, trascinare 3 immagini sull'icona nel Dock e poi aprirne
-3 con `⌘O` dal Finder; con `Più schede` e 12 immagini compare la domanda, e annullando non si apre
-niente. Le prove con `Più schede` si fanno ad app aperta e ad app chiusa.
+3 con `⌘O` dal Finder; con `Più pannelli` e 12 immagini compare la domanda, e annullando non si apre
+niente. Le prove con `Più pannelli` si fanno ad app aperta e ad app chiusa.
 
 ## Approdo-06: la misura di una finestra nuova
 
@@ -132,27 +137,75 @@ della misura attesa sullo schermo della finestra attiva; riavviando l'app, la fi
 torna dove l'ultima usata era. Con una cartella iniziale scelta e una finestra aperta altrove, `⌘N`
 mostra la cartella iniziale.
 
-## Approdo-07: la barra delle schede si nasconde coi comandi
+## Approdo-07: la barra che si nasconde da sé
 
 **Nel codice**: `TitleBarAutoHide.swift`.
 
-**Come funziona**: con `Nascondi automaticamente la barra degli strumenti` la testata della finestra
-(pulsanti della finestra, titolo, barra degli strumenti e barra delle schede) è un pezzo solo.
+**Come funziona**: la testata della finestra (pulsanti della finestra, titolo, barra degli strumenti e
+barra dei pannelli) è un pezzo solo, e in Impostazioni, scheda Generali, `Nascondi automaticamente:`
+(`Auto-hide:`) decide quando si nasconde. Una scelta nuova vale subito, in tutte le finestre aperte.
+
+| Scelta | Che cosa succede |
+|---|---|
+| `Mai` | La testata resta sempre in vista. |
+| `Visualizzatore`, di serie | Si nasconde solo mentre la finestra mostra un'immagine o un video, e torna con le miniature. Con la vista divisa si nasconde quando ogni riquadro mostra un'immagine o un video. |
+| `Tutte le finestre` | Si nasconde sempre, anche sopra le miniature. |
 
 - Compare tutta insieme quando il puntatore arriva ai primi 40 punti in alto, resta finché il
-  puntatore è sulla testata, schede comprese, e sparisce tutta insieme quando si allontana.
-- Copre l'immagine e non la sposta. La barra delle schede è subito al suo posto, sotto la barra
-  degli strumenti.
-- Le altre schede della finestra seguono quella mostrata, così passando da una all'altra la testata
-  non lampeggia.
-- Con l'impostazione disattivata la testata resta quella di macOS, sempre visibile in finestra.
-- **A tutto schermo la testata è di macOS**, qualunque sia l'impostazione: scorre via all'ingresso e
-  torna, schede comprese, quando il puntatore arriva in cima allo schermo in cui è la finestra.
+  puntatore è sulla testata, pannelli compresi, e sparisce tutta insieme quando si allontana.
+- Copre l'immagine e non la sposta. La barra dei pannelli è subito al suo posto, sotto la barra
+  degli strumenti. Quando la testata resta in vista, il contenuto comincia sotto di lei.
+- Gli altri pannelli della finestra seguono quello mostrato, così passando da uno all'altro la
+  testata non lampeggia.
+- **A schermo intero vale la stessa scelta**, con lo stesso meccanismo: con `Mai` la testata resta in
+  vista anche lì. Nami non usa l'opzione con cui macOS la nasconde (`autoHideToolbar`), perché con
+  la barra dei menu sempre visibile abbassa il contenuto e mostra una fascia vuota prima della testata.
 
-**Collaudo**: con due o più schede e un'immagine aperta, portare il puntatore in cima e poi
-allontanarlo, in finestra e a tutto schermo: testata e schede compaiono e spariscono nello stesso
-momento e l'immagine non si muove. Poi scegliere una scheda col clic e una con `⌃⇥`. Uscendo dallo
-schermo intero la finestra torna com'era, con la testata nascosta o visibile secondo l'impostazione.
+**Collaudo**: con due o più pannelli e un'immagine aperta, portare il puntatore in cima e poi
+allontanarlo, in finestra e a schermo intero: testata e pannelli compaiono e spariscono nello stesso
+momento, l'immagine non si muove e non c'è mai una fascia vuota. Poi scegliere un pannello col clic e
+uno con `⌃⇥`. Con `Visualizzatore`, chiudendo l'immagine la testata torna coi pulsanti delle miniature.
+
+## Il titolo nella barra
+
+**Nel codice**: `ToolbarTitle.swift`; che cosa c'è nella barra è in `WindowController.swift`.
+
+**Come funziona**:
+
+- Il titolo è al centro della finestra, non dello spazio che i pulsanti lasciano libero. Se finirebbe
+  sotto un pulsante si sposta quanto basta; se è più lungo di tutto lo spazio perde l'inizio, e il
+  suggerimento lo ha per intero.
+- Nelle miniature, con `Usa il percorso completo nel titolo della finestra` (`Layout…`), al posto del
+  titolo c'è il percorso: ogni sua cartella si apre con un clic, e resta allineato a sinistra.
+
+**Collaudo**: con un'immagine dal nome breve, allargare e stringere la finestra: il centro del nome
+resta il centro della finestra finché non incontra un pulsante.
+
+## Il percorso scritto o incollato: `⌘G` e la matita
+
+**Nel codice**: `GoToFolder.swift` (il campo e la lista), `Common/FolderPath.swift` (che cosa indica un
+testo e quali cartelle proporre).
+
+**Come funziona**:
+
+- `Vai alla cartella…` (`⌘G`, menu File) e la matita accanto al percorso trasformano il percorso in
+  un campo di testo, che si apre col percorso della cartella mostrata già selezionato.
+- **Il testo** può essere un percorso, un percorso fra apici, un indirizzo `file://` o un percorso
+  come lo scrive il Terminale. Parte dalla radice, dalla cartella Inizio (`~`) o dalla cartella
+  mostrata.
+- **Sotto il campo c'è la lista delle cartelle vere** che continuano il testo, dalla più probabile:
+  il nome uguale, i nomi che cominciano così, i nomi che lo contengono. Ogni nome del percorso si può
+  abbreviare (`~/dev/te/na`), senza badare a maiuscole e accenti. Un testo senza barre cerca anche fra
+  gli ultimi percorsi, i preferiti e le cartelle della cartella Inizio.
+- La lista propone solo cartelle. Quelle nascoste compaiono scrivendone il nome.
+- `↑ ↓` scelgono, `⇥` completa il testo, Invio apre, `Esc` o un clic altrove chiudono. Un file scritto
+  per intero si apre nel visualizzatore, o si mostra la sua cartella se Nami non lo apre.
+- **Prima di scrivere** la lista ha gli ultimi 12 percorsi aperti da qui (`goToRecentPaths`), che non
+  entrano nel file delle impostazioni.
+
+**Collaudo**: premere `⌘G`, scrivere l'inizio di due cartelle una dentro l'altra e premere Invio; poi
+incollare un percorso copiato dal Finder con `⌥⌘C`. `python3 Tests/run_folder_path_checks.py` controlla
+che cosa indica ogni forma di testo.
 
 ## Lo scorrimento sull'immagine: rotella, Magic Mouse e trackpad
 
@@ -179,13 +232,13 @@ tranne che per le due dita sul trackpad.
   fanno la rotella e il Magic Mouse.
 - **I video si ingrandiscono e si spostano come le immagini** (`Views/VideoZoom.swift`): gesti,
   rotella, tasti (`W`, `S`, `Z`, `X`, `0`), cursore della barra di stato e navigatore. Un video si apre
-  sempre adattato alla finestra. `+` e `-` restano il volume. Il trascinamento lo sposta solo quando è
-  più grande della finestra, il clic lo mette in pausa e il trascinamento col tasto destro va avanti e
-  indietro nel tempo. Non ha zoom un video che Nami non riproduce.
+  sempre adattato alla finestra. Il trascinamento lo sposta solo quando è più grande della finestra, il
+  clic lo mette in pausa e il trascinamento col tasto destro va avanti e indietro nel tempo. Non ha
+  zoom un video che Nami non riproduce.
 - **Un video che macOS non riproduce** (`Common/ExternalPlayer.swift`), come un MKV o un AV1 su un Mac
   senza il suo decodificatore, si apre dalla griglia nel lettore video del Mac: l'app predefinita per
   quel file o, se è Nami stessa o QuickTime Player, che riproduce solo ciò che riproduce macOS,
-  quella predefinita per gli MKV. Sfogliando nel visualizzatore c'è invece l'avviso con `Apri con
+  quella predefinita per gli MKV. Sfogliando nel visualizzatore c'è invece l'avviso con `Apri nel
   lettore esterno`, così nessuna app passa in primo piano a ogni passo.
 
 **Le opzioni** (Impostazioni, scheda Funzionalità), disattivate di serie:
@@ -210,6 +263,25 @@ insieme ai tocchi delle dita, il Magic Mouse le dà senza tocchi. È il metodo d
 il pizzico sul trackpad; due dita su un'immagine ingrandita la spostano e non ne cambiano la misura.
 Con le due opzioni attivate, la prima immagine intera lascia il posto alla successiva e una
 ingrandita si sposta.
+
+## Le frecce su un video
+
+**Nel codice**: `ViewControllerExtension/ArrowShortcuts.swift` (`handleVideoArrow`) e
+`KeyShortcut.swift`.
+
+**Come funziona**:
+
+- **Fermo o in pausa**, un video risponde alla tastiera come un'immagine: le frecce passano al file
+  precedente e al successivo, `+` e `-` ingrandiscono e riducono.
+- **Durante la riproduzione** `← →` vanno indietro e avanti di 10 secondi, `↑ ↓` e `+ -` regolano il
+  volume. Gli altri tasti cambiano comunque file: `A` e `D`, `PagSu` e `PagGiù` passano al precedente
+  e al successivo, `⌘` con le frecce al primo e all'ultimo.
+- Con `⇧` le frecce valgono per il video anche quando è fermo; con `⌥`, `← →` si spostano di un
+  fotogramma.
+- La barra spaziatrice riproduce e mette in pausa, `⇧Spazio` torna alle miniature.
+
+**Collaudo**: con un video in mezzo a due foto, `→` durante la riproduzione va avanti di 10 secondi;
+in pausa apre la foto successiva; con `⇧→` in pausa il video va avanti di 10 secondi.
 
 ## La barra di stato
 
@@ -276,19 +348,48 @@ riquadro arriva fino ai bordi; adattando l'immagine alla finestra il navigatore 
   scelta si applica subito a ciò che è sullo schermo. Di serie è il nero.
 - Le pillole sono pulsanti a scelta singola: con la navigazione da tastiera di macOS attiva, `⇥`
   arriva su quella scelta e le frecce passano alle altre; VoiceOver ne legge il nome.
-- Quando un'immagine ha una parte trasparente o semitrasparente, anche di pochi pixel, la scacchiera
-  prende il posto dello sfondo su tutta l'area visibile, oltre i bordi dell'immagine, come un solo
-  piano che resta fermo durante lo zoom. Sul vetro ha l'opacità della scacchiera attorno alla tavola
-  da disegno di un SVG (`surroundOpacity`), sul colore uniforme l'85% (`solidColorOpacity`).
-- Un'immagine senza parti trasparenti tiene lo sfondo semplice, anche se il file ha un canale alfa.
-- Un SVG o un file `.ai` ha la scacchiera piena sulla tavola da disegno e tenue attorno, su ogni
-  sfondo. Un `.psd` è un'immagine come le altre: macOS ne dà la versione unita, senza le tavole.
-- Attorno ai video non c'è scacchiera. Il lettore occupa solo lo spazio del video, e dietro c'è lo
-  sfondo scelto, nero compreso.
+- Attorno ai video c'è solo lo sfondo scelto, nero compreso: il lettore occupa lo spazio del video.
 
-**Collaudo**: con un PNG trasparente aperto, passare da `Vetro satinato` a `Colore uniforme` e
-toccare le pillole: la scacchiera copre tutta la finestra, tenue sul vetro e quasi piena sul colore,
-e la tinta cambia subito. Una foto JPEG sulla stessa tinta non ha scacchiera.
+**La scacchiera della trasparenza**:
+
+- C'è solo se l'immagine ha una parte trasparente o semitrasparente, anche di pochi pixel. Vale lo
+  stesso per PNG, WebP, SVG, SVGZ e `.ai`: un disegno vettoriale che riempie tutta la sua tavola non ha
+  la scacchiera. Un'immagine senza parti trasparenti tiene lo sfondo semplice, anche se il file ha un
+  canale alfa.
+- È una sola, della stessa intensità su tutta l'area visibile, sotto l'immagine e attorno: le caselle
+  sono di 12 punti e restano ferme durante lo zoom.
+- **I bordi dell'immagine** sono quattro linee tratteggiate sottili, appena fuori dall'immagine, che
+  attraversano tutta la finestra come le guide di Illustrator. Un bordo fuori dalla vista non ha linea.
+- **Le caselle sono quelle del tema**, chiare o scure, coi grigi di AIV; se il disegno vi si perderebbe
+  (contrasto sotto 2:1 su più di un quarto del disegno) sono quelle opposte.
+- **L'intensità** dipende dallo sfondo: 50% sul vetro, 60% sul colore uniforme, 75% a schermo intero,
+  92% quando serve a staccare il disegno. I valori sono in `TransparencyBoards.swift`.
+- La stessa scacchiera è dietro le miniature, con caselle di 8 punti, nell'anteprima dal Finder e in
+  quella del convertitore.
+- Un `.psd` è un'immagine come le altre: macOS ne dà la versione unita, senza le tavole.
+
+**Collaudo**: con un PNG trasparente aperto, passare da `Vetro satinato` a `Colore uniforme`, toccare le
+pillole e andare a schermo intero: la scacchiera copre tutta la finestra, più marcata a schermo intero,
+con le quattro linee sui bordi. Un logo bianco nel tema chiaro ha le caselle scure. Una foto JPEG non ha
+né scacchiera né linee.
+
+## I file vettoriali: SVG, SVGZ e `.ai`
+
+**Nel codice**: `Common/SVGDocument.swift` (lettura), `Views/SVGCanvasView.swift` e
+`Common/SVGRenderer.swift` (disegno), `Views/ArtboardPicker.swift` (le tavole).
+
+**Come funziona**:
+
+- Sono disegnati di nuovo a ogni zoom, quindi restano netti a qualunque ingrandimento, e hanno la
+  scacchiera, le miniature, l'anteprima dal Finder e la conversione degli SVG.
+- Un `.ai` si legge attraverso il PDF che Illustrator ci mette dentro quando il file è salvato con la
+  compatibilità PDF.
+- **Con più tavole da disegno** si apre la prima, e in basso al centro c'è il selettore `Tavola 1 di
+  12`: le due frecce passano alla tavola accanto, un clic sul testo apre l'elenco. Le miniature e il
+  convertitore usano la prima.
+
+**Collaudo**: aprire un `.ai` con più tavole di misure diverse: passando da una all'altra l'immagine
+si adatta alla finestra e la barra di stato ne dice le dimensioni.
 
 ## Il nome della tavola da disegno
 
@@ -305,12 +406,72 @@ e la tinta cambia subito. Una foto JPEG sulla stessa tinta non ha scacchiera.
   che Illustrator prende dall'unico livello del disegno. Vale il primo che c'è.
 - Un nome dato dal programma (`Artboard 1`, `Tavola da disegno 1`, `Livello_1`, `svg1`, `Senza
   titolo`) non è mostrato.
-- Il contorno tratteggiato della tavola non è in uso: lo riporta la costante
-  `ArtboardOutlineView.isInUse` di `Views/TransparencyChecker.swift`.
+- Il nome delle tavole di un `.ai` non si può leggere: è in un blocco compresso, in un formato di
+  Illustrator.
 
 **Collaudo**: aprire un SVG esportato da Illustrator con una tavola che ha un nome, ridurre lo zoom
 finché sopra la tavola c'è spazio: il nome compare sull'angolo, resta della stessa misura mentre si
 ingrandisce e sparisce quando la tavola arriva in cima alla finestra.
+
+## La finestra Informazioni
+
+**Nel codice**: `Views/ScandaglioWindow.swift` (la finestra) e `Views/ScandaglioPanel.swift` (i campi).
+
+**Come funziona**:
+
+- Si apre con tutti i campi, alta quanto serve per mostrarli e mai più dell'area libera dello schermo:
+  su uno schermo basso il contenuto scorre.
+- A mano si cambia l'altezza, da 160 punti fino a quella del contenuto. La larghezza è fissa.
+- `Mostra meno campi` vale per quella finestra sola. Il pannello delle informazioni sull'immagine ha
+  una scelta sua, che resta da una volta all'altra.
+
+**Collaudo**: aprire le informazioni di una foto scattata con una fotocamera: si vedono tutti i campi
+senza scorrere; accorciata a mano, la finestra scorre e resta larga uguale.
+
+## Le finestrelle che aspettano una risposta
+
+**Nel codice**: `WindowPlacement.swift` (`putInTheMiddle`, `putAlertsInTheMiddle`).
+
+**Come funziona**: `Rinomina`, `Elimina` e ogni altra domanda compaiono al centro dello schermo della
+finestra in uso, già al loro posto. Il centro è quello dello schermo intero, non dell'area lasciata
+libera da Dock e barra dei menu. I fogli attaccati a una finestra e i pannelli con cui macOS fa
+scegliere un file restano dove li mette il sistema.
+
+**Collaudo**: con due monitor, eliminare un file da una finestra sul secondo: la domanda è al centro
+di quello.
+
+## La risposta al passaggio del puntatore
+
+**Nel codice**: `Views/HoverVeil.swift`.
+
+**Come funziona**:
+
+- Ogni controllo su cui un clic ha effetto risponde al puntatore, in tutte le finestre, negli avvisi
+  e nei riquadri delle `ⓘ`: un velo leggero sui pulsanti, le caselle, i menu e le righe degli elenchi,
+  un contorno sui campi di testo. Se ne vede uno solo per volta.
+- **Nella griglia** un'immagine o un video ha una cornice sottile, che non ne cambia i colori, e una
+  cartella ha un velo. Ciò che è selezionato non cambia.
+- `HoverGuide` segue il puntatore in ogni finestra dell'app attiva: un controllo nuovo di macOS non
+  ha bisogno di niente. Una vista propria, o un controllo che vuole un'altra forma, dice con
+  `HoverMarking` che cosa risponde; una che risponde già da sé è un `HoverOwner`.
+- Restano come sono i pulsanti della barra degli strumenti e quelli della finestra, che hanno già la
+  risposta di macOS, la finestra di conversione, che ha la sua, e i pannelli del sistema per file,
+  colori e caratteri.
+
+**Collaudo**: passare col puntatore sulle impostazioni, su `Layout…`, su una domanda e sulla griglia:
+risponde solo ciò che si può usare, e il segno sparisce quando il puntatore si allontana.
+
+## La barra dei menu col convertitore
+
+**Nel codice**: `BatchConvert.swift`.
+
+**Come funziona**: mentre la finestra di conversione è in primo piano, la barra dei menu ha solo
+`Nami`, `Finestra` e `Aiuto`. Le scorciatoie per copiare, incollare, tagliare, selezionare tutto e
+chiudere la finestra restano attive. Gli altri menu tornano con una finestra di Nami in primo piano o
+con la chiusura del convertitore.
+
+**Collaudo**: aprire il convertitore con `⌘U` e tornare alla griglia con un clic: i menu cambiano
+insieme alla finestra.
 
 ## La finestra delle impostazioni
 
@@ -334,14 +495,16 @@ ingrandisce e sparisce quando la tavola arriva in cima alla finestra.
   voci di FlowVision nascono nei suoi file xib, che restano come sono: `SettingsLayout` le sposta
   nella scheda giusta quando la finestra si apre. Una voce di FlowVision che nessuna scheda reclama
   resta in fondo alla sua, e le prove dell'app la segnalano.
-- **Il tema** (`SettingsViews/AppTheme.swift`) è la prima voce di Generali: `Come macOS`, `Chiaro`,
-  `Scuro`. Nel menu Visualizza c'è solo `Cambia tema`.
+- **Il tema** (`SettingsViews/AppTheme.swift`) è la prima voce di Generali: `macOS`, `Chiaro`, `Scuro`.
+  Nel menu Visualizza c'è solo `Cambia tema`.
 - **Una spiegazione lunga è dietro una `ⓘ`** accanto alla sua voce (`SettingsViews/InfoButton.swift`):
-  compare al passaggio del puntatore e, con un clic, in un riquadro. I menu hanno solo comandi. Ciò
-  che non ha una voce nelle impostazioni (gesti, scorciatoie, profili, video, ordinamento) è nella
-  finestra `Altre funzioni`, che si apre con `Scopri altre funzioni…` in fondo a Funzionalità.
-- **`Etichette…`**, accanto, apre la finestra con le etichette personalizzate, cioè i tag del Finder
-  che Nami propone. `Cartelle escluse…`, in Avanzate, apre quella delle cartelle le cui immagini non
+  compare al passaggio del puntatore e, con un clic, in un riquadro. I menu hanno solo comandi. Un
+  suggerimento di macOS compare dopo 0,75 secondi, la metà del solito, in tutta l'app
+  (`NSInitialToolTipDelay` in `AppDelegate.swift`): un'attesa scelta dall'utente per tutto il Mac vince.
+- **In fondo a Funzionalità** ci sono due pulsanti. `Etichette…` apre la finestra con le etichette
+  personalizzate, cioè i tag del Finder che Nami propone. `Scopri le funzionalità di Nami` apre quella
+  che spiega ciò che non ha una voce nelle impostazioni (gesti, scorciatoie, profili, video,
+  ordinamento). `Cartelle escluse…`, in Avanzate, apre la finestra delle cartelle le cui immagini non
   servono da miniature.
 - **L'app esterna per rinominare** (`SettingsViews/NameMangler.swift`), in Funzionalità: con la casella
   attivata, `Rinomina` su più file apre l'app scelta. Nami cerca da sé Name Mangler, e l'utente può
@@ -370,8 +533,9 @@ controlli) e `SettingsViews/SettingsTransfer.swift` (pulsanti, pannelli e avvisi
 - Il nome proposto per il file è quello scritto in `Il tuo nome:` con la data del giorno, come in
   `Ada_20261231.nami`; senza un nome, `Nami_20261231.nami`. Un carattere che un nome di file non può
   avere diventa un trattino (`SettingsFile.proposedName`).
-- Restano fuori le cose che valgono solo per quel Mac: cartelle e file recenti, posizioni delle
-  finestre, schede da riaprire, i parametri dell'ultima conversione.
+- Restano fuori le cose che valgono solo per quel Mac: cartelle e file recenti, ultimi percorsi di
+  `Vai alla cartella…`, posizioni delle finestre, pannelli da riaprire, i parametri dell'ultima
+  conversione.
 - Un percorso dentro la cartella Inizio è scritto a partire da `~`, e chi importa lo ritrova nella
   propria.
 - L'importazione riporta al valore di serie un'opzione che il file non contiene, e non scrive mai
@@ -384,7 +548,7 @@ controlli) e `SettingsViews/SettingsTransfer.swift` (pulsanti, pannelli e avvisi
 **Collaudo**: esportare, cambiare alcune opzioni e un profilo di conversione, importare il file:
 dopo il riavvio tutto è come all'esportazione. Un file che non è di Nami è rifiutato con la ragione.
 
-## L'anteprima degli SVG dal Finder
+## L'anteprima dei file vettoriali dal Finder
 
 **Nel codice**: `Views/FinderPreview.swift` (il Servizio e il pannello), la voce `NSServices` di
 `Info.plist`, il tasto in `Base.xcconfig` (`NAMI_PREVIEW_KEY`), i titoli in
@@ -393,9 +557,9 @@ dopo il riavvio tutto è come all'esportazione. Un file che non è di Nami è ri
 **Come funziona**:
 
 - macOS disegna da sé l'anteprima degli SVG della barra spaziatrice e non lascia che un'app la
-  sostituisca: Nami offre quindi un Servizio. Con uno o più SVG selezionati nel Finder, `Anteprima
-  in Nami` (nel menu contestuale, fra i Servizi, e nel menu Finder, Servizi) o `⌘⇧V` aprono un
-  pannello col disegno reso da Nami, sulla scacchiera del visualizzatore.
+  sostituisca: Nami offre quindi un Servizio. Con uno o più file SVG, SVGZ o `.ai` selezionati nel
+  Finder, `Anteprima in Nami` (nel menu contestuale, fra i Servizi, e nel menu Finder, Servizi) o
+  `⌘⇧V` aprono un pannello col disegno reso da Nami, sulla scacchiera del visualizzatore.
 - Il pannello ha le proporzioni della tavola da disegno, il lato maggiore di almeno 640 punti e
   nessun lato oltre l'80% dello schermo, ed è al centro dello schermo su cui è il puntatore.
 - `Esc` e la barra spaziatrice lo chiudono, le frecce passano agli altri file selezionati, `Invio`

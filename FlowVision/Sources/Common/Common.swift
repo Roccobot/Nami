@@ -841,64 +841,6 @@ enum FileOperationSound: String {
     }
 }
 
-func resolveRelativePath(basePath: String, relativePath: String) -> String? {
-    // Both arguments are raw filesystem paths, already decoded at the input boundary.
-    var base = basePath
-    var relative = relativePath
-    
-    // 处理波浪号(~)表示用户主目录
-    // Handle tilde (~) representing user home directory
-    if relative.hasPrefix("~") {
-        let homeDir = FileManager.default.homeDirectoryForCurrentUser.path
-        relative = relative.replacingOccurrences(of: "~", with: homeDir, options: [.anchored])
-    }
-    
-    // 如果相对路径以/开头,则直接返回
-    // If relative path starts with /, return directly
-    if relative.hasPrefix("/") {
-        return relative
-    }
-    
-    // 确保基础路径不以/结尾
-    // Ensure base path doesn't end with /
-    if base.hasSuffix("/") {
-        base = String(base.dropLast())
-    }
-    
-    // 将路径分割成组件
-    // Split path into components
-    var components = base.split(separator: "/").map(String.init)
-    let relativeComponents = relative.split(separator: "/").map(String.init)
-    
-    // 处理每个相对路径组件
-    // Process each relative path component
-    for component in relativeComponents {
-        switch component {
-        case "..":
-            if !components.isEmpty {
-                components.removeLast()
-            } else {
-                // 试图超出根目录
-                // Attempting to go beyond root directory
-                return nil
-            }
-        case ".", "":
-            continue
-        default:
-            components.append(component)
-        }
-    }
-    
-    // 重新组合路径
-    // Recombine path
-    let resolvedPath = "/" + components.joined(separator: "/")
-    
-    // 如果原始相对路径以/结尾,则保留
-    // If original relative path ends with /, keep it
-    let shouldAddSlash = relative.hasSuffix("/")
-    return resolvedPath + (shouldAddSlash ? "/" : "")
-}
-
 /// RTL时将容器内fixedFrame子视图转为Auto Layout（leading排列），自然支持RTL镜像
 /// 非RTL时不执行任何操作
 /// Convert fixedFrame subviews to Auto Layout with leading anchors for proper RTL support.

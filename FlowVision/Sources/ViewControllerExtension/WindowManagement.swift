@@ -54,7 +54,7 @@ extension ViewController {
     
     func adjustWindowImageActual(refSize:NSSize? = nil, firstShowThumb: Bool = false, animate: Bool = true){
         let scale = largeImageView.pixelsPerPoint
-        var tmpSize = refSize ?? largeImageView.file.originalSize ?? NSSize(width: 800, height: 600)
+        var tmpSize = refSize ?? largeImageView.shownOriginalSize ?? NSSize(width: 800, height: 600)
         if largeImageView.file.rotate % 2 == 1 { swap(&tmpSize.width, &tmpSize.height) }
         tmpSize = NSSize(width: tmpSize.width/scale, height: tmpSize.height/scale)
         var zoomLockStore = publicVar.isZoomLocked
@@ -81,7 +81,7 @@ extension ViewController {
                let zoomLock = publicVar.zoomLock {
                 scale = scale / zoomLock
             }
-            var tmpSize = refSize ?? largeImageView.file.originalSize ?? NSSize(width: 400, height: 400)
+            var tmpSize = refSize ?? largeImageView.shownOriginalSize ?? NSSize(width: 400, height: 400)
             let rotate = publicVar.isRotationLocked ? publicVar.rotationLock : largeImageView.file.rotate
             if rotate % 2 == 1 { swap(&tmpSize.width, &tmpSize.height) }
             tmpSize = NSSize(width: tmpSize.width/scale, height: tmpSize.height/scale)

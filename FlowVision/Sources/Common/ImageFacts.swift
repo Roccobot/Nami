@@ -107,6 +107,18 @@ enum ImageFacts {
         return (w, h)
     }
 
+    /// What a text of the metadata says, without the spaces and the control characters that some
+    /// cameras fill a field with. Nil when nothing is left, or when what is left stands for a
+    /// missing value: a row of dashes, or a word such as 'unknown'.
+    static func saying(_ text: String) -> String? {
+        let text = text.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines.union(.controlCharacters))
+        if text.unicodeScalars.allSatisfy(fillers.contains) || missingValues.contains(text.lowercased()) { return nil }
+        return text
+    }
+
+    private static let fillers = CharacterSet(charactersIn: "-_.?*/ \u{2013}\u{2014}")
+    private static let missingValues: Set<String> = ["unknown", "undefined", "unspecified", "none", "null", "(null)", "n/a", "und", "0/0"]
+
     /// Meters above sea level. The highest and the lowest place on Earth are 8.849 m and
     /// -10.935 m; the limit leaves room for photos from an airplane, a balloon or a satellite.
     static func altitude(_ meters: Double) -> Int? {

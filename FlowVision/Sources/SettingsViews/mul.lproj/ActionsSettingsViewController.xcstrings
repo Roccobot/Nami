@@ -248,7 +248,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Destra/sinistra: passa alla cartella successiva/precedente con immagini o video (la successiva nell'ordine di tutte le cartelle del disco).\nSu: passa alla cartella superiore.\nGiù: torna alla cartella precedente.\nSu-destra: passa alla cartella successiva con immagini, allo stesso livello di quella attuale.\nGiù-destra: chiude la scheda o la finestra."
+            "value" : "Destra/sinistra: passa alla cartella successiva/precedente con immagini o video (la successiva nell'ordine di tutte le cartelle del disco).\nSu: passa alla cartella superiore.\nGiù: torna alla cartella precedente.\nSu-destra: passa alla cartella successiva con immagini, allo stesso livello di quella attuale.\nGiù-destra: chiude il pannello o la finestra."
           }
         }
       }

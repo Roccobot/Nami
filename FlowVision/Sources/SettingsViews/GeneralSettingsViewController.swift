@@ -40,7 +40,6 @@ final class GeneralSettingsViewController: NSViewController, SettingsPane {
         scrollSensitivitySlider.doubleValue = globalVar.scrollSensitivity
         
         terminateAfterLastWindowClosedCheckbox.state = globalVar.terminateAfterLastWindowClosed ? .on : .off
-        autoHideToolbarCheckbox.state = globalVar.autoHideToolbar ? .on : .off
         autoHideCursorWhenFullscreenCheckbox.state = globalVar.autoHideCursorWhenFullscreen ? .on : .off
         collectionViewItemShowTooltipCheckbox.state = globalVar.collectionViewItemShowTooltip ? .on : .off
         
@@ -67,8 +66,8 @@ final class GeneralSettingsViewController: NSViewController, SettingsPane {
         UserDefaults.standard.set(globalVar.terminateAfterLastWindowClosed, forKey: "terminateAfterLastWindowClosed")
     }
     
+    // Nami: a menu with three choices took its place (TitleBarAutoHide.swift); the xib still names it
     @IBAction func autoHideToolbarToggled(_ sender: NSButton) {
-        UserDefaults.standard.set((sender.state == .on), forKey: "autoHideToolbar")
     }
 
     @IBAction func autoHideCursorWhenFullscreenToggled(_ sender: NSButton) {

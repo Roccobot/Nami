@@ -41,6 +41,12 @@ check(ImageFacts.whole(.infinity) == nil && ImageFacts.whole(.nan) == nil && Ima
 check(ImageFacts.altitude(.infinity) == nil && ImageFacts.altitude(4_294_967_295) == nil, "absurd altitudes give nothing")
 check(ImageFacts.altitude(-86.4) == -86, "altitude below sea level: -86")
 check(ImageFacts.pixels(width: 1e19, height: 10) == nil && ImageFacts.pixels(width: 100, height: 0) == nil, "absurd or empty sizes give nothing")
+let silent = ["", "    ", "\0\0\0", " \n\t", "----", "- - -", "...", "?", "unknown", " Unknown ", "N/A", "und", "None", "0/0"]
+check(silent.allSatisfy { ImageFacts.saying($0) == nil }, "a field that says nothing gives nothing: \(silent.filter { ImageFacts.saying($0) != nil })")
+same(ImageFacts.saying("X-T5      ") ?? "nothing", "X-T5", "a name without the spaces after it")
+same(ImageFacts.saying("Camera\0\0") ?? "nothing", "Camera", "a name without the zeros after it")
+let telling = ["0", "f/2.8", "Off", "写真", "Unknown Mortal Orchestra", "J. J.", "RGB 24 bit\n8 bit/channel", "1/250 s"]
+check(telling.allSatisfy { ImageFacts.saying($0) == $0 }, "a field with something in it stays as it is: \(telling.filter { ImageFacts.saying($0) != $0 })")
 
 print("Trackpad")
 let view = CGSize(width: 1000, height: 700)
@@ -272,26 +278,26 @@ let worst = (0...255).map { level -> (Int, Double) in
 }.min { $0.1 < $1.1 }!
 check(worst.1 >= 3, String(format: "worst gray with the tiles chosen by drawing: #%02X, %.2f:1", worst.0, worst.1))
 
-print("Outline of the artboard of a vector file")
+print("Lines along the edges of an image")
 let room = CGRect(x: 0, y: 0, width: 1200, height: 800)
-let whole = ArtboardOutlineView.path(around: CGRect(x: 300, y: 200, width: 600, height: 400), in: room)
-same(whole?.boundingBoxOfPath ?? .zero, CGRect(x: 299.5, y: 199.5, width: 601, height: 401), "an artboard in view: the outline is half a point outside it")
-let zoomed = ArtboardOutlineView.path(around: CGRect(x: -40_000, y: -30_000, width: 90_000, height: 60_000), in: room)
-check((zoomed?.boundingBoxOfPath.width ?? .infinity) < 1500 && (zoomed?.boundingBoxOfPath.height ?? .infinity) < 1100, "an artboard many times the view: the outline is cut near the view")
-let leftEdge = ArtboardOutlineView.path(around: CGRect(x: 500, y: -5000, width: 9000, height: 12_000), in: room)
-same(leftEdge?.boundingBoxOfPath.minX ?? 0, 499.5, "its edge in view stays where the artboard has it")
-check(ArtboardOutlineView.path(around: CGRect(x: 5000, y: 5000, width: 300, height: 300), in: room) == nil, "an artboard far outside the view: no outline")
-check(ArtboardOutlineView.path(around: CGRect(x: 10, y: 10, width: 1, height: 1), in: room) != nil, "an artboard of one point: an outline, with smaller corners")
-
-check(!ArtboardOutlineView.isInUse, "the outline is not in use now")
-let outline = ArtboardOutlineView()
-outline.frame = room
-outline.show(CGRect(x: 300, y: 200, width: 600, height: 400))
-check(outline.isHidden, "not in use: nothing is drawn around the artboard")
-ArtboardOutlineView.isInUse = true
-outline.show(CGRect(x: 300, y: 200, width: 600, height: 400))
-check(!outline.isHidden, "in use: the outline is there")
-ArtboardOutlineView.isInUse = false
+/// The ends of the lines, two by two.
+func ends(_ image: CGRect) -> [[CGPoint]] {
+    var lines: [[CGPoint]] = []
+    EdgeLinesView.path(around: image, in: room)?.applyWithBlock { element in
+        let point = element.pointee.points[0]
+        if element.pointee.type == .moveToPoint { lines.append([point]) } else { lines[lines.count - 1].append(point) }
+    }
+    return lines
+}
+let four = ends(CGRect(x: 300, y: 200, width: 600, height: 400))
+same(four.count, 4, "an image in view: four lines")
+same(Set(four.filter { $0[0].x == $0[1].x }.map { $0[0].x }), [299.5, 900.5], "the upright ones are half a point outside it")
+same(Set(four.filter { $0[0].y == $0[1].y }.map { $0[0].y }), [199.5, 600.5], "and so are the level ones")
+check(four.allSatisfy { line in
+    line[0].x == line[1].x ? Set(line.map(\.y)) == [0, 800] : Set(line.map(\.x)) == [0, 1200]
+}, "each line goes from one side of the view to the other")
+same(ends(CGRect(x: 500, y: -5000, width: 9000, height: 12_000)).map { $0[0].x }, [499.5], "one edge in view: one line, where the image has it")
+check(EdgeLinesView.path(around: CGRect(x: -40_000, y: -30_000, width: 90_000, height: 60_000), in: room) == nil, "every edge out of the view: no line")
 
 print("Transparent pixels, one by one")
 func picture(_ width: Int, _ height: Int, alpha: CGImageAlphaInfo = .premultipliedLast, holes: [CGRect] = [], opacity: CGFloat = 0) -> CGImage {
@@ -337,13 +343,38 @@ func bitmap(alpha: Bool, _ draw: (NSRect) -> Void) -> NSImage {
     return image
 }
 func disc(_ color: NSColor) -> NSImage { bitmap(alpha: true) { color.setFill(); NSBezierPath(ovalIn: $0.insetBy(dx: 30, dy: 30)).fill() } }
-func facts(_ image: NSImage) -> String { let f = TransparencyFacts.read(image); return f.isTransparent ? "\(f.tiles)" : "none" }
-same(facts(disc(.black)), "light", "black drawing")
-same(facts(disc(NSColor(srgbRed: 0.35, green: 0.35, blue: 0.35, alpha: 1))), "light", "dark gray drawing")
-same(facts(disc(.white)), "dark", "white drawing")
-same(facts(disc(NSColor(srgbRed: 0.8, green: 0.1, blue: 0.1, alpha: 1))), "light", "red drawing")
+/// The tiles in the light theme and in the dark one.
+func facts(_ image: NSImage) -> String {
+    let f = TransparencyFacts.read(image)
+    return f.isTransparent ? "\(f.tiles(isDark: false)), \(f.tiles(isDark: true))" : "none"
+}
+func gray(_ level: CGFloat) -> NSColor { NSColor(srgbRed: level, green: level, blue: level, alpha: 1) }
+same(facts(disc(.black)), "light, light", "black drawing: light tiles in both themes")
+same(facts(disc(gray(0.3))), "light, light", "dark gray drawing: light tiles in both themes")
+same(facts(disc(.white)), "dark, dark", "white drawing: dark tiles in both themes")
+same(facts(disc(gray(0.5))), "light, dark", "gray drawing: the tiles of the theme")
+same(facts(disc(NSColor(srgbRed: 0.1, green: 0.5, blue: 0.5, alpha: 1))), "light, dark", "teal drawing: the tiles of the theme")
 same(facts(bitmap(alpha: true) { NSColor.blue.setFill(); $0.fill() }), "none", "alpha channel, no transparent pixel")
 same(facts(bitmap(alpha: false) { _ in }), "none", "no alpha channel")
+let halves = bitmap(alpha: true) {
+    let (left, right) = $0.insetBy(dx: 30, dy: 30).divided(atDistance: 70, from: .minXEdge)
+    NSColor.black.setFill(); left.fill()
+    NSColor.white.setFill(); right.fill()
+}
+same(facts(halves), "light, dark", "half black, half white: no tiles serve both, so those of the theme")
+
+print("How strong the board is")
+func look(_ color: NSColor, _ surface: TransparencySurface) -> String {
+    let look = TransparencyFacts.read(disc(color)).look(on: surface)
+    return "\(look.tiles) \(look.opacity)"
+}
+let lightGlass = TransparencySurface.glass(isDark: false, opacity: 0.5), darkGlass = TransparencySurface.glass(isDark: true, opacity: 0.5)
+same(look(gray(0.4), lightGlass), "light 0.5", "a drawing that shows on the tiles of the theme: as faint as the surface wants, light theme")
+same(look(gray(0.6), darkGlass), "dark 0.5", "the same in the dark theme")
+same(look(.white, lightGlass), "dark \(TransparencyFacts.strongOpacity)", "a white drawing in the light theme: the opposite tiles, almost full")
+same(look(.black, darkGlass), "light \(TransparencyFacts.strongOpacity)", "a black drawing in the dark theme: the opposite tiles, almost full")
+same(look(gray(0.4), TransparencySurface(isDark: false, level: 0, opacity: 0.5)), "light \(TransparencyFacts.strongOpacity)", "a dark drawing over black in the light theme: its tiles, almost full, so that black does not show through")
+
 for path in CommandLine.arguments.dropFirst() {
     guard let image = NSImage(contentsOfFile: path) else { print("  \(path): not readable"); continue }
     let start = Date()
@@ -362,7 +393,6 @@ do {
     same(Geometry.picture(for: CGSize(width: 20000, height: 100), in: view), CGSize(width: 190, height: 8), "a strip can still be seen")
     let box = Geometry.box(for: small, in: view)
     same(box, CGRect(x: 1200 - 16 - 198, y: 800 - 16 - 135, width: 198, height: 135), "in the top right corner")
-    same(Geometry.box(for: small, in: view, below: 52).minY, box.minY - 52, "below the title bar")
     same(Geometry.box(for: small, in: view, besides: [CGRect(x: 900, y: 100, width: 280, height: 690)]).maxX, 884, "to the left of the information panel")
     same(Geometry.box(for: small, in: view, besides: [CGRect(x: 900, y: 100, width: 280, height: 300)]), box, "a panel that does not reach it changes nothing")
 

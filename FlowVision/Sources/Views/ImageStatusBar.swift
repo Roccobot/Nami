@@ -225,7 +225,7 @@ final class ImageStatusBar: NSVisualEffectView {
 
     /// Shows the facts of `file`; `indexInfo` is the position shown in the window title,
     /// such as `(3/11)`.
-    func update(file: FileModel, indexInfo: String) {
+    func update(file: FileModel, size: NSSize?, indexInfo: String) {
         let key = "\(file.path)#\(file.ver)"
         if key != fileKey {
             fileKey = key
@@ -237,7 +237,7 @@ final class ImageStatusBar: NSVisualEffectView {
         isVideo = file.type == .video
         // Dimensions and coordinates follow the image as shown, rotation included
         userRotation = file.rotate
-        if let size = file.originalSize, !file.isGetImageSizeFail, ImageFacts.pixels(width: size.width, height: size.height) != nil {
+        if let size, !file.isGetImageSizeFail, ImageFacts.pixels(width: size.width, height: size.height) != nil {
             pixelSize = userRotation % 2 == 1 ? NSSize(width: size.height, height: size.width) : size
         } else {
             pixelSize = nil

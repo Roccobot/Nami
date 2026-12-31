@@ -300,6 +300,8 @@ class CustomCollectionViewItem: NSCollectionViewItem {
         ratingStarsView = nil
         aliasBadgeView?.removeFromSuperview()
         aliasBadgeView = nil
+        // Nami: the mark of the pointer is of the file it was on (HoverVeil.swift)
+        HoverGuide.shared.leave(view)
     }
 
     func refreshFinderTagDots() {

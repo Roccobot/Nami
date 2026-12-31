@@ -534,7 +534,7 @@ let titled = file("Con nome", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox
 check(SVGDocument.load(titled)!.artboardName, is: "Con nome vero", "The document has the name")
 let namedCanvas = SVGCanvasView(frame: CGRect(x: 0, y: 0, width: 200, height: 150))
 var hasAnswered = false
-namedCanvas.onArtboardName = { hasAnswered = true }
+namedCanvas.onContentChange = { if namedCanvas.artboardName != nil { hasAnswered = true } }
 namedCanvas.show(titled, quarterTurns: 0, isMirrored: false, placeholder: nil, isReloading: false)
 wait(5) { hasAnswered }
 check(hasAnswered && namedCanvas.artboardName == "Con nome vero", "The view of the drawing tells when the name is known")

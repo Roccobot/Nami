@@ -9,6 +9,13 @@
 
 import Cocoa
 
+/// The navigator takes clicks anywhere.
+extension ImageNavigator: HoverMarking {
+    func hoverMark(at point: NSPoint) -> HoverMark? {
+        HoverMark(view: self, area: bounds, radius: layer?.cornerRadius ?? 0, strength: 0.6, ink: .white, line: 1.5)
+    }
+}
+
 extension LargeImageView {
 
     func installNavigator() {
@@ -21,7 +28,7 @@ extension LargeImageView {
             self.imageView.frame.origin = NavigatorGeometry.origin(centering: unit, of: self.imageView.frame.size, in: self.bounds.size)
         }
         addSubview(navigator, positioned: .below, relativeTo: exifTextView)
-        // The boards ask for these notifications (TransparencyBoards.swift)
+        // The ground asks for these notifications (TransparencyBoards.swift)
         NotificationCenter.default.addObserver(self, selector: #selector(refreshNavigator), name: NSView.frameDidChangeNotification, object: imageView)
         NotificationCenter.default.addObserver(self, selector: #selector(refreshNavigator), name: ViewerOptions.changed, object: nil)
     }
@@ -37,16 +44,11 @@ extension LargeImageView {
             return
         }
         refreshNavigatorImage()
-        navigator.board.isHidden = !transparencySurround.isWanted
-        navigator.board.tiles = transparencySurround.tiles
-        navigator.place(NavigatorGeometry.box(for: picture, in: bounds.size, below: coveredByTitleBar, besides: placesTaken),
+        navigator.board.isHidden = !transparencyGround.isWanted
+        navigator.board.tiles = transparencyGround.tiles
+        navigator.place(NavigatorGeometry.box(for: picture, in: bounds.size, besides: placesTaken),
                         showing: NavigatorGeometry.partShown(of: image, in: bounds.size, on: picture))
         navigator.isHidden = false
-    }
-
-    /// A title bar that hides by itself comes over the navigator and goes away.
-    private var coveredByTitleBar: CGFloat {
-        globalVar.autoHideToolbar ? 0 : (window?.windowController as? WindowController)?.titleBarOverlap(on: self) ?? 0
     }
 
     /// The information overlay, when it is tall enough to reach the corner, and the button that
@@ -70,7 +72,7 @@ extension LargeImageView {
     /// The thumbnail of the file, which is ready, and in its place a sharper copy when it is too
     /// small for the screen. A vector file is drawn at the size of the navigator.
     private func refreshNavigatorImage() {
-        let key = "\(file.path)#\(file.ver)#\(file.rotate)#\(imageView.isMirroredH)"
+        let key = "\(file.path)#\(file.ver)#\(artboard)#\(file.rotate)#\(imageView.isMirroredH)"
         if imageView.isShowingSVG {
             // The drawing may be ready after the file opens
             guard navigatorImageKey != key || navigator.image == nil else { return }

@@ -47,16 +47,11 @@ class WindowController: NSWindowController, NSWindowDelegate {
             window.titlebarSeparatorStyle = .line
 
             window.acceptsMouseMovedEvents = true
-            if globalVar.autoHideToolbar {
-                window.styleMask.insert(.fullSizeContentView)
-            }
             // Nami: tabs also with the toolbar hidden automatically, which hides the tab bar too (TitleBarAutoHide.swift)
             window.tabbingMode = .preferred
         }
         
-        if globalVar.autoHideToolbar {
-            hideTitleBar()
-        }
+        applyTitleBarHiding()
         
         if globalVar.portableMode && globalVar.startSpeedUpImageSizeCache != nil {
             if let viewController = mainViewController {
@@ -180,17 +175,14 @@ class WindowController: NSWindowController, NSWindowDelegate {
         viewController.toggleOnTop()
     }
 
-    // 全屏时由 AppKit 将工具栏和标签栏一起收起，避免单独切换工具栏导致标签栏跳动。
-    // Let AppKit slide the toolbar and tabs together without relaying out the tab strip.
-    func window(_ window: NSWindow, willUseFullScreenPresentationOptions proposedOptions: NSApplication.PresentationOptions) -> NSApplication.PresentationOptions {
-        return proposedOptions.union(.autoHideToolbar)
-    }
-
     func windowWillEnterFullScreen(_ notification: Notification) {
         windowFrameBeforeFullScreen = window?.frame
-        if globalVar.autoHideToolbar {
-            showTitleBar()
-        }
+        // Nami: macOS moves the title bar to a window of its own, whole (TitleBarAutoHide.swift)
+        showTitleBar()
+    }
+
+    func windowWillExitFullScreen(_ notification: Notification) {
+        showTitleBar()
     }
     
     // 在窗口已经进入全屏模式时执行
@@ -201,6 +193,9 @@ class WindowController: NSWindowController, NSWindowDelegate {
         // 启动延迟隐藏光标的定时器
         // Start timer to delay hiding cursor
         scheduleCursorHide()
+
+        // Nami: the title bar hides in full screen as in a window (TitleBarAutoHide.swift)
+        reapplyTitleBar()
 
         if viewController.publicVar.isInLargeView {
             if viewController.largeImageView.file.type == .image {
@@ -216,10 +211,6 @@ class WindowController: NSWindowController, NSWindowDelegate {
     func windowDidExitFullScreen(_ notification: Notification) {
         guard let viewController = mainViewController else {return}
 
-        if globalVar.autoHideToolbar {
-            hideTitleBar()
-        }
-        
         // 取消光标隐藏定时器并显示光标
         // Cancel cursor hide timer and show cursor
         cancelCursorHideTimer()
@@ -238,15 +229,9 @@ class WindowController: NSWindowController, NSWindowDelegate {
     }
 
     override func mouseEntered(with event: NSEvent) {
-//        if globalVar.autoHideToolbar {
-//            showTitleBar()
-//        }
     }
     
     override func mouseExited(with event: NSEvent) {
-//        if globalVar.autoHideToolbar {
-//            hideTitleBar()
-//        }
     }
     
     override func mouseMoved(with event: NSEvent) {
@@ -258,13 +243,10 @@ class WindowController: NSWindowController, NSWindowDelegate {
         if window.styleMask.contains(.fullScreen) {
             NSCursor.unhide()
             scheduleCursorHide()
-            return
         }
         
-        if globalVar.autoHideToolbar {
-            // Nami: as one piece, tab bar included (TitleBarAutoHide.swift)
-            updateTitleBar()
-        }
+        // Nami: as one piece, tab bar included, in full screen too (TitleBarAutoHide.swift)
+        updateTitleBar()
     }
 
     // 显示标题栏和工具栏
@@ -291,6 +273,8 @@ class WindowController: NSWindowController, NSWindowDelegate {
         if isTitleBarHidden { return }
         // Nami: the whole title bar, so the tab bar doesn't stay behind (TitleBarAutoHide.swift)
         setTitleBarContainer(hidden: true)
+        // In full screen that is all: without its toolbar the bar would be made again at each return
+        if window.styleMask.contains(.fullScreen) { return matchTitleBarOfOtherTabs() }
         window.standardWindowButton(.closeButton)?.isHidden = true
         window.standardWindowButton(.miniaturizeButton)?.isHidden = true
         window.standardWindowButton(.zoomButton)?.isHidden = true
@@ -337,6 +321,7 @@ extension NSToolbarItem.Identifier {
     static let windowTitle = NSToolbarItem.Identifier("com.example.windowTitle")
     static let windowTitleStatistics = NSToolbarItem.Identifier("com.example.windowTitleStatistics")
     static let pathControl = NSToolbarItem.Identifier("com.example.pathControl")
+    static let editPath = NSToolbarItem.Identifier("com.example.editPath")
     static let rotateL = NSToolbarItem.Identifier("com.example.rotateL")
     static let rotateR = NSToolbarItem.Identifier("com.example.rotateR")
     static let zoomIn = NSToolbarItem.Identifier("com.example.zoomIn")
@@ -366,7 +351,8 @@ extension WindowController: NSToolbarDelegate {
     
     func getItemIdentifiers() -> [NSToolbarItem.Identifier] {
         // , .flexibleSpace, .space
-        var identifiers: [NSToolbarItem.Identifier] = [.sidebar, .favorites, .goBack, .goForward]
+        // Nami: these four are about folders, and over a large image they are not there
+        var identifiers: [NSToolbarItem.Identifier] = mainViewController?.publicVar.isInLargeView == true ? [] : [.sidebar, .favorites, .goBack, .goForward]
         
         // identifiers.append(.upFolder)
         
@@ -391,6 +377,8 @@ extension WindowController: NSToolbarDelegate {
             }else{
                 if viewController.publicVar.profile.getValue(forKey: "isWindowTitleUseFullPath") == "true" {
                     identifiers.append(.pathControl)
+                    // Nami: the path becomes a field (GoToFolder.swift)
+                    identifiers.append(.editPath)
                     if viewController.publicVar.profile.getValue(forKey: "isWindowTitleShowStatistics") == "true" {
                         identifiers.append(.windowTitleStatistics)
                     }
@@ -559,13 +547,12 @@ extension WindowController: NSToolbarDelegate {
                 }
             }
             
-            let titleLabel = createWindowTitleLabel(string: "")
-            titleLabel.attributedStringValue = attributedString
-            toolbarItem.view = titleLabel
-            toolbarItem.minSize = NSSize(width: 200, height: titleLabel.fittingSize.height)
-            toolbarItem.maxSize = NSSize(width: 10000, height: titleLabel.fittingSize.height)
-            // toolbarItem.minSize = titleLabel.fittingSize
-            // toolbarItem.maxSize = titleLabel.fittingSize
+            // Nami: at the center of the window (ToolbarTitle.swift)
+            let titleView = ToolbarTitle(attributedString)
+            toolbarItem.view = titleView
+            toolbarItem.minSize = NSSize(width: 200, height: titleView.textHeight)
+            toolbarItem.maxSize = NSSize(width: 10000, height: titleView.textHeight)
+            toolbarItem.isBordered = false
             toolbarItem.label = NSLocalizedString("Window Title", comment: "窗口标题")
             toolbarItem.paletteLabel = NSLocalizedString("Window Title", comment: "窗口标题")
             toolbarItem.visibilityPriority = .high
@@ -652,6 +639,16 @@ extension WindowController: NSToolbarDelegate {
             toolbarItem.paletteLabel = NSLocalizedString("Window Title", comment: "窗口标题") 
             toolbarItem.visibilityPriority = .high
             
+        case .editPath:
+            let title = NSLocalizedString("Type or paste a path", comment: "Toolbar: tooltip of the pencil next to the path of the folder, which turns the path into a text field")
+            let button = NSButton(title: "", image: NSImage(systemSymbolName: "pencil", accessibilityDescription: title)!, target: self, action: #selector(editPathAction(_:)))
+            setButtonStyle(button)
+            button.toolTip = title
+            toolbarItem.view = button
+            toolbarItem.label = title
+            toolbarItem.paletteLabel = title
+            toolbarItem.visibilityPriority = .high
+
         case .sidebar:
             let button = NSButton(title: "", image: NSImage(systemSymbolName: "sidebar.left", accessibilityDescription: "")!, target: self, action: #selector(sidebarAction(_:)))
             setButtonStyle(button)
@@ -1036,8 +1033,14 @@ extension WindowController: NSToolbarDelegate {
 //        button.bezelStyle = .toolbar
         button.showsBorderOnlyWhileMouseInside = true
         button.refusesFirstResponder = true
+        // Nami: a little smaller than the text of the toolbar, with some air around them
+        button.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 12, weight: .regular)
     }
     
+    @objc func editPathAction(_ sender: Any?) {
+        mainViewController?.showGoToFolder()
+    }
+
     @objc func sidebarAction(_ sender: Any?) {
         if let viewController = mainViewController {
             viewController.toggleSidebar()

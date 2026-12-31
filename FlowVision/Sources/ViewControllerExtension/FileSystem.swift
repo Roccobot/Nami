@@ -61,7 +61,7 @@ extension ViewController {
         )
         panel.title = NSLocalizedString("Scan Prompt", comment: "扫描提示")
         panel.isFloatingPanel = true
-        panel.center()
+        WindowPlacement.putInTheMiddle(panel)
         panel.standardWindowButton(.closeButton)?.isHidden = true
         panel.standardWindowButton(.miniaturizeButton)?.isHidden = true
         panel.standardWindowButton(.zoomButton)?.isHidden = true

@@ -62,6 +62,9 @@ enum SettingsLayout {
         let index = fromTags.take(tags.enableEnhancedIndexCheckbox).explained()
         let custom = fromTags.take(tags.customTagView)
 
+        // The checkbox of FlowVision hides the bar in every window or in none (TitleBarAutoHide.swift)
+        let toolbar = fromGeneral.take(general.autoHideToolbarCheckbox).prefix(1).map { PaneRow(label: $0.label, content: TitleBarHiding.option()) }
+
         // MARK: General
 
         viewer.loopBrowsingCheckbox.title = NSLocalizedString("Loop browsing\n(after the last item, go back to the first)", comment: "General settings: checkbox; the arrows go from the last image or video to the first, and the other way round")
@@ -69,10 +72,12 @@ enum SettingsLayout {
         fromGeneral.put([
             [AppTheme.row()],
             loop.labeled(NSLocalizedString("Images and videos:", comment: "General settings: label of the options on going from one image or video to the next")) + edges,
-            fromGeneral.take(general.autoHideToolbarCheckbox).explained(lastLineStays: true) + fromGeneral.take(general.terminateAfterLastWindowClosedCheckbox)
+            toolbar + fromGeneral.take(general.terminateAfterLastWindowClosedCheckbox)
                 + fromGeneral.take(general.radioHomeFolder),
             fromGeneral.take(performing: #selector(GeneralSettingsViewController.createTabsOnTheFlyToggled(_:))),
-            thumbnails + [PaneRow(content: LayoutButton())],
+            // How the thumbnails look comes before what they do
+            ([PaneRow(content: LayoutButton())] + thumbnails.map { PaneRow(content: $0.content) })
+                .labeled(NSLocalizedString("Thumbnails:", comment: "Settings: label of the button 'Excluded folders', and of a text in the window Nami's features")),
             fromGeneral.take(general.autoHideCursorWhenFullscreenCheckbox) + fromGeneral.take(general.collectionViewItemShowTooltipCheckbox),
             fromGeneral.take(performing: #selector(GeneralSettingsViewController.setAsDefaultApp(_:))).explained(),
             player.labeled(NSLocalizedString("Video:", comment: "General settings: label of the option on the player of the videos"))
@@ -99,8 +104,8 @@ enum SettingsLayout {
         // What is left of the pane are texts that tell what Nami does, with nothing to choose
         var texts = fromFeatures.takeAll { $0.content is NSTextField }
         texts += guides(like: texts.first?.content as? NSTextField)
-        let discover = SettingsWindowButton(NSLocalizedString("Discover more features…", comment: "Features settings: button; opens the window that tells what gestures, shortcuts and profiles do"),
-                                            window: NSLocalizedString("More features", comment: "Settings: title of the window that tells what gestures, shortcuts and profiles do"), width: 680) {
+        let discover = SettingsWindowButton(NSLocalizedString("Discover Nami's features", comment: "Features settings: button; opens the window that tells what gestures, shortcuts and profiles do"),
+                                            window: NSLocalizedString("Nami's features", comment: "Settings: title of the window that tells what gestures, shortcuts and profiles do"), width: 680) {
             let grid = PaneRows.emptyGrid()
             PaneRows.fill(grid, with: texts.map { [$0] })
             return grid
@@ -109,9 +114,9 @@ enum SettingsLayout {
                                               window: NSLocalizedString("Tags", comment: "Settings: title of the window with the custom tags, the tags of the Finder that Nami offers"), width: 480) {
             page([heading(NSLocalizedString("Custom tags", comment: "Settings > Tags: title of the list of the custom tags"))] + custom.map(\.content))
         }
-        let windows = NSStackView(views: [discover, tagsButton])
+        let windows = NSStackView(views: [tagsButton, discover])
         windows.spacing = 12
-        fromFeatures.put([keys, devices, filters + index, [PaneRow(label: windows, isCentered: true)]])
+        fromFeatures.put([keys, devices, filters + index, [PaneRow(content: windows)]])
 
         // MARK: Advanced
 
@@ -122,7 +127,7 @@ enum SettingsLayout {
         fromAdvanced.put([
             name + fromAdvanced.take(performing: #selector(AdvancedSettingsViewController.exportSettings(_:))),
             permissions,
-            search + [PaneRow(label: caption(NSLocalizedString("Thumbnails:", comment: "Settings: label of the button 'Excluded folders', and of a text in the window 'More features'")), content: folders)],
+            search + [PaneRow(label: caption(NSLocalizedString("Thumbnails:", comment: "Settings: label of the button 'Excluded folders', and of a text in the window Nami's features")), content: folders)],
             fromAdvanced.take(advanced.useFFmpegRadioButton).explained(),
             fromAdvanced.take(advanced.thumbThreadNumStepper) + fromAdvanced.take(advanced.folderSearchDepthStepper).explained(),
             fromAdvanced.takeAll { $0.content == nil } + fromAdvanced.take(advanced.thumbThreadNumStepper_External).explained()
@@ -135,11 +140,11 @@ enum SettingsLayout {
 
     /// What FlowVision says in the 'Readme...' of its menus, for what has no option in the settings.
     private static func guides(like model: NSTextField?) -> [PaneRow] {
-        [(NSLocalizedString("Videos:", comment: "Settings > More features: label of the text on the player of the videos"), NSLocalizedString("video-play-info", comment: "对于视频播放的说明...")),
-         (NSLocalizedString("Sorting:", comment: "Settings > More features: label of the text on the order of the files"), NSLocalizedString("sort-readme", comment: "排序说明...")),
-         (NSLocalizedString("Thumbnails:", comment: "Settings: label of the button 'Excluded folders', and of a text in the window 'More features'"), NSLocalizedString("gen-thumb-info", comment: "对于高清缩略图的说明...")),
-         (NSLocalizedString("Recursive mode:", comment: "Settings > More features: label of the text on the mode that shows the files of the subfolders too"), NSLocalizedString("recursive-mode-info", comment: "对于递归模式的说明...")),
-         (NSLocalizedString("Ratings:", comment: "Settings > More features: label of the text on the stars of the images"), NSLocalizedString("rating-info", comment: "对于评级的说明..."))
+        [(NSLocalizedString("Videos:", comment: "Settings > Nami's features: label of the text on the player of the videos"), NSLocalizedString("video-play-info", comment: "对于视频播放的说明...")),
+         (NSLocalizedString("Sorting:", comment: "Settings > Nami's features: label of the text on the order of the files"), NSLocalizedString("sort-readme", comment: "排序说明...")),
+         (NSLocalizedString("Thumbnails:", comment: "Settings: label of the button 'Excluded folders', and of a text in the window Nami's features"), NSLocalizedString("gen-thumb-info", comment: "对于高清缩略图的说明...")),
+         (NSLocalizedString("Recursive mode:", comment: "Settings > Nami's features: label of the text on the mode that shows the files of the subfolders too"), NSLocalizedString("recursive-mode-info", comment: "对于递归模式的说明...")),
+         (NSLocalizedString("Ratings:", comment: "Settings > Nami's features: label of the text on the stars of the images"), NSLocalizedString("rating-info", comment: "对于评级的说明..."))
         ].map { PaneRow(label: caption($0), content: guide($1, like: model)) }
     }
 
@@ -194,8 +199,6 @@ struct PaneRow {
     var label: NSView?
     /// In the second column; nil where the first view goes through both.
     var content: NSView?
-    /// In the middle of the pane, for a view that goes through both columns.
-    var isCentered = false
     /// With more space above, after a row of more lines.
     var isApart = false
 }
@@ -206,19 +209,12 @@ extension Array where Element == PaneRow {
         enumerated().map { $0 == 0 ? PaneRow(label: SettingsLayout.caption(title), content: $1.content) : $1 }
     }
 
-    /// The same rows, with the text under them in the ⓘ next to the first one. `lastLineStays` is
-    /// for a text of more lines whose last one has to be in view.
-    func explained(lastLineStays: Bool = false) -> [PaneRow] {
+    /// The same rows, with the text under them in the ⓘ next to the first one.
+    func explained() -> [PaneRow] {
         guard count > 1, let option = first?.content, let row = last, row.label == nil, let note = row.content as? NSTextField, !note.isEditable else { return self }
-        var lines = note.stringValue.components(separatedBy: "\n"), rows = self
-        if lastLineStays {
-            guard lines.count > 1 else { return self }
-            note.stringValue = lines.removeLast()
-            rows[0].content = InfoButton.beside(option, lines.joined(separator: "\n"))
-        } else {
-            rows.removeLast()
-            rows[0].content = InfoButton.beside(option, note, text: note.stringValue)
-        }
+        var rows = self
+        rows.removeLast()
+        rows[0].content = InfoButton.beside(option, note, text: note.stringValue)
         return rows
     }
 }
@@ -333,7 +329,7 @@ private final class PaneRows {
                 if item.isApart { row.topPadding = 6 }
                 if item.content == nil {
                     row.mergeCells(in: NSRange(location: 0, length: 2))
-                    row.cell(at: 0).xPlacement = item.isCentered ? .center : .leading
+                    row.cell(at: 0).xPlacement = .leading
                 } else if hasBaseline(item.content) {
                     row.rowAlignment = .firstBaseline
                     row.yPlacement = .top

@@ -12,7 +12,7 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-sources = [root / 'FlowVision/Sources' / name for name in
+sources = [root / 'Packages/NamiConvert/Sources/NamiConvertCore/Gzip.swift'] + [root / 'FlowVision/Sources' / name for name in
            ('Common/SVGDocument.swift', 'Common/SVGRenderer.swift', 'Common/SVGTextRenderer.swift',
             'Views/SVGCanvasView.swift', 'Views/ArtboardName.swift')]
 image = (root / 'FlowVision/Sources/Common/ImageProcess.swift').read_text()

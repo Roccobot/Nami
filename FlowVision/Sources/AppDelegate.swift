@@ -57,6 +57,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     lazy var settingsWindowController = SettingsWindowController.fitted(panes: SettingsLayout.panes())
     
     func applicationWillFinishLaunching(_ aNotification: Notification) {
+        // Nami: tooltips come in half the time of macOS, 1.5 s. A choice of the user in macOS wins
+        UserDefaults.standard.register(defaults: ["NSInitialToolTipDelay": 750])
 
         log("Start applicationWillFinishLaunching")
         // Start applicationWillFinishLaunching
@@ -126,9 +128,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         if let terminateAfterLastWindowClosed = UserDefaults.standard.value(forKey: "terminateAfterLastWindowClosed") as? Bool {
             globalVar.terminateAfterLastWindowClosed = terminateAfterLastWindowClosed
         }
-        if let autoHideToolbar = UserDefaults.standard.value(forKey: "autoHideToolbar") as? Bool {
-            globalVar.autoHideToolbar = autoHideToolbar
-        }
+        globalVar.titleBarHiding = .stored()
         if let highlightActivePane = UserDefaults.standard.value(forKey: "highlightActivePane") as? Bool {
             globalVar.highlightActivePane = highlightActivePane
         }
@@ -271,11 +271,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         log("Start applicationDidFinishLaunching")
         // Start applicationDidFinishLaunching
 
+        // Nami: Delete, New Folder and every other alert open in the middle of the screen in use (WindowPlacement.swift)
+        WindowPlacement.putAlertsInTheMiddle()
+        // Nami: every control answers to the pointer (HoverVeil.swift)
+        HoverGuide.shared.start()
         installThemeMenuItem()
         // Nami: what the View menu shows, and in which order (ViewMenu.swift)
         arrangeViewMenu()
         // Nami: File > New Window and the window used last (ExternalOpen.swift)
         installNewWindowMenuItem()
+        // Nami: File > Go to Folder..., with ⌘G (GoToFolder.swift)
+        arrangeGoToFolderMenuItem()
         // Nami: About Nami in the middle of the screen, then Check for Updates (Updater.swift)
         installAboutAndUpdateMenuItems()
         // Nami: File > Convert... (BatchConvert.swift)
@@ -502,7 +508,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
                 _ = createNewWindow(file)
             }else{
                 var useCreateWindowShowDelay = false
-                if windowControllers.count == 0 || globalVar.autoHideToolbar {
+                if windowControllers.count == 0 || globalVar.titleBarHiding != .never {
                     // 直到大图加载完毕后才显示窗口，用来减少首次启动的画面闪动
                     // Don't show window until large image is loaded, to reduce startup screen flicker
                     // 对于多标签页情况的第二个标签页，使用此会导致大图的缩放是按上次记忆而不是当前窗口实际大小，因此除这两种情况外不适合使用
@@ -1256,7 +1262,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     }
     
     @IBAction func gotoFolder(_ sender: NSMenuItem){
-        getMainViewController()?.showCmdShiftGWindow()
+        getMainViewController()?.showGoToFolder()
     }
     
     @IBAction func filePrint(_ sender: NSMenuItem){

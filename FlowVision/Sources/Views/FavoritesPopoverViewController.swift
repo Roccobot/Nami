@@ -5,7 +5,10 @@
 
 import Cocoa
 
-private class FavoritesSeparatorCellView: NSTableCellView {
+private class FavoritesSeparatorCellView: NSTableCellView, HoverMarking {
+    // Nami: the row of a separator is not to click (HoverVeil.swift)
+    func hoverMark(at point: NSPoint) -> HoverMark? { nil }
+
     let separatorLine = NSBox()
     let deleteButton = NSButton()
     

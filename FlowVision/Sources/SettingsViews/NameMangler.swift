@@ -142,7 +142,7 @@ final class RenameAppSettings: NSStackView {
         super.init(frame: .zero)
         checkbox.target = self
         checkbox.action = #selector(toggled(_:))
-        let note = ActionsSettingsViewController.note(NSLocalizedString("Choose the app that 'Rename' uses to change the names of several files at once.", comment: "Features settings: text under the checkbox 'Use an external app to rename'"))
+        let note = ActionsSettingsViewController.note(NSLocalizedString("Choose the external app that Rename uses to change the names of several files at once.", comment: "Features settings: text under the checkbox 'Use an external app to rename'"))
         note.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
 
         let chooseButton = NSButton(title: NSLocalizedString("Choose an app…", comment: "Features settings: button; chooses the app that Rename opens with more than one item selected"),

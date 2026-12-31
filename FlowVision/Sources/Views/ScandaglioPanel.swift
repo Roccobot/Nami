@@ -84,7 +84,7 @@ final class ScandaglioPanel: NSView {
     private static let extendedKey = "ScandaglioExtended"
     private static let extendedChanged = Notification.Name("ScandaglioExtendedChanged")
 
-    /// More or fewer fields, the same for the window and the large view, kept across launches.
+    /// More or fewer fields over the large image, kept across launches.
     static var isExtended: Bool {
         get { UserDefaults.standard.bool(forKey: extendedKey) }
         set {
@@ -92,6 +92,11 @@ final class ScandaglioPanel: NSView {
             NotificationCenter.default.post(name: extendedChanged, object: nil)
         }
     }
+
+    /// A window opens with every field, and its button changes that window alone.
+    private var windowHasEveryField = true
+
+    private var hasEveryField: Bool { style == .overlay ? Self.isExtended : windowHasEveryField }
 
     private var loadedKey: String?
     private var ticket = 0
@@ -141,7 +146,9 @@ final class ScandaglioPanel: NSView {
         stack.setCustomSpacing(12, after: extrasStack)
         stack.addArrangedSubview(pill)
         addSubview(stack)
-        NotificationCenter.default.addObserver(self, selector: #selector(extendedDidChange), name: Self.extendedChanged, object: nil)
+        if style == .overlay {
+            NotificationCenter.default.addObserver(self, selector: #selector(extendedDidChange), name: Self.extendedChanged, object: nil)
+        }
 
         let inset = Self.inset
         NSLayoutConstraint.activate([
@@ -188,7 +195,9 @@ final class ScandaglioPanel: NSView {
     // MARK: More fields
 
     @objc private func toggleExtended() {
-        Self.isExtended.toggle()
+        guard style == .window else { return Self.isExtended.toggle() }
+        windowHasEveryField.toggle()
+        extendedDidChange()
     }
 
     @objc private func extendedDidChange() {
@@ -197,7 +206,7 @@ final class ScandaglioPanel: NSView {
     }
 
     private func applyExtended() {
-        let on = Self.isExtended
+        let on = hasEveryField
         let title = on ? ScandaglioText.showFewerFields : ScandaglioText.showMoreFields
         moreButton.attributedTitle = NSAttributedString(string: title, attributes: [
             .font: NSFont.systemFont(ofSize: 12, weight: .medium),
@@ -279,7 +288,7 @@ final class ScandaglioPanel: NSView {
         let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
         let key = "\(url.path)|\(values?.contentModificationDate?.timeIntervalSince1970 ?? 0)|\(values?.fileSize ?? -1)"
         if key == loadedKey { return }
-        let extended = Self.isExtended
+        let extended = hasEveryField
         loadedKey = key
         ticketLock.lock()
         ticket += 1
@@ -428,8 +437,12 @@ private final class ScandaglioLocationRow: NSView {
 }
 
 /// A value that copies itself on click, without a highlight: it is a table to read.
-private final class ScandaglioValueField: NSTextField {
+private final class ScandaglioValueField: NSTextField, HoverMarking {
     var copyText = ""
+
+    func hoverMark(at point: NSPoint) -> HoverMark? {
+        HoverMark(view: self, area: bounds.insetBy(dx: -5, dy: -2), radius: 5, ink: textColor?.withAlphaComponent(1) ?? .labelColor)
+    }
 
     override func mouseDown(with event: NSEvent) {
         ScandaglioPanel.copy(copyText, notice: ScandaglioText.valueCopied)
@@ -468,7 +481,7 @@ private final class ScandaglioRule: NSView {
 
 // MARK: - Name pill
 
-private final class ScandaglioNamePill: NSView {
+private final class ScandaglioNamePill: NSView, HoverMarking {
 
     private static let lines = 3
     private static let sidePad: CGFloat = 16
@@ -515,6 +528,10 @@ private final class ScandaglioNamePill: NSView {
     override func layout() {
         super.layout()
         layer?.cornerRadius = bounds.height / 2
+    }
+
+    func hoverMark(at point: NSPoint) -> HoverMark? {
+        HoverMark(view: self, area: bounds, radius: bounds.height / 2, strength: HoverMark.prominent, ink: .white)
     }
 
     override func mouseDown(with event: NSEvent) { ScandaglioPanel.copy(name, notice: ScandaglioText.nameCopied) }

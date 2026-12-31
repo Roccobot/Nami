@@ -390,9 +390,9 @@ enum SVGRenderer {
         base(of: document).flatMap { Double(max($0.region.width, $0.region.height)) >= baseLength * 0.95 ? $0 : nil }
     }
 
-    /// The whole file as a bitmap.
-    static func image(of url: URL) -> NSImage? {
-        guard let document = SVGDocument.load(url) else { return nil }
+    /// A whole artboard of the file as a bitmap.
+    static func image(of url: URL, artboard: Int = 0) -> NSImage? {
+        guard let document = SVGDocument.load(url, artboard: artboard) else { return nil }
         if let base = fullBase(of: document) { return makeImage(base, document) }
         let region = SVGRegion(fitting: document.size, length: baseLength)
         return draw(document, region, isParallel: true).flatMap { makeImage($0, document) }
@@ -400,9 +400,9 @@ enum SVGRenderer {
 
     /// The whole file as a bitmap for text and code recognition, with the text drawn as on screen.
     /// Call it on the main thread, where `completion` runs.
-    static func readableImage(of url: URL, completion: @escaping (NSImage?) -> Void) {
+    static func readableImage(of url: URL, artboard: Int = 0, completion: @escaping (NSImage?) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async {
-            guard let document = SVGDocument.load(url) else {
+            guard let document = SVGDocument.load(url, artboard: artboard) else {
                 DispatchQueue.main.async { completion(nil) }
                 return
             }

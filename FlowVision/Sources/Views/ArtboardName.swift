@@ -98,7 +98,7 @@ final class ArtboardName: NSObject, XMLParserDelegate {
     /// On one line, without the extension of a file name.
     static func clean(_ name: String) -> String {
         var name = name.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.joined(separator: " ")
-        for end in [".svg", ".ai"] where name.lowercased().hasSuffix(end) && name.count > end.count { name.removeLast(end.count) }
+        for end in [".svg", ".svgz", ".ai"] where name.lowercased().hasSuffix(end) && name.count > end.count { name.removeLast(end.count) }
         return String(name.prefix(200))
     }
 

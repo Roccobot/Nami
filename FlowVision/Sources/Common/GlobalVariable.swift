@@ -69,7 +69,8 @@ class GlobalVar{
     }
     var scrollSensitivity: Double = 5.0
     var terminateAfterLastWindowClosed = true
-    var autoHideToolbar = false
+    /// Nami: when the title bar hides by itself (TitleBarAutoHide.swift)
+    var titleBarHiding = TitleBarHiding.viewer
     var highlightActivePane = true
     var showPaneCloseButtons = true
     var autoHideCursorWhenFullscreen = false
@@ -138,7 +139,7 @@ class GlobalVar{
     var HandledFolderThumbExtensions: [String] = []
 
     init(){
-        HandledImageExtensions = ["jpg", "jpeg", "jpe", "jxl", "png", "gif", "bmp", "heif", "heic", "heics", "hif", "avif", "tif", "tiff", "webp", "jfif", "jp2", "ai", "psd", "ico", "cur", "icns", "svg", "tga", "pvr", "dds", "astc", "ktx", "ktx2", "exr", "hdr", "mpo", "pict", "pct", "sgi", "pbm", "pgm", "ppm", "pnm", "pam", "pfm"]
+        HandledImageExtensions = ["jpg", "jpeg", "jpe", "jxl", "png", "gif", "bmp", "heif", "heic", "heics", "hif", "avif", "tif", "tiff", "webp", "jfif", "jp2", "ai", "psd", "ico", "cur", "icns", "svg", "svgz", "tga", "pvr", "dds", "astc", "ktx", "ktx2", "exr", "hdr", "mpo", "pict", "pct", "sgi", "pbm", "pgm", "ppm", "pnm", "pam", "pfm"]
         HandledRawExtensions = ["raw", "dng", "crw", "cr2", "cr3", "dxo", "erf", "raf", "fff", "3fr", "dcr", "kdc", "k25", "mrw", "mos", "rwl", "nef", "nefx", "nrw", "orf", "rw2", "pef", "ptx", "iiq", "cap", "srw", "arw", "sr2", "srf", "axr"] + ["gpr", "x3f"]
         HandledImageAndRawExtensions = HandledImageExtensions + HandledRawExtensions
         HandledNativeSupportedVideoExtensions = ["mp4", "mov", "m2ts", "mts", "ts", "mpeg", "mpg", "mpe", "m2v", "m4v", "vob", "3gp", "3g2"]

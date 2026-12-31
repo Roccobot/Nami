@@ -190,6 +190,8 @@ class PublicVar{
                     }
                 }
                 updateToolbar()
+                // Nami: the title bar can hide with an image alone (TitleBarAutoHide.swift)
+                (viewController.view.window?.windowController as? WindowController)?.applyTitleBarHiding()
                 if globalVar.portableMode {
                     viewController.adjustWindowPortable(firstShowThumb: true, animate: false)
                 }
@@ -671,10 +673,9 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
             lastTheme = .aqua
         }
         
-        if globalVar.autoHideToolbar {
-            mainScrollView.automaticallyAdjustsContentInsets = false
-            outlineScrollView.automaticallyAdjustsContentInsets = false
-        }
+        // Nami: in every case, because the title bar can begin to hide while the window is open (TitleBarAutoHide.swift)
+        mainScrollView.automaticallyAdjustsContentInsets = false
+        outlineScrollView.automaticallyAdjustsContentInsets = false
 
         if #available(macOS 14.0, *) {
             largeImageView.imageView.preferredImageDynamicRange = (publicVar.isEnableHDR) ? .high : .standard
@@ -1722,7 +1723,7 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
                                     // Cannot generate thumbnail of specified size normally
                                     imageExist=true
                                 }
-                                if ["svg", "ai"].contains(file.ext.lowercased()) {
+                                if SVGDocument.extensions.contains(file.ext.lowercased()) {
                                     // Nami: the thumbnail has the size of the drawing in points, and only its pixels tell if it is large enough
                                     imageExist = imageExist || file.getThumbFailed || SVGRenderer.isLargeEnough(thumbImage, for: revisedSize)
                                 }

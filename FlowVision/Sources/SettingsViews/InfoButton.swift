@@ -65,6 +65,8 @@ final class InfoButton: NSButton {
         label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         label.preferredMaxLayoutWidth = Self.textWidth
         label.translatesAutoresizingMaskIntoConstraints = false
+        // The text decides the size of the page: on one line when it is short, else as wide as it can be
+        let width = min(ceil(label.attributedStringValue.size().width) + 4, Self.textWidth)
         page.view = NSView()
         page.view.addSubview(label)
         NSLayoutConstraint.activate([
@@ -72,8 +74,10 @@ final class InfoButton: NSButton {
             label.bottomAnchor.constraint(equalTo: page.view.bottomAnchor, constant: -12),
             label.leadingAnchor.constraint(equalTo: page.view.leadingAnchor, constant: 14),
             label.trailingAnchor.constraint(equalTo: page.view.trailingAnchor, constant: -14),
-            label.widthAnchor.constraint(lessThanOrEqualToConstant: Self.textWidth)
+            label.widthAnchor.constraint(equalToConstant: width)
         ])
+        page.view.frame.size = page.view.fittingSize
+        page.preferredContentSize = page.view.fittingSize
         return page
     }
 

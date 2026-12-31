@@ -48,14 +48,16 @@ class LargeImageView: NSView {
     var exifTextView: ExifTextView!
     // Nami: the Scandaglio overlay (I and the info button) in place of the EXIF text
     var scandaglioPanel: ScandaglioPanel?
-    // Nami: the checkerboard behind transparent images, and around a vector file its faint
-    // continuation and the outline of the artboard (TransparencyBoards.swift)
-    let transparencyBoard = CheckerboardView(tileSide: 12, opacity: 1)
-    let transparencySurround = CheckerboardView(tileSide: 12, opacity: LargeImageView.surroundOpacity)
-    let artboardOutline = ArtboardOutlineView()
+    // Nami: the checkerboard behind transparent images, with the lines along the edges of the image
+    // and the name of the artboard (TransparencyBoards.swift)
+    let transparencyGround = TransparencyGroundView(frame: .zero)
     let artboardNameView = ArtboardNameView()
-    /// Nami: the file whose pixels, read in the background, showed something through
-    var transparentFile: String?
+    /// Nami: what the file on show lets through
+    var shownFacts: (path: String, facts: TransparencyFacts)?
+    /// Nami: the artboard on show of an Illustrator file with several, and the button to change it
+    /// (ArtboardPicker.swift)
+    var artboardChoice: ArtboardChoice?
+    let artboardPicker = ArtboardPicker()
     var ratioView: InfoView!
     var ratioViewTop: NSLayoutConstraint!
     // Nami: the small copy of an image larger than the view (LargeImageNavigator.swift)
@@ -175,6 +177,7 @@ class LargeImageView: NSView {
         ])
         
         installNavigator()
+        installArtboardPicker()
         installSharpPixels()
         followImageFrameWithVideo()
         
@@ -643,6 +646,11 @@ class LargeImageView: NSView {
         // Initial layout may precede player creation; apply it once initialization is complete.
         determineBlackBg()
         return videoView
+    }
+
+    /// Nami: playing, or about to as soon as there is enough of the file.
+    var isVideoPlaying: Bool {
+        (queuePlayer?.rate ?? 0) != 0
     }
 
     func pauseOrResumeVideo() {
@@ -1172,7 +1180,7 @@ class LargeImageView: NSView {
             maxBound = CMTimeGetSeconds(posB)
         }
         
-        let seekSeconds = totalSeconds < 30 ? 5.0 : 10.0
+        let seekSeconds = 10.0
         var seconds = 0.0
         if direction == -1 {
             seconds = -seekSeconds
@@ -1315,6 +1323,7 @@ class LargeImageView: NSView {
     func enableBlackBg(_ tint: SolidTint = .black) {
         if let blackOverlayView = blackOverlayView {
             blackOverlayView.layer?.backgroundColor = tint.color.cgColor
+            refreshTransparencyBoard()
             return
         }
         if let effectView = getViewController(self)?.largeImageBgEffectView {
@@ -1381,6 +1390,8 @@ class LargeImageView: NSView {
                     disableBlackBg()
                 }
             }
+            // The board is stronger in full screen, also over the same background
+            refreshTransparencyBoard()
         }
     }
     
@@ -1548,7 +1559,7 @@ class LargeImageView: NSView {
     
     func getCurrentImageOriginalSizeInScreenScale() -> NSSize? {
         var result: NSSize?
-        if let originalSize=file.originalSize{
+        if let originalSize=shownOriginalSize{
             // 优先使用当前窗口的倍率，避免其他屏幕上的窗口获得焦点时算错原图尺寸。
             // Use this window's scale even when a window on another display has keyboard focus.
             let scale = pixelsPerPoint
@@ -2254,7 +2265,7 @@ class LargeImageView: NSView {
     /// Hands over a vector file as a bitmap large enough to be read, unless another one is on screen by then.
     private func readVectorFile(_ url: URL, then use: @escaping (LargeImageView, NSImage?) -> Void) {
         let file = file, rotate = file.rotate
-        SVGRenderer.readableImage(of: url) { [weak self] image in
+        SVGRenderer.readableImage(of: url, artboard: artboard) { [weak self] image in
             guard let self, self.file === file, file.rotate == rotate else { return }
             use(self, image?.rotated(by: CGFloat(-90 * rotate)))
         }

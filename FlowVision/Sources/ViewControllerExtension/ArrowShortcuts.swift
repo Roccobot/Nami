@@ -6,6 +6,9 @@
 //  In the large view: up or back for the first item of the folder, down or forward for the last.
 //  The History menu shows two of them (HistoryMenuDelegate.swift) and leaves them to this file.
 //
+//  The arrows alone on a video that is playing: ten seconds back and forward, and the volume. With
+//  the video still they do what they do on an image, and Shift gives them back to the video.
+//
 
 import Cocoa
 
@@ -31,6 +34,25 @@ extension ViewController {
             handleHistoryBack()
         default:
             handleHistoryForward()
+        }
+        return true
+    }
+
+    /// Runs the command that `key` has on a video; false when the key is not one of the arrows, or
+    /// when it has to go to the next or to the previous file.
+    func handleVideoArrow(_ key: NSEvent.SpecialKey, isForced: Bool) -> Bool {
+        guard publicVar.isInLargeView, largeImageView.file.type == .video, isForced || largeImageView.isVideoPlaying else { return false }
+        // In right-to-left languages forward points to the left
+        let forward: NSEvent.SpecialKey = view.userInterfaceLayoutDirection == .rightToLeft ? .leftArrow : .rightArrow
+        switch key {
+        case .leftArrow, .rightArrow:
+            largeImageView.seekVideo(direction: key == forward ? 1 : -1)
+        case .upArrow:
+            largeImageView.increaseVolume()
+        case .downArrow:
+            largeImageView.decreaseVolume()
+        default:
+            return false
         }
         return true
     }

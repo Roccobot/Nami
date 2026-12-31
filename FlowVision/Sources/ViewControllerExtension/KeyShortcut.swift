@@ -831,15 +831,17 @@ extension ViewController {
                 }
             }
             
+            // Nami: the arrows of a video that is playing, or of any video with Shift (ArrowShortcuts.swift)
+            if (noModifierKey || isOnlyShiftPressed) && handleVideoArrow(specialKey, isForced: isOnlyShiftPressed) {
+                return nil
+            }
+            
             // 检查按键是否是 ➡️、⬇️、PageDown 键
             // Check if key is ➡️, ⬇️, PageDown
             let isRTL = view.userInterfaceLayoutDirection == .rightToLeft
             if (specialKey == .rightArrow || specialKey == .downArrow || specialKey == .pageDown || specialKey == .next) && noModifierKey {
                 if publicVar.isInLargeView{
-                    if largeImageView.file.type == .video && specialKey == .rightArrow {
-                        // RTL: right arrow = backward
-                        largeImageView.seekVideo(direction: isRTL ? -1 : 1)
-                    } else if specialKey == .rightArrow && isRTL {
+                    if specialKey == .rightArrow && isRTL {
                         previousLargeImage()
                     } else {
                         nextLargeImage()
@@ -851,10 +853,7 @@ extension ViewController {
             // Check if key is ⬅️, ⬆️, PageUp
             if (specialKey == .leftArrow || specialKey == .upArrow || specialKey == .pageUp || specialKey == .prev) && noModifierKey {
                 if publicVar.isInLargeView{
-                    if largeImageView.file.type == .video && specialKey == .leftArrow {
-                        // RTL: left arrow = forward
-                        largeImageView.seekVideo(direction: isRTL ? 1 : -1)
-                    } else if specialKey == .leftArrow && isRTL {
+                    if specialKey == .leftArrow && isRTL {
                         nextLargeImage()
                     } else {
                         previousLargeImage()
@@ -1009,7 +1008,8 @@ extension ViewController {
             // Check if key is -, -(numpad)
             if characters == "-" && noModifierKey {
                 if publicVar.isInLargeView{
-                    if largeImageView.file.type == .video {
+                    // Nami: with the video still they zoom, as on an image
+                    if largeImageView.file.type == .video && largeImageView.isVideoPlaying {
                         largeImageView.decreaseVolume()
                     }else{
                         largeImageView.zoom(direction: -1)
@@ -1025,7 +1025,8 @@ extension ViewController {
             // Check if key is +(=), +(numpad)
             if (characters == "=" || characters == "+") && noModifierKey {
                 if publicVar.isInLargeView {
-                    if largeImageView.file.type == .video {
+                    // Nami: with the video still they zoom, as on an image
+                    if largeImageView.file.type == .video && largeImageView.isVideoPlaying {
                         largeImageView.increaseVolume()
                     }else{
                         largeImageView.zoom(direction: +1)

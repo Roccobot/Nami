@@ -210,15 +210,15 @@ class CustomLargeImageView: IntegerImageView {
     // Nami: SVG and Illustrator files are drawn by a view of their own (SVGCanvasView.swift)
     private var svgCanvas: SVGCanvasView?
 
-    func showSVG(_ url: URL, quarterTurns: Int, placeholder: NSImage?, isReloading: Bool) {
+    func showSVG(_ url: URL, artboard: Int, quarterTurns: Int, placeholder: NSImage?, isReloading: Bool) {
         let canvas = svgCanvas ?? SVGCanvasView(frame: bounds)
         if svgCanvas == nil {
             svgCanvas = canvas
-            canvas.onArtboardName = { [weak self] in self?.onContentChange?() }
+            canvas.onContentChange = { [weak self] in self?.onContentChange?() }
             addSubview(canvas, positioned: .below, relativeTo: nil)
         }
         super.image = nil
-        canvas.show(url, quarterTurns: quarterTurns, isMirrored: isMirroredH, placeholder: placeholder, isReloading: isReloading)
+        canvas.show(url, artboard: artboard, quarterTurns: quarterTurns, isMirrored: isMirroredH, placeholder: placeholder, isReloading: isReloading)
         onContentChange?()
     }
 
@@ -243,6 +243,9 @@ class CustomLargeImageView: IntegerImageView {
 
     /// The name of the artboard of the vector file on show, when the file has one.
     var artboardName: String? { svgCanvas?.artboardName }
+    var artboardCount: Int { svgCanvas?.artboardCount ?? 1 }
+    /// The whole drawing of the vector file on show, once it is made (TransparencyBoards.swift).
+    var vectorDrawing: VectorDrawing? { svgCanvas.flatMap(VectorDrawing.of) }
 
     /// Stops drawing a vector file and lets go of it: its window is closing.
     func dropSVG() { svgCanvas?.clear() }

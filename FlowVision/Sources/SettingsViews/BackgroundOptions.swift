@@ -42,7 +42,7 @@ struct SolidTint: Equatable {
 
 /// A pill of one color. It is a radio button: the pills next to it are the other choices, the
 /// arrow keys move among them, and VoiceOver reads its name and whether it is selected.
-final class TintPill: NSButton {
+final class TintPill: NSButton, HoverMarking {
     static let size = NSSize(width: 28, height: 20)
     /// Room for the ring of the pill selected.
     static let pillInset: CGFloat = 3
@@ -71,6 +71,11 @@ final class TintPill: NSButton {
     override var alignmentRectInsets: NSEdgeInsets { NSEdgeInsetsZero }
 
     private var pill: NSRect { bounds.insetBy(dx: Self.pillInset, dy: Self.pillInset) }
+
+    /// The ring of the one selected, fainter.
+    func hoverMark(at point: NSPoint) -> HoverMark? {
+        state == .on || !isEnabled ? nil : HoverMark(view: self, area: bounds, radius: bounds.height / 2, strength: 0.35, line: Self.ringWidth)
+    }
 
     override func draw(_ dirtyRect: NSRect) {
         let fill = NSBezierPath(roundedRect: pill, xRadius: pill.height / 2, yRadius: pill.height / 2)

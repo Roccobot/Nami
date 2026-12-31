@@ -80,6 +80,8 @@
 		0E72357E7356E836A4C6226F /* BatchConvert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 015F0CEBD7D069B967738157 /* BatchConvert.swift */; };
 		09C5D019AD385217225AC80A /* WindowPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = C011D2E3484002FCB541D175 /* WindowPlacement.swift */; };
 		4B27327896FED331E9987009 /* TitleBarAutoHide.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01D3EE1E5966D32841B398F /* TitleBarAutoHide.swift */; };
+		BD100FAC89C6D5266E7F9BB5 /* GoToFolder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A615589141AEA9C0293E2B3 /* GoToFolder.swift */; };
+		9A60298601E537CC82FD63AB /* ToolbarTitle.swift in Sources */ = {isa = PBXBuildFile; fileRef = E019B74E9CAD154E6881DCD9 /* ToolbarTitle.swift */; };
 		BCB5986F058D737C783F211C /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B32E3C9D604AC6F4DCB681 /* Updater.swift */; };
 		62E40CA989F3610BE962FAFC /* AboutSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 313ED9923469A0F66FC62C27 /* AboutSettingsViewController.swift */; };
 		8452DC16F7DBAC8902B0A838 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 8E55BAF99AB208F0776BBB44 /* Sparkle */; };
@@ -101,6 +103,8 @@
 		F78FAB0D2C0EE94D00FE66CC /* CustomImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F78FAB0C2C0EE94D00FE66CC /* CustomImageView.swift */; };
 		2A336C97774D3324ABDF143D /* SVGCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D88DDDA917A5C44030507DE4 /* SVGCanvasView.swift */; };
 		0D5884B94AD651C794DCF7AD /* TransparencyBoards.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4584099A6800CEB2D501A28 /* TransparencyBoards.swift */; };
+		FC1FE8D875DAE58E8E29A1B2 /* ArtboardPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5CC9ECE1181A7C5C0CC1C0 /* ArtboardPicker.swift */; };
+		4B4163DA951DE1AD526E7EB0 /* HoverVeil.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC02D0230FE0FFCF2E3300AC /* HoverVeil.swift */; };
 		BF0E79E32BF2CB2F75BD70E5 /* ArtboardName.swift in Sources */ = {isa = PBXBuildFile; fileRef = D327EDFE92AA6E72372921C0 /* ArtboardName.swift */; };
 		11F4E495A59C765394B88FA2 /* FinderPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9233D21256C5368DAA15F039 /* FinderPreview.swift */; };
 		46B414A9AEE7E343A0E175C0 /* TransparencyChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD28FFD9D7B1DE59552D25B6 /* TransparencyChecker.swift */; };
@@ -132,6 +136,7 @@
 		F7FED5F32F7D0B1100E35164 /* Tagging.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7FED5F22F7D0B0E00E35164 /* Tagging.swift */; };
 		406EF4857FD7F841C108A723 /* Toast.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4D60BFE552D8F29E487C435 /* Toast.swift */; };
 		66EAA8E541361F466AA437B6 /* SafeFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D4AF3B7753DC68E1360DB02 /* SafeFiles.swift */; };
+		980FFC89C625324BD8ECB4C3 /* FolderPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 852DF7A02BD3D843015B83AD /* FolderPath.swift */; };
 		FF891A60D9CC5E8AA2B76C1B /* SettingsFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 928E4C0B10AF5D1BA3932867 /* SettingsFile.swift */; };
 		C539B680A1BD7AFDEDE1565B /* ImageFacts.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6A23053AAA835DB8031FF02 /* ImageFacts.swift */; };
 		3A6153CB5DE252DF3936ED27 /* LargeImagePan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34CB7702C0239F531A028F51 /* LargeImagePan.swift */; };
@@ -329,6 +334,8 @@
 		015F0CEBD7D069B967738157 /* BatchConvert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchConvert.swift; sourceTree = "<group>"; };
 		C011D2E3484002FCB541D175 /* WindowPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowPlacement.swift; sourceTree = "<group>"; };
 		A01D3EE1E5966D32841B398F /* TitleBarAutoHide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleBarAutoHide.swift; sourceTree = "<group>"; };
+		4A615589141AEA9C0293E2B3 /* GoToFolder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoToFolder.swift; sourceTree = "<group>"; };
+		E019B74E9CAD154E6881DCD9 /* ToolbarTitle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolbarTitle.swift; sourceTree = "<group>"; };
 		A7B32E3C9D604AC6F4DCB681 /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
 		313ED9923469A0F66FC62C27 /* AboutSettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutSettingsViewController.swift; sourceTree = "<group>"; };
 		F7790ED52BA5FB6A00406D35 /* CustomCollectionViewItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomCollectionViewItem.swift; sourceTree = "<group>"; };
@@ -349,6 +356,8 @@
 		F78FAB0C2C0EE94D00FE66CC /* CustomImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomImageView.swift; sourceTree = "<group>"; };
 		D88DDDA917A5C44030507DE4 /* SVGCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGCanvasView.swift; sourceTree = "<group>"; };
 		B4584099A6800CEB2D501A28 /* TransparencyBoards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransparencyBoards.swift; sourceTree = "<group>"; };
+		DE5CC9ECE1181A7C5C0CC1C0 /* ArtboardPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtboardPicker.swift; sourceTree = "<group>"; };
+		FC02D0230FE0FFCF2E3300AC /* HoverVeil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverVeil.swift; sourceTree = "<group>"; };
 		D327EDFE92AA6E72372921C0 /* ArtboardName.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtboardName.swift; sourceTree = "<group>"; };
 		9233D21256C5368DAA15F039 /* FinderPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderPreview.swift; sourceTree = "<group>"; };
 		DD28FFD9D7B1DE59552D25B6 /* TransparencyChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransparencyChecker.swift; sourceTree = "<group>"; };
@@ -381,6 +390,7 @@
 		F7FED5F22F7D0B0E00E35164 /* Tagging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tagging.swift; sourceTree = "<group>"; };
 		B4D60BFE552D8F29E487C435 /* Toast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Toast.swift; sourceTree = "<group>"; };
 		0D4AF3B7753DC68E1360DB02 /* SafeFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafeFiles.swift; sourceTree = "<group>"; };
+		852DF7A02BD3D843015B83AD /* FolderPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderPath.swift; sourceTree = "<group>"; };
 		928E4C0B10AF5D1BA3932867 /* SettingsFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsFile.swift; sourceTree = "<group>"; };
 		F6A23053AAA835DB8031FF02 /* ImageFacts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageFacts.swift; sourceTree = "<group>"; };
 		34CB7702C0239F531A028F51 /* LargeImagePan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargeImagePan.swift; sourceTree = "<group>"; };
@@ -463,6 +473,7 @@
 				F76E2EFD2C3B765C0031B0B4 /* Log.swift */,
 				B4D60BFE552D8F29E487C435 /* Toast.swift */,
 				0D4AF3B7753DC68E1360DB02 /* SafeFiles.swift */,
+				852DF7A02BD3D843015B83AD /* FolderPath.swift */,
 				928E4C0B10AF5D1BA3932867 /* SettingsFile.swift */,
 				F6A23053AAA835DB8031FF02 /* ImageFacts.swift */,
 				34CB7702C0239F531A028F51 /* LargeImagePan.swift */,
@@ -490,6 +501,8 @@
 				F78FAB0C2C0EE94D00FE66CC /* CustomImageView.swift */,
 				D88DDDA917A5C44030507DE4 /* SVGCanvasView.swift */,
 				B4584099A6800CEB2D501A28 /* TransparencyBoards.swift */,
+				DE5CC9ECE1181A7C5C0CC1C0 /* ArtboardPicker.swift */,
+				FC02D0230FE0FFCF2E3300AC /* HoverVeil.swift */,
 				D327EDFE92AA6E72372921C0 /* ArtboardName.swift */,
 				9233D21256C5368DAA15F039 /* FinderPreview.swift */,
 				DD28FFD9D7B1DE59552D25B6 /* TransparencyChecker.swift */,
@@ -545,6 +558,8 @@
 				015F0CEBD7D069B967738157 /* BatchConvert.swift */,
 				C011D2E3484002FCB541D175 /* WindowPlacement.swift */,
 				A01D3EE1E5966D32841B398F /* TitleBarAutoHide.swift */,
+				4A615589141AEA9C0293E2B3 /* GoToFolder.swift */,
+				E019B74E9CAD154E6881DCD9 /* ToolbarTitle.swift */,
 				A7B32E3C9D604AC6F4DCB681 /* Updater.swift */,
 				F7A075552BA1D716009C47A6 /* ViewController.swift */,
 				F770988F2F0E3C5400E7D164 /* ViewControllerExtension */,
@@ -874,6 +889,7 @@
 			files = (
 				406EF4857FD7F841C108A723 /* Toast.swift in Sources */,
 				66EAA8E541361F466AA437B6 /* SafeFiles.swift in Sources */,
+				980FFC89C625324BD8ECB4C3 /* FolderPath.swift in Sources */,
 				FF891A60D9CC5E8AA2B76C1B /* SettingsFile.swift in Sources */,
 				C539B680A1BD7AFDEDE1565B /* ImageFacts.swift in Sources */,
 				3A6153CB5DE252DF3936ED27 /* LargeImagePan.swift in Sources */,
@@ -891,6 +907,8 @@
 				F78FAB0D2C0EE94D00FE66CC /* CustomImageView.swift in Sources */,
 				2A336C97774D3324ABDF143D /* SVGCanvasView.swift in Sources */,
 				0D5884B94AD651C794DCF7AD /* TransparencyBoards.swift in Sources */,
+				FC1FE8D875DAE58E8E29A1B2 /* ArtboardPicker.swift in Sources */,
+				4B4163DA951DE1AD526E7EB0 /* HoverVeil.swift in Sources */,
 				BF0E79E32BF2CB2F75BD70E5 /* ArtboardName.swift in Sources */,
 				11F4E495A59C765394B88FA2 /* FinderPreview.swift in Sources */,
 				46B414A9AEE7E343A0E175C0 /* TransparencyChecker.swift in Sources */,
@@ -942,6 +960,8 @@
 				0E72357E7356E836A4C6226F /* BatchConvert.swift in Sources */,
 				09C5D019AD385217225AC80A /* WindowPlacement.swift in Sources */,
 				4B27327896FED331E9987009 /* TitleBarAutoHide.swift in Sources */,
+				BD100FAC89C6D5266E7F9BB5 /* GoToFolder.swift in Sources */,
+				9A60298601E537CC82FD63AB /* ToolbarTitle.swift in Sources */,
 				BCB5986F058D737C783F211C /* Updater.swift in Sources */,
 				F73865DE2C37BEAC00837FE4 /* CoreAreaView.swift in Sources */,
 				F70F9FC12BAFE7B300C50CDD /* Common.swift in Sources */,

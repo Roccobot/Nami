@@ -3,8 +3,8 @@
 //  Nami
 //
 //  Where windows go: the window settings of the General pane, the browser window used last,
-//  the frame of a window opened with New Window, and the check that a saved frame is still on a
-//  connected screen.
+//  the frame of a window opened with New Window, the check that a saved frame is still on a
+//  connected screen, and the middle of the screen for the small windows that wait for an answer.
 //
 
 import Cocoa
@@ -80,6 +80,36 @@ enum WindowPlacement {
             return centered(NSSize(width: (area.width * 0.7).rounded(), height: (area.height * 0.7).rounded()), in: area)
         }
     }
+
+    // MARK: Windows that wait for an answer
+
+    /// The screen of the window that has the keyboard.
+    static var screenInUse: NSScreen? {
+        NSApp.keyWindow?.screen ?? NSApp.mainWindow?.screen ?? NSScreen.main
+    }
+
+    /// Puts a small window that waits for an answer (Rename, Delete...) in the middle of the screen
+    /// in use: the middle of the whole screen, not of what the Dock and the menu bar leave.
+    static func putInTheMiddle(_ window: NSWindow) {
+        guard let screen = screenInUse else { return window.center() }
+        let size = window.frame.size, area = screen.visibleFrame
+        // A window as tall as the screen stays clear of the menu bar and of the Dock
+        let y = max(area.minY, min(screen.frame.midY - size.height / 2, area.maxY - size.height))
+        let origin = NSPoint(x: (screen.frame.midX - size.width / 2).rounded(), y: y.rounded())
+        if window.frame.origin != origin { window.setFrameOrigin(origin) }
+    }
+
+    /// The same for every alert. macOS puts an alert in the upper part of the screen right before it
+    /// shows it, and from there it goes to the middle while it is still out of sight.
+    static func putAlertsInTheMiddle() {
+        guard alertWatch == nil else { return }
+        alertWatch = NotificationCenter.default.addObserver(forName: NSWindow.didMoveNotification, object: nil, queue: nil) { notification in
+            guard let window = notification.object as? NSWindow, !window.isVisible, window === NSApp.modalWindow, !(window is NSSavePanel) else { return }
+            putInTheMiddle(window)
+        }
+    }
+
+    private static var alertWatch: NSObjectProtocol?
 
     private static func centered(_ size: NSSize, in area: NSRect) -> NSRect {
         let width = min(size.width, area.width)

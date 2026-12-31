@@ -2,7 +2,7 @@
 //  SVGCanvasView.swift
 //  Nami
 //
-//  The large view of an SVG or Illustrator file. It lies inside the image view and fills it:
+//  The large view of a vector file: an SVG, or one artboard of an Illustrator file. It lies inside the image view and fills it:
 //  zooming and moving only scale layers that already have their pixels, at the rate of the
 //  display, and the part of the drawing on screen is drawn again, in the background, at its exact
 //  size once the zoom stops.
@@ -16,10 +16,17 @@ final class SVGCanvasView: NSView {
 
     /// The name of the artboard, read after the drawing is on its way; nil when the file has none.
     private(set) var artboardName: String?
-    /// Called when the name of the file on show is known.
-    var onArtboardName: (() -> Void)?
+    /// Called when there is something new to know of the file on show: its artboards, their name, or
+    /// its first drawing.
+    var onContentChange: (() -> Void)?
 
     private var url: URL?
+    /// The artboard on show, from 0.
+    private(set) var artboard = 0
+    /// How many the file has; 1 until it is read.
+    var artboardCount: Int { document?.artboardCount ?? 1 }
+    /// Tells this version of the file and this artboard from any other; nil until the file is read.
+    var documentKey: String? { document?.key }
     private var document: SVGDocument? { didSet { holdDocument() } }
     /// The document that keeps its copies for this view: none while the large view is closed.
     private var held: SVGDocument? {
@@ -34,7 +41,9 @@ final class SVGCanvasView: NSView {
     private var isMirrored = false
 
     /// The whole drawing, and the visible part at the size on screen when the whole is too large.
-    private var base: SVGBitmap?
+    private(set) var base: SVGBitmap? {
+        didSet { if oldValue == nil && base != nil { onContentChange?() } }
+    }
     private var detail: SVGBitmap?
 
     /// Everything in the coordinates of the file, turned and mirrored as one.
@@ -93,13 +102,14 @@ final class SVGCanvasView: NSView {
 
     // MARK: Content
 
-    /// Shows the file at `url`: at once if it was drawn before, else `placeholder` (its thumbnail)
-    /// until the drawing is ready.
-    func show(_ url: URL, quarterTurns: Int, isMirrored: Bool, placeholder: NSImage?, isReloading: Bool) {
+    /// Shows an artboard of the file at `url`: at once if it was drawn before, else `placeholder` (its
+    /// thumbnail) until the drawing is ready.
+    func show(_ url: URL, artboard: Int = 0, quarterTurns: Int, isMirrored: Bool, placeholder: NSImage?, isReloading: Bool) {
         cancelWork()
         isActive = true
         isHidden = false
         self.url = url
+        self.artboard = artboard
         self.quarterTurns = ((quarterTurns % 4) + 4) % 4
         self.isMirrored = isMirrored
         document = nil
@@ -116,7 +126,8 @@ final class SVGCanvasView: NSView {
     /// Reads the file, away from the main thread unless it is already in memory, and draws it.
     /// `isEmpty` is true with nothing on screen in the meantime.
     private func read(_ url: URL, isEmpty: Bool, isReloading: Bool = false) {
-        if let document = SVGDocument.cached(url) {
+        let artboard = artboard
+        if let document = SVGDocument.cached(url, artboard: artboard) {
             begin(document, isEmpty: isEmpty, isReloading: isReloading)
             return
         }
@@ -125,7 +136,7 @@ final class SVGCanvasView: NSView {
         DispatchQueue.global(qos: .userInteractive).async { [weak self] in
             // With an arrow key held down the file may be gone before its turn comes
             guard !reading.isCancelled else { return }
-            let document = SVGDocument.load(url)
+            let document = SVGDocument.load(url, artboard: artboard)
             DispatchQueue.main.async {
                 guard let self, self.reading === reading, let document else { return }
                 self.reading = nil
@@ -136,6 +147,7 @@ final class SVGCanvasView: NSView {
 
     private func begin(_ document: SVGDocument, isEmpty: Bool, isReloading: Bool) {
         self.document = document
+        if document.artboardCount > 1 { onContentChange?() }
         if isReloading {
             SVGRenderer.forgetBase(of: document)
             SVGTextRenderer.forgetDelays(of: document)
@@ -155,7 +167,7 @@ final class SVGCanvasView: NSView {
             DispatchQueue.main.async {
                 guard let self, self.document === document else { return }
                 self.artboardName = name
-                self.onArtboardName?()
+                self.onContentChange?()
             }
         }
     }
@@ -188,7 +200,7 @@ final class SVGCanvasView: NSView {
         guard let url else { return nil }
         let turned = quarterTurns % 2 == 1
         let size = document?.size ?? bounds.size
-        let (turns, mirrored, base, document) = (quarterTurns, isMirrored, base, document)
+        let (turns, mirrored, base, document, artboard) = (quarterTurns, isMirrored, base, document, artboard)
         return NSImage(size: turned ? NSSize(width: size.height, height: size.width) : size, flipped: false) { rect in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
             let side = turned ? CGSize(width: rect.height, height: rect.width) : rect.size
@@ -198,7 +210,7 @@ final class SVGCanvasView: NSView {
             if let document, document.engine == .appKit {
                 return document.withRepresentation { $0.draw(in: target) } ?? false
             }
-            guard let image = base?.makeImage() ?? SVGRenderer.image(of: url)?.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return false }
+            guard let image = base?.makeImage() ?? SVGRenderer.image(of: url, artboard: artboard)?.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return false }
             context.interpolationQuality = .high
             context.draw(image, in: target)
             return true

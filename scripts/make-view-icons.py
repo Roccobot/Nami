@@ -3,7 +3,7 @@
 
 Usage: scripts/make-view-icons.py
 
-Each icon is four outlined boxes on a canvas of 18 x 14 points, the size of the SF Symbols next to
+Each icon is four outlined boxes on a canvas of 16 x 12 points, the size of the SF Symbols next to
 them in the toolbar. Justified: two rows of the same height, split at different widths. Waterfall:
 two columns of the same width, split at different heights. Grid: four equal boxes. The SVG sources
 go to FlowVision/Resources/ViewIcons, and a copy of each to its image set in the asset catalog,
@@ -16,10 +16,10 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / 'FlowVision/Resources/ViewIcons'
 ASSETS = ROOT / 'FlowVision/Resources/Assets.xcassets'
 
-WIDTH, HEIGHT = 18, 14
-STROKE = 1.2   # the weight of a regular SF Symbol at this size
+WIDTH, HEIGHT = 16, 12
+STROKE = 1.1   # the weight of a regular SF Symbol at this size
 GAP = 2        # between two boxes: whole, so that the edges of the boxes are on whole pixels at 1x too
-RADIUS = 1.6
+RADIUS = 1.5
 
 
 def number(value):
@@ -48,7 +48,7 @@ def split(total, first):
 def justified():
     row = (HEIGHT - GAP) / 2
     boxes = []
-    for y, first in ((0, 6), (row + GAP, 10)):
+    for y, first in ((0, 5), (row + GAP, 9)):
         a, start, b = split(WIDTH, first)
         boxes += [box(0, y, a, row), box(start, y, b, row)]
     return boxes
@@ -57,7 +57,7 @@ def justified():
 def waterfall():
     column = (WIDTH - GAP) / 2
     boxes = []
-    for x, first in ((0, 8), (column + GAP, 4)):
+    for x, first in ((0, 7), (column + GAP, 3)):
         a, start, b = split(HEIGHT, first)
         boxes += [box(x, 0, column, a), box(x, start, column, b)]
     return boxes

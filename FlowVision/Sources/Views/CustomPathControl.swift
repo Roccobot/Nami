@@ -374,6 +374,14 @@ class CustomPathControl: NSPathControl, NSMenuDelegate {
     }
 }
 
+// Nami: each folder of the path answers to the pointer (HoverVeil.swift)
+extension CustomPathControl: HoverMarking {
+    func hoverMark(at point: NSPoint) -> HoverMark? {
+        guard let cell = componentCell(at: convert(point, to: nil)), let area = titleRect(of: cell) else { return nil }
+        return HoverMark(view: self, area: area, radius: 4, strength: HoverMark.raised)
+    }
+}
+
 class CustomPathControlItem: NSPathControlItem {
     var myUrl: URL?
 }

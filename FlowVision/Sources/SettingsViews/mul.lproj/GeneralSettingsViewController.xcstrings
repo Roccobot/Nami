@@ -284,7 +284,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La barra degli strumenti e le schede compaiono quando porti il puntatore in cima alla finestra.\nRiavvia Nami per applicare le modifiche."
+            "value" : "La barra degli strumenti e i pannelli compaiono quando porti il puntatore in cima alla finestra.\nRiavvia Nami per applicare le modifiche."
           }
         }
       }
