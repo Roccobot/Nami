@@ -433,6 +433,7 @@ ingrandisce e sparisce quando la tavola arriva in cima alla finestra.
 - A mano si cambia l'altezza, da 160 punti fino a quella del contenuto. La larghezza è fissa.
 - `Mostra meno campi` vale per quella finestra sola. Il pannello delle informazioni sull'immagine ha
   una scelta sua, che resta da una volta all'altra.
+- `Esc` e `⌘W` la chiudono.
 - **Un campo che non dice niente non c'è**, nella finestra, nel pannello e nei blocchi dei metadati
   (`ImageFacts.saying`): un valore vuoto o di soli spazi, trattini o punti, `unknown`, `undefined`,
   `none`, `n/a`, `0/0`, un'apertura o una focale pari a zero, una valutazione di zero stelle.
@@ -469,7 +470,8 @@ di quello.
 - **Nella griglia** un'immagine o un video ha una cornice sottile, che non ne cambia i colori, e una
   cartella ha un velo. Ciò che è selezionato non cambia.
 - `HoverGuide` segue il puntatore in ogni finestra dell'app attiva: un controllo nuovo di macOS non
-  ha bisogno di niente. Una vista propria, o un controllo che vuole un'altra forma, dice con
+  ha bisogno di niente. Le schede in cima alle Impostazioni hanno il velo di Nami, perché macOS segna
+  solo quella aperta. Una vista propria, o un controllo che vuole un'altra forma, dice con
   `HoverMarking` che cosa risponde; una che risponde già da sé è un `HoverOwner`.
 - Restano come sono i pulsanti della barra degli strumenti e quelli della finestra, che hanno già la
   risposta di macOS, la finestra di conversione, che ha la sua, e i pannelli del sistema per file,
@@ -525,7 +527,7 @@ insieme alla finestra.
   personalizzate, cioè i tag del Finder che Nami propone. `Scopri le funzionalità di Nami` apre quella
   che spiega ciò che non ha una voce nelle impostazioni (gesti, scorciatoie, profili, video,
   ordinamento). `Cartelle escluse…`, in Avanzate, apre la finestra delle cartelle le cui immagini non
-  servono da miniature.
+  servono da miniature. Chiusa una di queste finestre, davanti tornano le Impostazioni.
 - **L'app esterna per rinominare** (`SettingsViews/NameMangler.swift`), in Funzionalità: con la casella
   attivata, `Rinomina` su più file apre l'app scelta. Nami cerca da sé Name Mangler, e l'utente può
   sceglierne un'altra.
