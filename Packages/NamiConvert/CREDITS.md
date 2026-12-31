@@ -1,12 +1,12 @@
 # Crediti
 
-NamiConvert è il modulo di conversione di Nami per macOS, sotto licenza GPL-3.0-or-later come Nami.
+NamiConvert è il pacchetto di conversione di Nami per macOS, sotto licenza GPL-3.0-or-later come Nami.
 
-L'idea di una catena ordinata di azioni seguita dai criteri d'uscita è quella dei convertitori in lotto, fra cui XnConvert di XnSoft (Francia). NamiConvert non contiene codice, file, testi, icone né immagini di XnConvert.
+L'idea di una catena ordinata di moduli seguita dai criteri d'uscita è quella dei convertitori in lotto, fra cui XnConvert di XnSoft (Francia). NamiConvert non contiene codice, file, testi, icone né immagini di XnConvert.
 
 ## Librerie di terze parti
 
-Oltre ai framework di Apple (ImageIO, Core Image, Core Graphics, Core Text, Accelerate, AppKit, SwiftUI), il modulo usa queste librerie. Tutte le licenze sono compatibili con GPL-3.0.
+Oltre ai framework di Apple (ImageIO, Core Image, Core Graphics, Core Text, Accelerate, PDFKit, AppKit, SwiftUI), il pacchetto usa queste librerie. Tutte le licenze sono compatibili con GPL-3.0.
 
 | Libreria | Versione | Licenza | Autori | A che cosa serve | Da dove arriva |
 |---|---|---|---|---|---|
