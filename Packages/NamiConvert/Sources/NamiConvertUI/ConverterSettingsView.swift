@@ -49,10 +49,10 @@ public struct ConverterSettingsView: View {
             Section(header: Text(L10n.t("profiles.section"))) {
                 ForEach(store.profiles) { profile in
                     HStack {
-                        Text(profile.name)
-                            .lineLimit(1).truncationMode(.tail)
-                        Text(store.origin(of: profile)).font(.caption).foregroundColor(.secondary).lineLimit(1)
-                        Spacer()
+                        // The author keeps its place: a long name is the one to be cut.
+                        Text(profile.name).lineLimit(1).truncationMode(.tail).help(profile.name)
+                        Text(store.origin(of: profile)).font(.callout).foregroundColor(.secondary).lineLimit(1).layoutPriority(1)
+                        Spacer(minLength: 8)
                         Button(L10n.t("profiles.exportItem")) { panels.export(profile) }
                         if !profile.isBuiltIn {
                             Button(L10n.t("profiles.rename")) { panels.rename(profile) }

@@ -1,19 +1,24 @@
 // Small demo app: opens the NamiConvert window with a few generated images.
 //   NamiConvertDemo [file...]              normal window
 //   NamiConvertDemo --screenshot out.png   saves a picture of the window and quits; with it:
-//       --panel actions|resize             the panel over the picture
+//       --panel actions|resize|watermark   the panel over the picture
 //       --tab options|origin|destination   what the right part shows
-//       --action <kind>                    the action selected, added when the chain does not have it
+//       --action <kind>|none               the action selected, added when the chain does not have it
+//       --actions <kind>,<kind>...         the actions of the chain, or an empty list
+//       --resize-first                     the resize comes before the actions
+//       --watermark <file>                 the watermark, applied
 //       --zoom 2                           the zoom of the picture
 //       --dark, --light                    the appearance
 //       --size 1440x900                    the size of the window
-//       --settings                         the sheet of the general settings
+//       --settings                         the general settings alone, as an app shows them in a page of its own
+//       --author <name>                    the name of the person, who has a profile in that page
 //   NamiConvertDemo --self-test out.json   tests input, conversion and progress, then quits
 import AppKit
 import CoreGraphics
 import ImageIO
 import NamiConvertCore
 import NamiConvertUI
+import SwiftUI
 
 final class DemoController: NSObject, NSApplicationDelegate {
     let args = Array(CommandLine.arguments.dropFirst())
@@ -31,7 +36,7 @@ final class DemoController: NSObject, NSApplicationDelegate {
     var automated: Bool { screenshotPath != nil || selfTestPath != nil }
 
     func applicationDidFinishLaunching(_ note: Notification) {
-        let values = Set(["--screenshot", "--self-test", "--panel", "--tab", "--size", "--action", "--zoom"].compactMap { value(after: $0) })
+        let values = Set(["--screenshot", "--self-test", "--panel", "--tab", "--size", "--action", "--actions", "--watermark", "--zoom", "--author"].compactMap { value(after: $0) })
         // An option of the system (-AppleLanguages "(it)") and its value are not files.
         let system = Set(args.indices.filter { args[$0].hasPrefix("-") && !args[$0].hasPrefix("--") }.flatMap { [$0, $0 + 1] })
         let files = args.enumerated().filter { !system.contains($0.offset) && !$0.element.hasPrefix("--") && !values.contains($0.element) }
@@ -42,14 +47,25 @@ final class DemoController: NSObject, NSApplicationDelegate {
             ActionStep(.addBorder),
             ActionStep(.text, params: ["text": .text("{name}"), "size": .number(4), "sizeUnit": .text("percentShortest")])
         ], resize: ActionStep(.resize, params: ["mode": .text("longestSide"), "width": .number(800)]))
+        if let kinds = value(after: "--actions") {
+            recipe.actions = kinds.split(separator: ",").compactMap { ActionKind(rawValue: String($0)) }.map { ActionStep($0) }
+        }
+        recipe.resizeFirst = args.contains("--resize-first")
+        if let path = value(after: "--watermark") { recipe.watermark = ActionStep(.watermark, params: ["path": .text(path)]) }
         if automated {
             recipe.output.folderPath = workDir.appendingPathComponent("out").path
         }
         // An automatic run keeps its settings and its profiles to itself.
-        let store = automated
-            ? ConverterStore(defaults: UserDefaults(suiteName: "NamiConvertDemo-\(UUID().uuidString)") ?? .standard,
-                             directory: workDir.appendingPathComponent("profiles", isDirectory: true))
-            : ConverterStore.shared
+        let store: ConverterStore
+        if automated {
+            // Preferences named by a path are in that place, not among the ones of the person.
+            let defaults = UserDefaults(suiteName: workDir.appendingPathComponent("preferences").path) ?? .standard
+            if let author = value(after: "--author") { defaults.set(author, forKey: ConverterStore.userNameKey) }
+            store = ConverterStore(defaults: defaults, directory: workDir.appendingPathComponent("profiles", isDirectory: true))
+            if !store.userName.isEmpty { _ = try? store.add(recipe, named: recipe.name) }
+        } else {
+            store = .shared
+        }
         if let kind = value(after: "--action").flatMap(ActionKind.init(rawValue:)), !recipe.actions.contains(where: { $0.kind == kind }) {
             recipe.add(ActionStep(kind))
         }
@@ -85,6 +101,7 @@ final class DemoController: NSObject, NSApplicationDelegate {
             switch value(after: "--panel") {
             case "actions": wc.model.panel = .actions
             case "resize": wc.model.panel = .resize
+            case "watermark": wc.model.panel = .watermark
             default: break
             }
             switch value(after: "--tab") {
@@ -95,13 +112,23 @@ final class DemoController: NSObject, NSApplicationDelegate {
             if let zoom = value(after: "--zoom").flatMap(Double.init) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { wc.model.zoom = CGFloat(zoom) }
             }
-            if args.contains("--settings") { wc.model.openSettings() }
+            if args.contains("--settings"), let window = wc.window {
+                let page = NSHostingView(rootView: ConverterSettingsView(store: store, scrolls: false).frame(width: 640))
+                window.contentView = page
+                window.contentMinSize = .zero
+                window.setContentSize(page.fittingSize)
+            }
             // The list and the picture are ready a moment after the window.
             DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
-                let ok = self.capture(to: path)
-                exit(ok ? 0 : 1)
+                self.finish(self.capture(to: path))
             }
         }
+    }
+
+    /// Ends an automatic run, which leaves nothing behind.
+    func finish(_ passed: Bool) -> Never {
+        try? FileManager.default.removeItem(at: workDir)
+        exit(passed ? 0 : 1)
     }
 
     // MARK: Sample images
@@ -159,7 +186,7 @@ final class DemoController: NSObject, NSApplicationDelegate {
     // MARK: Automatic test
 
     func runSelfTest(_ path: String) {
-        guard let model = window?.model else { exit(1) }
+        guard let model = window?.model else { finish(false) }
         // The list fills after the files are read, off the main thread.
         if model.isScanning && Date().timeIntervalSince(launched) < 30 {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { self.runSelfTest(path) }
@@ -199,7 +226,7 @@ final class DemoController: NSObject, NSApplicationDelegate {
                 let url = URL(fileURLWithPath: path)
                 try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try? data.write(to: url)
-                exit(steps.allSatisfy { ($0["passed"] as? Bool) == true } ? 0 : 1)
+                self.finish(steps.allSatisfy { ($0["passed"] as? Bool) == true })
             }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: poll)

@@ -24,39 +24,64 @@ final class SafetyTests: XCTestCase {
     }
 
     /// Recipe that writes next to the originals.
-    private func inPlace(_ steps: [ActionStep] = [ActionStep(.invert)], format: OutputFormat = .jpeg,
-                         policy: ConflictPolicy, allowOriginals: Bool) -> Recipe {
+    private func inPlace(_ steps: [ActionStep] = [ActionStep(.invert)], format: OutputFormat = .jpeg, policy: ConflictPolicy) -> Recipe {
         var o = OutputSettings()
         o.format = format
         o.destination = .sourceFolder
         o.conflictPolicy = policy
-        o.allowOverwritingOriginals = allowOriginals
         return Recipe(name: "test", actions: steps, output: o)
     }
 
     // MARK: Originals
 
-    func testOriginalWithOtherLetterCaseIsKept() async throws {
-        let dir = Fixture.tempDir()
-        let input = jpeg(dir, "IMG.JPG")
-        let before = try Data(contentsOf: input)
-        // The output is `IMG.jpg`: on a disk that ignores letter case it is the name of the original.
-        let s = await convert([input], inPlace(policy: .replace, allowOriginals: false))
-        XCTAssertEqual(s.converted, 1)
-        XCTAssertEqual(try Data(contentsOf: input), before, "the original was written over")
-        XCTAssertEqual(names(dir), ["IMG.JPG", "IMG_1.jpg"])
-    }
-
-    func testTheOptionOnOriginalsCountsOnlyWhereAFileCanBeReplaced() async throws {
-        for policy in [ConflictPolicy.skip, .rename] {
+    func testAnOriginalIsKeptWithEveryRule() async throws {
+        for policy in ConflictPolicy.allCases {
             let dir = Fixture.tempDir()
             let input = jpeg(dir, "a.jpg")
             let before = try Data(contentsOf: input)
-            let s = await convert([input], inPlace(policy: policy, allowOriginals: true))
+            let log = QuestionLog()
+            let s = await convert([input], inPlace(policy: policy)) { q in
+                await log.enter(q); await log.leave()
+                return ConflictDecision(.replace, applyToAll: true)
+            }
             XCTAssertEqual(s.converted, 1, "\(policy)")
-            XCTAssertEqual(try Data(contentsOf: input), before, "\(policy)")
+            XCTAssertEqual(try Data(contentsOf: input), before, "\(policy): the original was written over")
             XCTAssertEqual(names(dir), ["a.jpg", "a_1.jpg"], "\(policy)")
+            // The name of an original is not a choice: nobody is asked about it.
+            let asked = await log.questions.count
+            XCTAssertEqual(asked, 0, "\(policy)")
         }
+    }
+
+    func testOriginalWithOtherLetterCaseIsKept() async throws {
+        // The output is `IMG.jpg`: on a disk that ignores letter case it is the name of the original.
+        let dir = Fixture.tempDir()
+        let input = jpeg(dir, "IMG.JPG")
+        let before = try Data(contentsOf: input)
+        let s = await convert([input], inPlace(policy: .replace))
+        XCTAssertEqual(s.converted, 1)
+        XCTAssertEqual(try Data(contentsOf: input), before, "the original was written over")
+        XCTAssertEqual(names(dir), ["IMG.JPG", "IMG_1.jpg"])
+        // A file that keeps the format of its original has its very name.
+        let own = await convert([input], inPlace(format: .sameAsSource, policy: .replace))
+        XCTAssertEqual(own.results.first?.outputs.first?.lastPathComponent, "IMG_2.JPG")
+        XCTAssertEqual(try Data(contentsOf: input), before)
+        XCTAssertEqual(names(dir), ["IMG.JPG", "IMG_1.jpg", "IMG_2.JPG"])
+    }
+
+    /// The choice to write over the originals, in a recipe that still has it.
+    func testTheOldChoiceToWriteOverTheOriginalsIsIgnored() async throws {
+        let dir = Fixture.tempDir()
+        let input = jpeg(dir, "a.jpg")
+        let before = try Data(contentsOf: input)
+        let text = #"{"version":2,"actions":[{"kind":"invert"}],"output":{"format":"jpeg","destination":"sourceFolder","conflictPolicy":"replace","allowOverwritingOriginals":true}}"#
+        let old = try Recipe(jsonData: Data(text.utf8))
+        XCTAssertEqual(old.output.conflictPolicy, .replace)
+        XCTAssertFalse(String(decoding: try old.jsonData(), as: UTF8.self).contains("allowOverwritingOriginals"))
+        let s = await convert([input], old)
+        XCTAssertEqual(s.converted, 1)
+        XCTAssertEqual(try Data(contentsOf: input), before)
+        XCTAssertEqual(names(dir), ["a.jpg", "a_1.jpg"])
     }
 
     func testOriginalReachedThroughALinkIsKept() async throws {
@@ -75,64 +100,81 @@ final class SafetyTests: XCTestCase {
         XCTAssertEqual(names(real), ["a.jpg", "a_1.jpg"])
     }
 
-    func testOutputNeverReplacesTheOriginalOfAnotherFile() async throws {
-        for allow in [false, true] {
-            let dir = Fixture.tempDir()
-            let photo = jpeg(dir, "a.jpg")
-            let drawing = Fixture.png(in: dir, name: "a")
-            let photoBefore = try Data(contentsOf: photo), drawingBefore = try Data(contentsOf: drawing)
-            // `a.png` becomes `a.jpg`, the name of the other original.
-            let s = await convert([drawing, photo], inPlace(policy: .replace, allowOriginals: allow))
-            XCTAssertEqual(s.converted, 2, "allow \(allow)")
-            XCTAssertEqual(try Data(contentsOf: drawing), drawingBefore)
-            if allow {
-                // Each file may take the place of its own original, never of another one.
-                XCTAssertEqual(names(dir), ["a.jpg", "a.png", "a_1.jpg"])
-                XCTAssertNotEqual(try Data(contentsOf: photo), photoBefore)
-                let fromDrawing = s.results.first { $0.input == drawing }?.outputs.first
-                XCTAssertEqual(fromDrawing?.lastPathComponent, "a_1.jpg")
-            } else {
-                XCTAssertEqual(try Data(contentsOf: photo), photoBefore)
-                XCTAssertEqual(names(dir), ["a.jpg", "a.png", "a_1.jpg", "a_2.jpg"])
-            }
+    /// Another name of the same file, and a link to it, are the original as well.
+    func testOtherNamesOfAnOriginalAreKept() async throws {
+        let dir = Fixture.tempDir()
+        let input = jpeg(dir, "a.jpg"), second = jpeg(dir, "b.jpg")
+        let before = try Data(contentsOf: input)
+        let out = dir.appendingPathComponent("out", isDirectory: true)
+        try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+        let hard = out.appendingPathComponent("a.jpg"), soft = out.appendingPathComponent("b.jpg")
+        try FileManager.default.linkItem(at: input, to: hard)
+        try FileManager.default.createSymbolicLink(at: soft, withDestinationURL: second)
+        for policy in [ConflictPolicy.replace, .ask] {
+            var r = recipe([ActionStep(.invert)], format: .jpeg, folder: out)
+            r.output.conflictPolicy = policy
+            let s = await convert([input, second], r) { _ in ConflictDecision(.replace, applyToAll: true) }
+            XCTAssertEqual(s.converted, 2, "\(policy)")
+            XCTAssertEqual(try Data(contentsOf: input), before, "\(policy)")
+            XCTAssertEqual(try Data(contentsOf: hard), before, "\(policy)")
+            XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: soft.path), second.path, "\(policy)")
         }
+        XCTAssertEqual(names(out), ["a.jpg", "a_1.jpg", "a_2.jpg", "b.jpg", "b_1.jpg", "b_2.jpg"])
     }
 
-    func testReplacedOriginalTakesTheAskedSpelling() async {
+    func testOutputNeverReplacesTheOriginalOfAnotherFile() async throws {
         let dir = Fixture.tempDir()
-        let input = jpeg(dir, "IMG.JPG")
-        let s = await convert([input], inPlace(policy: .replace, allowOriginals: true))
-        XCTAssertEqual(s.converted, 1)
-        XCTAssertEqual(s.results.first?.outputs.first?.lastPathComponent, "IMG.jpg")
-        XCTAssertEqual(names(dir), ["IMG.jpg"])
+        let photo = jpeg(dir, "A.jpg")
+        let drawing = Fixture.png(in: dir, name: "a")
+        let photoBefore = try Data(contentsOf: photo), drawingBefore = try Data(contentsOf: drawing)
+        // `a.png` becomes `a.jpg`, the name of the other original with another letter case.
+        let s = await convert([drawing, photo], inPlace(policy: .replace))
+        XCTAssertEqual(s.converted, 2)
+        XCTAssertEqual(try Data(contentsOf: drawing), drawingBefore)
+        XCTAssertEqual(try Data(contentsOf: photo), photoBefore)
+        XCTAssertEqual(names(dir).count, 4, "\(names(dir))")
+        // The same when only the drawing is converted: the photo is in the list all the same.
+        let one = await NamiConverter().run([drawing], among: [drawing, photo], recipe: inPlace(policy: .replace))
+        XCTAssertEqual(one.results.first?.outputs.first?.lastPathComponent, "a_3.jpg")
+        XCTAssertEqual(try Data(contentsOf: photo), photoBefore)
     }
 
-    func testSameAsSourceReplacesInPlaceWithItsOwnName() async {
-        let dir = Fixture.tempDir()
-        let input = jpeg(dir, "IMG.JPG")
-        let s = await convert([input], inPlace(format: .sameAsSource, policy: .replace, allowOriginals: true))
-        XCTAssertEqual(s.converted, 1)
-        XCTAssertEqual(names(dir), ["IMG.JPG"])
-    }
-
-    func testMayReplaceOriginals() throws {
+    /// A program that saves a file again gives it another identity on disk: the name still counts.
+    func testAnOriginalSavedAgainDuringTheWorkIsKept() async throws {
         let dir = Fixture.tempDir()
         let input = jpeg(dir, "a.jpg")
-        let converter = NamiConverter()
-        XCTAssertTrue(converter.mayReplaceOriginals([input], recipe: inPlace(policy: .replace, allowOriginals: true)))
-        XCTAssertFalse(converter.mayReplaceOriginals([input], recipe: inPlace(policy: .replace, allowOriginals: false)))
-        XCTAssertFalse(converter.mayReplaceOriginals([input], recipe: inPlace(policy: .rename, allowOriginals: true)))
-        XCTAssertFalse(converter.mayReplaceOriginals([input], recipe: inPlace(policy: .ask, allowOriginals: true)))
-        // Another folder: nothing of the batch is there.
-        var away = recipe(format: .jpeg, folder: dir.appendingPathComponent("out"))
-        away.output.conflictPolicy = .replace; away.output.allowOverwritingOriginals = true
-        XCTAssertFalse(converter.mayReplaceOriginals([input], recipe: away))
-        // The folder of the originals, reached through a link.
-        let link = Fixture.tempDir().appendingPathComponent("link")
-        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: dir)
-        var same = recipe(format: .jpeg, folder: link)
-        same.output.conflictPolicy = .replace; same.output.allowOverwritingOriginals = true
-        XCTAssertTrue(converter.mayReplaceOriginals([input], recipe: same))
+        let registry = OutputRegistry(originals: [input], policy: .replace, handler: nil)
+        try Data("saved again".utf8).write(to: input, options: .atomic)
+        let claimed = await registry.claim(input, source: input)
+        let claim = try XCTUnwrap(claimed)
+        XCTAssertEqual(claim.url.lastPathComponent, "a_1.jpg")
+        XCTAssertFalse(claim.replacesExisting)
+        // An original that is gone for a moment comes back while its name is being used.
+        let gone = dir.appendingPathComponent("b.jpg")
+        let other = OutputRegistry(originals: [gone], policy: .replace, handler: nil)
+        let asked = await other.claim(gone, source: input)
+        let free = try XCTUnwrap(asked)
+        XCTAssertEqual(free.url, gone)
+        try Data("back".utf8).write(to: gone)
+        let temp = await other.temporaryURL(in: dir, ext: "jpg")
+        try Data("result".utf8).write(to: temp)
+        let written = try await other.commit(temp: temp, claim: free)
+        await other.finish()
+        XCTAssertEqual(written.lastPathComponent, "b_1.jpg")
+        XCTAssertEqual(try String(contentsOf: gone, encoding: .utf8), "back")
+    }
+
+    func testAReplacedFileTakesTheAskedSpelling() async {
+        let dir = Fixture.tempDir()
+        let out = dir.appendingPathComponent("out", isDirectory: true)
+        try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+        _ = jpeg(out, "SAMPLE.JPG")
+        var r = recipe(format: .jpeg, folder: out)
+        r.output.conflictPolicy = .replace
+        let s = await convert([Fixture.png(in: dir)], r)
+        XCTAssertEqual(s.converted, 1)
+        XCTAssertEqual(s.results.first?.outputs.first?.lastPathComponent, "sample.jpg")
+        XCTAssertEqual(names(out), ["sample.jpg"])
     }
 
     // MARK: Names
@@ -219,7 +261,7 @@ final class SafetyTests: XCTestCase {
         }
         let asked = await log.questions
         XCTAssertEqual(asked.count, 1, "one answer for all the files")
-        XCTAssertEqual(asked.first?.replacesSource, false)
+        XCTAssertEqual(asked.first?.existing.deletingLastPathComponent().lastPathComponent, "out")
         XCTAssertEqual(s.converted, 8)
         XCTAssertEqual(names(out).count, 8)
         for i in 0..<8 { XCTAssertGreaterThan(Fixture.pixels(out.appendingPathComponent("f\(i).jpg")).width, 0) }
@@ -248,43 +290,27 @@ final class SafetyTests: XCTestCase {
         XCTAssertEqual(names(out).count, 15)
     }
 
-    func testAnswerForOrdinaryFilesDoesNotCoverOriginals() async throws {
+    func testAnAnswerForAllLeavesTheOriginals() async throws {
         let dir = Fixture.tempDir()
-        // Two files that would replace their own original, two that find another file at their name.
+        // Two files that fall on an original, two that find another file at their name.
         let originals = [jpeg(dir, "a.jpg"), jpeg(dir, "c.jpg")]
         let drawings = [Fixture.png(in: dir, name: "b"), Fixture.png(in: dir, name: "d")]
         let others = [dir.appendingPathComponent("b.jpg"), dir.appendingPathComponent("d.jpg")]
         for u in others { try Data("old".utf8).write(to: u) }
         let before = try originals.map { try Data(contentsOf: $0) }
         let log = QuestionLog()
-        let s = await convert(originals + drawings, inPlace(policy: .ask, allowOriginals: true)) { q in
+        let s = await convert(originals + drawings, inPlace(policy: .ask)) { q in
             await log.enter(q)
             await log.leave()
-            return ConflictDecision(q.replacesSource ? .skip : .replace, applyToAll: true)
+            return ConflictDecision(.replace, applyToAll: true)
         }
         let asked = await log.questions
-        XCTAssertEqual(asked.count, 2, "one question for the originals and one for the other files")
-        XCTAssertEqual(Set(asked.map(\.replacesSource)), [true, false])
-        for q in asked where q.replacesSource { XCTAssertEqual(q.existing.lastPathComponent, q.source.lastPathComponent) }
-        XCTAssertEqual([s.converted, s.skipped], [2, 2])
+        XCTAssertEqual(asked.count, 1, "one question, for the files that are not originals")
+        XCTAssertTrue(["b.jpg", "d.jpg"].contains(asked.first?.existing.lastPathComponent ?? ""))
+        XCTAssertEqual(s.converted, 4)
         XCTAssertEqual(try originals.map { try Data(contentsOf: $0) }, before)
         for u in others { XCTAssertEqual(Fixture.pixels(u).width, 160) }
-    }
-
-    func testWithoutTheOptionAnOriginalIsNotEvenAskedAbout() async throws {
-        let dir = Fixture.tempDir()
-        let input = jpeg(dir, "a.jpg")
-        let before = try Data(contentsOf: input)
-        let log = QuestionLog()
-        let s = await convert([input], inPlace(policy: .ask, allowOriginals: false)) { q in
-            await log.enter(q); await log.leave()
-            return ConflictDecision(.replace)
-        }
-        let asked = await log.questions.count
-        XCTAssertEqual(asked, 0)
-        XCTAssertEqual(s.converted, 1)
-        XCTAssertEqual(try Data(contentsOf: input), before)
-        XCTAssertEqual(names(dir), ["a.jpg", "a_1.jpg"])
+        XCTAssertEqual(names(dir), ["a.jpg", "a_1.jpg", "b.jpg", "b.png", "c.jpg", "c_1.jpg", "d.jpg", "d.png"])
     }
 
     // MARK: Dates
@@ -294,17 +320,18 @@ final class SafetyTests: XCTestCase {
         let input = jpeg(dir, "a.jpg")
         let created = Date(timeIntervalSince1970: 1_000_000_000), modified = Date(timeIntervalSince1970: 1_100_000_000)
         try FileManager.default.setAttributes([.creationDate: created, .modificationDate: modified], ofItemAtPath: input.path)
-        // In another folder, then in place of the original.
-        var away = recipe([ActionStep(.invert)], format: .jpeg, folder: dir.appendingPathComponent("out"))
-        away.output.keepFileDates = true
-        var here = inPlace(policy: .replace, allowOriginals: true)
-        here.output.keepFileDates = true
-        for r in [away, here] {
+        // In another folder, then in place of a file with dates of its own.
+        var r = recipe([ActionStep(.invert)], format: .jpeg, folder: dir.appendingPathComponent("out"))
+        r.output.keepFileDates = true
+        r.output.conflictPolicy = .replace
+        for _ in 0..<2 {
             let s = await convert([input], r)
             guard let out = s.results.first?.outputs.first else { XCTFail("no output"); continue }
+            XCTAssertEqual(out.lastPathComponent, "a.jpg")
             let attrs = try FileManager.default.attributesOfItem(atPath: out.path)
             XCTAssertEqual((attrs[.creationDate] as? Date)?.timeIntervalSince1970 ?? 0, created.timeIntervalSince1970, accuracy: 1)
             XCTAssertEqual((attrs[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0, modified.timeIntervalSince1970, accuracy: 1)
+            try FileManager.default.setAttributes([.creationDate: Date(), .modificationDate: Date()], ofItemAtPath: out.path)
         }
     }
 

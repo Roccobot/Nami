@@ -84,7 +84,7 @@ final class DropBox {
 
 // MARK: - Window
 
-/// The window. On the left the actions and the resize, over the picture of the selected file; on the
+/// The window. On the left the actions, the resize and the watermark, over the picture of the selected file; on the
 /// right the options of the conversion or the list of the files; at the bottom the profiles and the
 /// Convert button.
 public struct NamiConvertView: View {
@@ -134,29 +134,24 @@ struct SettingsSheet: View {
 
 // MARK: - Left part
 
-/// The actions or the resize, always on screen, over the picture. Without the picture they go down
-/// to the bottom of the window.
+/// The actions, the resize or the watermark, always on screen, over the picture. Without the picture
+/// they go down to the bottom of the window.
 struct LeftColumn: View {
     @ObservedObject var model: ConversionModel
     @ObservedObject var store: ConverterStore
 
     var body: some View {
         VStack(spacing: 10) {
-            HStack(spacing: 12) {
-                eye
-                HStack(spacing: 0) {
-                    SwitchTab(title: L10n.t("panel.actionsTitle"), help: L10n.t("panel.actionsToggle"), isSelected: model.panel == .actions,
-                              isOn: $model.recipe.actionsEnabled) { model.panel = .actions }
-                    SwitchTab(title: L10n.t("panel.resizeTitle"), help: L10n.t("panel.resizeToggle"), isSelected: model.panel == .resize,
-                              isOn: $model.recipe.resize.isEnabled) { model.panel = .resize }
+            GeometryReader { row in
+                HStack(spacing: 12) {
+                    eye
+                    tabs(isNarrow: row.size.width < 480)
+                    Spacer(minLength: 0)
                 }
-                .stripGround()
-                .fixedSize()
-                .disabled(model.isRunning)
-                Spacer(minLength: 0)
             }
+            .frame(height: Look.controlHeight)
             if store.layout.showsPreview {
-                Split(axis: .vertical, fraction: $store.layout.panel, minFirst: 190, minSecond: 170, gap: 10) {
+                Split(axis: .vertical, fraction: $store.layout.panel, minFirst: 270, minSecond: 170, gap: 10) {
                     panel
                 } second: {
                     PreviewPane(model: model)
@@ -165,6 +160,27 @@ struct LeftColumn: View {
                 panel
             }
         }
+    }
+
+    /// The tabs follow the order of the work: the resize comes after the actions or before them, the
+    /// watermark is always the last.
+    func tabs(isNarrow: Bool) -> some View {
+        HStack(spacing: 0) {
+            if model.recipe.resizeFirst { resizeTab(isNarrow) }
+            SwitchTab(title: L10n.t("panel.actionsTitle"), help: L10n.t("panel.actionsToggle"), isSelected: model.panel == .actions,
+                      isNarrow: isNarrow, isOn: $model.recipe.actionsEnabled) { model.panel = .actions }
+            if !model.recipe.resizeFirst { resizeTab(isNarrow) }
+            SwitchTab(title: L10n.t("panel.watermarkTitle"), help: L10n.t("panel.watermarkToggle"), isSelected: model.panel == .watermark,
+                      isNarrow: isNarrow, isOn: $model.recipe.watermark.isEnabled) { model.panel = .watermark }
+        }
+        .stripGround()
+        .fixedSize()
+        .disabled(model.isRunning)
+    }
+
+    func resizeTab(_ isNarrow: Bool) -> some View {
+        SwitchTab(title: L10n.t("panel.resizeTitle"), help: L10n.t("panel.resizeToggle"), isSelected: model.panel == .resize,
+                  isNarrow: isNarrow, isOn: $model.recipe.resize.isEnabled) { model.panel = .resize }
     }
 
     var eye: some View {
@@ -183,6 +199,7 @@ struct LeftColumn: View {
             switch model.panel {
             case .actions: ActionsPanel(model: model)
             case .resize: ResizePanel(model: model)
+            case .watermark: WatermarkPanel(model: model)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -430,7 +447,6 @@ struct BottomBar: View {
             .accessibilityLabel(L10n.t("bar.settings"))
             .fixedSize()
             Spacer(minLength: 8)
-            if model.recipe.output.overwritesOriginals { OverwriteSign() }
             // The progress takes the place of the choice, which keeps its width: nothing moves.
             TabStrip(label: L10n.t("scope.label"), tabs: [(ConversionModel.Scope.all, L10n.t("scope.all")), (.selection, L10n.t("scope.selection"))],
                      selection: $model.scope, minWidth: 64)
@@ -460,7 +476,7 @@ struct BottomBar: View {
             Text(selected.name).truncationMode(.tail)
         }
         .frame(width: width)
-        .help([selected.name, store.origin(of: selected)].filter { !$0.isEmpty }.joined(separator: ", "))
+        .help([selected.name, store.origin(of: selected)].filter { !$0.isEmpty }.joined(separator: " · "))
     }
 
     func item(_ profile: ConversionProfile) -> MenuEntry {
@@ -521,9 +537,4 @@ struct BottomBar: View {
                 .help(L10n.t("bar.convertHelp"))
         }
     }
-}
-
-extension OutputSettings {
-    /// These settings write over an original without a question.
-    var overwritesOriginals: Bool { conflictPolicy == .replace && allowOverwritingOriginals }
 }

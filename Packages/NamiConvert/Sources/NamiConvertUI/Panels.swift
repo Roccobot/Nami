@@ -40,17 +40,6 @@ struct OptionsPanel: View {
         }
         ChoiceRow(label: L10n.t("output.conflict"),
                   options: ConflictPolicy.allCases.map { ($0, L10n.t("conflict.\($0.rawValue)")) }, selection: o.conflictPolicy)
-        // The other rules never write over a file.
-        if [.replace, .ask].contains(model.recipe.output.conflictPolicy) {
-            HStack(spacing: 7) {
-                Text(L10n.t("output.allowOriginals"))
-                // With the rule 'ask' a question comes before every file.
-                if model.recipe.output.conflictPolicy == .replace { OverwriteSign() }
-                Spacer(minLength: 0)
-                SwitchControl(label: L10n.t("output.allowOriginals"), isOn: o.allowOverwritingOriginals)
-            }
-            .rowFrame()
-        }
     }
 
     @ViewBuilder var names: some View {
@@ -103,107 +92,209 @@ struct OptionSection<Content: View>: View {
     }
 }
 
-/// The conversion can write over the originals without a question.
-struct OverwriteSign: View {
-    var body: some View {
-        Text("⚠️").help(L10n.t("output.overwriteWarning")).accessibilityLabel(L10n.t("output.overwriteWarning"))
-    }
-}
-
 // MARK: - Actions
 
 /// The chain of actions, and the values of the one selected: side by side where there is room, one
 /// under the other in a narrow column.
 struct ActionsPanel: View {
     @ObservedObject var model: ConversionModel
-    @State private var share = 0.38
+    /// The share of the list beside the values, and over them.
+    @State private var beside = 0.43
+    @State private var over = 0.5
+
+    private static let gap: CGFloat = 9
+    /// The buttons under the list and the line of text beside them have the same height and the same place.
+    private static let inset: CGFloat = 5
+    private static let tileGap: CGFloat = 4
+
+    /// The word on the button of a group.
+    static func shortName(_ group: ActionGroup) -> String { group == .metadata ? L10n.t("group.metadataShort") : L10n.group(group) }
+
+    /// The size at which the longest of those words fits its button, the same for the four.
+    static func tileFontSize(column: CGFloat, names: [String] = ActionGroup.allCases.map(shortName)) -> CGFloat {
+        let count = CGFloat(names.count)
+        let room = (column - 2 * inset - (count - 1) * tileGap) / count - 4
+        let font = NSFont.systemFont(ofSize: 11, weight: .medium)
+        let longest = names.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 1
+        return min(11, max(8, (11 * room / longest * 4).rounded(.down) / 4))
+    }
+
+    /// The commands on the actions selected, over the list: the icon and the name of each.
+    private static let commands = [("chevron.up", "actions.moveUp"), ("chevron.down", "actions.moveDown"), ("minus", "actions.remove")]
+    private static let commandFont: CGFloat = 11
+    private static let commandIcon: CGFloat = 14
+    private static let commandPadding: CGFloat = 6
+
+    /// The space between the commands with their names, in a column of this width: more where there is room.
+    /// Nil where the names do not fit.
+    static func commandGap(column: CGFloat, names: [String] = commands.map { L10n.t($0.1) }) -> CGFloat? {
+        let font = NSFont.systemFont(ofSize: commandFont)
+        let taken = names.map { ($0 as NSString).size(withAttributes: [.font: font]).width.rounded(.up) }
+            .reduce(0) { $0 + $1 + commandIcon + 4 + 2 * commandPadding }
+        let gap = (column - 2 * inset - taken) / CGFloat(names.count - 1)
+        return gap < 0 ? nil : min(gap, 12)
+    }
 
     var body: some View {
         GeometryReader { space in
-            let isWide = space.size.width >= 530
-            Split(axis: isWide ? .horizontal : .vertical, fraction: $share, minFirst: isWide ? 200 : 110, minSecond: isWide ? 320 : 120, gap: 9) {
-                GeometryReader { column in chain(isShort: column.size.width < 272) }
+            let isWide = space.size.width >= 540
+            Split(axis: isWide ? .horizontal : .vertical, fraction: isWide ? $beside : $over, minFirst: isWide ? 260 : 164, minSecond: isWide ? 271 : 100,
+                  gap: Self.gap) {
+                GeometryReader { column in chain(width: column.size.width) }
             } second: {
-                editor
+                editor(isBeside: isWide)
             }
+            .environment(\.menuWidth, isWide && space.size.width < 640 ? 140 : 170)
         }
         .padding(8)
         .opacity(model.recipe.actionsEnabled ? 1 : 0.6)
         .disabled(model.isRunning)
     }
 
-    func chain(isShort: Bool) -> some View {
-        VStack(spacing: 7) {
-            List(selection: Binding(get: { model.selectedSteps }, set: { model.selectSteps($0) })) {
-                ForEach(model.recipe.actions) { step in
-                    HStack(spacing: 8) {
-                        Toggle(L10n.t("actions.enabled"),
-                               isOn: Binding(get: { step.isEnabled }, set: { _ in model.toggleAction(step.id) }))
-                            .toggleStyle(.checkbox)
-                            .labelsHidden()
-                            .hoverVeil(5, outset: 3)
-                            .accessibilityLabel(L10n.action(step.kind))
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(L10n.action(step.kind)).lineLimit(1)
-                            Text(L10n.group(step.kind.group)).font(.caption).foregroundColor(.secondary)
-                        }
-                    }
-                    .padding(.vertical, 1)
-                    .tag(step.id)
-                    .opacity(step.isEnabled ? 1 : 0.55)
-                }
-                .onMove { from, to in model.recipe.actions.move(fromOffsets: from, toOffset: to) }
+    func chain(width: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
+        let gap = Self.commandGap(column: width)
+        return VStack(spacing: 0) {
+            HStack(spacing: gap ?? 14) {
+                command(0, isNamed: gap != nil) { model.moveSelectedAction(by: -1) }.disabled(!model.canMoveSelectedAction(by: -1))
+                command(1, isNamed: gap != nil) { model.moveSelectedAction(by: 1) }.disabled(!model.canMoveSelectedAction(by: 1))
+                command(2, isNamed: gap != nil) { model.removeSelectedActions() }.disabled(model.selectedSteps.isEmpty)
             }
-            .modifier(PlainListGround())
-            .onDeleteCommand { model.removeSelectedActions() }
-            .overlay(Group {
-                if model.recipe.actions.isEmpty {
-                    Text(L10n.t("actions.empty")).foregroundColor(.secondary).multilineTextAlignment(.center).padding()
-                }
-            })
-            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.primary.opacity(0.045)))
-            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-            HStack(spacing: 4) {
-                PopMenu(label: L10n.t("actions.add")) {
-                    ActionGroup.allCases.map { group in
-                        .submenu(L10n.group(group), group.actions(name: L10n.action).map { kind in .item(L10n.action(kind)) { model.addAction(kind) } })
-                    }
-                } face: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "plus")
-                        // Where the column is narrow, the button says the word only.
-                        Text(L10n.t(isShort ? "actions.addShort" : "actions.add"))
-                    }
-                }
-                Spacer(minLength: 0)
-                iconButton("chevron.up", "actions.moveUp") { model.moveSelectedAction(by: -1) }
-                    .disabled(!model.canMoveSelectedAction(by: -1))
-                iconButton("chevron.down", "actions.moveDown") { model.moveSelectedAction(by: 1) }
-                    .disabled(!model.canMoveSelectedAction(by: 1))
-                iconButton("minus", "actions.remove") { model.removeSelectedActions() }
-                    .disabled(model.selectedSteps.isEmpty)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 4)
+            list
+            HStack(spacing: Self.tileGap) {
+                ForEach(ActionGroup.allCases, id: \.self) { group in addButton(group, fontSize: Self.tileFontSize(column: width)) }
             }
+            .padding(Self.inset)
         }
+        .background(shape.fill(Color.primary.opacity(0.045)))
+        .clipShape(shape)
     }
 
-    @ViewBuilder var editor: some View {
+    var list: some View {
+        List(selection: Binding(get: { model.selectedSteps }, set: { model.selectSteps($0) })) {
+            ForEach(model.recipe.actions) { step in
+                HStack(spacing: 8) {
+                    Toggle(L10n.t("actions.enabled"),
+                           isOn: Binding(get: { step.isEnabled }, set: { _ in model.toggleAction(step.id) }))
+                        .toggleStyle(.checkbox)
+                        .labelsHidden()
+                        .hoverVeil(5, outset: 3)
+                        .accessibilityLabel(L10n.action(step.kind))
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(L10n.action(step.kind)).lineLimit(1)
+                        Text(L10n.group(step.kind.group)).font(.caption).foregroundColor(.secondary)
+                    }
+                }
+                .padding(.vertical, 1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .opacity(step.isEnabled ? 1 : 0.55)
+                .overlay(line(under: step), alignment: .bottom)
+                .tag(step.id)
+            }
+            .onMove { from, to in model.recipe.actions.move(fromOffsets: from, toOffset: to) }
+        }
+        .modifier(PlainListGround())
+        .onDeleteCommand { model.removeSelectedActions() }
+        .overlay(Group {
+            if model.recipe.actions.isEmpty {
+                Text(L10n.t("actions.empty")).foregroundColor(.secondary).multilineTextAlignment(.center).frame(maxWidth: 190).padding(.horizontal, 12)
+            }
+        })
+    }
+
+    /// The line between an action and the next one, from where the names begin. The ground of a selected
+    /// action needs none.
+    func line(under step: ActionStep) -> some View {
+        let actions = model.recipe.actions
+        let next = actions.firstIndex { $0.id == step.id }.map { $0 + 1 }.flatMap { actions.indices.contains($0) ? actions[$0].id : nil }
+        let isSeen = next.map { !model.selectedSteps.contains($0) && !model.selectedSteps.contains(step.id) } ?? false
+        return Rectangle().fill(Color.primary.opacity(isSeen ? 0.12 : 0)).frame(height: 1).padding(.leading, 24).offset(y: 3)
+    }
+
+    /// A button that opens the actions of a group.
+    func addButton(_ group: ActionGroup, fontSize: CGFloat) -> some View {
+        PopMenu(label: L10n.f("actions.add", L10n.group(group)), fills: true, isTile: true) {
+            group.actions(name: L10n.action).map { kind in .item(L10n.action(kind)) { model.addAction(kind) } }
+        } face: {
+            VStack(spacing: 4) {
+                Image(systemName: "plus").font(.system(size: 13, weight: .regular))
+                Text(Self.shortName(group)).font(.system(size: fontSize, weight: .medium)).fixedSize()
+            }
+        }
+        .help(L10n.f("actions.add", L10n.group(group)))
+    }
+
+    @ViewBuilder func editor(isBeside: Bool) -> some View {
         if let id = model.selectedStep, let binding = model.stepBinding(id) {
             StepEditor(step: binding, reset: model.resetSelectedAction, chooseFile: model.chooseFile)
                 // An editor of its own for each action: a text being typed never moves to another one.
                 .id(id)
-        } else {
-            Text(model.selectedSteps.count > 1 ? L10n.f("actions.several", model.selectedSteps.count) : L10n.t("actions.selectHint"))
+        } else if model.selectedSteps.count > 1 {
+            Text(L10n.f("actions.several", model.selectedSteps.count))
                 .foregroundColor(.secondary).multilineTextAlignment(.center)
                 .padding().frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if isBeside {
+            guide(isBeside: true).frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            // In the middle of the space there is, or scrolled where it is not enough.
+            GeometryReader { space in
+                ScrollView { guide(isBeside: false).padding(.vertical, 2).frame(maxWidth: .infinity, minHeight: space.size.height) }
+            }
         }
     }
 
-    /// A button with an icon only: the name is its tooltip and what VoiceOver reads.
-    func iconButton(_ symbol: String, _ key: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Image(systemName: symbol).frame(width: 16, height: 16) }
-            .buttonStyle(HoverIconStyle())
-            .help(L10n.t(key))
-            .accessibilityLabel(L10n.t(key))
+    /// What the actions do, and where their values will be. Beside the list, a line ties the second
+    /// text to the buttons that add an action; under it, the texts are wider and take fewer lines.
+    func guide(isBeside: Bool) -> some View {
+        let hint = L10n.t("actions.selectHint").components(separatedBy: "\n")
+        return VStack(spacing: isBeside ? 0 : 8) {
+            Text(Self.emphasized(L10n.t("actions.intro")))
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: isBeside ? 240 : 320)
+                .padding(.horizontal, 12)
+                .frame(maxHeight: isBeside ? .infinity : nil)
+            if isBeside {
+                VStack(spacing: 2) {
+                    HStack(spacing: 8) {
+                        rule.padding(.leading, -(Self.gap + Self.inset)).opacity(0.4)
+                        Text(Self.emphasized(hint[0])).fixedSize()
+                        rule.opacity(0)
+                    }
+                    Text(Self.emphasized(hint.dropFirst().joined(separator: " "))).fixedSize()
+                }
+                .frame(height: Look.tileHeight)
+                .padding(.bottom, Self.inset)
+            } else {
+                Text(Self.emphasized(hint.joined(separator: " "))).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .font(.callout)
+        .foregroundColor(.secondary)
+        .multilineTextAlignment(.center)
+    }
+
+    private var rule: some View { Rectangle().fill(Color.secondary).frame(maxWidth: .infinity).frame(height: 1).allowsHitTesting(false) }
+
+    /// A text with its bold parts.
+    static func emphasized(_ text: String) -> AttributedString {
+        (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text)
+    }
+
+    /// A command on the actions selected: an icon and its name, or the icon alone with the name as its tooltip.
+    func command(_ index: Int, isNamed: Bool, action: @escaping () -> Void) -> some View {
+        let name = L10n.t(Self.commands[index].1)
+        return Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: Self.commands[index].0).frame(width: Self.commandIcon, height: Self.commandIcon)
+                if isNamed { Text(name).font(.system(size: Self.commandFont)).fixedSize() }
+            }
+            .padding(.horizontal, isNamed ? Self.commandPadding : 0)
+        }
+        .buttonStyle(HoverIconStyle())
+        .help(isNamed ? "" : name)
+        .accessibilityLabel(name)
     }
 }
 
@@ -238,7 +329,7 @@ struct StepEditor: View {
                 Spacer(minLength: 0)
             } else {
                 ScrollView {
-                    RowGroup { ParamRows(step: $step, chooseFile: chooseFile) }.environment(\.menuWidth, 170)
+                    RowGroup { ParamRows(step: $step, chooseFile: chooseFile) }
                 }
             }
         }
@@ -281,22 +372,53 @@ struct ParamRows: View {
 struct ResizePanel: View {
     @ObservedObject var model: ConversionModel
 
-    private var isUsual: Bool { model.recipe.resize.params == ActionKind.resize.defaultParams && !model.recipe.resizeAfterActions }
+    private var isUsual: Bool { model.recipe.resize.params == ActionKind.resize.defaultParams && !model.recipe.resizeFirst }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .trailing, spacing: 10) {
                 RowGroup {
                     ParamRows(step: model.resizeStep, chooseFile: model.chooseFile)
-                    SwitchRow(label: L10n.t("resize.afterActions"), help: L10n.t("resize.afterActionsHelp"), isOn: $model.recipe.resizeAfterActions)
+                    SwitchRow(label: L10n.t("resize.first"), help: L10n.t("resize.firstHelp"), isOn: $model.recipe.resizeFirst)
                 }
                 .opacity(model.recipe.resize.isEnabled ? 1 : 0.6)
                 Button(L10n.t("actions.reset")) {
                     model.recipe.resize.params = ActionKind.resize.defaultParams
-                    model.recipe.resizeAfterActions = false
+                    model.recipe.resizeFirst = false
                 }
                 .buttonStyle(HoverButtonStyle())
                 .disabled(isUsual)
+            }
+            .frame(maxWidth: 620)
+            .frame(maxWidth: .infinity)
+            .padding(8)
+        }
+        .disabled(model.isRunning)
+    }
+}
+
+// MARK: - Watermark
+
+/// The watermark of the conversion.
+struct WatermarkPanel: View {
+    @ObservedObject var model: ConversionModel
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .trailing, spacing: 10) {
+                if let problem = model.watermarkProblem {
+                    Label { Text(problem) } icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundColor(.orange) }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.orange.opacity(0.12)))
+                }
+                RowGroup { ParamRows(step: model.watermarkStep, chooseFile: model.chooseFile) }
+                    .opacity(model.recipe.watermark.isEnabled ? 1 : 0.6)
+                Button(L10n.t("actions.reset")) { model.recipe.watermark.params = ActionKind.watermark.defaultParams }
+                    .buttonStyle(HoverButtonStyle())
+                    .disabled(model.recipe.watermark.params == ActionKind.watermark.defaultParams)
             }
             .frame(maxWidth: 620)
             .frame(maxWidth: .infinity)

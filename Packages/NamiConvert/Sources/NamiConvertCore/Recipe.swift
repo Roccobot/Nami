@@ -171,14 +171,26 @@ public struct ActionStep: Codable, Hashable, Identifiable, Sendable {
         return raw
     }
     public func color(_ key: String) -> RGBAColor { (params[key]?.color ?? kind.defaultParams[key]?.color ?? .black).clamped }
+
+    /// The action does something to the pixels: the metadata and the resolution written in the file are not pixels.
+    fileprivate var changesLook: Bool { kind == .setResolution ? bool("keepPrintSize") : !kind.isMetadataOnly }
+
+    /// A watermark whose size or place is a number of pixels, whatever the size of the picture.
+    fileprivate var isMeasuredInPixels: Bool {
+        switch text("sizing") {
+        case "original", "tile": return true
+        case "relative": return text("unit") == "pixels"
+        default: return false
+        }
+    }
 }
 
 // MARK: - Recipe
 
-/// Recipe: the resize of the conversion, the ordered actions and the output settings. It is saved
-/// and loaded as JSON.
+/// Recipe: the ordered actions, the resize and the watermark of the conversion and the output
+/// settings. It is saved and loaded as JSON.
 public struct Recipe: Codable, Hashable, Sendable {
-    public static let currentVersion = 2
+    public static let currentVersion = 3
 
     public var version: Int
     public var name: String
@@ -191,20 +203,27 @@ public struct Recipe: Codable, Hashable, Sendable {
     /// The resize of the conversion: a setting of its own, outside the chain. It is applied when
     /// its `isEnabled` is true.
     public var resize: ActionStep
-    /// The resize comes after the chain. Otherwise it comes first, and the actions work on the
-    /// resized image.
-    public var resizeAfterActions: Bool
+    /// The resize comes before the chain, and the actions work on the resized image. Otherwise it
+    /// comes after.
+    public var resizeFirst: Bool
+    /// The watermark of the conversion: the last thing drawn, outside the chain. It is applied when
+    /// its `isEnabled` is true.
+    public var watermark: ActionStep
     public var output: OutputSettings
 
     public init(name: String = "", actions: [ActionStep] = [], output: OutputSettings = OutputSettings(),
-                resize: ActionStep? = nil, resizeAfterActions: Bool = false, actionsEnabled: Bool = true) {
+                resize: ActionStep? = nil, resizeFirst: Bool = false, watermark: ActionStep? = nil, actionsEnabled: Bool = true) {
         self.version = Recipe.currentVersion; self.name = name; self.actions = actions; self.output = output
         self.resize = resize.flatMap { $0.kind == .resize ? $0 : nil } ?? Recipe.noResize
-        self.resizeAfterActions = resizeAfterActions; self.actionsEnabled = actionsEnabled
+        self.watermark = watermark.flatMap { $0.kind == .watermark ? $0 : nil } ?? Recipe.noWatermark
+        self.resizeFirst = resizeFirst; self.actionsEnabled = actionsEnabled
     }
 
     /// The resize a new recipe has: the default values, not applied.
     public static var noResize: ActionStep { ActionStep(.resize, isEnabled: false) }
+
+    /// The watermark a new recipe has: the default values, not applied.
+    public static var noWatermark: ActionStep { ActionStep(.watermark, isEnabled: false) }
 
     /// Adds an action where it belongs: a text and a watermark at the end, the others before the
     /// texts and the watermarks that close the chain. Returns its position.
@@ -231,14 +250,18 @@ public struct Recipe: Codable, Hashable, Sendable {
         }
     }
 
-    /// What the converter runs on every file, in order: the resize and the chain, each when it is on.
+    /// What the converter runs on every file, in order: the chain, the resize after it or before it,
+    /// and the watermark, each when it is on.
     public var steps: [ActionStep] {
-        let chain = actionsEnabled ? actions : []
-        guard resize.isEnabled else { return chain }
-        return resizeAfterActions ? chain + [resize] : [resize] + chain
+        var steps = actionsEnabled ? actions : []
+        if resize.isEnabled { steps.insert(resize, at: resizeFirst ? 0 : steps.count) }
+        if watermark.isEnabled { steps.append(watermark) }
+        return steps
     }
 
-    private enum Keys: String, CodingKey { case version, name, author, actions, actionsEnabled, resize, resizeAfterActions, output }
+    private enum Keys: String, CodingKey { case version, name, author, actions, actionsEnabled, resize, resizeFirst, watermark, output }
+    /// Keys of the versions before the third.
+    private enum OldKeys: String, CodingKey { case resizeAfterActions }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
@@ -255,17 +278,35 @@ public struct Recipe: Codable, Hashable, Sendable {
         }
         output = try c.decodeIfPresent(OutputSettings.self, forKey: .output) ?? OutputSettings()
         actionsEnabled = try c.decodeIfPresent(Bool.self, forKey: .actionsEnabled) ?? true
-        resizeAfterActions = try c.decodeIfPresent(Bool.self, forKey: .resizeAfterActions) ?? false
+        resizeFirst = try c.decodeIfPresent(Bool.self, forKey: .resizeFirst) ?? false
         let stored = try c.decodeIfPresent(ActionStep.self, forKey: .resize)
         resize = stored.flatMap { $0.kind == .resize ? $0 : nil } ?? Recipe.noResize
+        watermark = try c.decodeIfPresent(ActionStep.self, forKey: .watermark).flatMap { $0.kind == .watermark ? $0 : nil } ?? Recipe.noWatermark
+        guard version < 3 else { return }
+        var resizeIsLast = try decoder.container(keyedBy: OldKeys.self).decodeIfPresent(Bool.self, forKey: .resizeAfterActions) ?? false
         // A recipe of the first version kept the resize in the chain. One resize at the start or
         // at the end of the chain becomes the resize of the conversion, in the same place.
         if version < 2, stored == nil, actions.filter({ $0.kind == .resize }).count == 1,
            let i = actions.firstIndex(where: { $0.kind == .resize }), i == 0 || i == actions.count - 1 {
-            resizeAfterActions = i > 0
+            resizeIsLast = i > 0
             resize = actions.remove(at: i)
         }
+        // A resize that is on keeps its place; one that is off takes the usual one.
+        resizeFirst = resize.isEnabled && !resizeIsLast
+        takeWatermark()
         version = Recipe.currentVersion
+    }
+
+    /// The versions before the third kept every watermark in the chain. The last one becomes the
+    /// watermark of the conversion, when the picture stays what it was: nothing that changes the look,
+    /// apart from texts, comes after it, and a resize that follows the chain does not have to scale it.
+    /// The others stay in the chain.
+    private mutating func takeWatermark() {
+        guard let i = actions.lastIndex(where: { $0.kind == .watermark }),
+              actions[(i + 1)...].allSatisfy({ !$0.isEnabled || $0.kind == .text || !$0.changesLook }),
+              !(resize.isEnabled && !resizeFirst && actions[i].isMeasuredInPixels) else { return }
+        watermark = actions.remove(at: i)
+        watermark.isEnabled = watermark.isEnabled && actionsEnabled
     }
 
     /// Readable JSON, with sorted keys.

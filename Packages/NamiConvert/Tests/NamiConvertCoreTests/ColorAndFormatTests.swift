@@ -1,6 +1,7 @@
 import XCTest
 import CoreImage
 import ImageIO
+import UniformTypeIdentifiers
 @testable import NamiConvertCore
 
 /// What each format keeps of an image: colors, depth, transparency, orientation, pages.
@@ -289,13 +290,19 @@ final class ColorAndFormatTests: XCTestCase {
     }
 
     func testWhatCountsAsAConvertibleImage() {
-        for name in ["a.jpg", "a.JPEG", "a.png", "a.tif", "a.heic", "a.webp", "a.gif", "a.icns", "a.dng", "a.psd", "a.svg", "a.SVG"] {
+        for name in ["a.jpg", "a.JPEG", "a.png", "a.tif", "a.heic", "a.webp", "a.gif", "a.icns", "a.dng", "a.psd", "a.svg", "a.SVG", "a.svgz", "a.ai", "a.AI"] {
             XCTAssertTrue(isConvertibleImage(URL(fileURLWithPath: "/tmp/\(name)")), name)
         }
-        for name in ["a.ico", "a.cur", "a.txt", "a.mp4", "a.svgz", "a.pdf", "a", "a.zip"] {
+        for name in ["a.ico", "a.cur", "a.txt", "a.mp4", "a.pdf", "a", "a.zip"] {
             XCTAssertFalse(isConvertibleImage(URL(fileURLWithPath: "/tmp/\(name)")), name)
         }
-        XCTAssertFalse(convertibleContentTypes().isEmpty)
+        // The panel that adds the files lets them be chosen.
+        let panel = convertibleContentTypes()
+        for ext in ["jpg", "svg", "svgz", "ai"] {
+            let type = UTType(filenameExtension: ext)
+            XCTAssertTrue(panel.contains { type?.conforms(to: $0) == true }, ext)
+            XCTAssertTrue(readableTypeIdentifiers().contains(type?.identifier ?? "-"), ext)
+        }
         XCTAssertFalse(readableTypeIdentifiers().contains("com.microsoft.ico"))
     }
 

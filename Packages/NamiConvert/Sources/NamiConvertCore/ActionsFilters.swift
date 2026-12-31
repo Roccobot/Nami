@@ -129,13 +129,16 @@ extension ActionRunner {
     /// Unsharp mask with a threshold on premultiplied RGBA values: a channel changes only where it differs
     /// from the blurred image by more than the threshold, and never exceeds its alpha.
     static func sharpen<T: FixedWidthInteger & UnsignedInteger>(_ a: inout [T], against b: [T], threshold: Int, amount: Double) {
-        let count = min(a.count, b.count)
+        let count = min(a.count, b.count), block = 1 << 20
         a.withUnsafeMutableBufferPointer { pa in
             b.withUnsafeBufferPointer { pb in
-                for i in 0..<count where i % 4 != 3 {
-                    let d = Int(pa[i]) - Int(pb[i])
-                    if abs(d) > threshold {
-                        pa[i] = T(min(max(Double(pa[i]) + Double(d) * amount, 0), Double(pa[i | 3])))
+                // Each block is whole pixels, and no value depends on another pixel.
+                DispatchQueue.concurrentPerform(iterations: (count + block - 1) / block) { n in
+                    for i in n * block..<min((n + 1) * block, count) where i % 4 != 3 {
+                        let d = Int(pa[i]) - Int(pb[i])
+                        if abs(d) > threshold {
+                            pa[i] = T(min(max(Double(pa[i]) + Double(d) * amount, 0), Double(pa[i | 3])))
+                        }
                     }
                 }
             }

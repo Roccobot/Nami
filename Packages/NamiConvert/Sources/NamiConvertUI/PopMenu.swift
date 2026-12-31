@@ -15,10 +15,13 @@ struct PopMenu<Face: View>: View {
     let label: String
     var value: String?
     var identifier: String?
-    /// The menu opens with the entry in use over the button, as a pop-up button does; otherwise under it.
+    /// The menu opens with the entry in use over the button, as a pop-up button does; otherwise under
+    /// it, or above it where there is no room.
     var isChoice = false
     /// As wide as the space it has.
     var fills = false
+    /// A tall button without an arrow, with its face in the middle.
+    var isTile = false
     let entries: () -> [MenuEntry]
     @ViewBuilder var face: Face
     @State private var isHovering = false
@@ -29,14 +32,16 @@ struct PopMenu<Face: View>: View {
         let shape = RoundedRectangle(cornerRadius: Look.controlRadius, style: .continuous)
         HStack(spacing: 8) {
             face.lineLimit(1)
-            if fills { Spacer(minLength: 0) }
-            Image(systemName: isChoice ? "chevron.up.chevron.down" : "chevron.down")
-                .font(.system(size: 9, weight: .semibold))
-                .foregroundColor(.secondary)
+            if !isTile {
+                if fills { Spacer(minLength: 0) }
+                Image(systemName: isChoice ? "chevron.up.chevron.down" : "chevron.down")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundColor(.secondary)
+            }
         }
         .foregroundColor(.primary)
-        .padding(.horizontal, 11)
-        .frame(maxWidth: fills ? .infinity : nil, minHeight: Look.controlHeight, alignment: .leading)
+        .padding(.horizontal, isTile ? 1 : 11)
+        .frame(maxWidth: fills ? .infinity : nil, minHeight: isTile ? Look.tileHeight : Look.controlHeight, alignment: isTile ? .center : .leading)
         .background(shape.fill(Look.ground(hovering: isHovering && isEnabled, pressed: isOpen)))
         .overlay(shape.strokeBorder(Look.outline))
         .opacity(isEnabled ? 1 : 0.42)
@@ -143,6 +148,20 @@ final class MenuAreaView: NSView {
         return menu
     }
 
+    /// The space between the button and its menu.
+    static let gap: CGFloat = 5
+
+    /// The menu does not fit under the button and has more room above it.
+    static func opensUp(_ height: CGFloat, button: NSRect, screen: NSRect) -> Bool {
+        let below = button.minY - screen.minY, above = screen.maxY - button.maxY
+        return below < height + gap && above > below
+    }
+
+    private func opensUp(_ height: CGFloat) -> Bool {
+        guard let window = window, let screen = window.screen else { return false }
+        return Self.opensUp(height, button: window.convertToScreen(convert(bounds, to: nil)), screen: screen.visibleFrame)
+    }
+
     private func open() {
         let menu = makeMenu()
         menu.minimumWidth = bounds.width
@@ -150,7 +169,7 @@ final class MenuAreaView: NSView {
         if isChoice {
             menu.popUp(positioning: menu.items.first { $0.state == .on }, at: NSPoint(x: 0, y: bounds.midY + 11), in: self)
         } else {
-            menu.popUp(positioning: nil, at: NSPoint(x: 0, y: -5), in: self)
+            menu.popUp(positioning: nil, at: NSPoint(x: 0, y: opensUp(menu.size.height) ? bounds.maxY + Self.gap + menu.size.height : -Self.gap), in: self)
         }
         onOpen?(false)
         // The menu took the pointer: whether it is still here is looked up.

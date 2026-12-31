@@ -9,6 +9,8 @@ enum Look {
     static let controlHeight: CGFloat = 26
     /// Height of the button of the main command.
     static let prominentHeight: CGFloat = 32
+    /// Height of a button with its icon over its name.
+    static let tileHeight: CGFloat = 42
 
     /// The ground of a control: a step stronger under the pointer, one more while it is pressed.
     static func ground(hovering: Bool, pressed: Bool = false) -> Color {
@@ -148,7 +150,8 @@ extension EnvironmentValues {
     var menuWidth: CGFloat { get { self[MenuWidthKey.self] } set { self[MenuWidthKey.self] = newValue } }
 }
 
-/// A setting on a line: its name on the left, its control on the right.
+/// A setting on a line: its name on the left, with a sign ⓘ where it has a text of help, and its
+/// control on the right.
 struct SettingRow<Content: View>: View {
     let label: String
     var help: String?
@@ -156,7 +159,10 @@ struct SettingRow<Content: View>: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text(label).fixedSize(horizontal: false, vertical: true).help(help ?? "")
+            HStack(spacing: 6) {
+                Text(label).fixedSize(horizontal: false, vertical: true)
+                if let help = help { InfoSign(text: help).fixedSize() }
+            }
             Spacer(minLength: 0)
             control
         }
@@ -293,6 +299,7 @@ struct TabFace: View {
     let title: String
     let isSelected: Bool
     var minWidth: CGFloat = 92
+    var padding: CGFloat = 14
     let action: () -> Void
     @State private var isHovering = false
     @Environment(\.isEnabled) private var isEnabled
@@ -303,7 +310,7 @@ struct TabFace: View {
                 .lineLimit(1)
                 .font(.body.weight(isSelected ? .medium : .regular))
                 .foregroundColor(isSelected ? .white : .primary)
-                .padding(.horizontal, 14)
+                .padding(.horizontal, padding)
                 .frame(minWidth: minWidth, minHeight: Look.controlHeight)
                 .background(isSelected ? Color.accentColor : Color.clear)
                 .overlay((isSelected ? Color.white : Color.primary).opacity(isHovering && isEnabled ? 0.12 : 0))
@@ -322,6 +329,8 @@ struct SwitchTab: View {
     /// What the checkbox does.
     let help: String
     let isSelected: Bool
+    /// Without room to spare around the name.
+    var isNarrow = false
     @Binding var isOn: Bool
     let select: () -> Void
     @State private var isHovering = false
@@ -329,12 +338,12 @@ struct SwitchTab: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            TabFace(title: title, isSelected: isSelected, minWidth: 104, action: select)
+            TabFace(title: title, isSelected: isSelected, minWidth: isNarrow ? 0 : 104, padding: isNarrow ? 8 : 14, action: select)
             Button { isOn.toggle() } label: {
                 Image(systemName: isOn ? "checkmark.square.fill" : "square")
                     .font(.system(size: 14, weight: .medium))
                     .foregroundColor(isSelected ? .white : isOn ? .accentColor : .secondary)
-                    .frame(width: 32)
+                    .frame(width: isNarrow ? 26 : 32)
                     .frame(minHeight: Look.controlHeight)
                     // A shade of the same color as the name beside it.
                     .background(isSelected ? Color.accentColor : Color.clear)

@@ -9,10 +9,14 @@ public enum ActionCategory: String, CaseIterable, Codable, Sendable {
 public enum ActionGroup: String, CaseIterable, Codable, Sendable {
     case geometry, adjustments, filters, metadata
 
+    /// The order of the metadata, by what a person looks for first.
+    private static let metadataOrder: [ActionKind] = [.editIPTC, .setResolution, .shiftDate, .assignProfile, .convertProfile]
+
     /// The actions an editor offers in this group. `name` gives the name shown: the list follows its
-    /// alphabetical order.
+    /// alphabetical order, apart from the metadata, which have an order of their own.
     public func actions(name: (ActionKind) -> String) -> [ActionKind] {
-        ActionKind.allCases.filter { $0.isOffered && $0.group == self }
+        if self == .metadata { return Self.metadataOrder }
+        return ActionKind.allCases.filter { $0.isOffered && $0.group == self }
             .map { ($0, name($0)) }
             .sorted { $0.1.localizedStandardCompare($1.1) == .orderedAscending }
             .map(\.0)
@@ -115,23 +119,23 @@ public enum ActionKind: String, Codable, CaseIterable, Sendable {
     public var group: ActionGroup {
         switch category {
         case .geometry: return .geometry
-        case .color, .adjustments: return .adjustments
+        case .color, .adjustments: return self == .assignProfile || self == .convertProfile ? .metadata : .adjustments
         case .filters, .overlays: return .filters
         case .metadata: return .metadata
         }
     }
 
-    /// An editor offers the action for the chain. The resize is a setting of the conversion, and the
-    /// others left out stay in the engine for the recipes that already hold them.
+    /// An editor offers the action for the chain. The resize and the watermark are settings of the
+    /// conversion, and the others left out stay in the engine for the recipes that already hold them.
     public var isOffered: Bool {
         switch self {
         case .resize, .autoOrient,
              .replaceColor, .colorToTransparent, .swapChannels, .invert, .sepia, .threshold, .desaturate, .extractChannel,
-             .removeAlpha, .monoMixer, .convertProfile,
+             .removeAlpha, .monoMixer,
              .brightnessContrast, .gamma, .hueSaturationLightness, .levels, .autoLevels, .autoContrast, .equalize, .colorBalance,
              .temperatureTint, .shadowsHighlights, .posterize, .solarize, .normalize, .blackWhitePoints, .autoWhiteBalance,
              .gaussianBlur, .boxBlur, .motionBlur, .sharpen, .soften, .enhanceDetails, .emboss, .edgeDetect, .customMatrix,
-             .mask, .qrCode, .removeMetadata, .removeGPS:
+             .watermark, .mask, .qrCode, .removeMetadata, .removeGPS:
             return false
         default:
             return true

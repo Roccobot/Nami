@@ -1,5 +1,6 @@
 import XCTest
 import CoreGraphics
+import CoreText
 import ImageIO
 @testable import NamiConvertCore
 
@@ -14,6 +15,39 @@ final class VectorAndPreviewTests: XCTestCase {
         </svg>
         """
         try! Data(text.utf8).write(to: url)
+        return url
+    }
+
+    /// The same drawing, compressed.
+    private func svgz(in dir: URL, name: String = "drawing") -> URL {
+        let url = dir.appendingPathComponent("\(name).svgz")
+        let data = "H4sIAAAAAAAC/2WNOw7CQAxE+5zCMn3sQIfiFFwl7E9aCEqsONweL6KjsTRvxjPjtic4HvW5CWbV15XIzHq79Mua6MzM5AkEK3fNgg4Qcigpq+DQxF6C3ZZDkIHBbWh06sY1zAoNI7y/99cw/DXEUqvgKUYfYyT/bZNT9wHKBDfmmwAAAA=="
+        try! Data(base64Encoded: data)!.write(to: url)
+        return url
+    }
+
+    /// An Illustrator document with a PDF inside. Its first artboard has the same drawing, its second one a blue box.
+    private func illustrator(in dir: URL, name: String = "drawing", first: CGRect = CGRect(x: 0, y: 0, width: 200, height: 100),
+                             text: String? = nil) -> URL {
+        let url = dir.appendingPathComponent("\(name).ai")
+        var box = first
+        let ctx = CGContext(url as CFURL, mediaBox: &box, nil)!
+        ctx.beginPDFPage(nil)
+        if let text = text {
+            let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.init(kCTFontAttributeName as String): CTFontCreateWithName("Helvetica" as CFString, 4, nil)]))
+            ctx.textPosition = CGPoint(x: 4, y: 50)
+            CTLineDraw(line, ctx)
+        } else {
+            ctx.setFillColor(CGColor(srgbRed: 1, green: 0, blue: 0, alpha: 1))
+            ctx.fill(CGRect(x: first.minX, y: first.minY, width: first.width / 2, height: first.height))
+        }
+        ctx.endPDFPage()
+        var second = CGRect(x: 0, y: 0, width: 50, height: 50)
+        ctx.beginPage(mediaBox: &second)
+        ctx.setFillColor(CGColor(srgbRed: 0, green: 0, blue: 1, alpha: 1))
+        ctx.fill(second)
+        ctx.endPage()
+        ctx.closePDF()
         return url
     }
 
@@ -48,6 +82,79 @@ final class VectorAndPreviewTests: XCTestCase {
         XCTAssertEqual(p.at(1_500, 500)[3], 0)
         let space = CGImageSourceCreateWithURL(out as CFURL, nil).flatMap { CGImageSourceCreateImageAtIndex($0, 0, nil) }?.colorSpace
         XCTAssertEqual(space.map(ColorSpaces.isSRGB), true)
+    }
+
+    func testACompressedDrawingAndAnIllustratorDocumentAreLikeAnSVG() async throws {
+        let dir = Fixture.tempDir()
+        let plain = Fixture.pixels(try XCTUnwrap(VectorImages.appKit(svg(in: dir), 400)))
+        // The page of an Illustrator document does not have to start at zero.
+        let moved = illustrator(in: dir, name: "moved", first: CGRect(x: 30, y: -40, width: 200, height: 100))
+        for input in [svgz(in: dir), illustrator(in: dir), moved] {
+            let name = input.lastPathComponent
+            XCTAssertEqual(VectorImages.naturalSize(of: input), CGSize(width: 200, height: 100), name)
+            let drawing = Fixture.pixels(try XCTUnwrap(VectorImages.appKit(input, 400), name))
+            XCTAssertEqual([drawing.width, drawing.height], [400, 200], name)
+            for (x, y) in [(20, 20), (180, 180), (300, 100)] { XCTAssertEqual(drawing.at(x, y), plain.at(x, y), "\(name) \(x), \(y)") }
+            // As an original: 2048 pixels, transparent where it is empty, and a PNG when it keeps its format.
+            let s = await convert([input], recipe(format: .sameAsSource, folder: dir.appendingPathComponent("out-\(name)")))
+            let out = try XCTUnwrap(s.results.first?.outputs.first, "\(name): \(String(describing: s.results.first?.status))")
+            XCTAssertEqual(out.pathExtension, "png", name)
+            let p = Fixture.pixels(out)
+            XCTAssertEqual([p.width, p.height], [2_048, 1_024], name)
+            XCTAssertEqual(p.at(500, 500), [255, 0, 0, 255], name)
+            XCTAssertEqual(p.at(1_500, 500)[3], 0, name)
+            // As a watermark, over a picture that shows through it.
+            let mark = ActionStep(.watermark, params: ["path": .text(input.path), "opacity": .number(100), "sizing": .text("stretch")])
+            guard let marked = await apply(mark, source: { Fixture.png(in: $0, width: 200, height: 100) }) else { continue }
+            XCTAssertEqual(marked.after.at(50, 50), [255, 0, 0, 255], name)
+            XCTAssertEqual(marked.after.at(150, 50), marked.before.at(150, 50), name)
+        }
+    }
+
+    /// Without a PDF inside there is nothing to draw: the file fails like one that can't be read, whoever draws.
+    func testAnIllustratorDocumentWithoutAPDFIsRefused() async {
+        let dir = Fixture.tempDir()
+        let old = dir.appendingPathComponent("old.ai")
+        try? Data("%!PS-Adobe-3.0 EPSF-3.0\n%%Creator: Adobe Illustrator(R) 8.0\n%%BoundingBox: 0 0 200 100\n%%EndComments\n".utf8).write(to: old)
+        // The page a document saved without the PDF has in its place.
+        let words = illustrator(in: dir, name: "words", text: "This is an Adobe Illustrator File that was saved without PDF Content.")
+        let empty = dir.appendingPathComponent("empty.ai"), broken = dir.appendingPathComponent("broken.svgz")
+        try? Data().write(to: empty)
+        try? Data([0x1F, 0x8B, 0x08] + [UInt8](repeating: 7, count: 60)).write(to: broken)
+        let asked = Sides()
+        let eager = NamiConverter(options: .init(vectorRasterizer: { url, side in
+            asked.add(side)
+            return url.pathExtension == "ai" ? Fixture.image() : nil
+        }))
+        for input in [old, words, empty, broken] {
+            XCTAssertNil(VectorImages.appKit(input, 100), input.lastPathComponent)
+            XCTAssertNil(VectorImages.naturalSize(of: input), input.lastPathComponent)
+            for converter in [NamiConverter(), eager] {
+                let s = await convert([input], recipe(folder: dir.appendingPathComponent("out")), converter: converter)
+                XCTAssertEqual(s.results.first?.status, .failed(NamiConvertError.unreadableImage.localizedDescription), input.lastPathComponent)
+                XCTAssertThrowsError(try converter.resultPreview(of: input, recipe: Recipe(), maxSide: 100))
+            }
+        }
+        // The app was asked for the broken SVGZ only.
+        XCTAssertEqual(asked.all.count, 2)
+    }
+
+    /// Real documents, when `NAMI_AI_FILES` names them, separated by `:`. They are only read.
+    func testRealIllustratorDocuments() async throws {
+        guard let list = ProcessInfo.processInfo.environment["NAMI_AI_FILES"] else { throw XCTSkip("NAMI_AI_FILES is not set") }
+        let out = ProcessInfo.processInfo.environment["NAMI_AI_OUTPUT"].map { URL(fileURLWithPath: $0) } ?? Fixture.tempDir()
+        for path in list.components(separatedBy: ":") {
+            let input = URL(fileURLWithPath: path)
+            let before = try Data(contentsOf: input)
+            let natural = try XCTUnwrap(VectorImages.naturalSize(of: input), path)
+            let s = await convert([input], recipe(folder: out))
+            let written = try XCTUnwrap(s.results.first?.outputs.first, "\(path): \(String(describing: s.results.first?.status))")
+            let p = Fixture.pixels(written)
+            XCTAssertEqual(max(p.width, p.height), VectorImages.inputLongestSide)
+            XCTAssertEqual(Double(p.width) / Double(p.height), Double(natural.width / natural.height), accuracy: 0.01)
+            XCTAssertEqual(try Data(contentsOf: input), before)
+            print("AI \(input.lastPathComponent): \(natural) -> \(p.width) x \(p.height), \(written.path)")
+        }
     }
 
     func testAVectorFileGoesThroughTheChainAndTheFormats() async {
@@ -100,8 +207,12 @@ final class VectorAndPreviewTests: XCTestCase {
         XCTAssertEqual(size(10_000, 1, 2_048), [2_048, 1])
         XCTAssertEqual(size(40_000, 20_000, nil), [16_384, 8_192])
         XCTAssertEqual(size(200, 100, 1_000_000), [16_384, 8_192])
-        XCTAssertTrue(VectorImages.handles(URL(fileURLWithPath: "/a/b.SVG")))
-        XCTAssertFalse(VectorImages.handles(URL(fileURLWithPath: "/a/b.png")))
+        for name in ["b.SVG", "b.svgz", "b.Ai"] {
+            XCTAssertTrue(VectorImages.handles(URL(fileURLWithPath: "/a/\(name)")), name)
+            XCTAssertTrue(isConvertibleImage(URL(fileURLWithPath: "/a/\(name)")), name)
+        }
+        for name in ["b.png", "b.pdf", "svg", "b.eps"] { XCTAssertFalse(VectorImages.handles(URL(fileURLWithPath: "/a/\(name)")), name) }
+        XCTAssertFalse(isConvertibleImage(URL(fileURLWithPath: "/a/b.pdf")))
     }
 
     func testAVectorFileAsWatermarkAndAsMask() async {
@@ -259,7 +370,8 @@ final class VectorAndPreviewTests: XCTestCase {
         // The format of the originals: each keeps its own, a vector file becomes a PNG.
         r.output.format = .sameAsSource
         r.output.filenamePattern = "{name}"
-        XCTAssertEqual(converter.plannedOutputs([a, b, c], recipe: r).map(\.name), ["a.png", "b.jpg", "c.png"])
+        XCTAssertEqual(converter.plannedOutputs([a, b, c, svgz(in: dir, name: "d"), illustrator(in: dir, name: "e")], recipe: r).map(\.name),
+                       ["a.png", "b.jpg", "c.png", "d.png", "e.png"])
         // The size of the original is read from the file; the size of the result is not known yet.
         r.output.filenamePattern = "{name}_{width}x{height}_{outwidth}"
         XCTAssertEqual(converter.plannedOutputs([a], recipe: r).map(\.name), ["a_40x30_?.png"])

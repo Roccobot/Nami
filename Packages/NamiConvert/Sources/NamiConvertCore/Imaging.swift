@@ -147,7 +147,7 @@ final class ImageToolkit {
         let known = drawings.first { $0.key == key }?.image
         drawingsLock.unlock()
         if let known = known { return CIImage(cgImage: known) }
-        guard let drawn = vector(url, longestSide) else { return nil }
+        guard let drawn = VectorImages.draw(url, longestSide: longestSide, with: vector) else { return nil }
         drawingsLock.lock()
         drawings.append((key, drawn))
         if drawings.count > 4 { drawings.removeFirst() }

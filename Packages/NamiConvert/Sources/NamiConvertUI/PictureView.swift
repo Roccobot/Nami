@@ -86,16 +86,44 @@ struct PictureView: NSViewRepresentable {
     @Binding var zoom: CGFloat?
     let label: String
 
-    func makeNSView(context: Context) -> Area { Area() }
+    func makeNSView(context: Context) -> Backed { Backed(ground: ConverterLooks.makeGround?()) }
 
-    func updateNSView(_ area: Area, context: Context) {
+    func updateNSView(_ view: Backed, context: Context) {
+        let area = view.area
         area.onZoom = { zoom = $0 }
         area.show(image, source: source, pixelSize: pixelSize, isTransparent: isTransparent, zoom: zoom)
         area.setAccessibilityLabel(label)
     }
 
+    static func dismantleNSView(_ view: Backed, coordinator: Void) { view.area.ground?.show(nil, in: .zero) }
+
+    /// The area of the picture over the ground of the app, both as large as the space there is.
+    final class Backed: NSView {
+        let area = Area()
+
+        init(ground: PreviewGround?) {
+            super.init(frame: .zero)
+            wantsLayer = true
+            area.ground = ground
+            if let ground = ground { fill(with: ground) }
+            fill(with: area)
+        }
+
+        private func fill(with view: NSView) {
+            view.frame = bounds
+            view.autoresizingMask = [.width, .height]
+            addSubview(view)
+        }
+
+        @available(*, unavailable) required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+        override var mouseDownCanMoveWindow: Bool { false }
+    }
+
     final class Area: NSView {
         var onZoom: ((CGFloat?) -> Void)?
+        /// What is seen behind the picture. Without it the area draws squares of its own.
+        weak var ground: PreviewGround?
         private var image: CGImage?
         private var source: URL?
         private var pixelSize = CGSize.zero
@@ -133,8 +161,16 @@ struct PictureView: NSViewRepresentable {
         }
 
         private func refresh() {
-            needsDisplay = true
+            redraw()
             window?.invalidateCursorRects(for: self)
+        }
+
+        private func redraw() {
+            needsDisplay = true
+            guard let ground = ground else { return }
+            // The ground has its origin at the bottom left, the geometry at the top left.
+            let frame = geometry.frame(zoom: currentZoom, center: center)
+            ground.show(image, in: CGRect(x: frame.minX, y: bounds.height - frame.maxY, width: frame.width, height: frame.height))
         }
 
         override func setFrameSize(_ size: NSSize) { super.setFrameSize(size); refresh() }
@@ -156,7 +192,7 @@ struct PictureView: NSViewRepresentable {
         }()
 
         override func draw(_ dirtyRect: NSRect) {
-            if isTransparent {
+            if isTransparent, ground == nil {
                 Self.squares.setFill()
                 bounds.fill()
             }
@@ -200,7 +236,7 @@ struct PictureView: NSViewRepresentable {
             let g = geometry, size = g.size(currentZoom)
             guard size.width > 0, size.height > 0 else { return }
             center = g.clamped(CGPoint(x: center.x - delta.width / size.width, y: center.y - delta.height / size.height), zoom: currentZoom)
-            needsDisplay = true
+            redraw()
         }
 
         private func point(_ event: NSEvent) -> CGPoint { convert(event.locationInWindow, from: nil) }

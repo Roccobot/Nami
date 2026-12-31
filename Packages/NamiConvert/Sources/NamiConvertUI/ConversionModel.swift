@@ -60,9 +60,14 @@ public struct InputItem: Identifiable, Hashable {
 /// A request to stop, set on one thread and read on another.
 final class StopFlag {
     private let lock = NSLock()
-    private var value = false
-    var isSet: Bool { lock.lock(); defer { lock.unlock() }; return value }
-    func set() { lock.lock(); value = true; lock.unlock() }
+    /// The time of the clock of the system from which the work has to stop.
+    private var deadline = UInt64.max
+    var isSet: Bool { lock.lock(); defer { lock.unlock() }; return DispatchTime.now().uptimeNanoseconds >= deadline }
+    /// The work has to stop, now or later.
+    var hasDeadline: Bool { lock.lock(); defer { lock.unlock() }; return deadline != .max }
+    func set() { set(at: .now()) }
+    /// The work may go on until then.
+    func set(at time: DispatchTime) { lock.lock(); deadline = min(deadline, time.uptimeNanoseconds); lock.unlock() }
 }
 
 /// State of the window. It only uses the public API of NamiConvertCore.
@@ -71,7 +76,7 @@ public final class ConversionModel: ObservableObject {
     /// files the conversion writes.
     public enum Tab: Hashable { case options, origin, destination }
     /// What the left part of the window shows over the picture.
-    public enum Panel: Hashable { case actions, resize }
+    public enum Panel: Hashable { case actions, resize, watermark }
     /// The files the Convert button takes.
     public enum Scope: Hashable { case all, selection }
 
@@ -88,7 +93,18 @@ public final class ConversionModel: ObservableObject {
         var pixelSize: CGSize?
         /// Why there is no picture.
         var message: String?
+        /// The picture is being made, and it takes long enough to say so.
         var isLoading = false
+    }
+
+    /// What a picture is made from.
+    private struct PictureRequest: Equatable {
+        let url: URL
+        let isOriginal: Bool
+        let recipe: Recipe
+        let index: Int
+        /// The longest side to make it with. Nil is every pixel.
+        let side: Int?
     }
 
     /// Width of the columns of the list: each as wide as its longest text.
@@ -151,9 +167,21 @@ public final class ConversionModel: ObservableObject {
     private var askedSide: Int?
 
     private var subscriptions = Set<AnyCancellable>()
-    private let previewQueue = DispatchQueue(label: "NamiConvert.preview", qos: .userInitiated)
-    private var previewRequest = 0
-    private var previewStop = StopFlag()
+    /// The originals of the pictures, decoded once.
+    private let pictures: PreviewSession
+    /// The original of another file can take long to decode: the picture asked now does not wait for it.
+    private let previewQueue: OperationQueue = {
+        let queue = OperationQueue()
+        queue.name = "NamiConvert.preview"
+        queue.maxConcurrentOperationCount = 2
+        queue.qualityOfService = .userInitiated
+        return queue
+    }()
+    /// The picture being made.
+    private var making: (request: PictureRequest, stop: StopFlag, started: DispatchTime)?
+    /// The last picture asked for while another one of the same file is being made.
+    private var wanted: PictureRequest?
+    private var previewScheduled = false
     private let planQueue = DispatchQueue(label: "NamiConvert.plan", qos: .utility)
     private var planStop = StopFlag()
     private var textWidths: [String: CGFloat] = [:]
@@ -177,6 +205,7 @@ public final class ConversionModel: ObservableObject {
         self.recipe = recipe
         self.converter = converter
         self.store = store
+        pictures = PreviewSession(converter: converter)
         observe()
         add(urls)
     }
@@ -184,8 +213,8 @@ public final class ConversionModel: ObservableObject {
     /// The recipe the converter gets: the one of the window with the general settings.
     public var effectiveRecipe: Recipe { recipe.applying(store.general) }
 
-    /// Keeps the planned names, the picture and the widths of the columns up to date. Each waits for
-    /// a pause in the changes: a number being typed does not start the work at every key.
+    /// Keeps the planned names, the picture and the widths of the columns up to date. The names and the
+    /// widths wait for a pause in the changes; the picture follows a value while it moves.
     private func observe() {
         let files = $inputs.map { $0.map(\.url) }.removeDuplicates()
         files.combineLatest($recipe.map(\.output).removeDuplicates())
@@ -200,8 +229,7 @@ public final class ConversionModel: ObservableObject {
         files.combineLatest($selectedInputs.removeDuplicates(), $previewsOriginal.removeDuplicates(), $recipe.removeDuplicates())
             .map { _ in () }
             .merge(with: store.$general.removeDuplicates().map { _ in () })
-            .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
-            .sink { [weak self] in self?.refreshPreview() }
+            .sink { [weak self] in self?.schedulePreview() }
             .store(in: &subscriptions)
         $inputs.map { _ in () }.merge(with: $planned.map { _ in () }, $tab.map { _ in () })
             .debounce(for: .milliseconds(50), scheduler: DispatchQueue.main)
@@ -327,6 +355,7 @@ public final class ConversionModel: ObservableObject {
         selectedInputs.removeAll()
         ignoredCount = 0
         summary = nil
+        releasePictures()
     }
 
     // MARK: Actions
@@ -381,6 +410,25 @@ public final class ConversionModel: ObservableObject {
             if next.params != self.recipe.resize.params { next.isEnabled = true }
             if next != self.recipe.resize { self.recipe.resize = next }
         })
+    }
+
+    /// The watermark, for its panel: a value changed there is a value to apply.
+    var watermarkStep: Binding<ActionStep> {
+        Binding(get: { [weak self] in self?.recipe.watermark ?? Recipe.noWatermark }, set: { [weak self] step in
+            guard let self = self else { return }
+            var next = step
+            if next.params != self.recipe.watermark.params { next.isEnabled = true }
+            if next != self.recipe.watermark { self.recipe.watermark = next }
+        })
+    }
+
+    /// What keeps the watermark from being drawn, when it is on: it has no file, or its file is not there.
+    var watermarkProblem: String? {
+        guard recipe.watermark.isEnabled else { return nil }
+        let path = recipe.watermark.text("path")
+        if path.isEmpty { return L10n.t("watermark.noFile") }
+        let isThere = FileManager.default.fileExists(atPath: (path as NSString).expandingTildeInPath)
+        return isThere ? nil : NamiConvertError.missingFile(path).localizedDescription
     }
 
     /// Lets the person choose a file for a parameter of an action.
@@ -478,8 +526,8 @@ public final class ConversionModel: ObservableObject {
         convertedWholeList = runningRows.count == items.count
         isRunning = true; isStopping = false; completed = 0; total = runningRows.count; summary = nil
         pendingEvents.removeAll()
-        previewStop.set()
-        preview.isLoading = false
+        // Every file will fail: the panel says why.
+        if watermarkProblem != nil { panel = .watermark }
         // The list shows the files being written, each with its progress.
         tab = .destination
         let ask: ((ConflictQuestion, @escaping (ConflictDecision) -> Void) -> Void)? = askingConflicts ? { [weak self] question, reply in
@@ -558,7 +606,6 @@ public final class ConversionModel: ObservableObject {
             isRunning = false
             isStopping = false
             handle = nil
-            refreshPreview()
             if store.showsDestination, !s.cancelled,
                let folder = Self.folderToShow(s.results.flatMap(\.outputs).map { $0.deletingLastPathComponent() }) { openFolder(folder) }
         }
@@ -583,16 +630,13 @@ public final class ConversionModel: ObservableObject {
         guard isRunning, !isStopping else { return reply(ConflictDecision(.skip)) }
         let a = NSAlert()
         a.messageText = L10n.f("conflict.question", question.existing.lastPathComponent)
-        a.informativeText = question.replacesSource
-            ? L10n.t("conflict.detailOriginal")
-            : L10n.f("conflict.detail", (question.existing.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath)
-        if question.replacesSource { a.alertStyle = .warning }
+        a.informativeText = L10n.f("conflict.detail", (question.existing.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath)
         // The answer that loses nothing is the default one.
         a.addButton(withTitle: L10n.t("conflict.button.rename"))
         a.addButton(withTitle: L10n.t("conflict.button.skip"))
-        a.addButton(withTitle: L10n.t(question.replacesSource ? "conflict.button.overwrite" : "conflict.button.replace")).hasDestructiveAction = true
+        a.addButton(withTitle: L10n.t("conflict.button.replace")).hasDestructiveAction = true
         a.showsSuppressionButton = true
-        a.suppressionButton?.title = L10n.t(question.replacesSource ? "conflict.applyAllOriginals" : "conflict.applyAll")
+        a.suppressionButton?.title = L10n.t("conflict.applyAll")
         // The engine takes one answer: the one a stop gives comes before the alert is closed.
         var answered = false
         let answer: (ConflictDecision) -> Void = { decision in
@@ -651,7 +695,7 @@ public final class ConversionModel: ObservableObject {
     var formatsOfInputs: [OutputFormat] {
         let extensions = Set(inputs.map { $0.url.pathExtension.lowercased() })
         let formats = Set(extensions.map { ext -> OutputFormat in
-            let type = ext == "svg" ? VectorImages.typeIdentifier : UTType(filenameExtension: ext)?.identifier
+            let type = VectorImages.extensions.contains(ext) ? VectorImages.typeIdentifier : UTType(filenameExtension: ext)?.identifier
             return OutputFormat.resolved(.sameAsSource, sourceType: type)
         })
         return OutputFormat.allCases.filter(formats.contains)
@@ -718,47 +762,96 @@ public final class ConversionModel: ObservableObject {
         refreshPreview()
     }
 
-    /// Makes the picture again, away from the main thread: what the conversion makes of the file, or
-    /// the original. A batch has the Mac to itself: it waits.
+    /// Makes the picture again in a moment: the changes that come together make one picture. A value
+    /// being dragged does not wait for its last position.
+    private func schedulePreview() {
+        guard !previewScheduled else { return }
+        previewScheduled = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) { [weak self] in
+            guard let self = self else { return }
+            self.previewScheduled = false
+            self.refreshPreview()
+        }
+    }
+
+    /// How long the work on a picture goes on after a newer one is asked for: up to then it is finished
+    /// and shown, so that the picture follows the values.
+    private static let patience = DispatchTimeInterval.milliseconds(150)
+
+    /// Asks for the picture: what the conversion makes of the file, or the original.
     private func refreshPreview() {
-        previewStop.set()
-        previewRequest += 1
-        let request = previewRequest
         guard let url = previewURL else {
+            making?.stop.set()
+            making = nil
+            wanted = nil
             preview = Preview()
             zoom = nil
             return
         }
-        guard !isRunning else { return }
-        let stop = StopFlag()
-        previewStop = stop
-        let original = previewsOriginal
-        let recipe = effectiveRecipe
-        let index = inputs.firstIndex { $0.url == url } ?? 0
-        let converter = self.converter
         // Another file starts from the whole picture.
         let side = Self.previewSide(shown: preview.url == url ? shownSide : 0)
+        let request = PictureRequest(url: url, isOriginal: previewsOriginal, recipe: effectiveRecipe,
+                                     index: inputs.firstIndex { $0.url == url } ?? 0, side: side)
         askedSide = side
-        preview.isLoading = true
-        previewQueue.async { [weak self] in
-            // A newer request is already waiting: this one would be thrown away.
-            guard !stop.isSet else { return }
+        if let current = making {
+            if current.request == request, !current.stop.hasDeadline { return }
+            if current.request.url == url, current.request.isOriginal == request.isOriginal {
+                current.stop.set(at: current.started + Self.patience)
+                wanted = request
+                return
+            }
+            current.stop.set()
+        }
+        make(request)
+    }
+
+    /// Makes a picture away from the main thread, also while a batch is running.
+    private func make(_ request: PictureRequest) {
+        let stop = StopFlag()
+        making = (request, stop, .now())
+        wanted = nil
+        let pictures = self.pictures
+        previewQueue.addOperation { [weak self] in
             let result = Result<(PreviewImage, Bool), Error> {
-                let picture = try original ? converter.originalPreview(of: url, maxSide: side)
-                                           : converter.resultPreview(of: url, recipe: recipe, index: index, maxSide: side)
+                let picture = try request.isOriginal
+                    ? pictures.original(of: request.url, maxSide: request.side, isCancelled: { stop.isSet })
+                    : pictures.result(of: request.url, recipe: request.recipe, index: request.index, maxSide: request.side, isCancelled: { stop.isSet })
                 return (picture, picture.image.showsGround)
             }
-            DispatchQueue.main.async {
-                guard let self = self, self.previewRequest == request else { return }
-                if self.preview.url != url { self.zoom = nil }
-                switch result {
-                case .success(let (picture, isTransparent)):
-                    self.preview = Preview(image: picture.image, isTransparent: isTransparent, isOriginal: original, url: url, pixelSize: picture.pixelSize)
-                case .failure(let error):
-                    self.preview = Preview(isOriginal: original, url: url, message: error.localizedDescription)
-                }
-            }
+            DispatchQueue.main.async { self?.show(result, of: request, stop: stop) }
         }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            guard let self = self, self.making?.stop === stop else { return }
+            self.preview.isLoading = true
+        }
+    }
+
+    private func show(_ result: Result<(PreviewImage, Bool), Error>, of request: PictureRequest, stop: StopFlag) {
+        // Another file has been chosen meanwhile, or none.
+        guard making?.stop === stop else { return }
+        let next = wanted
+        making = nil
+        let url = request.url
+        switch result {
+        case .failure(NamiConvertError.cancelled):
+            // The newer request follows.
+            break
+        case .success(let (picture, isTransparent)):
+            if preview.url != url { zoom = nil }
+            preview = Preview(image: picture.image, isTransparent: isTransparent, isOriginal: request.isOriginal, url: url, pixelSize: picture.pixelSize)
+        case .failure(let error):
+            if preview.url != url { zoom = nil }
+            preview = Preview(isOriginal: request.isOriginal, url: url, message: error.localizedDescription)
+        }
+        if let next = next { make(next) }
+    }
+
+    /// Frees the memory of the originals of the pictures: the window closes, or its list is empty.
+    func releasePictures() {
+        making?.stop.set()
+        making = nil
+        wanted = nil
+        pictures.removeAll()
     }
 
     // MARK: List
