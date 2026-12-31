@@ -347,8 +347,10 @@ extension InAppChecks {
         check(rising(inFeatures) && inFeatures[0] == 0 && buttons.count == 2, "settings layout: Features", "\(inFeatures) of \(third.count)")
         if let line = third.last, let grid = line.superview {
             grid.window?.contentView?.layoutSubtreeIfNeeded()
-            check(abs(line.frame.midX - grid.bounds.midX) <= 1 && Set(buttons.map { $0.convert($0.bounds, to: grid).midY.rounded() }).count == 1, "settings layout: the two buttons of Features are side by side, in the middle",
-                  "\(line.frame) in \(grid.bounds.width)")
+            // As the options above: with their own edge, not in the middle of the pane
+            let above = third.dropLast().last.map { $0.convert($0.bounds, to: grid).minX } ?? -100
+            check(abs(line.frame.minX - above) <= 3 && Set(buttons.map { $0.convert($0.bounds, to: grid).midY.rounded() }).count == 1, "settings layout: the two buttons of Features are side by side, in line with the options",
+                  "\(line.frame), options at \(above)")
         }
         let inAdvanced = [place(browsing.userNameField, last), place(#selector(AdvancedSettingsViewController.exportSettings(_:)), last),
                           place(#selector(GeneralSettingsViewController.openSystemPreferences(_:)), last), place(viewer.usePinyinSearchCheckbox, last), place(SettingsWindowButton.self, last),
@@ -373,10 +375,10 @@ extension InAppChecks {
             defer { depth.integerValue = kept; _ = depth.target?.perform(depth.action, with: depth) }
             depth.integerValue = 0
             _ = depth.target?.perform(depth.action, with: depth)
-            let isRed = info.contentTintColor == .systemRed
+            let isRed = info.contentTintColor == .systemRed, warning = info.image?.tiffRepresentation
             depth.integerValue = 2
             _ = depth.target?.perform(depth.action, with: depth)
-            check(isRed && info.contentTintColor == .secondaryLabelColor, "settings layout: the ⓘ of the search depth is red at 0 alone", "\(String(describing: info.contentTintColor))")
+            check(isRed && info.contentTintColor == .secondaryLabelColor && info.image?.tiffRepresentation != warning, "settings layout: the ⓘ of the search depth is a red ⚠️ at 0 alone", "\(String(describing: info.contentTintColor))")
         } else {
             check(false, "settings layout: the search depth has its ⓘ")
         }

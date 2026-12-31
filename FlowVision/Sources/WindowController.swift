@@ -259,7 +259,7 @@ class WindowController: NSWindowController, NSWindowDelegate {
         window.standardWindowButton(.miniaturizeButton)?.isHidden = false
         window.standardWindowButton(.zoomButton)?.isHidden = false
         window.titlebarAppearsTransparent = false
-        toolbar.isVisible = true
+        if !toolbar.isVisible { toolbar.isVisible = true }
         // Nami: everything takes its place before it shows (TitleBarAutoHide.swift)
         setTitleBarContainer(hidden: false)
         matchTitleBarOfOtherTabs()
@@ -271,15 +271,15 @@ class WindowController: NSWindowController, NSWindowDelegate {
         guard let window = window else { return }
         guard let toolbar = window.toolbar else { return }
         if isTitleBarHidden { return }
-        // Nami: the whole title bar, so the tab bar doesn't stay behind (TitleBarAutoHide.swift)
-        setTitleBarContainer(hidden: true)
-        // In full screen that is all: without its toolbar the bar would be made again at each return
-        if window.styleMask.contains(.fullScreen) { return matchTitleBarOfOtherTabs() }
-        window.standardWindowButton(.closeButton)?.isHidden = true
-        window.standardWindowButton(.miniaturizeButton)?.isHidden = true
-        window.standardWindowButton(.zoomButton)?.isHidden = true
-        window.titlebarAppearsTransparent = true
-        toolbar.isVisible = false
+        // Nami: the whole title bar, so the tab bar doesn't stay behind (TitleBarAutoHide.swift). The
+        // toolbar is not hidden by itself: macOS would do the same in every tab of the window
+        if !setTitleBarContainer(hidden: true) {
+            window.standardWindowButton(.closeButton)?.isHidden = true
+            window.standardWindowButton(.miniaturizeButton)?.isHidden = true
+            window.standardWindowButton(.zoomButton)?.isHidden = true
+            window.titlebarAppearsTransparent = true
+            toolbar.isVisible = false
+        }
         matchTitleBarOfOtherTabs()
     }
     

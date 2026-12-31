@@ -51,7 +51,7 @@ MOVED = {
     ('Actions', 'p6V-rJ-gwR'): GUIDE,
 }
 UNSEEN = {('Custom', 'LhC-eA-T51'), ('Custom', 'Qaf-Kv-J4c'), ('Custom', 'pgf-uX-6Yv'), ('Custom', 'QHt-c1-9Ji'),
-          ('Tagging', 'R7m-7o-ENQ')}
+          ('General', 'EBi-bb-P2R'), ('General', 'qe3-7u-Trn'), ('General', 'QqU-Xz-7dB'), ('Tagging', 'R7m-7o-ENQ')}
 # Part of the app where the texts of a source file appear: first match wins.
 FINDER = 'Anteprima dal Finder'
 VIDEOS = 'Video nel Finder'

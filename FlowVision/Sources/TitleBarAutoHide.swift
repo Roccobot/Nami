@@ -4,11 +4,12 @@
 //
 //  'Auto-hide': the title bar of a browser window hides and comes back as one piece, never, only
 //  while the window shows an image or a video, or always.
-//  Hiding the toolbar alone leaves the tab bar on screen, 8 points higher than its place under
-//  the toolbar, so it jumps each time the toolbar shows. Here the view that holds the whole title
-//  bar (window buttons, toolbar, tab bar) hides: the setting hides the bar, and tabs stay
-//  available. While the bar hides by itself the content runs under it (fullSizeContentView), so
-//  the image never moves; while it stays, the content is below it.
+//  Hiding the toolbar alone (isVisible of NSToolbar) leaves the tab bar on screen, 8 points higher
+//  than its place under the toolbar, makes the window shorter where the content is below the bar,
+//  and goes to every tab of the window, the ones with the thumbnails too. Here the view that holds
+//  the whole title bar (window buttons, toolbar, tab bar) hides, and the toolbar stays as it is.
+//  While the bar hides by itself the content runs under it (fullSizeContentView), so the image
+//  never moves; while it stays, the content is below it.
 //
 //  In full screen macOS moves the title bar to a window of its own. The same view hides there too,
 //  and the same strip brings it back: with the option of macOS (autoHideToolbar of
@@ -106,8 +107,7 @@ extension WindowController {
     func applyTitleBarHiding(opening pane: ViewController? = nil) {
         guard let window = window else { return }
         let hides = shouldHideTitleBar(opening: pane)
-        // The bar comes back while the content is still under it: with the content already below,
-        // macOS makes room for the bar by making the window taller
+        // The bar comes back while the content is still under it, then the content goes down
         if !hides {
             // Over the thumbnails again, with their buttons and not with those of the image
             if isTitleBarHidden { updateToolbarSync() }
@@ -129,7 +129,7 @@ extension WindowController {
     }
 
     var isTitleBarHidden: Bool {
-        (window?.toolbar?.isVisible == false || isInFullScreen) && titleBarContainer?.isHidden != false
+        titleBarContainer?.isHidden ?? (window?.toolbar?.isVisible == false)
     }
 
     /// The height of the title bar when it shows: the toolbar, and the tab bar when there are tabs.
@@ -186,9 +186,10 @@ extension WindowController {
     }
 
     /// Hides or shows the title bar as a whole. Before it shows, the toolbar and the tab bar take
-    /// their places, so nothing slides on screen.
-    func setTitleBarContainer(hidden: Bool) {
-        guard let container = titleBarContainer else { return }
+    /// their places, so nothing slides on screen. False where that view is not to be found.
+    @discardableResult
+    func setTitleBarContainer(hidden: Bool) -> Bool {
+        guard let container = titleBarContainer else { return false }
         if !hidden { container.superview?.layoutSubtreeIfNeeded() }
         container.isHidden = hidden
         // Tabs may have come or gone while it was hidden, and the buttons go below them
@@ -196,6 +197,7 @@ extension WindowController {
         layoutTitleBarGround()
         // Again when the toolbar has taken its final height
         if !hidden { DispatchQueue.main.async { [weak self] in self?.layoutTitleBarGround() } }
+        return true
     }
 
     /// Puts the ground under the title bar on show, and takes it away when it hides.
@@ -216,8 +218,7 @@ extension WindowController {
 
     /// Entering or leaving full screen, macOS moves the title bar and can show it again.
     func reapplyTitleBar() {
-        guard let toolbar = window?.toolbar else { return }
-        if hidesTitleBar { setTitleBarContainer(hidden: !isInFullScreen && !toolbar.isVisible) }
+        if hidesTitleBar { setTitleBarContainer(hidden: false) }
         applyTitleBarHiding()
     }
 

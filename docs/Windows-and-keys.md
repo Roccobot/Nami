@@ -155,8 +155,11 @@ barra dei pannelli) è un pezzo solo, e in Impostazioni, scheda Generali, `Nasco
   puntatore è sulla testata, pannelli compresi, e sparisce tutta insieme quando si allontana.
 - Copre l'immagine e non la sposta. La barra dei pannelli è subito al suo posto, sotto la barra
   degli strumenti. Quando la testata resta in vista, il contenuto comincia sotto di lei.
-- Gli altri pannelli della finestra seguono quello mostrato, così passando da uno all'altro la
-  testata non lampeggia.
+- Ogni pannello della finestra decide per sé: con un'immagine in uno e le miniature nell'altro, la
+  testata si nasconde solo nel primo. Fra i pannelli in cui si nasconde, gli altri seguono quello
+  mostrato, così passando da uno all'altro la testata non lampeggia.
+- La misura della finestra non cambia mai: si nasconde la vista che contiene la testata, non la barra
+  degli strumenti, che macOS toglierebbe da tutti i pannelli accorciando la finestra.
 - **A schermo intero vale la stessa scelta**, con lo stesso meccanismo: con `Mai` la testata resta in
   vista anche lì. Nami non usa l'opzione con cui macOS la nasconde (`autoHideToolbar`), perché con
   la barra dei menu sempre visibile abbassa il contenuto e mostra una fascia vuota prima della testata.
@@ -514,7 +517,8 @@ insieme alla finestra.
 - **Una spiegazione lunga è dietro una `ⓘ`** accanto alla sua voce (`SettingsViews/InfoButton.swift`):
   il testo compare in un riquadro al passaggio del puntatore, e un clic lo tiene aperto finché non si
   preme `Esc` o si fa clic altrove. È lo stesso segno del convertitore (`InfoSignButton`, nel
-  pacchetto). I menu hanno solo comandi.
+  pacchetto), e diventa un `⚠️` rosso quando il valore scelto ha una conseguenza da sapere, come la
+  profondità di ricerca a 0. I menu hanno solo comandi.
 - **Un suggerimento di macOS** compare dopo 0,75 secondi, la metà del solito, in tutta l'app
   (`NSInitialToolTipDelay` in `AppDelegate.swift`): un'attesa scelta dall'utente per tutto il Mac vince.
 - **In fondo a Funzionalità** ci sono due pulsanti. `Etichette…` apre la finestra con le etichette

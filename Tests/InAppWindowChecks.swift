@@ -358,6 +358,42 @@ extension InAppChecks {
             check(false, "bar: the view is split")
         }
         await closeImage(pane)
+
+        // Two tabs, each with its own bar: what one does must not change the size of the other
+        keepOffPointer(window)
+        if let tab = (NSApp.delegate as? AppDelegate)?.createNewWindow(place.absoluteString, useCreateWindowShowDelay: true), let behind = tab.window, let its = tab.mainViewController {
+            behind.setFrame(window.frame, display: false)
+            window.addTabbedWindow(behind, ordered: .above)
+            window.tabGroup?.selectedWindow = behind
+            await wait(6) { names(its).count == 2 }
+            await wait(0.6)
+            let tall = window.frame.size
+            func both(_ moment: String) {
+                check(window.frame.size == tall && behind.frame.size == tall, "bar: two tabs keep their size \(moment)", "\(window.frame.size) and \(behind.frame.size), before \(tall)")
+            }
+            await open("A.jpg", in: its)
+            both("with an image in the second")
+            check(tab.isTitleBarHidden && !controller.hidesTitleBar, "bar: it hides in the tab with the image alone")
+            window.tabGroup?.selectedWindow = window
+            await wait(0.6)
+            both("back to the first")
+            check(controller.isTitleBarShown, "bar: on show in the tab with the thumbnails")
+            for choice in [TitleBarHiding.never, .viewer, .always, .viewer, .never] {
+                TitleBarHiding.current = choice
+                await wait(0.5)
+                both("with '\(choice)'")
+            }
+            TitleBarHiding.current = .viewer
+            await wait(0.4)
+            window.tabGroup?.selectedWindow = behind
+            await wait(0.6)
+            both("on the second again")
+            check(tab.isTitleBarHidden, "bar: still hidden in the tab with the image")
+            behind.close()
+            await wait(0.6)
+        } else {
+            check(false, "bar: a second tab opens")
+        }
         TitleBarHiding.current = chosen
         putBack()
         window.setFrame(frame, display: true)

@@ -6,7 +6,7 @@
 //  say. The menus have the options alone. It is the sign of the conversion window (InfoSign.swift of
 //  NamiConvert): the text shows while the pointer is on it, and a click keeps it there.
 //  Where the text under an option of the xibs is long, it goes here (SettingsLayout.swift): when
-//  that text turns red as a warning, so does the ⓘ.
+//  that text turns red as a warning, the sign is a ⚠️.
 //
 
 import Cocoa
@@ -37,7 +37,9 @@ final class InfoButton: InfoSignButton {
         guard let button = stack.arrangedSubviews.last as? InfoButton else { return stack }
         button.note = note
         button.observation = note.observe(\.textColor, options: .initial) { [weak button] note, _ in
-            button?.contentTintColor = note.textColor == .systemRed ? .systemRed : .secondaryLabelColor
+            let warns = note.textColor == .systemRed
+            button?.image = NSImage(systemSymbolName: warns ? "exclamationmark.triangle" : "info.circle", accessibilityDescription: nil)
+            button?.contentTintColor = warns ? .systemRed : .secondaryLabelColor
         }
         return stack
     }

@@ -292,7 +292,7 @@ final class HoverGuide: NSObject {
         if button.isBordered, !isTriangle {
             // A push button is drawn as tall as its size wants, in the middle of a taller frame
             let own = button.intrinsicContentSize.height
-            if button.bezelStyle == .rounded, own > 0, own < area.height { area = area.insetBy(dx: 0, dy: (area.height - own) / 2) }
+            if isPush(button), own > 0, own < area.height { area = area.insetBy(dx: 0, dy: (area.height - own) / 2) }
             let isMain = button.window?.defaultButtonCell === button.cell || button.bezelColor != nil
             return HoverMark(view: button, area: area, radius: bezelRadius(of: button, height: area.height),
                              strength: isMain ? HoverMark.prominent : HoverMark.raised, ink: isMain ? .white : .labelColor)
@@ -310,6 +310,10 @@ final class HoverGuide: NSObject {
         if written > 0, written < area.width, button.alignment != .center { area.size.width = written }
         return HoverMark(view: button, area: area.insetBy(dx: -5, dy: -2), radius: 6, ink: ink)
     }
+
+    /// A button made in code has the style 'automatic', which is that of a push button here. It has
+    /// no name before macOS 14.
+    private static func isPush(_ button: NSButton) -> Bool { button.bezelStyle == .rounded || button.bezelStyle.rawValue == 0 }
 
     private static func bezelRadius(of button: NSButton, height: CGFloat) -> CGFloat {
         if [.circular, .helpButton].contains(button.bezelStyle) { return height / 2 }

@@ -11,7 +11,7 @@ menus. The copy, in build/in-app (ignored by git), differs from the app in
 a few lines: its windows are invisible, it has no Dock icon and it does not look for updates. Nothing
 appears on screen and nothing is clicked; it draws its own samples and quits by itself.
 
-About five minutes, plus the first build. The copy signs and stores its preferences as
+About ten minutes, plus the first build. The copy signs and stores its preferences as
 NamiDbg, the Debug app of scripts/debug-build.sh, which must be closed.
 
   --window <folder>    checks the conversion window alone, in depth: pictures of its lists, panels
@@ -24,6 +24,7 @@ NamiDbg, the Debug app of scripts/debug-build.sh, which must be closed.
                        of the title, of the path field and of the Information window
   --only <names>       runs only these parts, separated by commas, as in --only settings,scrolls;
                        the names are at the top of the Swift files
+  --build              only builds the copy, without starting it
   --language en|it     the language of the copy, otherwise the one Nami has on this Mac
   --service-launch     instead of the checks above, starts the copy as macOS starts an app to run
                        one of its services (Tests/ServiceLaunch.swift): the preview panel of the
@@ -43,7 +44,7 @@ app = copy / 'build/DerivedData/Build/Products/Debug/NamiDbg.app'
 beside = ('BTree', 'Settings')  # the project looks for them next to the clone
 register = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
 lock = root.parent / 'roccobot.github.io/.memo/scripts/buildlock.sh'  # one heavy build at a time, on Roccobot's Mac
-limit = 420  # seconds
+limit = 900  # seconds
 checks = ('InAppChecks.swift', 'InAppInterfaceChecks.swift', 'InAppVideoChecks.swift', 'InAppWindowChecks.swift')  # added to the copy
 
 options = argparse.ArgumentParser()
@@ -52,6 +53,7 @@ options.add_argument('--pictures', type=Path)
 options.add_argument('--only')
 options.add_argument('--language', choices=('en', 'it'))
 options.add_argument('--service-launch', action='store_true')
+options.add_argument('--build', action='store_true')
 options = options.parse_args()
 
 # What the copy changes, as (text of the app, text of the copy): a text not found once stops the run.
@@ -133,6 +135,8 @@ build = subprocess.run([*([lock] if lock.is_file() else []), 'scripts/debug-buil
 if build.returncode:
     errors = [line for line in (build.stdout + build.stderr).splitlines() if 'error:' in line]
     sys.exit('\n'.join(errors or [build.stderr[-2000:]]))
+if options.build:
+    sys.exit()
 quits = True  # only --service-launch expects the app to quit by itself
 with tempfile.TemporaryDirectory(prefix='nami-in-app-') as directory:
     directory = Path(directory).resolve()
