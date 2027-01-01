@@ -20,8 +20,8 @@ extension NSAppearance {
 
 extension LargeImageView {
 
-    /// How much of the board shows on the frosted glass, on a solid color and in full screen, when
-    /// the tiles of the theme set the drawing off.
+    /// How much of the board shows on the frosted glass, on a solid color and in full screen, unless
+    /// the drawing needs more to be told apart.
     static let boardOnGlass = 0.5
     static let boardOnColor = 0.6
     static let boardInFullScreen = 0.75

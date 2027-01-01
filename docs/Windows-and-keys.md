@@ -369,16 +369,19 @@ riquadro arriva fino ai bordi; adattando l'immagine alla finestra il navigatore 
   attraversano tutta la finestra come le guide di Illustrator. Un bordo fuori dalla vista non ha linea.
 - **Le caselle sono quelle del tema**, chiare o scure, coi grigi di AIV; se il disegno vi si perderebbe
   (contrasto sotto 2:1 su più di un quarto del disegno) sono quelle opposte.
-- **L'intensità** dipende dallo sfondo: 50% sul vetro, 60% sul colore uniforme, 75% a schermo intero,
-  92% quando serve a staccare il disegno. I valori sono in `TransparencyBoards.swift`.
+- **L'intensità** dipende dallo sfondo: 50% sul vetro, 60% sul colore uniforme, 75% a schermo intero, sia
+  con le caselle del tema sia con quelle opposte, così un disegno ha la stessa trasparenza nei due temi.
+  Sale solo se il disegno si perderebbe, e solo quanto basta a staccarlo, fino al 92%; di un disegno
+  semitrasparente conta anche la scacchiera che si vede attraverso. I valori sono in
+  `TransparencyBoards.swift`.
 - La stessa scacchiera è dietro le miniature, con caselle di 8 punti, nell'anteprima dal Finder e in
   quella del convertitore.
 - Un `.psd` è un'immagine come le altre: macOS ne dà la versione unita, senza le tavole.
 
 **Collaudo**: con un PNG trasparente aperto, passare da `Vetro satinato` a `Colore uniforme`, toccare le
 pillole e andare a schermo intero: la scacchiera copre tutta la finestra, più marcata a schermo intero,
-con le quattro linee sui bordi. Un logo bianco nel tema chiaro ha le caselle scure. Una foto JPEG non ha
-né scacchiera né linee.
+con le quattro linee sui bordi. Un logo bianco nel tema chiaro ha le caselle scure, trasparenti quanto
+nel tema scuro. Una foto JPEG non ha né scacchiera né linee.
 
 ## I file vettoriali: SVG, SVGZ e `.ai`
 

@@ -194,7 +194,7 @@ struct TransparencySurface: Equatable {
     var isDark: Bool
     /// The gray of the surface, 0-255.
     var level: Double
-    /// How much of the board shows when the tiles of the theme set the drawing off.
+    /// How much of the board shows, unless the drawing needs more to be told apart.
     var opacity: Double
 
     /// The frosted glass has the colors of what is behind the window: about these, on a common desktop.
@@ -253,8 +253,8 @@ class TransparencyGroundView: NSView {
 /// What an image shows through its transparent pixels, and which board sets the drawing off.
 struct TransparencyFacts {
     let isTransparent: Bool
-    /// How much of the drawing has each gray, by its luminance, in equal steps from black to white.
-    /// Together they are 1; empty for an opaque image.
+    /// How much of the drawing has each gray, by its luminance, in equal steps from black to white,
+    /// for each alpha from nothing to solid. Together they are 1; empty for an opaque image.
     private let shares: [Float]
 
     static let opaque = TransparencyFacts(isTransparent: false, shares: [])
@@ -262,6 +262,7 @@ struct TransparencyFacts {
     static let unread = TransparencyFacts(isTransparent: true, shares: [])
 
     private static let steps = 64
+    private static let alphaSteps = 8
     private static let sampleSide = 48
     /// Below this contrast a part of the drawing gets lost in the tiles. It is less than the 3 that
     /// WCAG 2.2 asks for the parts of an interface: no gray reaches it on both pairs of tiles, so no
@@ -274,7 +275,7 @@ struct TransparencyFacts {
     private static let bearableLoss = 0.25
     /// The opposite tiles have to save at least this much more of it.
     private static let leastGain = 0.1
-    /// The board when it has to set a drawing off that the usual strength would lose.
+    /// The strongest board there is, for a drawing that nothing fainter sets off.
     static let strongOpacity = 0.92
 
     /// Reads a small sample of `image`. `isTransparent` is for an image whose pixels were read one
@@ -300,27 +301,31 @@ struct TransparencyFacts {
 
     private static func read(premultipliedRGBA pixels: [UInt8], isTransparent known: Bool?) -> TransparencyFacts {
         var isTransparent = false
-        var total: Float = 0, shares = [Float](repeating: 0, count: steps)
+        var total: Float = 0, shares = [Float](repeating: 0, count: steps * (alphaSteps + 1))
         for at in stride(from: 0, to: pixels.count - 3, by: 4) {
             let alpha = Double(pixels[at + 3]) / 255
             if alpha < opaqueAlpha { isTransparent = true }
             guard alpha > 0.05 else { continue }
             func channel(_ offset: Int) -> Double { min(Double(pixels[at + offset]) / 255 / alpha, 1) }
             let gray = Contrast.gray(luminance: Contrast.luminance(red: channel(0), green: channel(1), blue: channel(2)))
-            shares[min(Int(gray / 255 * Double(steps)), steps - 1)] += Float(alpha)
+            let solid = Int((alpha * Double(alphaSteps)).rounded())
+            shares[solid * steps + min(Int(gray / 255 * Double(steps)), steps - 1)] += Float(alpha)
             total += Float(alpha)
         }
         guard known ?? isTransparent else { return .opaque }
         return TransparencyFacts(isTransparent: true, shares: total > 0 ? shares.map { $0 / total } : [])
     }
 
-    /// The share of the drawing that can't be told apart from a board with `grays`.
-    private func lost(on grays: [Double]) -> Double {
-        let grounds = grays.map { Contrast.luminance(gray: $0) }
+    /// The share of the drawing that can't be told apart from a board with `grays`: by its own
+    /// colors, or with the board that shows through them.
+    private func lost(on grays: [Double], seenThrough: Bool = false) -> Double {
+        let grounds = grays.map { (gray: $0, luminance: Contrast.luminance(gray: $0)) }
         return shares.enumerated().reduce(0) { sum, share in
             guard share.element > 0 else { return sum }
-            let drawing = Contrast.luminance(gray: (Double(share.offset) + 0.5) * 255 / Double(shares.count))
-            return grounds.contains { Contrast.ratio(drawing, $0) < Self.leastContrast } ? sum + Double(share.element) : sum
+            let own = (Double(share.offset % Self.steps) + 0.5) * 255 / Double(Self.steps)
+            let alpha = seenThrough ? Double(share.offset / Self.steps) / Double(Self.alphaSteps) : 1
+            let isLost = grounds.contains { Contrast.ratio(Contrast.luminance(gray: own * alpha + $0.gray * (1 - alpha)), $0.luminance) < Self.leastContrast }
+            return isLost ? sum + Double(share.element) : sum
         }
     }
 
@@ -330,15 +335,18 @@ struct TransparencyFacts {
         return loss <= Self.bearableLoss || loss <= lost(on: own.opposite.grays) + Self.leastGain ? own : own.opposite
     }
 
-    /// The tiles, and how much of them shows on `surface`. The tiles of the theme are as faint as the
-    /// surface wants, unless what shows through them loses the drawing; the opposite ones are there
-    /// to set it off, and almost full.
+    /// The tiles, and how much of them shows on `surface`: as little as the surface wants, for the
+    /// tiles of the theme and for the opposite ones alike, and no more than it takes to set the
+    /// drawing off when what shows through the board would lose it.
     func look(on surface: TransparencySurface) -> (tiles: CheckerTiles, opacity: Double) {
         let tiles = tiles(isDark: surface.isDark)
-        guard tiles == .matching(isDark: surface.isDark) else { return (tiles, Self.strongOpacity) }
-        let loss = lost(on: tiles.grays.map { $0 * surface.opacity + surface.level * (1 - surface.opacity) })
-        let isEnough = loss <= Self.bearableLoss || loss <= lost(on: tiles.grays) + Self.leastGain
-        return (tiles, isEnough ? surface.opacity : Self.strongOpacity)
+        func loss(at opacity: Double) -> Double {
+            lost(on: tiles.grays.map { $0 * opacity + surface.level * (1 - opacity) }, seenThrough: true)
+        }
+        let bearable = max(Self.bearableLoss, loss(at: Self.strongOpacity) + Self.leastGain)
+        let percents = stride(from: Int((surface.opacity * 100).rounded()), to: Int(Self.strongOpacity * 100), by: 2)
+        let enough = percents.lazy.map { Double($0) / 100 }.first { loss(at: $0) <= bearable }
+        return (tiles, enough ?? Self.strongOpacity)
     }
 
     /// Whether the image can have transparent pixels, from its representations alone: vector

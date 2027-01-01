@@ -383,9 +383,18 @@ func look(_ color: NSColor, _ surface: TransparencySurface) -> String {
 let lightGlass = TransparencySurface.glass(isDark: false, opacity: 0.5), darkGlass = TransparencySurface.glass(isDark: true, opacity: 0.5)
 same(look(gray(0.4), lightGlass), "light 0.5", "a drawing that shows on the tiles of the theme: as faint as the surface wants, light theme")
 same(look(gray(0.6), darkGlass), "dark 0.5", "the same in the dark theme")
-same(look(.white, lightGlass), "dark \(TransparencyFacts.strongOpacity)", "a white drawing in the light theme: the opposite tiles, almost full")
-same(look(.black, darkGlass), "light \(TransparencyFacts.strongOpacity)", "a black drawing in the dark theme: the opposite tiles, almost full")
-same(look(gray(0.4), TransparencySurface(isDark: false, level: 0, opacity: 0.5)), "light \(TransparencyFacts.strongOpacity)", "a dark drawing over black in the light theme: its tiles, almost full, so that black does not show through")
+for opacity in [0.5, 0.6, 0.75] {
+    same(look(.white, .glass(isDark: false, opacity: opacity)), "dark \(opacity)", "a white drawing in the light theme: the opposite tiles, as faint as in the dark one, at \(opacity)")
+    same(look(.black, .glass(isDark: true, opacity: opacity)), "light \(opacity)", "a black drawing in the dark theme: the opposite tiles, as faint as in the light one, at \(opacity)")
+}
+/// The board is stronger than `surface` wants, and not as strong as it can be.
+func isRaised(_ color: NSColor, _ surface: TransparencySurface, _ tiles: CheckerTiles) -> Bool {
+    let look = TransparencyFacts.read(disc(color)).look(on: surface)
+    return look.tiles == tiles && look.opacity > surface.opacity && look.opacity < TransparencyFacts.strongOpacity
+}
+same(isRaised(gray(0.37), darkGlass, .light), true, "a dark gray drawing in the dark theme: the opposite tiles, only as strong as it takes")
+same(isRaised(gray(0.4), TransparencySurface(isDark: false, level: 0, opacity: 0.5), .light), true, "a dark drawing over black in the light theme: its tiles, only as strong as it takes")
+same(isRaised(NSColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.25), lightGlass, .dark), true, "a faint white drawing in the light theme: the board that shows through it counts")
 
 for path in CommandLine.arguments.dropFirst() {
     guard let image = NSImage(contentsOfFile: path) else { print("  \(path): not readable"); continue }

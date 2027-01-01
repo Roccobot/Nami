@@ -817,7 +817,8 @@ extension InAppChecks {
         check(names(pane).sorted() == wanted, "checkerboard: the samples are listed", names(pane).joined(separator: ", "))
         let ground = large.transparencyGround, theme = NSApp.appearance
         defer { NSApp.appearance = theme }
-        func opacity(_ isDark: Bool, _ tiles: CheckerTiles) -> Double { tiles == .matching(isDark: isDark) ? LargeImageView.boardOnGlass : TransparencyFacts.strongOpacity }
+        // As faint in a theme as in the other, also with the tiles opposite to it
+        let opacity = LargeImageView.boardOnGlass
 
         for isDark in [false, true] {
             NSApp.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
@@ -829,7 +830,7 @@ extension InAppChecks {
                 await wait(0.4)
                 let frame = large.imageView.getIntFrame()
                 check(!ground.isHidden && ground.frame == large.bounds && ground.board.frame == ground.bounds, "\(title): one board over the whole view", "\(ground.board.frame) in \(large.bounds)")
-                check(ground.tiles == tiles && abs(ground.board.alphaValue - opacity(isDark, tiles)) < 0.001, "\(title): the \(tiles == .light ? "light" : "dark") tiles, \(opacity(isDark, tiles)) strong",
+                check(ground.tiles == tiles && abs(ground.board.alphaValue - opacity) < 0.001, "\(title): the \(tiles == .light ? "light" : "dark") tiles, \(opacity) strong",
                       "\(ground.tiles), \(ground.board.alphaValue)")
                 check(thumbnail(name)?.transparencyBoard?.tiles == tiles && thumbnail(name)?.transparencyBoard?.isHidden == false, "\(title): the same tiles in the grid")
                 check(ground.lines.image == frame && ground.lines.tiles == tiles, "\(title): the lines follow the edges of the image", "\(ground.lines.image ?? .zero) for \(frame)")
