@@ -139,7 +139,7 @@ Con lo strumento Regolazioni: **1.** Attiva Esposizione, Vividezza, Curve, Scala
 
 ## 26. Modifica/Annota: un'altra immagine sopra
 
-**1.** Con Immagine… aggiungi `~/Developer/_TestFiles/Nami/Prove-1.10.0/Trasparenze/Disegno bianco su trasparenza.png` sopra una foto; puoi anche trascinarla nella finestra o incollarla. **2.** Attiva la traccia esterna e il colore sopra: seguono il disegno, non il suo rettangolo. **3.** Con un doppio clic la ritagli sul posto.
+**1.** Con Immagine… aggiungi sopra una foto il disegno bianco della cartella `~/Developer/_TestFiles/Nami/Prove-1.10.0/Trasparenze`; puoi anche trascinarla nella finestra o incollarla. **2.** Attiva la traccia esterna e il colore sopra: seguono il disegno, non il suo rettangolo. **3.** Con un doppio clic la ritagli sul posto.
 
 ## 27. Modifica/Annota: la copia
 
