@@ -30,6 +30,12 @@ extension InAppChecks {
         check(names(pane).count == files, "the folder \(folder.lastPathComponent) is listed", names(pane).joined(separator: ", "))
     }
 
+    /// Back to the folder of the samples, with as many files as the parts before this one left in it.
+    static func showSamples(in pane: ViewController) async {
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: folder.path).filter { !$0.hasPrefix(".") }.count) ?? 0
+        await show(folder, in: pane, files: files)
+    }
+
     static func closeImage(_ pane: ViewController) async {
         guard !pane.largeImageView.isHidden else { return }
         pane.closeLargeImage(0)

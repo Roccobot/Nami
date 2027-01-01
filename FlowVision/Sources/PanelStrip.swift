@@ -2,11 +2,16 @@
 //  PanelStrip.swift
 //  Nami
 //
-//  The tabs of a window, at the bottom: a pill at the center of the status bar while the window shows
-//  an image or a video, a bar as wide as the window under the thumbnails and under a split view. With a
-//  tab alone there is nothing to choose, and nothing shows. The tabs are windows of macOS in a group
-//  (BrowserWindow.swift), each with a strip of its own where it is the one on show: a click on another
-//  brings that window to the front.
+//  What is at the center of the bar at the bottom of a window (Views/FootBar.swift): its tabs, or the
+//  path of the folder with a tab alone, which has nothing to choose. The bar is the status bar while the
+//  window shows an image or a video, and one of the window under the thumbnails and under a split view.
+//  The tabs are windows of macOS in a group (BrowserWindow.swift), each with a strip of its own where it
+//  is the one on show: a click on another brings that window to the front.
+//
+//  A tab looks the same from every other one. With thumbnails it has the path of its folder
+//  (Views/PathLine.swift): in the tab on show a click on a folder of it opens the folder. With an image it
+//  has the name of the file. Where the path isn't there, or not whole, it is on a card that comes where
+//  the pointer rests.
 //
 //  A tab dragged along the strip takes another place; dragged away from it, it goes to the strip of
 //  another window, or becomes a window where it is dropped. Files held on a tab open it.
@@ -59,7 +64,7 @@ enum PanelOrder {
         var frame = panel.frame
         group.removeWindow(panel)
         if let point = point {
-            frame.origin = NSPoint(x: point.x - frame.width / 2, y: point.y - PanelBar.height / 2)
+            frame.origin = NSPoint(x: point.x - frame.width / 2, y: point.y - FootBar.height / 2)
         } else {
             frame.origin = NSPoint(x: frame.minX + 24, y: frame.minY - 24)
         }
@@ -89,82 +94,107 @@ enum PanelDrag {
     static func end() { panel = nil }
 }
 
-// MARK: - Where the tabs are
+// MARK: - Where they are
 
-extension WindowController {
-    /// Puts the tabs where they go for what the window shows, or takes them away.
-    func settlePanels() {
-        guard let window = window, let container = paneContainer else { return }
-        let panels = PanelOrder.panels(of: window)
-        let isShown = panels.count > 1 || (PanelDrag.panel != nil && PanelDrag.panel !== window)
-        // Over images alone the title bar keeps its three buttons (TitleBarAutoHide.swift)
-        let isOnStatusBar = keepsWindowButtons && !container.isSplit
-        container.showPanels(isShown && !isOnStatusBar ? panels : [])
-        for pane in container.panes { pane.imageStatusBar?.showPanels(isShown && isOnStatusBar ? panels : []) }
-    }
+/// What is at the bottom of a window.
+enum PanelFoot {
+    case tabs([NSWindow]), path(PanelPlace)
+}
 
-    /// The strip on show.
-    var panelStrip: PanelStrip? {
-        paneContainer?.panelBar?.strip ?? mainViewController?.imageStatusBar?.panelStrip
-    }
-
-    /// Whether a point of the window is on the tabs.
-    func isPointOnPanels(_ point: NSPoint) -> Bool {
-        let view: NSView? = paneContainer?.panelBar ?? mainViewController?.imageStatusBar?.panelStrip
-        guard let view = view, !view.isHiddenOrHasHiddenAncestor else { return false }
-        return view.bounds.contains(view.convert(point, from: nil))
+extension ViewController {
+    /// The folder on show, or the one of the image on show with the name of the image.
+    var panelPlace: PanelPlace? {
+        fileDB.lock()
+        let shown = fileDB.curFolder
+        fileDB.unlock()
+        let tags = PathTrail.Step(name: NSLocalizedString("Finder Tags", comment: "Finder标签"), path: "/VirtualFinderTagsFolder")
+        func trail(_ path: String) -> PathTrail {
+            path.hasPrefix(tags.path) ? PathTrail(path, places: [tags]) : PathTrail(path) { FileNameRules.onScreen($0) }
+        }
+        if publicVar.isInLargeView, let file = largeImageView?.file, let url = URL(string: file.path), !url.path.isEmpty {
+            return PanelPlace(trail: trail(url.deletingLastPathComponent().path), file: FileNameRules.onScreen(url.lastPathComponent))
+        }
+        guard let path = URL(string: shown)?.path, !path.isEmpty else { return nil }
+        return PanelPlace(trail: trail(path), file: nil)
     }
 }
 
-/// The bar under the thumbnails: the tabs, and the button for a new one.
-final class PanelBar: NSVisualEffectView {
-    static let height: CGFloat = 32
-
-    let strip = PanelStrip(.bar)
-    private let line = NSBox()
-    private let plus = NSButton()
-
-    override init(frame: NSRect) {
-        super.init(frame: frame)
-        material = .titlebar
-        blendingMode = .withinWindow
-        state = .followsWindowActiveState
-        line.boxType = .separator
-        let title = NSLocalizedString("New Tab", comment: "新标签页")
-        plus.image = NSImage(systemSymbolName: "plus", accessibilityDescription: title)?.withSymbolConfiguration(.init(pointSize: 12, weight: .medium))
-        plus.title = ""
-        plus.isBordered = false
-        plus.contentTintColor = .secondaryLabelColor
-        plus.refusesFirstResponder = true
-        plus.toolTip = title
-        plus.target = self
-        plus.action = #selector(addPanel(_:))
-        [line, strip, plus].forEach(addSubview)
+extension WindowController {
+    /// Puts the tabs, or the path, where they go for what the window shows.
+    func settlePanels() {
+        guard let window = window, let container = paneContainer else { return }
+        let panels = PanelOrder.panels(of: window), place = mainViewController?.panelPlace
+        // A window with a tab alone shows it while there is one to take from elsewhere
+        let hasTabs = panels.count > 1 || (PanelDrag.panel != nil && PanelDrag.panel !== window)
+        let foot = hasTabs ? PanelFoot.tabs(panels) : place.map { .path($0) }
+        // Over images alone the title bar keeps its three buttons (TitleBarAutoHide.swift)
+        let isOnStatusBar = keepsWindowButtons && !container.isSplit
+        container.showFoot(isOnStatusBar ? nil : foot)
+        container.panelBar?.scheduleUpdate()
+        for pane in container.panes { pane.imageStatusBar?.showFoot(isOnStatusBar ? foot : nil) }
+        settledPlace = place
     }
 
-    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
-
-    @objc private func addPanel(_ sender: Any?) { (window?.windowController as? WindowController)?.newtabAction(sender) }
-
-    override func resizeSubviews(withOldSize oldSize: NSSize) {
-        super.resizeSubviews(withOldSize: oldSize)
-        placeParts()
+    /// The name of the window says when what it shows changes, but not for a folder with the same name.
+    func settlePanelsIfMoved() {
+        guard mainViewController?.panelPlace != settledPlace else { return }
+        (window as? BrowserWindow)?.lookAtPanels(anew: true)
     }
 
-    func placeParts() {
-        let middle = (bounds.height - 1) / 2, side: CGFloat = 24, margin: CGFloat = 8
-        line.frame = NSRect(x: 0, y: bounds.height - 1, width: bounds.width, height: 1)
-        plus.frame = NSRect(x: bounds.width - margin - side, y: middle - side / 2, width: side, height: side)
-        strip.frame = NSRect(x: margin, y: middle - side / 2, width: max(0, plus.frame.minX - 4 - margin), height: side)
+    /// The bar with the tabs or the path.
+    var footBar: FootBar? { paneContainer?.panelBar ?? mainViewController?.imageStatusBar }
+    /// The strip on show.
+    var panelStrip: PanelStrip? { footBar?.panelStrip }
+    /// The path on show, of a tab alone.
+    var pathLine: PathLine? { footBar?.pathLine }
+
+    /// Whether a point of the window is on the tabs, on the path or on its card.
+    func isPointOnPanels(_ point: NSPoint) -> Bool {
+        let views: [NSView?] = [paneContainer?.panelBar ?? panelStrip ?? pathLine, footBar?.plus, panelStrip?.card]
+        return views.contains { view in
+            guard let view = view, view.window != nil, !view.isHiddenOrHasHiddenAncestor else { return false }
+            return view.bounds.contains(view.convert(point, from: nil))
+        }
+    }
+
+    // MARK: The path
+
+    /// Opens a folder of the path: over an image the thumbnails come back first.
+    func showFolder(_ folder: URL) {
+        guard let pane = mainViewController else { return }
+        if pane.publicVar.isInLargeView {
+            pane.fileDB.lock()
+            let shown = pane.fileDB.curFolder
+            pane.fileDB.unlock()
+            pane.closeLargeImage(0)
+            // Its thumbnails are already there
+            if URL(string: shown)?.path == folder.path { return }
+        }
+        pane.switchDirByDirection(direction: .zero, dest: folder.absoluteString, doCollapse: true, expandLast: true, skip: false, stackDeep: 0)
+    }
+
+    func showFolder(atPath path: String) {
+        let address = getFileSchemeAbsPath(path)
+        guard let folder = URL(string: address.hasSuffix("/") ? address : address + "/") else { return }
+        showFolder(folder)
+    }
+
+    /// The field of Go to Folder..., over the path at the bottom.
+    func editPathBelow() {
+        mainViewController?.showGoToFolder(at: pathBelowOnScreen, goesUp: true)
+    }
+
+    /// Where the path of this tab is, on the screen.
+    var pathBelowOnScreen: NSRect? {
+        let view: NSView? = pathLine ?? panelStrip?.tabs.first(where: \.isChosen)
+        guard let view = view, let window = view.window, !view.isHiddenOrHasHiddenAncestor else { return nil }
+        return window.convertToScreen(view.convert(view.bounds, to: nil))
     }
 }
 
 // MARK: - The strip
 
 final class PanelStrip: NSView, HoverOwner, NSDraggingSource {
-    enum Style { case pill, bar }
-
-    let style: Style
     private(set) var tabs: [PanelTab] = []
     /// Of all the tabs, when they don't fit: how much of them is past the left edge.
     private var offset: CGFloat = 0
@@ -173,6 +203,7 @@ final class PanelStrip: NSView, HoverOwner, NSDraggingSource {
             guard hovered !== oldValue else { return }
             oldValue?.isHovered = false
             hovered?.isHovered = true
+            lookAtCard()
         }
     }
     /// Where a tab of another window, or of this one, would go.
@@ -182,15 +213,13 @@ final class PanelStrip: NSView, HoverOwner, NSDraggingSource {
     private let mark = NSBox()
     private var spring: (tab: PanelTab, since: Date)?
 
-    static let pillHeight: CGFloat = 20
+    static let height: CGFloat = 22
     /// Between the edge of the strip and the tabs.
     private static let inset: CGFloat = 1
-    private static let pillTab: ClosedRange<CGFloat> = 72...140
     /// Under this width of a tab the strip scrolls.
-    private var narrowest: CGFloat { style == .pill ? 44 : 90 }
+    private static let narrowest: CGFloat = 72
 
-    init(_ style: Style) {
-        self.style = style
+    init() {
         super.init(frame: .zero)
         wantsLayer = true
         layer?.masksToBounds = true
@@ -230,27 +259,25 @@ final class PanelStrip: NSView, HoverOwner, NSDraggingSource {
     func show(_ panels: [NSWindow]) {
         guard !panels.isEmpty else { return }
         let old = tabs
-        tabs = panels.map { panel in old.first { $0.panel === panel } ?? PanelTab(panel, isSmall: style == .pill) }
+        tabs = panels.map { panel in old.first { $0.panel === panel } ?? PanelTab(panel) }
         for tab in old where !tabs.contains(tab) { tab.removeFromSuperview() }
         for tab in tabs {
             if tab.superview !== self { addSubview(tab, positioned: .below, relativeTo: mark) }
             tab.isChosen = tab.panel === window
             tab.title = tab.panel?.title ?? ""
+            tab.place = (tab.panel?.windowController as? WindowController)?.mainViewController?.panelPlace
         }
         if let tab = hovered, !tabs.contains(tab) { hovered = nil }
+        refreshCard()
         layoutTabs(showingChosen: true)
     }
 
-    /// As wide as the longest name asks, the same for every tab.
-    var naturalWidth: CGFloat {
-        let widest = tabs.map(\.naturalWidth).max() ?? 0
-        return CGFloat(tabs.count) * min(max(widest, Self.pillTab.lowerBound), Self.pillTab.upperBound) + 2 * Self.inset
-    }
+    /// The width that each tab asks for: of the longest of the paths of their folders, over an image too.
+    var askedWidth: CGFloat { min(wholeWidth, PanelTab.widest) }
+    /// With which every tab has its whole path, its part of the edges of the strip included.
+    var wholeWidth: CGFloat { (tabs.map(\.wholeWidth).max() ?? 0) + ceil(2 * Self.inset / CGFloat(max(tabs.count, 1))) }
 
-    /// Narrower than this the pill is of no use.
-    var smallestWidth: CGFloat { CGFloat(min(tabs.count, 3)) * narrowest + 2 * Self.inset }
-
-    private var tabWidth: CGFloat { max(narrowest, (bounds.width - 2 * Self.inset) / CGFloat(max(tabs.count, 1))) }
+    private var tabWidth: CGFloat { max(Self.narrowest, (bounds.width - 2 * Self.inset) / CGFloat(max(tabs.count, 1))) }
     private var longestOffset: CGFloat { max(0, tabWidth * CGFloat(tabs.count) + 2 * Self.inset - bounds.width) }
 
     private func frame(at index: Int) -> NSRect {
@@ -306,15 +333,91 @@ final class PanelStrip: NSView, HoverOwner, NSDraggingSource {
 
     private func close(_ tab: PanelTab) { tab.panel?.close() }
 
-    // MARK: The whole names
+    // MARK: The pencils
 
     private func refreshTips() {
         removeAllToolTips()
-        for tab in tabs where tab.isCut { addToolTip(tab.frame.intersection(bounds), owner: self, userData: nil) }
+        // A tab without its whole path has a card for it
+        for line in tabs.compactMap(\.line) where !line.pencilArea.isEmpty {
+            addToolTip(line.convert(line.pencilArea, to: self).intersection(bounds), owner: self, userData: nil)
+        }
     }
 
     @objc func view(_ view: NSView, stringForToolTip tag: NSView.ToolTipTag, point: NSPoint, userData data: UnsafeMutableRawPointer?) -> String {
-        tab(at: point)?.title ?? ""
+        guard let line = tab(at: point)?.line else { return "" }
+        return line.tip(at: line.convert(point, from: self))
+    }
+
+    // MARK: The card with the path
+
+    private(set) var card: PathCard?
+    private var cardTimer: Timer?
+    /// How long the pointer rests on a tab before the card comes, and how long the card waits for the
+    /// pointer that left the tab to reach it.
+    static let cardDelay: TimeInterval = 0.5, cardGrace: TimeInterval = 0.35
+
+    private func lookAtCard() {
+        cardTimer?.invalidate()
+        cardTimer = nil
+        if let tab = hovered, tab.hasCard {
+            // With one already there the next comes at once
+            if card != nil { return showCard(of: tab) }
+            cardTimer = .scheduledTimer(withTimeInterval: Self.cardDelay, repeats: false) { [weak self, weak tab] _ in
+                guard let self = self, let tab = tab, self.hovered === tab, NSEvent.pressedMouseButtons == 0 else { return }
+                self.showCard(of: tab)
+            }
+        } else if card != nil {
+            cardTimer = .scheduledTimer(withTimeInterval: Self.cardGrace, repeats: true) { [weak self] _ in self?.letCardGo() }
+        }
+    }
+
+    private func letCardGo() {
+        if let card = card, let window = window, window.isVisible, card.bounds.insetBy(dx: -4, dy: -8).contains(card.convert(window.mouseLocationOutsideOfEventStream, from: nil)) || hovered?.hasCard == true { return }
+        // The field that the pencil opened is over it
+        hideCard()
+    }
+
+    func showCard(of tab: PanelTab) {
+        guard let root = window?.contentView, let panel = tab.panel, let place = tab.place, !isHiddenOrHasHiddenAncestor else { return }
+        let card = self.card ?? PathCard()
+        self.card = card
+        card.line.open = { [weak self, weak panel] path in
+            self?.hideCard()
+            panel?.makeKeyAndOrderFront(nil)
+            (panel?.windowController as? WindowController)?.showFolder(atPath: path)
+        }
+        card.line.edit = { [weak self, weak tab] in
+            self?.hideCard()
+            if let tab = tab { self?.edit(tab) }
+        }
+        card.show(place, of: panel, over: tab.convert(tab.bounds, to: root), in: root)
+    }
+
+    func hideCard() {
+        cardTimer?.invalidate()
+        cardTimer = nil
+        card?.removeFromSuperview()
+        card = nil
+    }
+
+    /// The image of its tab is another one, or the tab is gone.
+    private func refreshCard() {
+        guard let card = card else { return }
+        guard let tab = tabs.first(where: { $0.panel === card.panel }), tab.hasCard else { return hideCard() }
+        showCard(of: tab)
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if window == nil { hideCard() }
+    }
+
+    /// The pencil: the tab comes to the front, and its path becomes a field.
+    private func edit(_ tab: PanelTab) {
+        let controller = tab.panel?.windowController as? WindowController
+        guard !tab.isChosen else { controller?.editPathBelow(); return }
+        tab.panel?.makeKeyAndOrderFront(nil)
+        DispatchQueue.main.async { controller?.editPathBelow() }
     }
 
     // MARK: Pointer
@@ -333,10 +436,18 @@ final class PanelStrip: NSView, HoverOwner, NSDraggingSource {
         let point = convert(event.locationInWindow, from: nil)
         hovered = bounds.contains(point) ? tab(at: point) : nil
         hovered?.isOnCross = hovered?.isPointOnCross(point) ?? false
+        hovered?.line?.hovered = part(at: point)?.part
+    }
+
+    /// The pencil of a tab, or a folder of the path of the one on show.
+    private func part(at point: NSPoint) -> (line: PathLine, part: PathLine.Part)? {
+        guard let tab = tab(at: point), !tab.isPointOnCross(point), let line = tab.line, let part = line.part(at: line.convert(point, from: self)) else { return nil }
+        return (line, part)
     }
 
     override func scrollWheel(with event: NSEvent) {
         guard longestOffset > 0 else { return }
+        hideCard()
         let along = abs(event.scrollingDeltaX) > abs(event.scrollingDeltaY) ? event.scrollingDeltaX : event.scrollingDeltaY
         offset -= along * (event.hasPreciseScrollingDeltas ? 1 : 12)
         layoutTabs()
@@ -354,13 +465,17 @@ final class PanelStrip: NSView, HoverOwner, NSDraggingSource {
     override func mouseDown(with event: NSEvent) {
         let start = convert(event.locationInWindow, from: nil)
         guard let window = window, let tab = tab(at: start) else { return }
-        let isOnCross = tab.isHovered && tab.isPointOnCross(start)
+        hideCard()
+        let isOnCross = tab.isHovered && tab.isPointOnCross(start), pressed = part(at: start)?.part
         let grip = start.x - tab.frame.minX
         var isMoving = false
         while let next = window.nextEvent(matching: [.leftMouseDragged, .leftMouseUp]) {
             let point = convert(next.locationInWindow, from: nil)
             if next.type == .leftMouseUp {
                 if isMoving { return settle() }
+                if let pressed = pressed, self.tab(at: point) === tab, part(at: point)?.part == pressed {
+                    return pressed == .pencil ? edit(tab) : tab.line?.perform(pressed) ?? ()
+                }
                 if !isOnCross { return choose(tab) }
                 if tab.isPointOnCross(point) { close(tab) }
                 return
@@ -511,9 +626,33 @@ final class PanelStrip: NSView, HoverOwner, NSDraggingSource {
 
 final class PanelTab: NSView {
     private(set) weak var panel: NSWindow?
-    private let isSmall: Bool
     private let label = NSTextField(labelWithString: "")
     private let cross = NSImageView()
+    /// The path in place of the name, for a folder.
+    private(set) var line: PathLine?
+
+    /// What the tab shows.
+    var place: PanelPlace? {
+        didSet {
+            guard place != oldValue else { return }
+            if let place = place, place.file == nil {
+                let line = self.line ?? PathLine(isInTab: true)
+                if self.line == nil { addSubview(line, positioned: .below, relativeTo: cross) }
+                self.line = line
+                line.isChosen = isChosen
+                line.isPointerOver = isHovered && !isMoving
+                line.place = place
+                line.open = { [weak self] in (self?.panel?.windowController as? WindowController)?.showFolder(atPath: $0) }
+            } else {
+                line?.removeFromSuperview()
+                line = nil
+            }
+            label.isHidden = line != nil
+            needsLayout = true
+        }
+    }
+    /// The name alone, or a path cut short, doesn't say where it is.
+    var hasCard: Bool { place != nil && line?.isCut != false && !isOnCross && !isMoving }
 
     var title = "" {
         didSet {
@@ -524,21 +663,26 @@ final class PanelTab: NSView {
     }
     /// The one on show in this window.
     var isChosen = false { didSet { if isChosen != oldValue { refresh() } } }
-    var isHovered = false { didSet { if isHovered != oldValue { refresh() } } }
+    var isHovered = false {
+        didSet {
+            guard isHovered != oldValue else { return }
+            if !isHovered { line?.hovered = nil }
+            refresh()
+        }
+    }
     var isOnCross = false { didSet { if isOnCross != oldValue { refresh() } } }
     var isMoving = false { didSet { if isMoving != oldValue { refresh() } } }
     var hasLine = false { didSet { if hasLine != oldValue { needsDisplay = true } } }
 
-    init(_ panel: NSWindow, isSmall: Bool) {
+    init(_ panel: NSWindow) {
         self.panel = panel
-        self.isSmall = isSmall
         super.init(frame: .zero)
         wantsLayer = true
-        label.font = .systemFont(ofSize: isSmall ? 10.5 : 11.5, weight: .medium)
+        label.font = .systemFont(ofSize: 11, weight: .medium)
         label.alignment = .center
         label.lineBreakMode = .byTruncatingMiddle
         label.setAccessibilityElement(false)
-        cross.image = NSImage(systemSymbolName: "xmark", accessibilityDescription: nil)?.withSymbolConfiguration(.init(pointSize: isSmall ? 7 : 8, weight: .bold))
+        cross.image = NSImage(systemSymbolName: "xmark", accessibilityDescription: nil)?.withSymbolConfiguration(.init(pointSize: 7.5, weight: .bold))
         cross.setAccessibilityElement(false)
         addSubview(label)
         addSubview(cross)
@@ -552,8 +696,18 @@ final class PanelTab: NSView {
 
     override var mouseDownCanMoveWindow: Bool { false }
 
+    /// A name that is not the chosen one. It follows the theme: asked outside of a drawing,
+    /// `withAlphaComponent` gives the color of the theme of that moment, and keeps it.
+    static let quiet = NSColor(name: nil) { look in
+        var color = NSColor.labelColor
+        look.performAsCurrentDrawingAppearance { color = NSColor.labelColor.withAlphaComponent(0.72) }
+        return color
+    }
+
     private func refresh() {
-        label.textColor = isChosen ? .labelColor : NSColor.labelColor.withAlphaComponent(0.72)
+        label.textColor = isChosen ? .labelColor : Self.quiet
+        line?.isChosen = isChosen
+        line?.isPointerOver = isHovered && !isMoving
         cross.isHidden = !isHovered || isMoving
         cross.contentTintColor = isOnCross ? .labelColor : .secondaryLabelColor
         needsLayout = true
@@ -562,14 +716,17 @@ final class PanelTab: NSView {
 
     // MARK: Parts
 
-    private var crossSide: CGFloat { isSmall ? 13 : 16 }
-    private var crossArea: NSRect { NSRect(x: isSmall ? 5 : 6, y: (bounds.height - crossSide) / 2, width: crossSide, height: crossSide) }
-    private var textWidth: CGFloat { ceil(label.cell?.cellSize.width ?? label.intrinsicContentSize.width) }
+    /// A tab is never wider than this, and the path of its folder is whole within it.
+    static let widest: CGFloat = 300
+    private static let narrowestAsked: CGFloat = 120
+    var wholeWidth: CGFloat {
+        let path = place.map { PathLine.widthInTab(of: $0.trail) } ?? 0
+        return max(path + 2 * crossArea.minX + Self.crossSide + 4, Self.narrowestAsked)
+    }
 
-    /// For the name and the button that closes, with the same room on the other side.
-    var naturalWidth: CGFloat { textWidth + 2 * (crossArea.maxX + 2) }
-    /// Whether the name is too long for the tab.
-    var isCut: Bool { textWidth > bounds.width - 2 * 8 }
+    private static let crossSide: CGFloat = 14
+    private var crossArea: NSRect { NSRect(x: 5, y: (bounds.height - Self.crossSide) / 2, width: Self.crossSide, height: Self.crossSide) }
+    private var textWidth: CGFloat { ceil(label.cell?.cellSize.width ?? label.intrinsicContentSize.width) }
 
     /// A point of the strip.
     func isPointOnCross(_ point: NSPoint) -> Bool {
@@ -579,6 +736,8 @@ final class PanelTab: NSView {
     override func layout() {
         super.layout()
         cross.frame = crossArea
+        // Between the button that closes and the pencil, which have the same room and come together
+        line?.frame = NSRect(x: crossArea.maxX + 4, y: 0, width: max(0, bounds.width - crossArea.maxX - 4 - crossArea.minX), height: bounds.height)
         let left = cross.isHidden ? 8 : crossArea.maxX + 2, room = max(0, bounds.width - left - 8)
         let width = min(textWidth, room), height = ceil(label.intrinsicContentSize.height)
         let x = min(max((bounds.width - width) / 2, left), bounds.width - 8 - width)
@@ -639,7 +798,7 @@ final class PanelTab: NSView {
 
     // MARK: Accessibility
 
-    override func accessibilityLabel() -> String? { title }
+    override func accessibilityLabel() -> String? { line?.fullText ?? title }
     override func accessibilityValue() -> Any? { isChosen }
     override func accessibilityPerformPress() -> Bool {
         panel?.makeKeyAndOrderFront(nil)

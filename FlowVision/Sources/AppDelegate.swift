@@ -288,6 +288,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         BatchConvert.shared.installMenuItem()
         // Nami: File > Edit/Annotate..., right below (Annotate.swift)
         Annotate.shared.installMenuItem()
+        // Nami: File > Get Info, right below (InfoMenuItem.swift)
+        InfoMenuItem.shared.install()
         // Nami: the Settings button of the conversion window opens the pane of the converter
         BatchConvert.shared.openConverterSettings = { [weak self] in self?.settingsWindowController.open(pane: .converter) }
         Updater.shared.start()
@@ -417,13 +419,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         // 显示窗口
         // Show window
         if !useCreateWindowShowDelay {
-            if openInBackground {
-                // 后台打开：显示窗口但不抢占焦点
-                // Open in background: show window without stealing focus
-                windowController.window?.orderBack(nil)
-            } else {
-                windowController.showWindow(self)
-            }
+            // Nami: as a tab of the window used last (ExternalOpen.swift)
+            showAsTab(windowController, inBackground: openInBackground)
         }
         
         // 获取 contentViewController 并调用其函数
@@ -459,7 +456,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         }
         windowControllers.append(windowController)
         globalVar.windowNum += 1
-        windowController.showWindow(self)
+        showAsTab(windowController)
 
         guard let container = windowController.paneContainer else { return windowController }
         // 丢弃随窗口自动创建的空窗格，换成要移入的窗格
@@ -817,8 +814,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         if menuItem.action == #selector(settingsMenuItemActionHandler(_:)), BatchConvert.shared.isWindowKey || Annotate.shared.isWindowKey {
             return true
         }
-        // Nami: New Window works with no window too
-        if menuItem.action == #selector(openNewWindow(_:)) {
+        // Nami: New Window, About Nami and the website work with any window in front, or none
+        if [#selector(openNewWindow(_:)), #selector(showAbout(_:)), #selector(officialWebsite(_:))].contains(menuItem.action) {
             return true
         }
         guard let mainViewController=getMainViewController() else{

@@ -268,6 +268,10 @@ extension ViewController {
         }else{
             LargeImageProcessor.clearCache()
             ThumbImageProcessor.clearCache()
+            fileDB.lock()
+            let folder = URL(string: fileDB.curFolder)
+            fileDB.unlock()
+            if let folder { ThumbStore.shared.empty(folder: folder) }
             dirURLCache.removeAll()
             refreshAll([.all], needLoadThumbPriority: true)
         }

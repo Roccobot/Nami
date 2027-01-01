@@ -73,6 +73,34 @@ final class Studio {
                            windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: clicks, pressure: 1)!
     }
 
+    /// On the screen, where the controls of macOS follow the pointer, and transparent.
+    func showUnseen() {
+        window.alphaValue = 0
+        window.ignoresMouseEvents = true
+        window.orderFrontRegardless()
+        settle()
+    }
+
+    func every<V: NSView>(_ kind: V.Type) -> [V] {
+        func all(_ view: NSView) -> [V] { (view as? V).map { [$0] } ?? view.subviews.flatMap(all) }
+        return window.contentView.map(all) ?? []
+    }
+
+    /// The button goes down and up at a point of the window, through the queue of the events.
+    func press(at place: CGPoint, clicks: Int) {
+        func event(_ type: NSEvent.EventType) -> NSEvent {
+            NSEvent.mouseEvent(with: type, location: place, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                               context: nil, eventNumber: clicks, clickCount: clicks, pressure: type == .leftMouseDown ? 1 : 0)!
+        }
+        NSApp.postEvent(event(.leftMouseDown), atStart: false)
+        NSApp.postEvent(event(.leftMouseUp), atStart: false)
+        let end = Date().addingTimeInterval(0.5)
+        while Date() < end {
+            if let next = NSApp.nextEvent(matching: .any, until: Date().addingTimeInterval(0.02), inMode: .default, dequeue: true) { window.sendEvent(next) }
+        }
+        settle()
+    }
+
     /// With `isHeld` the button stays down.
     func drag(_ a: CGPoint, _ b: CGPoint, _ keys: NSEvent.ModifierFlags = [], isHeld: Bool = false) {
         stage.mouseDown(with: mouse(.leftMouseDown, a, keys, 1))

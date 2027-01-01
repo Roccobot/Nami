@@ -39,6 +39,7 @@ extension ViewController {
         
         changeWaterfallLayoutNumberOfColumns()
         if !doNotRefresh {
+            keepSelectionForLayout()
             refreshCollectionView(dryRun: true, needLoadThumbPriority: true)
         }
     }

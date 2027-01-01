@@ -90,5 +90,25 @@ let start = Date()
 let found = names(FolderPath.suggestions(for: crowd + "/", in: tree))
 check(found == ["crowd", "crowd/only"] && Date().timeIntervalSince(start) < 0.5, "a folder with 20,000 files", "\(found) in \(Date().timeIntervalSince(start)) s")
 
+// A path as the bottom of the window writes it
+let places = [PathTrail.Step(name: "Immagini", path: "/Users/me/Pictures"), PathTrail.Step(name: "iCloud Drive", path: "/Users/me/Library/Mobile Documents/com~apple~CloudDocs")]
+func trail(_ path: String) -> PathTrail { PathTrail(path, home: "/Users/me", places: places) { $0.replacingOccurrences(of: ":", with: "/") } }
+func line(_ pieces: [PathTrail.Piece]) -> String { pieces.map(\.text).joined() }
+func fit(_ path: String, _ room: Int) -> String { line(trail(path).pieces(in: Double(room)) { Double(line($0).count) }) }
+for (path, wanted) in [("/", "/"), ("/Users/me", "~/"), ("/Users/me/", "~/"), ("/Users/me/Developer/Nami", "~/Developer/Nami"), ("/Users/meg/x", "/Users/meg/x"), ("/usr/local", "/usr/local"),
+                       ("/Users/me/Pictures", "Immagini"), ("/Users/me/Pictures/Giappone/Kyoto", "Immagini/Giappone/Kyoto"), ("/Users/me/Pictures 2", "~/Pictures 2"),
+                       ("/Users/me/Library/Mobile Documents/com~apple~CloudDocs/Foto", "iCloud Drive/Foto"), ("/Volumes/Disco/Foto", "Disco/Foto"), ("/Volumes", "/Volumes"), ("/a/b:c", "/a/b/c")] {
+    check(trail(path).text == wanted, "written short: \(path)", trail(path).text)
+}
+check(trail("/Users/me/Pictures/Giappone").steps.map(\.path) == ["/Users/me/Pictures", "/Users/me/Pictures/Giappone"] && trail("/a/b:c").last.path == "/a/b:c" && trail("/usr/local").steps.map(\.path) == ["/", "/usr", "/usr/local"]
+      && trail("/Volumes/Disco/Foto").steps.map(\.path) == ["/Volumes/Disco", "/Volumes/Disco/Foto"] && trail("/Users/me/a").steps.map(\.path) == ["/Users/me", "/Users/me/a"], "each folder leads to its own place")
+check(fit("/Users/me/Developer/Nami/docs", 99) == "~/Developer/Nami/docs" && fit("/Users/me/Developer/Nami/docs", 20) == "…/Nami/docs" && fit("/Users/me/Developer/Nami/docs", 10) == "…/docs"
+      && fit("/Users/me/Developer/Nami/docs", 5) == "docs" && fit("/Users/me/Developer/Nami/docs", 1) == "docs", "with less room it begins with dots, then it is the name alone", fit("/Users/me/Developer/Nami/docs", 20))
+check(fit("/Users/me/Pictures/Giappone/Kyoto", 20) == "…/Giappone/Kyoto" && fit("/", 0) == "/" && fit("/Users/me", 0) == "~/" && fit("/Users/me/a", 2) == "a", "the dots take the place of a name too")
+if case .dots(let hidden) = trail("/Users/me/Developer/Nami/docs").pieces(in: 12, width: { Double(line($0).count) })[0].kind {
+    check(hidden.map(\.name) == ["~", "Developer"], "the dots know the folders they stand for", "\(hidden)")
+} else { check(false, "the dots know the folders they stand for") }
+check(PathTrail(home + "/Desktop").steps.count == 1 && PathTrail(home + "/Desktop/a").steps.count == 2 && PathTrail("/Applications").steps.count == 1, "the folders known by name on this Mac", PathTrail(home + "/Desktop").text)
+
 print(failures == 0 ? "\nAll folder path checks passed" : "\n\(failures) checks FAILED")
 exit(failures == 0 ? 0 : 1)

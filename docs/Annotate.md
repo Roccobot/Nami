@@ -12,16 +12,13 @@ finestra ([`Windows-and-keys.md`](Windows-and-keys.md)): quello di questa finest
 ## Come si apre
 
 **Nel codice**: `FlowVision/Sources/Annotate.swift`; le voci dei menu contestuali in
-`Views/CustomCollectionViewItem.swift` e `Views/LargeImageView.swift`; la matita in
-`Views/ImageStatusBar.swift`.
+`Views/CustomCollectionViewItem.swift` e `Views/LargeImageView.swift`.
 
 - `Modifica/Annota…` (`Edit/Annotate…`) è nel menu File sotto `Converti…`, con `⌘E`, nel menu
-  contestuale della griglia e in quello del visualizzatore. Nel visualizzatore c'è anche la matita
-  della barra di stato, accanto alla `i`.
+  contestuale della griglia e in quello del visualizzatore.
 - **Vale per un'immagine sola.** Con più elementi selezionati una notifica breve dice `Seleziona o
   visualizza una sola immagine per modificarla`. Su un video, su una cartella e senza una selezione
-  non ha effetto. Nei menu contestuali la voce compare solo dove si può usare, e la matita manca sui
-  video.
+  non ha effetto. Nei menu contestuali la voce compare solo dove si può usare.
 - Si apre tutto ciò che legge il convertitore, RAW e PSD compresi. Un disegno vettoriale diventa
   pixel come nel convertitore; di un'animazione o di un documento con più pagine si modifica la prima
   immagine, e una riga sotto l'immagine lo dice.
@@ -58,9 +55,9 @@ finestra ([`Windows-and-keys.md`](Windows-and-keys.md)): quello di questa finest
 | `Rettangolo` | `Rectangle` | `R` | Da un angolo a quello opposto. |
 | `Ellisse` | `Ellipse` | `O` | Da un angolo del suo riquadro a quello opposto. |
 | `Testo` | `Text` | `T` | Un clic apre il cursore in quel punto. |
-| `Pannello sfocato` | `Blurred panel` | `B` | Un'area sfocata, con parole se servono. |
+| `Pannello sfocato` | `Blurred panel` | `B` | Un'area sfocata, con un testo se serve. |
 | `Pillola` | `Pill` | `P` | Parole in un contenitore già pronto. |
-| `Immagine…` | `Image…` | `I` | Posa un'altra immagine sopra. |
+| `Immagine…` | `Image…` | `I` | Inserisce un'altra immagine. |
 | `Regolazioni` | `Adjustments` | | I sette moduli sulla foto. |
 
 - I tasti di una lettera valgono solo in questa finestra, e non mentre si scrive.
@@ -129,21 +126,21 @@ NamiConvertCore.
 - **Il clic destro** su un elemento ha l'ordine, `Nascondi`, `Blocca`, `Duplica`, lo stile da copiare e
   incollare, `Elimina`; sul vuoto ha `Incolla`, `Seleziona tutto` e `Copia l'immagine annotata`.
 
-## Le parole
+## Il testo
 
 **Nel codice**: `Lettering.swift`, `Strips.swift`, `Faces.swift`, `WordsField.swift`.
 
 - Si scrive sull'immagine. `Invio` va a capo, `Esc` o un clic fuori chiude, e un testo vuoto sparisce.
-  Il doppio clic riapre le parole di un testo, di una pillola, di un pannello sfocato, e ne mette in
-  un rettangolo o in un'ellisse.
+  Il doppio clic riapre un testo, anche quello di una pillola o di un pannello sfocato, e ne mette uno
+  in un rettangolo o in un'ellisse.
 - **I caratteri**: in testa i dieci che Nami ha con sé (Roboto, Archivo Narrow, Literata, Playfair
   Display, Anton, Comfortaa, DynaPuff, Grandstander, Lobster, Caveat), tutti con licenza SIL Open
   Font License, poi quelli installati sul Mac. Grassetto e corsivo sono simulati dove il carattere non
   li ha.
 - Le maniglie d'angolo di un testo cambiano il corpo, quelle ai lati la larghezza a cui va a capo.
-  Nelle forme le parole prendono la misura più grande che ci sta.
+  Nelle forme il testo prende la misura più grande che ci sta.
 - **`Sfondo`** mette dietro ogni riga una striscia stondata, e le strisce vicine si fondono. I colori che
-  non staccano dall'immagine o non lasciano leggere le parole si vedono sbiaditi. È la stessa forma
+  non staccano dall'immagine o non lasciano leggere il testo si vedono sbiaditi. È la stessa forma
   dello sfondo del testo nel convertitore ([`Convert.md`](Convert.md)).
 - **Una sfocatura non garantisce che un dato non si possa ricostruire**: per coprire una targa o un
   indirizzo serve un rettangolo col riempimento al 100%. Lo dice il suggerimento dello strumento.
@@ -153,7 +150,7 @@ NamiConvertCore.
 - Si posa con `Immagine…`, trascinando un file nella finestra o incollandola dagli appunti. Valgono
   anche un PNG trasparente e un disegno vettoriale.
 - Nasce intera nella parte visibile della foto e mai oltre la sua misura vera. Il doppio clic la
-  ritaglia sul posto. `Colore sopra` e la traccia esterna seguono ciò che se ne vede.
+  ritaglia sul posto. `Sovrapposizione colore` e la traccia esterna seguono ciò che se ne vede.
 
 ## Annulla, appunti, chiusura
 
@@ -206,7 +203,7 @@ NamiConvertCore.
 - `cd Packages/NamiAnnotate && swift test`: modello, geometria, agganci, disegno, copie e finestra, che
   non compare mai sullo schermo. Con la variabile `NAMI_SHOTS` la finestra si salva in una cartella
   come immagine, nei due temi.
-- `python3 Tests/run_in_app_checks.py --only annotate`: voci di menu, tasti, matita, barra dei menu,
+- `python3 Tests/run_in_app_checks.py --only annotate`: voci di menu, tasti, barra dei menu,
   copie accanto all'originale, domanda sul lavoro non salvato.
 - I testi sono in `Packages/NamiAnnotate/Tools/strings.json`; `python3 -I Tools/make_strings.py`
   scrive i file delle due lingue.

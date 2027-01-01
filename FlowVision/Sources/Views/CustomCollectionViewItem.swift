@@ -39,6 +39,8 @@ class CustomCollectionViewItem: NSCollectionViewItem {
     private let positionThreshold: CGFloat = 4.0
     // Nami: a plain click went down on one of several selected items (selectAloneIfClicked)
     private var selectsAloneOnRelease = false
+    /// Nami: this press has selected everything, and its release must not take anything away
+    private var hasSelectedAll = false
     private var holdTimer: Timer?
     
     private var middleMouseLastLocation: NSPoint = NSPoint.zero
@@ -1054,6 +1056,7 @@ class CustomCollectionViewItem: NSCollectionViewItem {
         }
         lastClickTime = currentTime
         lastClickLocation = currentLocation
+        hasSelectedAll = false
         // Nami: a plain click on one of several selected items leaves that one alone (below)
         let modifiers = event.modifierFlags.intersection([.command, .shift, .control, .option])
         selectsAloneOnRelease = isSelected && modifiers.isEmpty && (collectionView?.selectionIndexPaths.count ?? 0) > 1
@@ -1061,15 +1064,25 @@ class CustomCollectionViewItem: NSCollectionViewItem {
         super.mouseDown(with: event)
         // The collection view may have followed the mouse up to its release
         if NSEvent.pressedMouseButtons & 1 == 0, let window = view.window {
-            holdTimer?.invalidate()
-            selectAloneIfClicked(releasedAt: window.mouseLocationOutsideOfEventStream)
+            finishPress(releasedAt: window.mouseLocationOutsideOfEventStream)
         }
     }
 
     override func mouseUp(with event: NSEvent) {
         holdTimer?.invalidate()
         super.mouseUp(with: event)
-        selectAloneIfClicked(releasedAt: event.locationInWindow)
+        finishPress(releasedAt: event.locationInWindow)
+    }
+
+    private func finishPress(releasedAt location: NSPoint) {
+        holdTimer?.invalidate()
+        if hasSelectedAll {
+            hasSelectedAll = false
+            // The release takes the item out of the selection when it was the selected one
+            collectionView?.selectAll(nil)
+        } else {
+            selectAloneIfClicked(releasedAt: location)
+        }
     }
 
     /// How long an item is held before everything in the folder is selected.
@@ -1097,6 +1110,7 @@ class CustomCollectionViewItem: NSCollectionViewItem {
         // And a click that follows is not the second of a double click
         lastClickTime = 0
         collectionView.selectAll(nil)
+        hasSelectedAll = true
     }
 
     /// The collection view keeps the whole selection when one of its items is clicked, because the

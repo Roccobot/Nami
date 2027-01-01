@@ -44,6 +44,14 @@ In OAM: [`regole-di-progetto/nami/rules-03.md`](https://one-ai-memory.roccobot-b
 
 In OAM: [`regole-di-progetto/nami/rules-01.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-01.md).
 
+## 🪟 Barre, pannelli e percorso
+
+In OAM: [`regole-di-progetto/nami/rules-04.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-04.md).
+
+## ⚡ Velocità
+
+In OAM: [`regole-di-progetto/nami/rules-04.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-04.md).
+
 ## ℹ️ Informazioni su Nami e la scheda Info
 
 In OAM: [`regole-di-progetto/nami/rules-01.md`](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-di-progetto/nami/rules-01.md).

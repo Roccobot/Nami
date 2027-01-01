@@ -132,6 +132,7 @@ extension ViewController {
         publicVar.updateToolbar()
         publicVar.isNeedChangeLayoutType = true
         if !doNotRefresh {
+            keepSelectionForLayout()
             refreshCollectionView(dryRun: true, needLoadThumbPriority: true)
         }
     }
@@ -144,6 +145,7 @@ extension ViewController {
         publicVar.updateToolbar()
         publicVar.isNeedChangeLayoutType = true
         if !doNotRefresh {
+            keepSelectionForLayout()
             refreshCollectionView(dryRun: true, needLoadThumbPriority: true)
         }
     }
@@ -156,6 +158,7 @@ extension ViewController {
         publicVar.updateToolbar()
         publicVar.isNeedChangeLayoutType = true
         if !doNotRefresh {
+            keepSelectionForLayout()
             refreshCollectionView(dryRun: true, needLoadThumbPriority: true)
         }
     }
@@ -170,7 +173,9 @@ extension ViewController {
         // UserDefaults.standard.set(thumbSize, forKey: "thumbSize")
         publicVar.profile.saveToUserDefaults(withKey: "CustomStyle_v2_current")
         changeWaterfallLayoutNumberOfColumns()
+        (view.window?.windowController as? WindowController)?.paneContainer?.panelBar?.scheduleUpdate()
         if !doNotRefresh {
+            keepSelectionForLayout()
             refreshCollectionView(dryRun: true, needLoadThumbPriority: true)
         }
     }

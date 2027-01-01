@@ -114,6 +114,8 @@ extension ViewController {
         // 另外，修改此值会触发重布局
         // Also, modifying this value will trigger re-layout
         publicVar.isInLargeView=false
+        lastPreloadPos = -1
+        PictureDecoder.shared.rest()
         // view.window?.layoutIfNeeded() 修改时已经调用
 
             
@@ -497,6 +499,7 @@ extension ViewController {
         view.window?.title = shortTitle
         if let windowController = view.window?.windowController as? WindowController {
             windowController.updateToolbarSync()
+            windowController.settlePanelsIfMoved()
         }
     }
     
@@ -568,6 +571,14 @@ extension ViewController {
             preloadNumNext = 3
             preloadNumPrevious = 2
         }
+        // Nami: more of them on the side where the viewer is going
+        if publicVar.isInLargeView, lastPreloadPos != -1 {
+            if currLargeImagePos != lastPreloadPos { isGoingBack = currLargeImagePos < lastPreloadPos }
+        } else {
+            isGoingBack = false
+        }
+        lastPreloadPos = currLargeImagePos
+        if isGoingBack { swap(&preloadNumNext, &preloadNumPrevious) }
         
         var fileQueue = [(FileModel, Double)]()
 
@@ -587,7 +598,7 @@ extension ViewController {
                         if loadCount > preloadNumNext { break }
                     }
                     if file.type == .image {
-                        fileQueue.append((file, Double(loadCount)-0.5))
+                        fileQueue.append((file, Double(loadCount)-(isGoingBack ? 0 : 0.5)))
                     }
                 }
             }
@@ -610,7 +621,7 @@ extension ViewController {
                         if loadCount > preloadNumPrevious { break }
                     }
                     if file.type == .image {
-                        fileQueue.append((file, Double(loadCount)))
+                        fileQueue.append((file, Double(loadCount)-(isGoingBack ? 0.5 : 0)))
                     }
                 }
             }
@@ -630,16 +641,18 @@ extension ViewController {
         
         // 排序后预载入
         // Preload after sorting
+        // Nami: the neighbors of the image shown before no longer come first (PictureDecoder.swift)
+        PictureDecoder.shared.dropNeighbors()
         fileDB.lock()
         fileQueue.sort { $0.1 < $1.1 }
-        for (file, _) in fileQueue {
-            preloadLargeImageForFile(file: file)
+        for (file, distance) in fileQueue {
+            preloadLargeImageForFile(file: file, isOnShow: distance == 0)
         }
         fileDB.unlock()
 
     }
     
-    func preloadLargeImageForFile(file: FileModel){
+    func preloadLargeImageForFile(file: FileModel, isOnShow: Bool = false, room: NSRect? = nil){
         if file.type != .image {return}
 
         let url=URL(string:file.path)!
@@ -651,7 +664,7 @@ extension ViewController {
         let scale = view.window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
         // Nami: those of the image in a point at 100%, which are not always those of the screen
         let pixels = largeImageView.pixelsPerPoint
-        let maxBounds=largeImageView.bounds
+        let maxBounds=room ?? largeImageView.bounds
         // print(maxBounds)
         
         var largeSize: NSSize
@@ -744,12 +757,26 @@ extension ViewController {
 
             DispatchQueue.global(qos: .userInitiated).async { [weak self] in
                 guard let self = self else { return }
-                _ = LargeImageProcessor.getImageCache(url: url, size: largeSize, rotate: rotate, ver: file.ver, useOriginalImage: doNotGenResized, isHDR: isHDR, isRawUseEmbeddedThumb: publicVar.isRawUseEmbeddedThumb, needWaitWhenSame: false)
+                // Nami: whoever wants the small image that a RAW has inside needs no more than that
+                let isEmbedded = globalVar.HandledRawExtensions.contains(url.pathExtension.lowercased()) && publicVar.isRawUseEmbeddedThumb
+                let need: PictureDecoder.Need = isOnShow ? .viewer : .neighbor
+                if !isEmbedded, !PictureDecoder.shared.prepare(url, for: need, isHDR: isHDR) { return }
+                _ = LargeImageProcessor.getImageCache(url: url, size: largeSize, rotate: rotate, ver: file.ver, useOriginalImage: doNotGenResized, isHDR: isHDR, isRawUseEmbeddedThumb: publicVar.isRawUseEmbeddedThumb, needWaitWhenSame: false, need: need)
             }
             
         }
     }
     
+    /// Nami: the image is on show at its size, and its own pixels are made ready for the zoom (PictureDecoder.swift).
+    /// Not for those that the arrow keys only go through.
+    private func prepareWholeImage(of file: FileModel, isHDR: Bool) {
+        guard let url = URL(string: file.path), PictureDecoder.opensSmall(url), !ProcessInfo.processInfo.isLowPowerModeEnabled else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+            guard let self, !largeImageView.isHidden, largeImageView.file.path == file.path else { return }
+            DispatchQueue.global(qos: .utility).async { PictureDecoder.shared.prepare(url, for: .viewer, isHDR: isHDR, isWhole: true) }
+        }
+    }
+
     func changeLargeImage(firstShowThumb: Bool = true, resetSize: Bool = true, triggeredByLongPress: Bool = false, justChangeLargeImageViewFile: Bool = false, forceRefresh: Bool = false, isByZoom: Bool = false){
         // Nami: a video is zoomed by its frame alone: there is no sharper image to load (VideoZoom.swift)
         if !resetSize && !forceRefresh && !justChangeLargeImageViewFile && largeImageView.file.type == .video {return}
@@ -765,10 +792,15 @@ extension ViewController {
             if !justChangeLargeImageViewFile && !publicVar.isLaunchFromFile_changeLargeImage {
                 // 获取缩略图（以加快响应）
                 // Get thumbnail (to speed up response)
-                // Nami: a vector file is drawn in the background, and the main thread never waits for it
-                if !SVGDocument.handles(url) {
+                // Nami: a vector file is drawn in the background, and the main thread never waits for it, nor for
+                // what takes as long for a thumbnail as for the image (PictureDecoder.swift)
+                if PictureDecoder.isSlowThumbnail(url) {
+                    file.image = ThumbStore.shared.thumb(of: url, kind: .normal)
+                } else if !SVGDocument.handles(url) {
                     file.image = getImageThumb(url: url, refSize: file.originalSize)
                 }
+            } else if !justChangeLargeImageViewFile, !SVGDocument.handles(url) {
+                file.image = ThumbStore.shared.thumb(of: url, kind: .normal)
             }
             if file.originalSize == nil {
                 file.originalSize = DEFAULT_SIZE
@@ -1036,17 +1068,20 @@ extension ViewController {
                     return
                 }
                 
+                // Nami: at launch the window comes with the image in it, if the image is ready soon
+                let isAtLaunch = publicVar.isLaunchFromFile_changeLargeImage, launch = DispatchSemaphore(value: 0)
+                var replaceAtLaunch: (() -> Void)?
                 weak var weakTask: DispatchWorkItem?
                 let task = DispatchWorkItem { [weak self] in
                     guard let self = self, let task = weakTask else { return }
                     // Nami: not by the position, that a refresh of the folder may change under the same file
                     if task.isCancelled {return}
                     
-                    largeImageLoadQueueLock.lock()
+                    largeImageLoadSlots.wait()
                     
                     if task.isCancelled {
                         log("1 - Load large image replace task was cancelled.")
-                        largeImageLoadQueueLock.unlock()
+                        largeImageLoadSlots.signal()
                         return
                     }
                     
@@ -1077,32 +1112,31 @@ extension ViewController {
                     
                     if task.isCancelled {
                         log("2 - Load large image replace task was cancelled.")
-                        largeImageLoadQueueLock.unlock()
+                        largeImageLoadSlots.signal()
                         return
                     }
                     
-                    largeImageLoadQueueLock.unlock()
+                    largeImageLoadSlots.signal()
                     
                     if largeImage != nil{
                         
                         func doReplace() {
                             // Nami: another file may have taken the place of one opened from the Finder
-                            if task.isCancelled {return}
+                            if task.isCancelled || largeImageView.imageView.image === largeImage {return}
                             if pos != currLargeImagePos && file !== largeImageView.file && !isThisFromFinder {return}
                             if rotate != largeImageView.file.rotate {return}
                             if largeImageView.file.largeSize != nil && largeSize != largeImageView.file.largeSize {return}
                             largeImageView.imageView.image=largeImage
                             // log("replaced")
+                            if resetSize, !doNotGenResized { prepareWholeImage(of: file, isHDR: isHDR) }
                         }
                         
-                        if publicVar.isLaunchFromFile_changeLargeImage {
-                            // 任务在主线程执行，可以直接更新 UI
-                            // The task is executed on the main thread, so we can directly update the UI
+                        if isAtLaunch {
+                            replaceAtLaunch = doReplace
+                            launch.signal()
+                        }
+                        DispatchQueue.main.async {
                             doReplace()
-                        } else {
-                            DispatchQueue.main.async {
-                                doReplace()
-                            }
                         }
                     }
                 }
@@ -1111,15 +1145,11 @@ extension ViewController {
                 weakTask = task
                 largeImageLoadTask = task
                 
-                // 是否阻塞执行新的任务
-                // Whether to block execution of new task
-                if publicVar.isLaunchFromFile_changeLargeImage {
-                    // 直接执行任务（当前已在主线程），避免死锁
-                    // Execute task directly (currently on main thread) to avoid deadlock
-                    task.perform()
+                DispatchQueue.global(qos: .userInitiated).async(execute: task)
+                // Nami: what takes longer arrives in a window that is already open
+                if isAtLaunch {
                     publicVar.isLaunchFromFile_changeLargeImage = false
-                } else {
-                    DispatchQueue.global(qos: .userInitiated).async(execute: task)
+                    if launch.wait(timeout: .now() + 0.35) == .success { replaceAtLaunch?() }
                 }
                 
             } else if file.type == .video {

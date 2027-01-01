@@ -24,8 +24,8 @@
 "copy.suffix" = "_modificata";
 "faces.none" = "Nessun carattere trovato";
 "faces.search" = "Cerca un carattere";
-"image.message" = "Scegli le immagini da posare sopra.";
-"image.place" = "Posa";
+"image.message" = "Scegli le immagini da inserire.";
+"image.place" = "Inserisci";
 "kind.arrow" = "Freccia";
 "kind.ellipse" = "Ellisse";
 "kind.freehand" = "Mano libera";
@@ -84,7 +84,7 @@
 "param.dashed" = "Tratteggio";
 "param.edge" = "Traccia attorno all'immagine";
 "param.face" = "Carattere";
-"param.ground" = "Striscia dietro le parole";
+"param.ground" = "Striscia dietro il testo";
 "param.italic" = "Corsivo";
 "param.italic.letter" = "C";
 "param.left" = "Allinea il testo a sinistra";
@@ -102,12 +102,12 @@
 "params.ground" = "Sfondo";
 "params.image" = "Immagine";
 "params.letters" = "Carattere";
-"params.lettersColor" = "Colore delle parole";
+"params.lettersColor" = "Colore del testo";
 "params.line" = "Traccia";
 "params.marks" = "Elementi";
 "params.place" = "Posizione";
 "params.styles" = "Stili";
-"params.tint" = "Colore sopra";
+"params.tint" = "Sovrapposizione colore";
 "params.title" = "Parametri";
 "redo" = "Ripeti";
 "redo.hint" = "Ripeti (⇧⌘Z)";
@@ -147,7 +147,7 @@
 "undo" = "Annulla";
 "undo.hint" = "Annulla (⌘Z)";
 "value.percent" = "%@%%";
-"words.field" = "Parole dell'elemento";
+"words.field" = "Testo dell'elemento";
 "zoom.actual" = "Dimensione reale (100%)";
 "zoom.fit" = "Adatta alla finestra";
 "zoom.in" = "Ingrandisci";

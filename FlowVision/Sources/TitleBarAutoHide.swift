@@ -71,7 +71,7 @@ extension WindowController {
     /// The strip along the top edge of the window that brings the title bar back.
     static let titleBarRevealHeight: CGFloat = 40
     /// How long the pointer has to rest there.
-    static let titleBarRevealDelay: TimeInterval = 0.8
+    static let titleBarRevealDelay: TimeInterval = 0.6
 
     /// The view that holds the whole title bar. In full screen macOS moves it to a window of its own.
     private var titleBarContainer: NSView? {
@@ -88,13 +88,41 @@ extension WindowController {
         return container.subviews.filter { $0 !== bar } + bar.subviews.filter { part in !buttons.contains { $0 === part } }
     }
 
+    /// How high the title bar is now, hidden or not.
+    private var titleBarContainerHeight: CGFloat { titleBarContainer?.bounds.height ?? Self.titleBarRevealHeight }
+
+    /// Keeps the top edge that macOS gave to the window on its way into full screen, as it would be
+    /// with the content under the title bar: a window whose bar stays is shorter by the bar.
+    func noteFullScreenFrame() {
+        guard let window = window else { return }
+        fullScreenTop = window.frame.maxY + (hidesTitleBar ? 0 : titleBarContainerHeight)
+    }
+
+    /// The tabs of a window go out of full screen together.
+    func forgetFullScreenFrame() {
+        fullScreenTop = nil
+        for case let other as WindowController in (window?.tabbedWindows ?? []).map(\.windowController) { other.fullScreenTop = nil }
+    }
+
+    /// In full screen macOS makes room for a title bar that stays only on the way in: an image opened
+    /// from the thumbnails would leave that room empty, and the thumbnails after an image would begin
+    /// under the bar. A tab comes with the size of the one before it.
+    func settleFullScreenFrame() {
+        guard let window = window, isInFullScreen else { return }
+        let others = (window.tabbedWindows ?? []).lazy.compactMap { ($0.windowController as? WindowController)?.fullScreenTop }
+        guard let top = fullScreenTop ?? others.first else { return }
+        var frame = window.frame
+        frame.size.height = top - (hidesTitleBar ? 0 : titleBarContainerHeight) - frame.minY
+        if abs(frame.height - window.frame.height) > 0.5 { window.setFrame(frame, display: false) }
+    }
+
     private var isInFullScreen: Bool { window?.styleMask.contains(.fullScreen) == true }
 
     /// Whether the title bar hides by itself in this window, as it is now.
     var hidesTitleBar: Bool { window?.styleMask.contains(.fullSizeContentView) == true }
 
     /// Whether every pane shows an image or a video, or is about to.
-    private func showsPictures(opening pane: ViewController?) -> Bool {
+    func showsPictures(opening pane: ViewController?) -> Bool {
         let panes = paneViewControllers
         return !panes.isEmpty && panes.allSatisfy { $0 === pane || $0.publicVar.isInLargeView }
     }
@@ -117,6 +145,7 @@ extension WindowController {
             let frame = window.frame
             if hides { window.styleMask.insert(.fullSizeContentView) } else { window.styleMask.remove(.fullSizeContentView) }
             if window.frame != frame { window.setFrame(frame, display: false) }
+            settleFullScreenFrame()
         }
         if hides, !stays { hideTitleBar() }
         layoutTitleBarGround()

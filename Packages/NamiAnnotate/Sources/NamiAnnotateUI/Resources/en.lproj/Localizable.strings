@@ -24,7 +24,7 @@
 "copy.suffix" = "_edited";
 "faces.none" = "No fonts found";
 "faces.search" = "Search fonts";
-"image.message" = "Choose the images to place on top.";
+"image.message" = "Choose the images to place.";
 "image.place" = "Place";
 "kind.arrow" = "Arrow";
 "kind.ellipse" = "Ellipse";
@@ -84,7 +84,7 @@
 "param.dashed" = "Dashed line";
 "param.edge" = "Line around the image";
 "param.face" = "Font";
-"param.ground" = "Strip behind the words";
+"param.ground" = "Strip behind the text";
 "param.italic" = "Italic";
 "param.italic.letter" = "I";
 "param.left" = "Align text left";
@@ -147,7 +147,7 @@
 "undo" = "Undo";
 "undo.hint" = "Undo (⌘Z)";
 "value.percent" = "%@%%";
-"words.field" = "Words of the element";
+"words.field" = "Text of the element";
 "zoom.actual" = "Actual size (100%)";
 "zoom.fit" = "Fit in window";
 "zoom.in" = "Zoom in";

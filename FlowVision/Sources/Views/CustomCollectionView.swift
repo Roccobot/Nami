@@ -11,21 +11,46 @@ class CustomCollectionView: NSCollectionView {
     override func reloadData() {
         (collectionViewLayout as? CachedCollectionViewLayout)?.resetLayoutCache()
         super.reloadData()
-        selectionPill?.scheduleUpdate()
+        selectionHasChanged()
     }
 
-    /// Nami: the count of the selected items (SelectionPill.swift). It observes the selection, but
-    /// Select All and Deselect All change it without a notice.
-    weak var selectionPill: SelectionPill?
+    /// Nami: makes ready the image selected alone (ReadyToOpen.swift).
+    weak var readyToOpen: ReadyToOpen?
+
+    private func selectionHasChanged() {
+        // The bar at the bottom says what is selected (PanelBar.swift)
+        ((window?.windowController as? WindowController)?.paneContainer?.panelBar)?.scheduleUpdate()
+        readyToOpen?.schedule()
+    }
+
+    // A click and a rubber band change the selection without calling the setter: they are only in the
+    // notices of the property. What the code calls, below, changes it without a notice.
+    private var selectionNotices: NSKeyValueObservation?
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard window != nil, selectionNotices == nil else { return }
+        selectionNotices = observe(\.selectionIndexPaths) { view, _ in view.selectionHasChanged() }
+    }
+
+    override func selectItems(at indexPaths: Set<IndexPath>, scrollPosition: NSCollectionView.ScrollPosition) {
+        super.selectItems(at: indexPaths, scrollPosition: scrollPosition)
+        selectionHasChanged()
+    }
+
+    override func deselectItems(at indexPaths: Set<IndexPath>) {
+        super.deselectItems(at: indexPaths)
+        selectionHasChanged()
+    }
 
     override func selectAll(_ sender: Any?) {
         super.selectAll(sender)
-        selectionPill?.scheduleUpdate()
+        selectionHasChanged()
     }
 
     override func deselectAll(_ sender: Any?) {
         super.deselectAll(sender)
-        selectionPill?.scheduleUpdate()
+        selectionHasChanged()
     }
 
     private var mouseDownLocation: NSPoint? = nil

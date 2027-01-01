@@ -1019,23 +1019,30 @@ private final class TaskDeque {
 
 class TaskPool {
     private var pool = Dictionary<String,TaskDeque>()
+    /// Nami: the files that macOS reads one at a time have a line of their own, in the same order of need
+    private var alonePool = Dictionary<String,TaskDeque>()
     var priority = Dictionary<String,Double>()
     var lock = NSLock()
     func makeQueue(_ queueName: String){
         if pool[queueName] == nil {
             pool[queueName]=TaskDeque()
+            alonePool[queueName]=TaskDeque()
             priority[queueName]=10.0
         }
     }
     func push(_ queueName: String, _ ele: TaskType){
         makeQueue(queueName)
-        pool[queueName]?.append(ele)
+        queue(queueName, for: ele)?.append(ele)
     }
     func pushFront(_ queueName: String, _ ele: TaskType){
         makeQueue(queueName)
-        pool[queueName]?.prepend(ele)
+        queue(queueName, for: ele)?.prepend(ele)
     }
-    func pop() -> TaskType? {
+    private func queue(_ queueName: String, for ele: TaskType) -> TaskDeque? {
+        PictureDecoder.isAlone(format: ele.3.ext) ? alonePool[queueName] : pool[queueName]
+    }
+    func pop(isAlone: Bool = false) -> TaskType? {
+        let pool = isAlone ? alonePool : self.pool
         if pool.count == 0 {return nil}
         
         var prioritySum=0.0
@@ -1071,6 +1078,7 @@ class TaskPool {
     }
     func removeQueue(queueName: String) {
         pool.removeValue(forKey: queueName)
+        alonePool.removeValue(forKey: queueName)
         priority.removeValue(forKey: queueName)
     }
     func setMostPriority(queueName: String) {
@@ -1087,6 +1095,9 @@ class TaskPool {
     func getTaskNum() -> Int {
         var count = 0
         for (_,aPool) in pool {
+            count += aPool.count
+        }
+        for (_,aPool) in alonePool {
             count += aPool.count
         }
         return count

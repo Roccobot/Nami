@@ -132,7 +132,8 @@ enum SettingsLayout {
             fromAdvanced.take(advanced.thumbThreadNumStepper) + fromAdvanced.take(advanced.folderSearchDepthStepper).explained(),
             fromAdvanced.takeAll { $0.content == nil } + fromAdvanced.take(advanced.thumbThreadNumStepper_External).explained()
                 + fromAdvanced.take(advanced.folderSearchDepthStepper_External).explained(),
-            fromAdvanced.take(advanced.memUseLimitSlider).explained()
+            fromAdvanced.take(advanced.memUseLimitSlider).explained(),
+            ThumbStoreOptions.rows()
         ])
 
         leftOver = [fromGeneral, fromViewer, fromFeatures, fromAdvanced, fromTags].flatMap(\.titlesLeft)

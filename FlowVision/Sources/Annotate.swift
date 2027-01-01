@@ -241,13 +241,15 @@ final class MenuFocus {
             MainActor.assumeIsolated {
                 guard let self = self, let window = window, !(window is NSSavePanel), !(window is NSColorPanel),
                       window.canBecomeMain || BatchConvert.shared.owns(window) || Annotate.shared.owns(window) else { return }
-                self.update()
+                self.update(for: window)
             }
         }
     }
 
-    func update() {
-        let now: Front = Annotate.shared.isWindowKey ? .editor : BatchConvert.shared.isWindowOpen && BatchConvert.shared.isWindowKey ? .converter : .browser
+    /// Back from another app, the window that takes the keys says so before NSApp knows it.
+    func update(for window: NSWindow? = NSApp.keyWindow) {
+        let now: Front = window.map(Annotate.shared.owns) == true ? .editor
+            : BatchConvert.shared.isWindowOpen && window.map(BatchConvert.shared.owns) == true ? .converter : .browser
         guard now != front, let bar = NSApp.mainMenu else { return }
         front = now
         hidden.forEach { $0.isHidden = false }

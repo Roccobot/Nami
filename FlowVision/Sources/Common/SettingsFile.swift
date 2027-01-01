@@ -85,6 +85,7 @@ enum SettingsFile {
         "Annotate.styles": .encoded, "Annotate.ownColor": .string,
         "globalVar.myFavoritesArray": .strings,
         // Advanced
+        "keepsThumbnails": .bool, "keptThumbnailsSize": .number, "keptThumbnailsDays": .number,
         "memUseLimit": .number, "thumbThreadNum": .number, "folderSearchDepth": .number,
         "thumbThreadNum_External": .number, "folderSearchDepth_External": .number, "doNotUseFFmpeg": .bool,
     ]

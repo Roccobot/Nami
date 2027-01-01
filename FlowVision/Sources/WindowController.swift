@@ -15,7 +15,11 @@ class WindowController: NSWindowController, NSWindowDelegate {
     /// Nami: the title bar that hides by itself (TitleBarAutoHide.swift)
     var hiddenTitleBarParts: [NSView] = []
     var keepsWindowButtons = false
+    /// Nami: what the bottom of the window shows now (PanelStrip.swift)
+    var settledPlace: PanelPlace?
     var titleBarTimer: Timer?
+    /// The top edge of the window in full screen with the content under the title bar
+    var fullScreenTop: CGFloat?
 
     override func windowDidLoad() {
         super.windowDidLoad()
@@ -186,7 +190,13 @@ class WindowController: NSWindowController, NSWindowDelegate {
         showTitleBar()
     }
 
+    /// Nami: a tab chosen in full screen takes the size of the one before it (TitleBarAutoHide.swift)
+    func windowDidResize(_ notification: Notification) {
+        settleFullScreenFrame()
+    }
+
     func windowWillExitFullScreen(_ notification: Notification) {
+        forgetFullScreenFrame()
         showTitleBar()
     }
     
@@ -200,6 +210,7 @@ class WindowController: NSWindowController, NSWindowDelegate {
         scheduleCursorHide()
 
         // Nami: the title bar hides in full screen as in a window (TitleBarAutoHide.swift)
+        noteFullScreenFrame()
         reapplyTitleBar()
 
         if viewController.publicVar.isInLargeView {
@@ -990,18 +1001,9 @@ extension WindowController: NSToolbarDelegate {
     }
     
     @objc func pathControlClicked(_ sender: NSPathControl) {
-        guard let viewController = mainViewController else {return}
         if let clickedItem = sender.clickedPathItem as? CustomPathControlItem {
             if let itemURL = clickedItem.myUrl {
-                if viewController.publicVar.isInLargeView {
-                    viewController.fileDB.lock()
-                    let shown = viewController.fileDB.curFolder
-                    viewController.fileDB.unlock()
-                    viewController.closeLargeImage(0)
-                    // Nami: its thumbnails are already there
-                    if URL(string: shown)?.path == itemURL.path { return }
-                }
-                viewController.switchDirByDirection(direction: .zero, dest: itemURL.absoluteString, doCollapse: true, expandLast: true, skip: false, stackDeep: 0)
+                showFolder(itemURL)
             }
         }
     }
@@ -1059,7 +1061,7 @@ extension WindowController: NSToolbarDelegate {
     }
     
     @objc func editPathAction(_ sender: Any?) {
-        mainViewController?.showGoToFolder(overPath: true)
+        mainViewController?.showGoToFolder(at: pathOnScreen)
     }
 
     @objc func sidebarAction(_ sender: Any?) {

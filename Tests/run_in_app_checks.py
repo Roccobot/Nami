@@ -24,6 +24,7 @@ NamiDbg, the Debug app of scripts/debug-build.sh, which must be closed.
                        the Finder service opens, of every window with all the marks of the pointer,
                        of the title, of the path field, of the Information window and of the window of
                        Edit/Annotate
+  --files <folder>     also says how long each of the pictures in the folder takes to open and to zoom
   --only <names>       runs only these parts, separated by commas, as in --only settings,scrolls;
                        the names are at the top of the Swift files
   --build              only builds the copy, without starting it
@@ -47,11 +48,12 @@ beside = ('BTree', 'Settings')  # the project looks for them next to the clone
 register = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
 lock = root.parent / 'roccobot.github.io/.memo/scripts/buildlock.sh'  # one heavy build at a time, on Roccobot's Mac
 limit = 900  # seconds
-checks = ('InAppChecks.swift', 'InAppInterfaceChecks.swift', 'InAppVideoChecks.swift', 'InAppWindowChecks.swift', 'InAppPanelChecks.swift', 'InAppAnnotateChecks.swift')  # added to the copy
+checks = ('InAppChecks.swift', 'InAppInterfaceChecks.swift', 'InAppVideoChecks.swift', 'InAppWindowChecks.swift', 'InAppPanelChecks.swift', 'InAppAnnotateChecks.swift', 'InAppSpeedChecks.swift')  # added to the copy
 
 options = argparse.ArgumentParser()
 options.add_argument('--window', type=Path)
 options.add_argument('--pictures', type=Path)
+options.add_argument('--files', type=Path)
 options.add_argument('--only')
 options.add_argument('--language', choices=('en', 'it'))
 options.add_argument('--service-launch', action='store_true')
@@ -82,6 +84,9 @@ edits = {
          '            InAppChecks.serviceLaunch()\n            return\n        }\n'),
         ('        if !reopenTabsAfterRelaunch() && windowControllers.count == 0 {\n            _ = createNewWindow()\n        }\n',
          '        InAppChecks.run { self.createNewWindow(InAppChecks.folder.absoluteString) }\n')],
+    'FlowVision/Sources/SettingsViews/ThumbStoreOptions.swift': [
+        ("root: place.appendingPathComponent(\"Thumbnails\", isDirectory: true)",
+         "root: (ProcessInfo.processInfo.environment[\"NAMI_CHECKS_FOLDER\"].map { URL(fileURLWithPath: $0).deletingLastPathComponent() } ?? place).appendingPathComponent(\"Thumbnails\", isDirectory: true)")],
     'FlowVision/Sources/BatchConvert.swift': [
         ('        self.controller = controller\n        return controller\n',
          '        controller.window?.alphaValue = 0\n        controller.window?.ignoresMouseEvents = true\n        self.controller = controller\n        return controller\n')],
@@ -152,6 +157,8 @@ with tempfile.TemporaryDirectory(prefix='nami-in-app-') as directory:
         values['WINDOW'] = options.window.resolve()
     if options.pictures:
         values['PICTURES'] = options.pictures.resolve()
+    if options.files:
+        values['FILES'] = options.files.resolve()
     if options.only:
         values['ONLY'] = options.only
     language = ['--args', '-AppleLanguages', f'({options.language})'] if options.language else []

@@ -110,7 +110,12 @@ final class TrackSlider: NSSlider {
 
     override func mouseDown(with event: NSEvent) {
         guard isEnabled else { return }
-        if event.clickCount == 2 { return goHome() }
+        if event.clickCount > 1 {
+            goHome()
+            // macOS puts the knob under the pointer when the button comes up
+            while let next = window?.nextEvent(matching: [.leftMouseDragged, .leftMouseUp]), next.type != .leftMouseUp {}
+            return
+        }
         editor?.settle()
         editor?.begin()
         isDragged = true
@@ -168,6 +173,7 @@ struct PaletteView: View {
     let editor: Editor
     @ObservedObject private var own = OwnInk.shared
     @State private var glide: Glide?
+    @State private var id = UUID()
 
     /// The lightness being changed: of a color, and whether the pointer that opened it is still down.
     struct Glide: Equatable { var ink: Ink; var isHeld: Bool; var hasMoved = false }
@@ -206,12 +212,14 @@ struct PaletteView: View {
                 HStack(spacing: 8) {
                     if let extra = extra { chip(extra).frame(width: 30) }
                     Button(T.t("color.other")) {
-                        ColorWindow.shared.open(slot.ink ?? extra ?? inks[0], editor: editor) { own.ink = $0; slot.setInk($0); slot.setLight?(0) }
+                        ColorWindow.shared.open(slot.ink ?? extra ?? inks[0], for: id, editor: editor) { own.ink = $0; slot.setInk($0); slot.setLight?(0) }
                     }
                     .buttonStyle(KeyStyle(padding: 9))
                 }
             }
         }
+        .onChange(of: slot.ink) { ink in if let ink = ink { ColorWindow.shared.follow(ink, for: id) } }
+        .onDisappear { ColorWindow.shared.leave(palette: id) }
     }
     @State private var width: CGFloat = 200
 
@@ -426,17 +434,20 @@ private struct OutsideWatch: NSViewRepresentable {
 
 // MARK: - The color window of the system
 
+/// It works for the palette that opened it, whatever mark that is for: it closes when the palette goes.
 final class ColorWindow: NSObject {
     static let shared = ColorWindow()
     private weak var editor: Editor?
+    private var palette: UUID?
     private var change: ((Ink) -> Void)?
     private var last: Ink?
     private var rest: Timer?
 
-    func open(_ ink: Ink, editor: Editor, change: @escaping (Ink) -> Void) {
+    func open(_ ink: Ink, for palette: UUID, editor: Editor, isSeen: Bool = true, change: @escaping (Ink) -> Void) {
         let panel = NSColorPanel.shared
         panel.setTarget(nil)
         self.editor = editor
+        self.palette = palette
         self.change = change
         last = ink
         panel.showsAlpha = false
@@ -444,12 +455,27 @@ final class ColorWindow: NSObject {
         panel.color = NSColor(cgColor: ink.color()) ?? .red
         panel.setTarget(self)
         panel.setAction(#selector(picked))
-        panel.orderFront(nil)
+        if isSeen { panel.orderFront(nil) }
     }
 
-    /// The window of the editor is closing, or another mark is chosen: the colors are no longer for it.
+    /// The palette shows the color of another mark, or another color of the same one.
+    func follow(_ ink: Ink, for palette: UUID) {
+        guard palette == self.palette, ink != last, NSColorPanel.sharedColorPanelExists else { return }
+        last = ink
+        let panel = NSColorPanel.shared
+        panel.setTarget(nil)
+        panel.color = NSColor(cgColor: ink.color()) ?? panel.color
+        panel.setTarget(self)
+    }
+
+    func leave(palette: UUID) {
+        if palette == self.palette { leave() }
+    }
+
+    /// The window of the editor is closing, or what the colors were for is gone.
     func leave(_ editor: Editor? = nil) {
         guard editor == nil || editor === self.editor else { return }
+        palette = nil
         rest?.invalidate()
         self.editor?.settle()
         self.editor = nil

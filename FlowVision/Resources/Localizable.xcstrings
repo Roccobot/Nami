@@ -1,19 +1,19 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%1$@ of %2$@" : {
-      "comment" : "Pill over the grid: selected items of all the items shown",
+    "%1$@ of %2$@ selected" : {
+      "comment" : "Bar under the thumbnails: the items selected of all those of the folder; what they weigh together follows",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ of %2$@"
+            "value" : "%1$@ of %2$@ selected"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ di %2$@"
+            "value" : "%1$@ di %2$@ selezionati"
           }
         }
       }
@@ -82,6 +82,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ non risponde"
+          }
+        }
+      }
+    },
+    "%@ items" : {
+      "comment" : "Bar under the thumbnails: how many items the folder has",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ items"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ elementi"
+          }
+        }
+      }
+    },
+    "%@ used" : {
+      "comment" : "Advanced settings: next to the button 'Delete saved thumbnails'; %@ is the room the saved thumbnails take, as in 312 MB used",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ used"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ in uso"
           }
         }
       }
@@ -388,6 +422,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 colore"
+          }
+        }
+      }
+    },
+    "1 item" : {
+      "comment" : "Bar under the thumbnails: how many items the folder has",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 item"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 elemento"
           }
         }
       }
@@ -2245,6 +2296,40 @@
         }
       }
     },
+    "Delete after %lld days" : {
+      "comment" : "Advanced settings: item of the menu with the days after which the thumbnails of a folder not opened are deleted; %lld is 3 or more",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete after %lld days"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina dopo %lld giorni"
+          }
+        }
+      }
+    },
+    "Delete saved thumbnails" : {
+      "comment" : "Advanced settings: button that deletes all the saved thumbnails",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete saved thumbnails"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina le miniature salvate"
+          }
+        }
+      }
+    },
     "Demo" : {
       "comment" : "Demo",
       "localizations" : {
@@ -3792,6 +3877,23 @@
         }
       }
     },
+    "Folders you have already seen open at once, even after a restart. When the space runs out, Nami deletes the thumbnails of the folders you haven't opened for the longest time; the days count from the last time you opened a folder. Thumbnails stay on this Mac. Those of files on a disk image are never saved." : {
+      "comment" : "Advanced settings: text of the ⓘ next to the checkbox 'Keep thumbnails on the disk'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folders you have already seen open at once, even after a restart. When the space runs out, Nami deletes the thumbnails of the folders you haven't opened for the longest time; the days count from the last time you opened a folder. Thumbnails stay on this Mac. Those of files on a disk image are never saved."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le cartelle già viste si riaprono subito, anche dopo un riavvio. Quando lo spazio finisce, Nami elimina le miniature delle cartelle che non apri da più tempo; i giorni si contano dall'ultima volta che hai aperto la cartella. Le miniature restano su questo Mac. Quelle dei file in un'immagine disco non sono mai salvate."
+          }
+        }
+      }
+    },
     "Follow Current Folder" : {
       "comment" : "跟随当前目录",
       "localizations" : {
@@ -4587,6 +4689,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continua la conversione"
+          }
+        }
+      }
+    },
+    "Keep thumbnails on the disk" : {
+      "comment" : "Advanced settings: checkbox after 'Saved thumbnails:'; the thumbnails of the folders already seen are saved, and are there at once the next time",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep thumbnails on the disk"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conserva le miniature sul disco"
           }
         }
       }
@@ -5628,6 +5747,23 @@
         }
       }
     },
+    "No items" : {
+      "comment" : "Bar under the thumbnails: the folder is empty",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No items"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun elemento"
+          }
+        }
+      }
+    },
     "No Other Tabs to Merge" : {
       "comment" : "没有可合并的标签页",
       "localizations" : {
@@ -5658,6 +5794,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessuna valutazione"
+          }
+        }
+      }
+    },
+    "No saved thumbnails" : {
+      "comment" : "Advanced settings: next to the button 'Delete saved thumbnails'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No saved thumbnails"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna miniatura salvata"
           }
         }
       }
@@ -6066,6 +6219,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altro"
+          }
+        }
+      }
+    },
+    "Other folders of the path" : {
+      "comment" : "Path at the bottom of the window: tooltip of the three dots, which open a menu with the folders that don't fit",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other folders of the path"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altre cartelle del percorso"
           }
         }
       }
@@ -7290,6 +7460,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salva nel profilo personalizzato %@"
+          }
+        }
+      }
+    },
+    "Saved thumbnails:" : {
+      "comment" : "Advanced settings: label of the options on the thumbnails kept on the disk",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved thumbnails:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miniature salvate:"
           }
         }
       }
@@ -9793,6 +9980,23 @@
         }
       }
     },
+    "Thumbnail size" : {
+      "comment" : "Bar under the thumbnails: tooltip of the slider that makes them larger or smaller",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thumbnail size"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimensione delle miniature"
+          }
+        }
+      }
+    },
     "Thumbnails:" : {
       "comment" : "Settings: label of the button 'Excluded folders', and of a text in the window Nami's features",
       "localizations" : {
@@ -9942,6 +10146,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Formato video non supportato"
+          }
+        }
+      }
+    },
+    "Up to %@" : {
+      "comment" : "Advanced settings: item of the menu with the most room the saved thumbnails can take; %@ is a size, as in Up to 1 GB",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fino a %@"
           }
         }
       }

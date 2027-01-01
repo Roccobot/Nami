@@ -91,6 +91,19 @@ final class PictureCanvasTests: XCTestCase {
         }
     }
 
+    /// Larger than its area, the picture ends where the area ends: under it there are its name and the zoom.
+    func testALargePictureStaysInItsArea() throws {
+        let canvas = PictureCanvas(frame: NSRect(x: 0, y: 34, width: 400, height: 300))
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 334), styleMask: .borderless, backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        window.contentView?.addSubview(canvas)
+        canvas.show(try quarters(1_000, 500), at: PictureCanvas.Place(frame: CGRect(x: -300, y: -200, width: 1_000, height: 500)), keepsLast: false)
+        window.contentView?.layoutSubtreeIfNeeded()
+        window.displayIfNeeded()
+        XCTAssertEqual(canvas.layer?.masksToBounds, true)
+        window.close()
+    }
+
     func testAPictureThatReplacesAnotherIsShownWhenItIsReady() throws {
         let canvas = PictureCanvas(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
         var place = PictureCanvas.Place(frame: CGRect(x: 10, y: 55, width: 380, height: 190), backing: 2)

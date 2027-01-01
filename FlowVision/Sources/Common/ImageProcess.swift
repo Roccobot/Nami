@@ -1004,7 +1004,37 @@ func getImageThumb(url: URL, size oriSize: NSSize? = nil, refSize: NSSize? = nil
     if !isNotFalseTsVideoFile(url) {
         return nil
     }
-    
+
+    // Nami: from the disk, where it stays from one launch to the next (ThumbStore.swift)
+    let fileExtension = url.pathExtension.lowercased(), isImage = globalVar.HandledImageAndRawExtensions.contains(fileExtension)
+    let isStored = fileExtension != "gif" && !SVGDocument.handles(url) && (isImage || fileExtension == "pdf" || globalVar.HandledVideoExtensions.contains(fileExtension))
+    guard isStored else {
+        return makeImageThumb(url: url, size: size, refSize: refSize, isPreferInternalThumb: isPreferInternalThumb, listedAs: listed)
+    }
+    let kind: ThumbStore.Kind = isImage && size != nil ? .large : isImage && isPreferInternalThumb ? .embedded : .normal
+    if let stored = ThumbStore.shared.thumb(of: url, kind: kind, size: size) {
+        return isImage ? uprightThumb(stored, like: refSize) : stored
+    }
+    let image = makeImageThumb(url: url, size: size, refSize: refSize, isPreferInternalThumb: isPreferInternalThumb, listedAs: listed)
+    // A small photo is read as quickly as its thumbnail
+    if let image, !isImage || (FileStamp(url)?.size ?? 0) > 150_000 {
+        ThumbStore.shared.keep(image, of: url, kind: kind)
+    }
+    return image
+}
+
+/// The thumbnail of a photo whose small image lies on its side, turned as the photo is.
+private func uprightThumb(_ image: NSImage, like refSize: NSSize?) -> NSImage {
+    guard let refSize, isDrawableImageSize(refSize), isDrawableImageSize(image.size) else { return image }
+    let ratio1 = image.size.width / image.size.height / refSize.width * refSize.height
+    let ratio2 = image.size.height / image.size.width / refSize.width * refSize.height
+    guard ratio1 > 1.05 || ratio1 < 0.95, ratio2 < 1.05, ratio2 > 0.95 else { return image }
+    return image.rotated(by: 90)
+}
+
+/// Nami: the thumbnail made from the file, as FlowVision makes it.
+private func makeImageThumb(url: URL, size: NSSize?, refSize: NSSize?, isPreferInternalThumb: Bool, listedAs listed: URL?) -> NSImage? {
+
     // 处理不支持的缩略图
     // Handle unsupported thumbnails
     if globalVar.HandledNotNativeSupportedVideoExtensions.contains(url.pathExtension.lowercased()) {
@@ -1023,6 +1053,15 @@ func getImageThumb(url: URL, size oriSize: NSSize? = nil, refSize: NSSize? = nil
         // 保证图像的正确方向
         // Ensure correct image orientation
         imageGenerator.appliesPreferredTrackTransform = true
+        // Nami: a small frame straight away, where the whole one of a 4K video takes ten times as long and 33 MB
+        imageGenerator.maximumSize = CGSize(width: 1024, height: 1024)
+        let wholeSize = asset.tracks(withMediaType: .video).first.map { track -> NSSize in
+            let box = CGRect(origin: .zero, size: track.naturalSize).applying(track.preferredTransform)
+            return NSSize(width: abs(box.width), height: abs(box.height))
+        }
+        func sized(_ frame: CGImage) -> NSImage {
+            NSImage(cgImage: frame, size: wholeSize.flatMap { isDrawableImageSize($0) ? $0 : nil } ?? NSSize(width: frame.width, height: frame.height))
+        }
         // imageGenerator.requestedTimeToleranceBefore = .zero
         // imageGenerator.requestedTimeToleranceAfter = .zero
         imageGenerator.requestedTimeToleranceBefore = CMTime(seconds: 0.1, preferredTimescale: 600)
@@ -1060,8 +1099,7 @@ func getImageThumb(url: URL, size oriSize: NSSize? = nil, refSize: NSSize? = nil
                 // 检查帧是否为黑屏或过暗
                 // Check if frame is black screen or too dark
                 if brightness >= 0.1 {
-                    let thumbnail = NSImage(cgImage: cgImage, size: NSSize(width: cgImage.width, height: cgImage.height))
-                    return thumbnail.deepCopy()
+                    return sized(cgImage).deepCopy()
                 }
                 
                 // 更新最佳帧
@@ -1077,8 +1115,7 @@ func getImageThumb(url: URL, size oriSize: NSSize? = nil, refSize: NSSize? = nil
         // 如果有最佳帧（即使不够亮）也使用它
         // If there's a best frame (even if not bright enough), use it
         if let bestFrame = bestFrame {
-            let thumbnail = NSImage(cgImage: bestFrame.image, size: NSSize(width: bestFrame.image.width, height: bestFrame.image.height))
-            return thumbnail.deepCopy()
+            return sized(bestFrame.image).deepCopy()
         }
         
         // 如果所有尝试都失败，则使用FFmpeg方案
@@ -1101,7 +1138,7 @@ func getImageThumb(url: URL, size oriSize: NSSize? = nil, refSize: NSSize? = nil
         // 若指定了大小则特殊处理
         // Special handling if size is specified
         if size != nil {
-            if let resizedImage=getResizedImage(url: url, size: size!, isRawUseEmbeddedThumb: true){
+            if let resizedImage=getResizedImage(url: url, size: size!, isRawUseEmbeddedThumb: true, need: .thumbnail){
                 return resizedImage
             }
             // print("resizedImage:",url.absoluteString.removingPercentEncoding!)
@@ -1110,6 +1147,12 @@ func getImageThumb(url: URL, size oriSize: NSSize? = nil, refSize: NSSize? = nil
         // Determine if it's an animation and handle it
         if let animateImage = getAnimateImage(url: url, rotate: 0, isThumbnail: true) {
             return animateImage
+        }
+
+        // Nami: in line with the others, or from the pixels the viewer already has (PictureDecoder.swift)
+        if let picture = PictureDecoder.shared.picture(at: url, for: .thumbnail),
+           let copy = PictureDecoder.copy(of: picture, side: 512) {
+            return NSImage(cgImage: copy, size: NSSize(width: copy.width, height: copy.height))
         }
 
         let myOptions = [kCGImageSourceShouldCache : kCFBooleanFalse] as CFDictionary;
@@ -1262,10 +1305,11 @@ func newOrientation(currentOrientation: Int, rotate: Int) -> Int {
 
 func getAnimateImage(url: URL, rotate: Int = 0, isThumbnail: Bool = false) -> NSImage? {
     
+    // Nami: the whole file is read only if it moves
     if ["webp"].contains(url.pathExtension.lowercased()) && rotate == 0 {
-        if let data = try? Data(contentsOf: url),
-           let source = CGImageSourceCreateWithData(data as CFData, nil),
-           CGImageSourceGetCount(source) > 1 {
+        if let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+           CGImageSourceGetCount(source) > 1,
+           let data = try? Data(contentsOf: url) {
             var options:[SDImageCoderOption: Any] = [:]
             if isThumbnail {
                 options = [.decodeThumbnailPixelSize: CGSize(width: 512, height: 512)]
@@ -1277,8 +1321,7 @@ func getAnimateImage(url: URL, rotate: Int = 0, isThumbnail: Bool = false) -> NS
     }
 
     if ["png"].contains(url.pathExtension.lowercased()) && rotate == 0 {
-        if let data = try? Data(contentsOf: url),
-           let source = CGImageSourceCreateWithData(data as CFData, nil),
+        if let source = CGImageSourceCreateWithURL(url as CFURL, nil),
            CGImageSourceGetCount(source) > 1 {
             return NSImage(contentsOf: url)
         }
@@ -1287,12 +1330,16 @@ func getAnimateImage(url: URL, rotate: Int = 0, isThumbnail: Bool = false) -> NS
     return nil
 }
 
-func getOriginalImage(url: URL, rotate: Int = 0) -> NSImage? {
+func getOriginalImage(url: URL, rotate: Int = 0, need: PictureDecoder.Need = .viewer) -> NSImage? {
+    // Nami: pixels in memory, where ImageIO would read the file again at every draw (PictureDecoder.swift)
+    if let picture = PictureDecoder.shared.picture(at: url, for: need, isWhole: true) {
+        return NSImage(cgImage: picture, size: NSSize(width: picture.width, height: picture.height)).rotated(by: CGFloat(-90*rotate))
+    }
     let image = SVGDocument.handles(url) ? SVGRenderer.image(of: url) : NSImage(contentsOf: url)
     return image?.rotated(by: CGFloat(-90*rotate))
 }
 
-func getResizedImage(url: URL, size oriSize: NSSize, rotate: Int = 0, isRawUseEmbeddedThumb: Bool) -> NSImage? {
+func getResizedImage(url: URL, size oriSize: NSSize, rotate: Int = 0, isRawUseEmbeddedThumb: Bool, need: PictureDecoder.Need = .viewer) -> NSImage? {
     
     let size: NSSize = NSSize(width: round(oriSize.width), height: round(oriSize.height))
 
@@ -1310,15 +1357,18 @@ func getResizedImage(url: URL, size oriSize: NSSize, rotate: Int = 0, isRawUseEm
         return animateImage
     }
     
+    // Nami: the formats that take long to read are read once for every size (PictureDecoder.swift)
+    let picture = PictureDecoder.shared.picture(at: url, for: need) ?? PictureDecoder.shared.ready(at: url)
     guard let imageSource = CGImageSourceCreateWithURL(url as CFURL, nil),
-          let image = CGImageSourceCreateImageAtIndex(imageSource, 0, nil)
+          let image = picture ?? CGImageSourceCreateImageAtIndex(imageSource, 0, nil)
     else {
         print("Failed when getResizedImage imageSource:", url.absoluteString.removingPercentEncoding!)
         return nil
     }
 
     var orientation = 1
-    if let imageProperties = CGImageSourceCopyPropertiesAtIndex(imageSource, 0, nil) as? [String: Any],
+    if picture == nil, // Nami: that one is already upright
+       let imageProperties = CGImageSourceCopyPropertiesAtIndex(imageSource, 0, nil) as? [String: Any],
        let orientationRaw = imageProperties[kCGImagePropertyOrientation as String] as? Int {
         orientation=orientationRaw
     }
@@ -1409,7 +1459,7 @@ func getResizedImage(url: URL, size oriSize: NSSize, rotate: Int = 0, isRawUseEm
         if image.bitsPerComponent <= 8 {
             print("Failed when getResizedImage makeImage:", url.absoluteString.removingPercentEncoding!)
         }
-        return getResizedImageUsingCI(url: url, size: size, rotate: rotate)
+        return getResizedImageUsingCI(url: url, size: size, rotate: rotate, picture: picture)
     }
 
     let pixelSize = NSSize(width: size.width, height: size.height)
@@ -1455,8 +1505,13 @@ func checkIsHDR(imageInfo: ImageInfo?, imageSource: CGImageSource) -> Bool {
     return containsHDRGainMap(imageSourceAuxiliaryTypes(imageSource) ?? [])
 }
 
-func getHDRImage(url: URL, size: NSSize? = nil, rotate: Int = 0) -> NSImage? {
-    return getResizedImageUsingCI(url: url, size: size, rotate: rotate, useHDR: true)
+func getHDRImage(url: URL, size: NSSize? = nil, rotate: Int = 0, need: PictureDecoder.Need = .viewer) -> NSImage? {
+    // Nami: the formats that take long to read are read once for every size (PictureDecoder.swift)
+    let picture = PictureDecoder.shared.picture(at: url, for: need, isHDR: true, isWhole: size == nil) ?? PictureDecoder.shared.ready(at: url, isHDR: true)
+    if size == nil, rotate == 0, let picture {
+        return NSImage(cgImage: picture, size: NSSize(width: picture.width, height: picture.height))
+    }
+    return getResizedImageUsingCI(url: url, size: size, rotate: rotate, useHDR: true, picture: picture)
 }
 
 private extension CIImage {
@@ -1473,7 +1528,11 @@ private extension CIImage {
     }
 }
 
-func getResizedImageUsingCI(url: URL, size: NSSize? = nil, rotate: Int = 0, useHDR: Bool = false) -> NSImage? {
+/// Nami: one for everything, because making it takes longer than some of the images
+private let resizingContext = CIContext(options: [.name: "Renderer", .cacheIntermediates: false])
+
+/// Nami: `picture` is the image of the file when its pixels are already in memory, upright.
+func getResizedImageUsingCI(url: URL, size: NSSize? = nil, rotate: Int = 0, useHDR: Bool = false, picture: CGImage? = nil) -> NSImage? {
     var ciOptions: [CIImageOption: Any] = [.applyOrientationProperty: true]
     var ciFormat: CIFormat = .BGRA8
     
@@ -1486,7 +1545,7 @@ func getResizedImageUsingCI(url: URL, size: NSSize? = nil, rotate: Int = 0, useH
         }
     }
     
-    if var inputImage = CIImage(contentsOf: url, options: ciOptions) {
+    if var inputImage = picture.map({ CIImage(cgImage: $0) }) ?? CIImage(contentsOf: url, options: ciOptions) {
         // 根据rotate参数旋转图像
         // Rotate image according to rotate parameter
         if rotate != 0 {
@@ -1523,12 +1582,11 @@ func getResizedImageUsingCI(url: URL, size: NSSize? = nil, rotate: Int = 0, useH
                 ?? CGColorSpace(name: CGColorSpace.sRGB)!
         }()
 
-        let context = CIContext(options: [.name: "Renderer"])
-        if let cgImage = context.createCGImage(inputImage,
-                                               from: inputImage.extent,
-                                               format: ciFormat,
-                                               colorSpace: outputColorSpace,
-                                               deferred: false) {
+        if let cgImage = resizingContext.createCGImage(inputImage,
+                                                       from: inputImage.extent,
+                                                       format: ciFormat,
+                                                       colorSpace: outputColorSpace,
+                                                       deferred: false) {
             
             return NSImage(cgImage: cgImage, size: NSSize(width: cgImage.width, height: cgImage.height))
         }
@@ -2594,7 +2652,7 @@ class LargeImageProcessor {
 //        return getResizedImage(url: url, size: size, rotate: rotate)
 //    }
     
-    static func getImageCache(url: URL, size: NSSize, rotate: Int = 0, ver: Int, useOriginalImage: Bool, isHDR: Bool, isRawUseEmbeddedThumb: Bool, needWaitWhenSame: Bool = true) -> NSImage? {
+    static func getImageCache(url: URL, size: NSSize, rotate: Int = 0, ver: Int, useOriginalImage: Bool, isHDR: Bool, isRawUseEmbeddedThumb: Bool, needWaitWhenSame: Bool = true, need: PictureDecoder.Need = .viewer) -> NSImage? {
         let cacheKey = "\(url.absoluteString)_\(size.width)x\(size.height)_\(rotate)_v\(ver)_hdr\(isHDR)_embeded\(isRawUseEmbeddedThumb)" as NSString
         // print(cacheKey)
         
@@ -2632,19 +2690,19 @@ class LargeImageProcessor {
             // Generate image
             var image: NSImage?
             if isHDR {
-                image = getHDRImage(url: url, size: useOriginalImage ? nil : size, rotate: rotate)
+                image = getHDRImage(url: url, size: useOriginalImage ? nil : size, rotate: rotate, need: need)
             }else if useOriginalImage {
                 // 先判断是否是动画并处理
                 // First determine if it's an animation and handle it
                 if let animateImage = getAnimateImage(url: url, rotate: rotate) {
                     image = animateImage
                 } else {
-                    image = getOriginalImage(url: url, rotate: rotate)
+                    image = getOriginalImage(url: url, rotate: rotate, need: need)
                 }
             }else{
-                image = getResizedImage(url: url, size: size, rotate: rotate, isRawUseEmbeddedThumb: isRawUseEmbeddedThumb)
+                image = getResizedImage(url: url, size: size, rotate: rotate, isRawUseEmbeddedThumb: isRawUseEmbeddedThumb, need: need)
                 if image == nil {
-                    image = getOriginalImage(url: url, rotate: rotate)
+                    image = getOriginalImage(url: url, rotate: rotate, need: need)
                 }
             }
             

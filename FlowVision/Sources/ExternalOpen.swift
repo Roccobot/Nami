@@ -88,6 +88,23 @@ extension AppDelegate {
         window.tabbingMode = mode
     }
 
+    /// Shows a window just made as a tab of the one used last; `inBackground` the tab on show stays the
+    /// same. macOS does it by itself with the tabbing mode 'preferred', but not for a window that was
+    /// already asked for its tabs (BrowserWindow.swift). Without a window on screen it is one of its own.
+    func showAsTab(_ controller: NSWindowController, inBackground: Bool = false) {
+        guard let window = controller.window else { return }
+        if let front = LastUsedWindow.shared.windowController?.window, front !== window, front.isVisible, !front.isMiniaturized {
+            // The size of the tab group from the start, so the large image fits the window
+            window.setFrame(front.frame, display: false)
+            front.addTabbedWindow(window, ordered: .above)
+            if !inBackground { window.makeKeyAndOrderFront(nil) }
+        } else if inBackground {
+            window.orderBack(nil)
+        } else {
+            controller.showWindow(self)
+        }
+    }
+
     /// Saves the frame of the window used last for the next launch. Quitting doesn't close the
     /// windows, so otherwise the saved frame is the one of the last window closed before.
     func saveLastUsedWindowFrame() {

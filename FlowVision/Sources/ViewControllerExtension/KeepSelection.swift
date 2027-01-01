@@ -6,7 +6,8 @@
 //  lists the folder again; the paths to select afterwards go through filesForLocateAfterChange,
 //  as for pasted files, and selectItemsNewChanged (FileSystem.swift) selects them. After a rename
 //  they are the new paths, so the renamed items stay selected and visible wherever the sort order
-//  puts them; when the folder changes on its own they are the ones selected at that moment.
+//  puts them; when the folder changes on its own, or the thumbnails change size, they are the ones
+//  selected at that moment.
 //
 
 import Cocoa
@@ -124,6 +125,24 @@ extension ViewController {
         let place: Set<IndexPath> = [IndexPath(item: currLargeImagePos, section: 0)]
         collectionView.selectItems(at: place, scrollPosition: [])
         collectionView.delegate?.collectionView?(collectionView, didSelectItemsAt: place)
+    }
+
+    /// Before the same items are laid out again, at another size or in another kind of grid. The order
+    /// of the items must still be the one on screen: the selection is made of places in it.
+    func keepSelectionForLayout() {
+        guard !publicVar.isInLargeView else { return }
+        let urls = getSelectedURLs(), selected = Set(urls.map { Self.selectionKey($0.absoluteString) })
+        // The knob of the slider moves faster than the grid: what is coming back goes on coming back
+        if isSelectionComingBack && (selected.isEmpty || selected == publicVar.keptSelection.reselected) {
+            publicVar.filesForLocateAfterChangeTime = .now()
+            publicVar.keptSelection.reselected = []
+            return
+        }
+        // Pasted files have the precedence
+        guard !urls.isEmpty, publicVar.filesForLocateAfterChange.isEmpty || isKeepingSelection || secondsSinceLocateRequest >= 2 else { return }
+        // The first one leads the view, if it was in it
+        let isInView = collectionView.selectionIndexPaths.min().flatMap { collectionView.layoutAttributesForItem(at: $0)?.frame.intersects(collectionView.visibleRect) } ?? false
+        keep(urls, scrolls: isInView)
     }
 
     /// The refresh of scheduledRefresh, for a change in the folder made by Nami or by others.

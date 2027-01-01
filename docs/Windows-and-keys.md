@@ -149,7 +149,7 @@ il percorso e la barra degli strumenti.
 - **Sopra le miniature è sempre in vista**. In Impostazioni, scheda Generali, `Barra degli strumenti:`
   (`Toolbar:`) ha la casella `Nascondi automaticamente` (`Auto-hide`), disattivata di serie: attivata, si
   nasconde anche lì. Una scelta nuova vale subito, in tutte le finestre aperte.
-- **Compare tutta insieme quando il puntatore resta fermo per 800 ms** nei primi 40 punti in alto
+- **Compare tutta insieme quando il puntatore resta fermo per 600 ms** nei primi 40 punti in alto
   (`titleBarRevealDelay`): un puntatore di passaggio non muove niente. Resta finché il puntatore è sulla
   testata e sparisce tutta insieme quando si allontana.
 - Copre l'immagine e non la sposta. Quando resta in vista, il contenuto comincia sotto di lei.
@@ -168,21 +168,24 @@ il percorso e la barra degli strumenti.
   fascia vuota prima della testata.
 
 **Collaudo**: con un'immagine aperta, far passare il puntatore in cima senza fermarsi: non succede
-niente; fermandolo per un secondo la testata compare, e sparisce quando il puntatore si allontana.
+niente; fermandolo lì la testata compare, e sparisce quando il puntatore si allontana.
 L'immagine non si muove e non c'è mai una fascia vuota, in finestra e a schermo intero. Chiudendo
 l'immagine la testata torna coi pulsanti delle miniature.
 
 ## I pannelli
 
-**Nel codice**: `BrowserWindow.swift` (la finestra) e `PanelStrip.swift` (la fila dei pannelli, il
-riordino e il trascinamento); dove va lo decidono `PaneContainerViewController.swift` e
-`ImageStatusBar.swift`.
+**Nel codice**: `BrowserWindow.swift` (la finestra), `PanelStrip.swift` (la fila dei pannelli, il
+riordino e il trascinamento) e `Views/FootBar.swift` (la barra che la contiene).
 
 **Come funziona**:
 
-- **Sono in basso in tutte le viste**, e si vedono quando la finestra ne ha almeno due. Sotto le
-  miniature e sotto la vista divisa sono una barra larga quanto la finestra; su un'immagine o un video
-  sono una pillola al centro della barra di stato, anche a schermo intero.
+- **Sono in basso in tutte le viste**, al centro della barra di stato (sezione 'La barra di stato'), anche
+  a schermo intero, e si vedono quando la finestra ne ha almeno due: con uno solo, lì c'è il suo percorso
+  (sezione 'Il percorso in basso'). Il `+` alla loro destra ne apre un altro.
+- **Hanno lo stesso posto e la stessa larghezza** sotto le miniature e sotto un'immagine, qualunque
+  pannello sia davanti: lo spazio dipende dalla larghezza della finestra, dal numero dei pannelli e dal
+  percorso più lungo fra quelli delle loro cartelle. Un percorso lungo prende altro spazio solo se ai lati
+  ne avanza, senza togliere campi alla barra.
 - Un clic sceglie un pannello, la `✕` lo chiude, il tasto destro ha `Chiudi pannello`, `Chiudi altri
   pannelli` e `Sposta in una nuova finestra`. I tasti sono quelli di macOS (`⌃⇥`, `⌘W`).
 - **Trascinato lungo la fila** un pannello cambia posto; trascinato fuori va nella fila di un'altra
@@ -191,9 +194,37 @@ riordino e il trascinamento); dove va lo decidono `PaneContainerViewController.s
 - I pannelli restano quelli di macOS, col loro gruppo, i loro menu e i loro tasti: Nami nasconde soltanto
   la barra con cui macOS li disegna, che non prende spazio, e disegna la sua.
 
-**Collaudo**: con tre pannelli, passare dalle miniature a un'immagine e tornare: la barra diventa la
-pillola e viceversa. Trascinare il terzo pannello al primo posto, poi fuori dalla finestra, poi di nuovo
+**Collaudo**: con tre pannelli, passare dalle miniature a un'immagine e tornare: i pannelli e il `+`
+restano fermi. Trascinare il terzo pannello al primo posto, poi fuori dalla finestra, poi di nuovo
 nella fila.
+
+## Il percorso in basso
+
+**Nel codice**: `Views/PathLine.swift` (come si disegna e che cosa fa un clic), `PathTrail` in
+`Common/FolderPath.swift` (le forme brevi), `PanelStrip.swift` (dove appare).
+
+**Come funziona**:
+
+| Vista | Un pannello | Due o più |
+|---|---|---|
+| Miniature | Il percorso al centro, senza l'aspetto di un pannello. | Il percorso in ogni pannello. |
+| Visualizzatore | Lo stesso, nella barra di stato. | Il nome del file in ogni pannello; col puntatore fermo su uno, un riquadro con il percorso completo. |
+
+- **È scritto nella forma più breve**: la radice è `/`, la cartella Inizio è `~/`, e le cartelle di macOS
+  (Scrivania, Documenti, Download, Immagini...) e i dischi hanno solo il nome.
+- **Dove lo spazio non basta** si accorcia dall'inizio, con `…` al posto delle prime cartelle; un clic
+  sui puntini le elenca. In ultimo resta il solo nome della cartella. In un pannello, un percorso
+  accorciato si legge per intero nel riquadro che compare col puntatore fermo.
+- **Ogni cartella si apre con un clic**, anche dal visualizzatore, che si chiude. In un pannello che non è
+  davanti il primo clic lo porta davanti; nel riquadro la cartella si apre subito. Il tasto destro ha
+  `Apri`, `Apri in un nuovo pannello`, `Mostra nel Finder` e `Copia percorso`.
+- **La matita** compare col puntatore sul percorso o sul suo pannello, come la croce che lo chiude, e il
+  suo posto è sempre riservato: il testo resta fermo. Apre il campo di `⌘G` sopra il percorso, con
+  l'elenco verso l'alto.
+
+**Collaudo**: con un pannello, stringere la finestra finché resta il nome; aprire un'immagine e fare clic
+su una cartella del percorso. Con due pannelli, fermare il puntatore su un pannello e usare la matita del
+riquadro. `python3 Tests/run_folder_path_checks.py` controlla le forme brevi.
 
 ## Il titolo nella barra
 
@@ -254,6 +285,8 @@ che cosa indica ogni forma di testo.
   la finestra in primo piano. `Layout…` ha `⌘L`.
 - **Una miniatura tenuta premuta per un secondo** seleziona tutto, come `⌘A`. Un trascinamento, o il
   rilascio prima del secondo, annulla l'attesa.
+- **La selezione resta** quando cambiano la vista o la grandezza delle miniature, e la prima selezionata,
+  se era in vista, resta in vista (`ViewControllerExtension/KeepSelection.swift`).
 - Con la barra degli strumenti sempre in vista la prima riga comincia sotto di lei, in finestra e a
   schermo intero; scorrendo, le righe ci passano dietro.
 
@@ -343,22 +376,36 @@ in pausa apre la foto successiva; con `⇧→` in pausa il video va avanti di 10
 
 ## La barra di stato
 
-**Nel codice**: `Views/ImageStatusBar.swift` (la barra), `Views/SharpPixels.swift` (i pixel sopra il
-100%), le opzioni in `SettingsViews/ViewerOptions.swift`.
+**Nel codice**: `Views/FootBar.swift` (la barra, uguale nelle due viste, e l'ordine in cui cedono i suoi
+campi), `Views/PanelBar.swift` (che cosa dice sotto le miniature), `Views/ImageStatusBar.swift` (che cosa
+ha in più sotto un'immagine), `Views/SharpPixels.swift` (i pixel sopra il 100%), le opzioni in
+`SettingsViews/ViewerOptions.swift`.
 
 **Come funziona**:
 
+- **È la stessa sotto le miniature e sotto un'immagine**: stessa altezza, stessi campi negli stessi posti.
 - **A sinistra** ci sono la posizione nella cartella, il nome, il tipo e il peso del file, col numero
-  esatto di byte nel suggerimento del peso.
-- **Al centro**, con almeno due pannelli, c'è la pillola dei pannelli (§ 'I pannelli').
-- **A destra** ci sono la matita di `Modifica/Annota…` ([`Annotate.md`](Annotate.md)), solo sulle immagini,
-  la `i` che mostra le informazioni, le dimensioni con le proporzioni (`6000×4000px (3:2)`), il cursore e
-  la percentuale dello zoom. Quando il puntatore è sull'immagine, alla loro sinistra compaiono le sue
-  coordinate. La misura di stampa e i bit per pixel sono nel suggerimento delle dimensioni. In
-  grassetto c'è solo la percentuale.
-- Quando lo spazio non basta le coordinate spariscono per prime; poi cedono il peso, la posizione, il
-  cursore e la pillola, che si restringono, il tipo, il nome, che si accorcia al centro, e le dimensioni.
-  La matita e la `i` restano sempre.
+  esatto di byte nel suggerimento del peso. Sotto le miniature sono quelli dell'elemento selezionato:
+
+| Selezione | Che cosa si legge |
+|---|---|
+| Niente | Quanti elementi ha la cartella e quanto pesano in tutto. |
+| Un elemento | I suoi dati, comprese le dimensioni a destra. |
+| Due o più | Una pillola turchese: `3 di 240 selezionati · 86 MB`. |
+
+- **Al centro** ci sono i pannelli (§ 'I pannelli') o il percorso (§ 'Il percorso in basso'), col `+`.
+- **A destra** ci sono le dimensioni con le proporzioni (`6000×4000px (3:2)`) e un cursore. Sotto
+  un'immagine il cursore è lo zoom, seguito dalla percentuale, e quando il puntatore è sull'immagine
+  compaiono le sue coordinate; sotto le miniature è la loro dimensione. La misura di stampa e i bit per
+  pixel sono nel suggerimento delle dimensioni. In grassetto c'è solo la percentuale.
+- **Quando la finestra si restringe** cede una cosa alla volta, in quest'ordine: le coordinate, il tipo,
+  le parole della pillola (`3/240 · 86 MB`), metà del cursore, il `+`, poi i percorsi dei pannelli insieme
+  al nome del file, che si accorcia al centro; in ultimo il peso, la posizione e le dimensioni. Il tipo
+  cede appena il nome, che ha già l'estensione, non c'è per intero.
+- **Nella vista divisa** la barra riguarda il riquadro in uso. Se quello mostra un'immagine, che ha una
+  barra sua, i due lati restano vuoti.
+- `Modifica/Annota…` e le informazioni non hanno un pulsante: sono nel menu File, nei menu contestuali e
+  nei tasti `⌘E` e `I`.
 - In Impostazioni, scheda Visualizzatore, `Barra di stato:` ha la casella `Mostra sotto l'immagine`,
   attiva di serie; il tasto `B` e il menu Visualizza fanno la stessa cosa. Con la barra nascosta, e solo
   allora, la percentuale dello zoom compare per un attimo sull'immagine, in alto a destra.

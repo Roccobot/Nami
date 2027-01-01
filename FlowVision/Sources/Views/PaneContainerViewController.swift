@@ -176,27 +176,28 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
 
     // MARK: - Panels
 
-    /// Nami: the tabs of the window, under the panes (PanelStrip.swift); nil with none to show.
+    /// Nami: the tabs of the window or its path, under the panes (PanelStrip.swift); nil with none to
+    /// show.
     private(set) var panelBar: PanelBar?
 
     /// The bar comes or goes, and leaves its room to the panes or takes it back.
-    func showPanels(_ panels: [NSWindow]) {
-        guard !panels.isEmpty else {
+    func showFoot(_ foot: PanelFoot?) {
+        guard let foot = foot else {
             guard let bar = panelBar else { return }
             panelBar = nil
+            bar.panelStrip?.hideCard()
             bar.removeFromSuperview()
             layoutPanes()
             return
         }
-        let bar = panelBar ?? PanelBar(frame: NSRect(x: 0, y: 0, width: view.bounds.width, height: PanelBar.height))
+        let bar = panelBar ?? PanelBar(frame: NSRect(x: 0, y: 0, width: view.bounds.width, height: FootBar.height))
         if panelBar == nil {
             bar.autoresizingMask = [.width, .maxYMargin]
             panelBar = bar
             view.addSubview(bar, positioned: .above, relativeTo: splitView)
-            bar.placeParts()
-            layoutPanes()
         }
-        bar.strip.show(panels)
+        bar.showFoot(foot)
+        layoutPanes()
     }
 
     private func layoutPanes() {
@@ -372,6 +373,7 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
         // 标题栏与工具栏跟随活动窗格
         // Title bar and toolbar follow the active pane
         pane.setWindowTitle()
+        panelBar?.scheduleUpdate()
     }
 
     // 命中测试：找出某个窗口坐标落在哪个窗格里

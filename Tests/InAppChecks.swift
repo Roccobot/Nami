@@ -5,7 +5,8 @@
 //  the video and the SVG it needs. It also opens the conversion window, as invisible as the other,
 //  and converts two photos with it. The checks of the windows and of the texts on screen are in
 //  InAppInterfaceChecks.swift, those of what is around the pictures in InAppWindowChecks.swift and in
-//  InAppPanelChecks.swift, those of Edit/Annotate in InAppAnnotateChecks.swift.
+//  InAppPanelChecks.swift, those of Edit/Annotate in InAppAnnotateChecks.swift, those of what has to be
+//  quick in InAppSpeedChecks.swift.
 //
 
 import AVFoundation
@@ -246,7 +247,7 @@ enum InAppChecks {
                     let parts: [(name: String, run: (ViewController) async -> Void)] = [
                         ("conversion", conversion), ("return", commandReturn), ("photo", photo), ("saved", savedAgain), ("loading", stillLoading), ("scrolls", scrolls),
                         ("video", video), ("clip", videoZoom), ("other-video", { _ in otherVideo() }), ("vector", vector), ("deleted", deleted), ("trashed", trashed), ("sidebar", sidebar), ("one", onlyOne)
-                    ] + interfaceParts + windowParts + panelParts + annotateParts
+                    ] + interfaceParts + windowParts + panelParts + annotateParts + speedParts
                     if let unknown = wanted?.subtracting(parts.map(\.name)), !unknown.isEmpty { check(false, "no checks with this name", unknown.sorted().joined(separator: ", ")) }
                     for part in parts where wanted?.contains(part.name) != false { await part.run(pane) }
                 }
@@ -720,7 +721,7 @@ enum InAppChecks {
     /// The folder is read again while a photo is still loading, and its place in the list changes.
     private static func stillLoading(_ pane: ViewController) async {
         await open("Large 1.jpg", in: pane)
-        let lock = pane.largeImageLoadQueueLock
+        let slots = pane.largeImageLoadSlots
         for isArriving in [true, false] {
             pane.nextLargeImage()
             await wait(1.2)
@@ -728,7 +729,7 @@ enum InAppChecks {
             pane.previousLargeImage()
             await wait(1.2)
             LargeImageProcessor.clearCache()
-            Thread.detachNewThread { lock.lock(); Thread.sleep(forTimeInterval: 2.2); lock.unlock() }
+            Thread.detachNewThread { slots.wait(); slots.wait(); Thread.sleep(forTimeInterval: 2.2); slots.signal(); slots.signal() }
             await wait(0.1)
             pane.nextLargeImage()
             let name = shown(pane), event = "a file \(isArriving ? "arrives" : "goes away") while a photo is loading"

@@ -215,7 +215,6 @@ class PublicVar{
             }
             viewController.largeImageView.scandaglioPanel?.isHidden = !isShowExif
             viewController.largeImageView.refreshNavigator()
-            viewController.imageStatusBar?.refreshInfoButton()
             updateToolbar()
         }
     }
@@ -362,7 +361,12 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
     var LRUqueue = [(String,DispatchTime,Int)]()
     
     var largeImageLoadTask: DispatchWorkItem?
-    var largeImageLoadQueueLock = NSLock()
+    /// Nami: two at a time, so the image asked for now does not wait for one that is no longer wanted
+    let largeImageLoadSlots = DispatchSemaphore(value: 2)
+    private var readyToOpen: ReadyToOpen?
+    /// Nami: where the viewer was, and whether it is going back: the images on that side are made ready first
+    var lastPreloadPos = -1
+    var isGoingBack = false
     
     var lastDoNotGenResized = false
     var lastResizeFailed = false
@@ -496,8 +500,9 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
         
         // Nami: status bar under the large image (ImageStatusBar.swift)
         setupImageStatusBar()
-        // Nami: count of the selected items over the grid (SelectionPill.swift)
-        setupSelectionPill()
+        // Nami: the selected image opens at once (ReadyToOpen.swift)
+        readyToOpen = ReadyToOpen(viewController: self)
+        collectionView.readyToOpen = readyToOpen
 
         // 初始化大图
         // Initialize large image
@@ -1318,6 +1323,8 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
         
         if let windowController = view.window?.windowController as? WindowController {
             windowController.updateToolbar()
+            windowController.settlePanelsIfMoved()
+            windowController.paneContainer?.panelBar?.scheduleUpdate()
         }
     }
     
@@ -1328,10 +1335,16 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
         // Read info thread
         // 使用 Thread 而非 DispatchQueue.global，避免无限循环永久占用 GCD 线程池槽位
         // Use Thread instead of DispatchQueue.global to avoid permanently consuming GCD thread pool slots in infinite loops
+        // Nami: the facts of a file (size, EXIF, rating) come twice as fast with four files at a time. Only a RAW has
+        // so many of them that eight are faster still
+        func infoThreadNum(for path: String = "") -> Int {
+            let isRaw = globalVar.HandledRawExtensions.contains((path as NSString).pathExtension.lowercased())
+            return min(max(isRaw ? globalVar.thumbThreadNum : globalVar.thumbThreadNum / 2, 1), isRaw ? 8 : 4)
+        }
         let readInfoThread = Thread { [weak self] in
             guard let self = self else { return }
             let operationQueue = OperationQueue()
-            operationQueue.maxConcurrentOperationCount = globalVar.thumbThreadNum > 2 ? 2 : 1
+            operationQueue.maxConcurrentOperationCount = infoThreadNum()
             operationQueue.qualityOfService = .userInitiated
             while true{
                 if willTerminate {break}
@@ -1369,7 +1382,7 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
                     if VolumeManager.shared.isExternalVolume(key.path) {
                         operationQueue.maxConcurrentOperationCount = 1
                     }else{
-                        operationQueue.maxConcurrentOperationCount = globalVar.thumbThreadNum > 2 ? 2 : 1
+                        operationQueue.maxConcurrentOperationCount = infoThreadNum(for: key.path)
                     }
                     
                     // 最后一个等待到队列全部执行完毕再分配
@@ -1546,14 +1559,21 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
             let operationQueue = OperationQueue()
             operationQueue.maxConcurrentOperationCount = globalVar.thumbThreadNum
             operationQueue.qualityOfService = .userInitiated
+            // Nami: macOS reads one AVIF at a time, and eight of them waiting must not stop the other thumbnails.
+            // There are more than one here because those that are on the disk already wait for nobody
+            let aloneQueue = OperationQueue()
+            aloneQueue.maxConcurrentOperationCount = 4
+            aloneQueue.qualityOfService = .userInitiated
             while true{
                 if willTerminate {break}
                 loadImageTaskPoolSemaphore.wait()
-                operationQueue.addOperation { [weak self] in
+                // One of the two finds nothing in its line
+                for isAlone in [false, true] {
+                (isAlone ? aloneQueue : operationQueue).addOperation { [weak self] in
                     guard let self = self else { return }
                     if willTerminate {return}
                     loadImageTaskPool.lock.lock()
-                    if let firstTask = loadImageTaskPool.pop() {
+                    if let firstTask = loadImageTaskPool.pop(isAlone: isAlone) {
                         loadImageTaskPool.lock.unlock()
                         // (dir,key,i,doNotActualRead)
                         fileDB.lock()
@@ -1581,8 +1601,10 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
                         
                         if VolumeManager.shared.isExternalVolume(key.path) {
                             operationQueue.maxConcurrentOperationCount = globalVar.thumbThreadNum_External
+                            aloneQueue.maxConcurrentOperationCount = min(globalVar.thumbThreadNum_External, 4)
                         }else{
                             operationQueue.maxConcurrentOperationCount = globalVar.thumbThreadNum
+                            aloneQueue.maxConcurrentOperationCount = min(globalVar.thumbThreadNum, 4)
                         }
                         
 //                        if VolumeManager.shared.isExternalVolume(key.path) {
@@ -1827,6 +1849,7 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
                     }else{
                         loadImageTaskPool.lock.unlock()
                     }
+                }
                 }
             }
         }

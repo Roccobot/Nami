@@ -3,8 +3,9 @@
 //  Nami
 //
 //  What a path typed or pasted in the field of Go to Folder... stands for, and the folders that go
-//  on from it (GoToFolder.swift). It needs only Foundation, so Tests/run_folder_path_checks.py
-//  compiles it alone.
+//  on from it (GoToFolder.swift); and a path as the bottom of the window writes it, folder by folder
+//  (PathTrail, at the end). It needs only Foundation, so Tests/run_folder_path_checks.py compiles it
+//  alone.
 //
 //  A text can be a plain path, a path in quotes, a file URL, a path of the Terminal with its
 //  backslashes. It begins at the root, in the home folder (~) or in the folder on show. Each name can
@@ -191,4 +192,101 @@ enum FolderPath {
     private static func unescaped(_ text: String) -> String {
         text.replacingOccurrences(of: #"\\(.)"#, with: "$1", options: .regularExpression)
     }
+}
+
+// MARK: - A path, folder by folder
+
+/// A path as short as it can be written, each of its folders with the place where it leads: / for the
+/// root, ~/ for the home folder, and the name alone for the folders that everybody knows by name, as
+/// Desktop and Pictures. With less room it begins with three dots, and at last it is the name of the
+/// folder.
+struct PathTrail: Equatable {
+    struct Step: Equatable {
+        let name: String
+        let path: String
+    }
+
+    /// A part of the line: a folder, a slash, or the dots in place of the folders left out.
+    struct Piece: Equatable {
+        enum Kind: Equatable { case folder(path: String), slash, dots([Step]) }
+        let text: String
+        let kind: Kind
+    }
+
+    /// The root, the home folder or a place known by name, then the folders after it.
+    let steps: [Step]
+
+    /// `places` are the folders known by their name; `onScreen` turns a name of the disk into the one
+    /// that people read.
+    init(_ path: String, home: String = NSHomeDirectory(), places: [Step] = PathTrail.places, onScreen: (String) -> String = { $0 }) {
+        let path = path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
+        func isIn(_ folder: String) -> Bool { path == folder || path.hasPrefix(folder == "/" ? "/" : folder + "/") }
+        let names = (path as NSString).pathComponents
+        var first = Step(name: "/", path: "/")
+        if let place = places.filter({ isIn($0.path) }).max(by: { $0.path.count < $1.path.count }) {
+            first = place
+        } else if isIn(home) {
+            first = Step(name: "~", path: home)
+        } else if names.count > 2, names[1] == "Volumes" {
+            first = Step(name: onScreen(names[2]), path: "/Volumes/" + names[2])
+        }
+        let start = (first.path as NSString).pathComponents.count
+        var steps = [first], now = first.path
+        for name in names.dropFirst(start) {
+            now = now == "/" ? "/" + name : now + "/" + name
+            steps.append(Step(name: onScreen(name), path: now))
+        }
+        self.steps = steps
+    }
+
+    /// The folder itself.
+    var last: Step { steps[steps.count - 1] }
+    /// The whole line.
+    var text: String { whole.map(\.text).joined() }
+
+    private static let slash = Piece(text: "/", kind: .slash)
+    private static func folder(_ step: Step) -> Piece { Piece(text: step.name, kind: .folder(path: step.path)) }
+
+    private var whole: [Piece] {
+        var pieces = [Self.folder(steps[0])]
+        for (index, step) in steps.enumerated().dropFirst() {
+            if index > 1 || steps[0].name != "/" { pieces.append(Self.slash) }
+            pieces.append(Self.folder(step))
+        }
+        // ~/ also when nothing follows
+        if steps.count == 1, steps[0].name == "~" { pieces.append(Self.slash) }
+        return pieces
+    }
+
+    /// The ways to write it, from the longest to the name alone.
+    var forms: [[Piece]] {
+        var forms = [whole]
+        // The dots take the place of a name, not of / or ~, which are as short
+        let most = steps.count - (["/", "~"].contains(steps[0].name) ? 2 : 1)
+        for count in stride(from: most, to: 0, by: -1) {
+            let hidden = Array(steps.dropLast(count))
+            forms.append([Piece(text: "…", kind: .dots(hidden))] + steps.suffix(count).flatMap { [Self.slash, Self.folder($0)] })
+        }
+        if steps.count > 1 { forms.append([Self.folder(last)]) }
+        return forms
+    }
+
+    /// The longest way that fits in a width, or the name alone, which can be longer than that.
+    func pieces(in room: Double, width: ([Piece]) -> Double) -> [Piece] {
+        let forms = self.forms
+        return forms.first { width($0) <= room } ?? forms[forms.count - 1]
+    }
+
+    /// The folders of the user and of the Mac that go by their name, in the language of macOS.
+    static let places: [Step] = {
+        let files = FileManager.default, home = NSHomeDirectory()
+        let known: [FileManager.SearchPathDirectory] = [.desktopDirectory, .documentDirectory, .downloadsDirectory, .picturesDirectory, .moviesDirectory, .musicDirectory, .sharedPublicDirectory]
+        var paths = known.compactMap { files.urls(for: $0, in: .userDomainMask).first?.path }
+        paths += ["/Applications", home + "/.Trash"]
+        let places = paths.map { path -> Step in
+            let name = try? URL(fileURLWithPath: path).resourceValues(forKeys: [.localizedNameKey]).localizedName
+            return Step(name: name ?? (path as NSString).lastPathComponent, path: path)
+        }
+        return places + [Step(name: "iCloud Drive", path: home + "/Library/Mobile Documents/com~apple~CloudDocs")]
+    }()
 }

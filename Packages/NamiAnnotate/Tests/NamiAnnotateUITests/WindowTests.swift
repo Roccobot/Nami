@@ -163,6 +163,50 @@ final class WindowTests: XCTestCase {
         XCTAssertEqual(s.editor.chosen[0].look.alpha, 0.95)
     }
 
+    /// With the events of a real pointer: macOS moves the knob under it again when the button comes up.
+    func testADoubleClickOnASliderGoesHome() throws {
+        let s = try Studio()
+        s.key("r")
+        s.drag(point(0.2, 0.2), point(0.5, 0.4))
+        s.showUnseen()
+        let slider = try XCTUnwrap(s.every(TrackSlider.self).first { $0.accessibilityLabel() == T.t("param.angle") })
+        let place = slider.convert(NSPoint(x: slider.bounds.width * 0.3, y: slider.bounds.midY), to: nil)
+        s.press(at: place, clicks: 1)
+        XCTAssertLessThan(s.editor.chosen[0].angle, -10)
+        s.press(at: place, clicks: 2)
+        XCTAssertEqual(s.editor.chosen[0].angle, 0)
+        XCTAssertEqual(slider.doubleValue, 0)
+        // With the click before it, nothing has changed: the step to undo is the rectangle
+        s.editor.undo()
+        XCTAssertTrue(s.editor.marks.isEmpty)
+    }
+
+    /// The window of the system for the colors goes with the palette it was opened from.
+    func testTheColorWindowGoesWithItsPalette() throws {
+        let s = try Studio()
+        s.key("r")
+        s.drag(point(0.2, 0.2), point(0.5, 0.4))
+        s.showUnseen()
+        let window = ColorWindow.shared, palette = UUID()
+        var ink: Ink?
+        window.open(Ink(0x123456), for: palette, editor: s.editor, isSeen: false) { ink = $0 }
+        NSColorPanel.shared.color = NSColor(srgbRed: 1, green: 0.5, blue: 0, alpha: 1)
+        s.settle()
+        XCTAssertEqual(ink, Ink(0xFF8000))
+        ink = nil
+        window.follow(Ink(0x00FF00), for: palette)
+        XCTAssertNil(ink)
+        window.leave(palette: UUID())
+        NSColorPanel.shared.color = NSColor(srgbRed: 0, green: 0, blue: 1, alpha: 1)
+        s.settle()
+        XCTAssertEqual(ink, Ink(0x0000FF))
+        ink = nil
+        window.leave(palette: palette)
+        NSColorPanel.shared.color = NSColor(srgbRed: 1, green: 0, blue: 1, alpha: 1)
+        s.settle()
+        XCTAssertNil(ink)
+    }
+
     func testTheLightnessRestsOnTheColor() {
         XCTAssertEqual(LightGlide.light(at: -50, width: 224), -1)
         XCTAssertEqual(LightGlide.light(at: 500, width: 224), 1)

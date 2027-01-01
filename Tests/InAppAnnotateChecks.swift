@@ -161,20 +161,15 @@ extension InAppChecks {
 
         // From the viewer
         await open("B.jpg", in: pane)
-        pane.imageStatusBar?.annotateButton.performClick(nil)
-        await wait(8) { editors().first?.session.state == .ready }
-        check(editors().first?.session.url.lastPathComponent == "B.jpg", "annotate: the pencil of the status bar opens the image on show", editors().first?.session.url.lastPathComponent ?? "no window")
-        editors().forEach { $0.window?.close() }
-        await wait(0.5)
         pressKeys()
         await wait(8) { editors().first?.session.state == .ready }
-        check(editors().first?.session.url.lastPathComponent == "B.jpg", "annotate: and so do the keys", editors().first?.session.url.lastPathComponent ?? "no window")
+        check(editors().first?.session.url.lastPathComponent == "B.jpg", "annotate: over an image the keys open it", editors().first?.session.url.lastPathComponent ?? "no window")
         editors().forEach { $0.window?.close() }
         await wait(0.5)
         check(!Annotate.shared.isWindowOpen, "annotate: a window without work closes at once")
         await asKeyWindow(browser) { await come(browser) }
         await closeImage(pane)
-        await show(folder, in: pane, files: (try? FileManager.default.contentsOfDirectory(atPath: folder.path).filter { !$0.hasPrefix(".") }.count) ?? 0)
+        await showSamples(in: pane)
         putBack()
     }
 }

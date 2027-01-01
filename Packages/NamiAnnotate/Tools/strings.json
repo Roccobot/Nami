@@ -105,12 +105,12 @@
       "it": "Cerca un carattere"
     },
     "image.message": {
-      "en": "Choose the images to place on top.",
-      "it": "Scegli le immagini da posare sopra."
+      "en": "Choose the images to place.",
+      "it": "Scegli le immagini da inserire."
     },
     "image.place": {
       "en": "Place",
-      "it": "Posa"
+      "it": "Inserisci"
     },
     "kind.arrow": {
       "en": "Arrow",
@@ -345,8 +345,8 @@
       "it": "Carattere"
     },
     "param.ground": {
-      "en": "Strip behind the words",
-      "it": "Striscia dietro le parole"
+      "en": "Strip behind the text",
+      "it": "Striscia dietro il testo"
     },
     "param.italic": {
       "en": "Italic",
@@ -418,7 +418,7 @@
     },
     "params.lettersColor": {
       "en": "Text color",
-      "it": "Colore delle parole"
+      "it": "Colore del testo"
     },
     "params.line": {
       "en": "Line",
@@ -438,7 +438,7 @@
     },
     "params.tint": {
       "en": "Color overlay",
-      "it": "Colore sopra"
+      "it": "Sovrapposizione colore"
     },
     "params.title": {
       "en": "Settings",
@@ -597,8 +597,8 @@
       "it": "%@%%"
     },
     "words.field": {
-      "en": "Words of the element",
-      "it": "Parole dell'elemento"
+      "en": "Text of the element",
+      "it": "Testo dell'elemento"
     },
     "zoom.actual": {
       "en": "Actual size (100%)",

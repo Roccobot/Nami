@@ -126,7 +126,7 @@ public final class AnnotateWindowController: NSWindowController, NSWindowDelegat
         let alert = NSAlert()
         alert.messageText = T.t("close.question")
         alert.informativeText = T.f("close.detail", session.url.lastPathComponent)
-        alert.addButton(withTitle: T.t("close.save"))
+        alert.addButton(withTitle: T.t(session.copy == nil ? "close.save" : "save.update"))
         alert.addButton(withTitle: T.t("close.cancel"))
         let discard = alert.addButton(withTitle: T.t("close.discard"))
         discard.hasDestructiveAction = true

@@ -282,7 +282,7 @@ final class OptionCheckbox: NSButton {
 }
 
 /// A pop-up menu on an option, in the same way, or on one that another notification follows.
-final class OptionMenu: NSPopUpButton {
+class OptionMenu: NSPopUpButton {
     private var value: () -> Int = { 0 }
     private var change: (Int) -> Void = { _ in }
 

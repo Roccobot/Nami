@@ -327,6 +327,7 @@ extension InAppChecks {
         func place(_ view: NSView?, _ rows: [NSView]) -> Int { rows.firstIndex { view?.isDescendant(of: $0) == true } ?? -1 }
         func place(_ action: Selector, _ rows: [NSView]) -> Int { rows.firstIndex { every($0).contains { ($0 as? NSControl)?.action == action } } ?? -1 }
         func place<Kind: NSView>(_ kind: Kind.Type, _ rows: [NSView]) -> Int { rows.firstIndex { $0 is Kind } ?? -1 }
+        func place(_ title: String, _ rows: [NSView]) -> Int { rows.firstIndex { every($0).contains { ($0 as? NSButton)?.title == title } } ?? -1 }
         func rising(_ places: [Int]) -> Bool { places.first ?? -1 >= 0 && zip(places, places.dropFirst()).allSatisfy { $0 < $1 } }
 
         let first = rows(browsing), second = rows(viewer), third = rows(features), last = rows(advanced)
@@ -354,8 +355,9 @@ extension InAppChecks {
         }
         let inAdvanced = [place(browsing.userNameField, last), place(#selector(AdvancedSettingsViewController.exportSettings(_:)), last),
                           place(#selector(GeneralSettingsViewController.openSystemPreferences(_:)), last), place(viewer.usePinyinSearchCheckbox, last), place(SettingsWindowButton.self, last),
-                          place(advanced.useFFmpegRadioButton, last), place(advanced.thumbThreadNumStepper, last), place(advanced.thumbThreadNumStepper_External, last), place(advanced.memUseLimitSlider, last)]
-        check(rising(inAdvanced) && inAdvanced[0] == 0, "settings layout: Advanced", "\(inAdvanced) of \(last.count)")
+                          place(advanced.useFFmpegRadioButton, last), place(advanced.thumbThreadNumStepper, last), place(advanced.thumbThreadNumStepper_External, last), place(advanced.memUseLimitSlider, last),
+                          place(NSLocalizedString("Keep thumbnails on the disk", comment: ""), last), place(ThumbStoreRoom.self, last)]
+        check(rising(inAdvanced) && inAdvanced[0] == 0 && inAdvanced.last == last.count - 1, "settings layout: Advanced", "\(inAdvanced) of \(last.count)")
 
         // The long texts are in the ⓘ, the ones of a line stay under their options
         let long = (first + second + last).flatMap(every).compactMap { $0 as? NSTextField }.filter { !$0.isEditable && $0.stringValue.count > 130 }

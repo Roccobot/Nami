@@ -113,9 +113,10 @@ final class PictureCanvas: NSView {
 
     override init(frame: NSRect) {
         super.init(frame: frame)
-        root.masksToBounds = true
         layer = root
         wantsLayer = true
+        // The view tells its layer to clip: the value written on the layer alone is replaced by the view's.
+        clipsToBounds = true
         for layer in [base, tiled, still] { root.addSublayer(layer) }
         for layer in [base, still] {
             layer.contentsGravity = .resize

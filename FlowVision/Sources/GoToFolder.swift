@@ -3,8 +3,9 @@
 //  Nami
 //
 //  Go to Folder... (⌘G) opens a text field in the middle of the window, and the pencil next to the path
-//  in the toolbar opens the same field over the path. The folders that go on from what is typed are
-//  below it, as in the Finder: the arrows choose one, Tab completes the text, Return goes there, Escape
+//  in the toolbar opens the same field over the path, as the one at the bottom of the window does
+//  (Views/PathLine.swift). The folders that go on from what is typed are below it, as in the Finder, or
+//  above it at the bottom of the window: the arrows choose one, Tab completes the text, Return goes there, Escape
 //  closes. Before anything is typed the list has the last paths gone to. What a text stands for is in
 //  FolderPath.swift.
 //
@@ -41,8 +42,9 @@ extension AppDelegate {
 
 extension ViewController {
 
-    /// Opens the field in the middle of the window, or over the path of the toolbar.
-    func showGoToFolder(overPath: Bool = false) {
+    /// Opens the field in the middle of the window, or over a path that is on the screen; at the bottom
+    /// of the window its list goes up.
+    func showGoToFolder(at path: NSRect? = nil, goesUp: Bool = false) {
         guard let window = view.window else { return }
         if let open = GoToPanel.open, open.parent === window {
             open.field.selectText(nil)
@@ -55,7 +57,7 @@ extension ViewController {
         let folder = shown.hasPrefix("file:///VirtualFinderTagsFolder") ? nil : URL(string: shown)?.path
         let favorites = globalVar.myFavoritesArray.compactMap { URL(string: $0)?.path }
         let panel = GoToPanel(folder: folder, favorites: favorites, showsHidden: publicVar.isShowHiddenFile) { [weak self] in self?.goTo($0) }
-        panel.show(over: window, at: overPath ? (window.windowController as? WindowController)?.pathOnScreen : nil)
+        panel.show(over: window, at: path, goesUp: goesUp)
     }
 
     /// Shows a folder, or opens a file: one that Nami can't open shows the folder it is in.
@@ -107,6 +109,8 @@ final class GoToPanel: NSPanel, NSTextFieldDelegate, NSTableViewDataSource, NSTa
     private var search: Search?
     private var isTouched = false
     private var isClosing = false
+    /// The field is at the bottom, and the list above it.
+    private var goesUp = false
 
     static let fieldHeight: CGFloat = 36
     static let rowHeight: CGFloat = 24
@@ -191,36 +195,42 @@ final class GoToPanel: NSPanel, NSTextFieldDelegate, NSTableViewDataSource, NSTa
         for view in [field, clearButton, line, caption, scroller] { ground.addSubview(view) }
     }
 
-    /// Lays out from the top down, and makes the panel as tall as its list. Its top stays where it is.
+    /// Makes the panel as tall as its list. The field stays where it is: at the top, or at the bottom
+    /// with the list over it.
     private func fit() {
         let rows = CGFloat(min(paths.count, Self.mostRows)) * Self.rowHeight
         let hasList = !caption.stringValue.isEmpty
         let height = Self.fieldHeight + (hasList ? 1 + Self.captionHeight + rows + 8 : 0)
-        let width = frame.width, top = frame.maxY
-        setFrame(NSRect(x: frame.minX, y: top - height, width: width, height: height), display: true)
+        let width = frame.width
+        setFrame(NSRect(x: frame.minX, y: goesUp ? frame.minY : frame.maxY - height, width: width, height: height), display: true)
 
+        // The bottom of the field, and the top of the list
+        let place = goesUp ? 0 : height - Self.fieldHeight, top = goesUp ? height : height - Self.fieldHeight - 1
         let text = ceil(field.intrinsicContentSize.height)
-        field.frame = NSRect(x: 14, y: height - (Self.fieldHeight + text) / 2, width: width - 14 - 34, height: text)
-        clearButton.frame = NSRect(x: width - 30, y: height - (Self.fieldHeight + 20) / 2, width: 20, height: 20)
+        field.frame = NSRect(x: 14, y: place + (Self.fieldHeight - text) / 2, width: width - 14 - 34, height: text)
+        clearButton.frame = NSRect(x: width - 30, y: place + (Self.fieldHeight - 20) / 2, width: 20, height: 20)
         for view in [line, caption, scroller] { view.isHidden = !hasList }
-        line.frame = NSRect(x: 0, y: height - Self.fieldHeight - 1, width: width, height: 1)
-        caption.frame = NSRect(x: 14, y: height - Self.fieldHeight - Self.captionHeight - 1, width: width - 28, height: 18)
-        scroller.frame = NSRect(x: 0, y: 8, width: width, height: rows)
+        line.frame = NSRect(x: 0, y: goesUp ? Self.fieldHeight : height - Self.fieldHeight - 1, width: width, height: 1)
+        caption.frame = NSRect(x: 14, y: top - Self.captionHeight, width: width - 28, height: 18)
+        scroller.frame = NSRect(x: 0, y: top - Self.captionHeight - rows, width: width, height: rows)
         list.tableColumns.first?.width = width
         invalidateShadow()
     }
 
     // MARK: On the screen
 
-    /// Its field is on `path`, the place of the path in the toolbar; without one, it is in the middle of
+    /// Its field is on `path`, the place of a path on the screen; without one, it is in the middle of
     /// the window, or higher when its longest list would not fit on the screen.
-    func show(over window: NSWindow, at path: NSRect?) {
+    func show(over window: NSWindow, at path: NSRect?, goesUp: Bool = false) {
         Self.open = self
         let room = window.screen?.visibleFrame ?? window.frame
+        self.goesUp = goesUp && path.map { $0.midY - Self.fieldHeight / 2 + Self.tallest <= room.maxY - 8 } == true
         let width = min(max(480, min((path?.width ?? 0) + 48, 760)), room.width - 16)
-        let top = path.map { $0.midY + Self.fieldHeight / 2 }
+        // Below the edge of the screen there is nothing to see
+        let top = path.map { max($0.midY + Self.fieldHeight / 2, room.minY + Self.fieldHeight + 2) }
             ?? min(max(window.frame.midY + Self.fieldHeight / 2, room.minY + 8 + Self.tallest), room.maxY - 8)
-        let left = path.map { $0.minX - 10 } ?? window.frame.midX - width / 2
+        // The path at the bottom is centered, the one of the toolbar begins at its left edge
+        let left = goesUp ? (path ?? window.frame).midX - width / 2 : path.map { $0.minX - 10 } ?? window.frame.midX - width / 2
         setFrame(NSRect(x: min(max(left, room.minX + 8), room.maxX - width - 8).rounded(), y: (top - Self.fieldHeight).rounded(),
                         width: width.rounded(), height: Self.fieldHeight), display: false)
         fit()
@@ -482,7 +492,7 @@ final class CrumbsView: NSView {
     }
 }
 
-private extension NSImage {
+extension NSImage {
     /// A symbol in one color, to draw it by hand.
     func tinted(_ color: NSColor) -> NSImage {
         NSImage(size: size, flipped: false) { rect in
