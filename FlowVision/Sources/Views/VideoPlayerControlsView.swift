@@ -65,6 +65,13 @@ private class CustomVolumeSliderCell: NSSliderCell {
             filledColor.setFill()
             filledPath.fill()
         }
+
+        // Nami: the mark of 100%, when the volume goes further
+        if maxValue > 1 {
+            let x = barRect.minX + barRect.width * CGFloat((1 - minValue) / (maxValue - minValue))
+            filledColor.setFill()
+            NSRect(x: x - 0.5, y: barRect.midY - 4, width: 1, height: 8).fill()
+        }
     }
     
     override func knobRect(flipped: Bool) -> NSRect {
@@ -193,7 +200,7 @@ class VideoPlayerControlsView: NSView {
         skipBackwardButton = NSButton(frame: .zero)
         skipBackwardButton.isBordered = false
         skipBackwardButton.bezelStyle = .regularSquare
-        skipBackwardButton.image = NSImage(systemSymbolName: "gobackward.15", accessibilityDescription: nil)
+        skipBackwardButton.image = NSImage(systemSymbolName: "gobackward.10", accessibilityDescription: nil)
         skipBackwardButton.contentTintColor = NSColor.white.withAlphaComponent(0.85)
         skipBackwardButton.imageScaling = .scaleProportionallyUpOrDown
         skipBackwardButton.target = self
@@ -219,7 +226,7 @@ class VideoPlayerControlsView: NSView {
         skipForwardButton = NSButton(frame: .zero)
         skipForwardButton.isBordered = false
         skipForwardButton.bezelStyle = .regularSquare
-        skipForwardButton.image = NSImage(systemSymbolName: "goforward.15", accessibilityDescription: nil)
+        skipForwardButton.image = NSImage(systemSymbolName: "goforward.10", accessibilityDescription: nil)
         skipForwardButton.contentTintColor = NSColor.white.withAlphaComponent(0.85)
         skipForwardButton.imageScaling = .scaleProportionallyUpOrDown
         skipForwardButton.target = self
@@ -291,10 +298,10 @@ class VideoPlayerControlsView: NSView {
         volumeSliderContainer.translatesAutoresizingMaskIntoConstraints = false
         addSubview(volumeSliderContainer)
         
-        volumeSlider = ClickableSlider(value: Double(globalVar.videoVolume), minValue: 0, maxValue: 1, target: self, action: #selector(volumeSliderChanged(_:)))
+        volumeSlider = ClickableSlider(value: Double(globalVar.videoVolume), minValue: 0, maxValue: Double(VideoBoost.most), target: self, action: #selector(volumeSliderChanged(_:)))
         volumeSlider.cell = CustomVolumeSliderCell()
         volumeSlider.minValue = 0
-        volumeSlider.maxValue = 1
+        volumeSlider.maxValue = Double(VideoBoost.most)
         volumeSlider.doubleValue = Double(globalVar.videoVolume)
         volumeSlider.target = self
         volumeSlider.action = #selector(volumeSliderChanged(_:))
@@ -391,7 +398,7 @@ class VideoPlayerControlsView: NSView {
             
             volumeSliderContainer.trailingAnchor.constraint(equalTo: fullscreenButton.leadingAnchor, constant: -38),
             volumeSliderContainer.centerYAnchor.constraint(equalTo: centerYAnchor),
-            volumeSliderContainer.widthAnchor.constraint(equalToConstant: 60),
+            volumeSliderContainer.widthAnchor.constraint(equalToConstant: 80),
             volumeSliderContainer.heightAnchor.constraint(equalToConstant: 20),
             
             volumeSlider.leadingAnchor.constraint(equalTo: volumeSliderContainer.leadingAnchor),
@@ -679,6 +686,9 @@ class VideoPlayerControlsView: NSView {
     
     // MARK: - Actions
     
+    /// How far the two buttons beside play go, in seconds. Their symbols have the number.
+    private static let skip = 10.0
+
     @objc private func skipBackwardTapped() {
         guard let player = largeImageView?.queuePlayer else { return }
         let current = CMTimeGetSeconds(player.currentTime())
@@ -687,7 +697,7 @@ class VideoPlayerControlsView: NSView {
            CMTimeGetSeconds(posA) < CMTimeGetSeconds(posB) {
             minBound = CMTimeGetSeconds(posA)
         }
-        let target = max(minBound, current - 15)
+        let target = max(minBound, current - Self.skip)
         player.seek(to: CMTimeMakeWithSeconds(target, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero)
     }
     
@@ -700,7 +710,7 @@ class VideoPlayerControlsView: NSView {
            CMTimeGetSeconds(posA) < CMTimeGetSeconds(posB) {
             maxBound = CMTimeGetSeconds(posB)
         }
-        let target = min(maxBound, current + 15)
+        let target = min(maxBound, current + Self.skip)
         player.seek(to: CMTimeMakeWithSeconds(target, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero)
     }
     
@@ -710,22 +720,22 @@ class VideoPlayerControlsView: NSView {
     }
     
     @objc private func volumeButtonTapped() {
-        guard let player = largeImageView?.queuePlayer else { return }
+        guard let largeImageView = largeImageView, largeImageView.queuePlayer != nil else { return }
         
-        if player.volume > 0 {
-            volumeBeforeMute = player.volume
+        if largeImageView.videoVolume > 0 {
+            volumeBeforeMute = largeImageView.videoVolume
             UserDefaults.standard.set(volumeBeforeMute, forKey: "videoVolumeBeforeMute")
-            player.volume = 0
+            largeImageView.videoVolume = 0
         } else {
-            player.volume = volumeBeforeMute > 0 ? volumeBeforeMute : 1.0
+            largeImageView.videoVolume = volumeBeforeMute > 0 ? volumeBeforeMute : 1.0
         }
-        updateVolumeUI()
     }
     
     @objc private func volumeSliderChanged(_ sender: NSSlider) {
-        guard let player = largeImageView?.queuePlayer else { return }
-        player.volume = Float(sender.doubleValue)
-        updateVolumeIcon()
+        guard let largeImageView = largeImageView, largeImageView.queuePlayer != nil else { return }
+        // 100% is in the middle, and the slider stops there for a moment
+        largeImageView.videoVolume = abs(sender.doubleValue - 1) < 0.06 ? 1 : Float((sender.doubleValue * 100).rounded() / 100)
+        largeImageView.showVideoVolume()
     }
     
     @objc private func loopModeTapped() {
@@ -767,8 +777,8 @@ class VideoPlayerControlsView: NSView {
     }
     
     func updateVolumeUI() {
-        guard let player = largeImageView?.queuePlayer else { return }
-        volumeSlider.doubleValue = Double(player.volume)
+        guard let largeImageView = largeImageView, largeImageView.queuePlayer != nil else { return }
+        volumeSlider.doubleValue = Double(largeImageView.videoVolume)
         updateVolumeIcon()
     }
     

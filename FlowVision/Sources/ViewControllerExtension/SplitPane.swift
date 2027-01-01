@@ -176,6 +176,8 @@ extension ViewController {
     func isEventInThisPane(_ event: NSEvent) -> Bool {
         guard event.window === view.window else { return false }
         if isPointOnPaneCloseButton(event.locationInWindow) { return false }
+        // Nami: the tabs at the bottom take their own clicks, and the wheel (PanelStrip.swift)
+        if (view.window?.windowController as? WindowController)?.isPointOnPanels(event.locationInWindow) == true { return false }
         guard isInSplitLayout else { return true }
         if isPointInAutoHiddenToolbar(event.locationInWindow) { return false }
         let point = view.convert(event.locationInWindow, from: nil)
@@ -234,7 +236,7 @@ extension ViewController {
         guard let window = view.window, window.styleMask.contains(.fullSizeContentView), !window.styleMask.contains(.fullScreen) else { return false }
         // 与WindowController.mouseMoved中的工具栏显示阈值保持一致
         // Match the toolbar reveal threshold in WindowController.mouseMoved
-        // Nami: the tab bar too, while it shows (TitleBarAutoHide.swift)
+        // Nami: as tall as it is while it shows (TitleBarAutoHide.swift)
         if let controller = window.windowController as? WindowController {
             return controller.isPointInTitleBar(locationInWindow)
         }

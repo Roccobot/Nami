@@ -40,6 +40,9 @@ class LargeImageView: NSView {
     var isKeyWindowWhenMouseDown: Bool = true
     
     private var volumeObservation: NSKeyValueObservation?
+    /// Nami: the volume above 100% (VideoVolume.swift).
+    private let videoBoost = VideoBoost()
+    private var videoItemObservation: NSKeyValueObservation?
     private var blackOverlayView: NSView?
     
     var videoControlsView: VideoPlayerControlsView!
@@ -619,7 +622,8 @@ class LargeImageView: NSView {
 
         let videoView = LargeAVPlayerView(frame: self.bounds)
         let queuePlayer = AVQueuePlayer()
-        queuePlayer.volume = globalVar.videoVolume
+        videoBoost.gain = globalVar.videoVolume
+        queuePlayer.volume = min(globalVar.videoVolume, 1)
         videoView.player = queuePlayer
         videoView.controlsStyle = .none
         videoView.showsFullScreenToggleButton = false
@@ -636,8 +640,14 @@ class LargeImageView: NSView {
                   let newVal = change.newValue,
                   let oldVal = change.oldValue,
                   newVal != oldVal else { return }
+            // Nami: under 100% there is nothing to make louder, whoever turned the volume down
+            if newVal < 1 { self.videoBoost.gain = 1 }
             self.saveVolumeChange()
             self.videoControlsView.updateVolumeUI()
+        }
+        // Nami: a video that repeats goes on with copies of its item, which come into the queue later
+        videoItemObservation = queuePlayer.observe(\.currentItem) { [weak self] player, _ in
+            self?.videoBoost.prepare(player.items())
         }
 //        if #available(macOS 13.0, *) {
 //            videoView.allowsVideoFrameAnalysis = false
@@ -935,6 +945,7 @@ class LargeImageView: NSView {
                             finalTimeRange = CMTimeRange(start: start, duration: duration)
                         }
                         
+                        videoBoost.prepare([playerItem])
                         queuePlayer.insert(playerItem, after: nil)
                         
                         if globalVar.videoPlaySequentialPlay && abPlayPositionA == nil && abPlayPositionB == nil {
@@ -1219,25 +1230,37 @@ class LargeImageView: NSView {
         player.seek(to: targetTime, toleranceBefore: .zero, toleranceAfter: .zero)
     }
 
+    /// Nami: the volume of the video, from 0 to 2: above 1 the player stays at its loudest and the
+    /// samples are made louder (VideoVolume.swift).
+    var videoVolume: Float {
+        get { videoBoost.gain > 1 ? videoBoost.gain : queuePlayer?.volume ?? globalVar.videoVolume }
+        set {
+            guard let player = queuePlayer else { return }
+            let volume = max(0, min(VideoBoost.most, newValue))
+            videoBoost.gain = volume
+            player.volume = min(volume, 1)
+            videoBoost.prepare(player.items())
+            saveVolumeChange()
+            videoControlsView.updateVolumeUI()
+        }
+    }
+
+    func showVideoVolume() {
+        showInfo(NSLocalizedString("Volume", comment: "音量") + ": \(Int((videoVolume * 100).rounded()))%")
+    }
+
     func adjustVolume(by delta: Float) {
-        guard let player = queuePlayer else { return }
+        guard queuePlayer != nil else { return }
         
         // 获取当前音量并计算新音量
         // Get current volume and calculate new volume
-        var newVolume = round((player.volume + delta) * 100) / 100
-        
-        // 限制音量在0-1之间
-        // Limit volume between 0-1
-        newVolume = max(0, min(1.0, newVolume))
-        
         // 设置新音量
         // Set new volume
-        player.volume = newVolume
+        videoVolume = round((videoVolume + delta) * 100) / 100
         
         // 显示音量信息
         // Display volume information
-        let volumePercent = Int(newVolume * 100)
-        showInfo(NSLocalizedString("Volume", comment: "音量") + ": \(volumePercent)%")
+        showVideoVolume()
     }
     
     func increaseVolume() {
@@ -1249,8 +1272,8 @@ class LargeImageView: NSView {
     }
 
     func saveVolumeChange() {
-        guard let player = queuePlayer else { return }
-        globalVar.videoVolume = player.volume
+        guard queuePlayer != nil else { return }
+        globalVar.videoVolume = videoVolume
         UserDefaults.standard.set(globalVar.videoVolume, forKey: "videoVolume")
     }
     
@@ -1957,6 +1980,10 @@ class LargeImageView: NSView {
             // Nami: Convert... on the file on show (BatchConvert.swift)
             if let fileURL = URL(string: file.path), let convertItem = BatchConvert.shared.contextMenuItem(for: [fileURL]) {
                 menu.addItem(convertItem)
+            }
+            // Nami: and Edit/Annotate... (Annotate.swift)
+            if let fileURL = URL(string: file.path), let annotateItem = Annotate.shared.contextMenuItem(for: [fileURL]) {
+                menu.addItem(annotateItem)
             }
             
             menu.addItem(NSMenuItem.separator())

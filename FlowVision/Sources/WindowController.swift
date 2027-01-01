@@ -12,6 +12,10 @@ class WindowController: NSWindowController, NSWindowDelegate {
     var pathShortenStore = ""
     var cursorHideTimer: Timer?
     var favoritesPopover: NSPopover?
+    /// Nami: the title bar that hides by itself (TitleBarAutoHide.swift)
+    var hiddenTitleBarParts: [NSView] = []
+    var keepsWindowButtons = false
+    var titleBarTimer: Timer?
 
     override func windowDidLoad() {
         super.windowDidLoad()
@@ -47,7 +51,7 @@ class WindowController: NSWindowController, NSWindowDelegate {
             window.titlebarSeparatorStyle = .line
 
             window.acceptsMouseMovedEvents = true
-            // Nami: tabs also with the toolbar hidden automatically, which hides the tab bar too (TitleBarAutoHide.swift)
+            // Nami: a new window is a tab of this one, and the tabs are at the bottom (PanelStrip.swift)
             window.tabbingMode = .preferred
         }
         
@@ -99,6 +103,7 @@ class WindowController: NSWindowController, NSWindowDelegate {
     func prepareForDeinit() {
         saveWindowState()
         cancelCursorHideTimer()
+        titleBarTimer?.invalidate()
     }
     
     func saveWindowState() {
@@ -136,8 +141,8 @@ class WindowController: NSWindowController, NSWindowDelegate {
         
         globalVar.windowNum -= 1
         log("Window closed, remain: " + String(globalVar.windowNum))
-        // Nami: the conversion window counts as a window; closed last, it is the one that quits (BatchConvert.swift)
-        if globalVar.windowNum == 0 && globalVar.terminateAfterLastWindowClosed && !BatchConvert.shared.isWindowOpen {
+        // Nami: the conversion window and those of Edit/Annotate count as windows; closed last, they are the ones that quit (BatchConvert.swift, Annotate.swift)
+        if globalVar.windowNum == 0 && globalVar.terminateAfterLastWindowClosed && !BatchConvert.shared.isWindowOpen && !Annotate.shared.isWindowOpen {
             // 不这样会导致windowWillClose被调用两遍
             // Not doing this will cause windowWillClose to be called twice
             DispatchQueue.main.async {
@@ -245,7 +250,7 @@ class WindowController: NSWindowController, NSWindowDelegate {
             scheduleCursorHide()
         }
         
-        // Nami: as one piece, tab bar included, in full screen too (TitleBarAutoHide.swift)
+        // Nami: as one piece, in full screen too (TitleBarAutoHide.swift)
         updateTitleBar()
     }
 
@@ -270,13 +275,14 @@ class WindowController: NSWindowController, NSWindowDelegate {
     func hideTitleBar() {
         guard let window = window else { return }
         guard let toolbar = window.toolbar else { return }
-        if isTitleBarHidden { return }
-        // Nami: the whole title bar, so the tab bar doesn't stay behind (TitleBarAutoHide.swift). The
+        if isTitleBarHiddenInPlace { return }
+        // Nami: the title bar as a whole, or all of it but the three buttons (TitleBarAutoHide.swift). The
         // toolbar is not hidden by itself: macOS would do the same in every tab of the window
         if !setTitleBarContainer(hidden: true) {
-            window.standardWindowButton(.closeButton)?.isHidden = true
-            window.standardWindowButton(.miniaturizeButton)?.isHidden = true
-            window.standardWindowButton(.zoomButton)?.isHidden = true
+            let keepsButtons = keepsWindowButtons && !window.styleMask.contains(.fullScreen)
+            window.standardWindowButton(.closeButton)?.isHidden = !keepsButtons
+            window.standardWindowButton(.miniaturizeButton)?.isHidden = !keepsButtons
+            window.standardWindowButton(.zoomButton)?.isHidden = !keepsButtons
             window.titlebarAppearsTransparent = true
             toolbar.isVisible = false
         }
@@ -358,14 +364,15 @@ extension WindowController: NSToolbarDelegate {
         
         if let viewController = mainViewController {
             if viewController.publicVar.isInLargeView {
-                identifiers.append(.windowTitle)
-                if #available(macOS 14.0, *) {
-                    let file = viewController.largeImageView.file
-                    if let isHDR = file.imageInfo?.isHDR,
-                       isHDR,
-                       !(globalVar.HandledRawExtensions.contains(file.ext.lowercased()) && viewController.publicVar.isRawUseEmbeddedThumb) {
-                        identifiers.append(.isEnableHDR)
-                    }
+                // Nami: the path of the image, then room to drag the window by
+                identifiers.append(.pathControl)
+                identifiers.append(.editPath)
+                if !viewController.publicVar.titleStatisticInfo.isEmpty {
+                    identifiers.append(.windowTitleStatistics)
+                }
+                identifiers.append(.flexibleSpace)
+                if viewController.showsHDRImage {
+                    identifiers.append(.isEnableHDR)
                 }
                 if viewController.largeImageView.canZoom {
                     identifiers.append(.zoomOut)
@@ -442,6 +449,8 @@ extension WindowController: NSToolbarDelegate {
         }
         
         adjustPathControlWidth()
+        // Nami: what is new in a hidden title bar hides too (TitleBarAutoHide.swift)
+        if isTitleBarHidden { hideTitleBar() }
     }
     
     func adjustPathControlWidth() {
@@ -522,8 +531,7 @@ extension WindowController: NSToolbarDelegate {
             
         case .windowTitle:
             let title = mainViewController?.publicVar.toolbarTitle ?? "Nami"
-            let isInLargeView = viewController.publicVar.isInLargeView
-            let showExtra = isInLargeView || viewController.publicVar.profile.getValue(forKey: "isWindowTitleShowStatistics") == "true"
+            let showExtra = viewController.publicVar.profile.getValue(forKey: "isWindowTitleShowStatistics") == "true"
             let statisticInfo = viewController.publicVar.titleStatisticInfo
             
             let font = NSFont.systemFont(ofSize: 13, weight: .regular)
@@ -622,7 +630,15 @@ extension WindowController: NSToolbarDelegate {
                     pathItems.insert(rootItem, at: 0)
                 }
                 
-                pathItems.last?.myUrl = nil
+                // Nami: over an image the path ends with its name, and the folder goes back to the thumbnails
+                if viewController.publicVar.isInLargeView {
+                    let file = CustomPathControlItem()
+                    file.title = viewController.publicVar.toolbarTitle
+                    file.isFile = true
+                    pathItems.append(file)
+                } else {
+                    pathItems.last?.myUrl = nil
+                }
                 pathControl.fullPathItems = pathItems
             }
             
@@ -978,7 +994,12 @@ extension WindowController: NSToolbarDelegate {
         if let clickedItem = sender.clickedPathItem as? CustomPathControlItem {
             if let itemURL = clickedItem.myUrl {
                 if viewController.publicVar.isInLargeView {
+                    viewController.fileDB.lock()
+                    let shown = viewController.fileDB.curFolder
+                    viewController.fileDB.unlock()
                     viewController.closeLargeImage(0)
+                    // Nami: its thumbnails are already there
+                    if URL(string: shown)?.path == itemURL.path { return }
                 }
                 viewController.switchDirByDirection(direction: .zero, dest: itemURL.absoluteString, doCollapse: true, expandLast: true, skip: false, stackDeep: 0)
             }
@@ -1038,7 +1059,7 @@ extension WindowController: NSToolbarDelegate {
     }
     
     @objc func editPathAction(_ sender: Any?) {
-        mainViewController?.showGoToFolder()
+        mainViewController?.showGoToFolder(overPath: true)
     }
 
     @objc func sidebarAction(_ sender: Any?) {
@@ -1220,7 +1241,9 @@ extension WindowController: NSToolbarDelegate {
         }
     }
     
-    @objc func showSortMenu(_ sender: Any?) {
+    /// The sort orders, with a check mark on the one in use: for the button of the toolbar and for the
+    /// View menu (ViewMenu.swift).
+    func fillSortMenu(_ menu: NSMenu) {
         guard let viewController = mainViewController else {return}
         // 图标映射
         // Icon mapping
@@ -1274,8 +1297,6 @@ extension WindowController: NSToolbarDelegate {
             (.ratingZ, NSLocalizedString("sort-ratingZ", comment: "XMP评级(降序)"))
         ]
         
-        let menu = NSMenu()
-        
         let folderFirstItem = NSMenuItem(title: NSLocalizedString("Sort Folders First", comment: "文件夹优先排序"), action: #selector(sortFolderFirst(_:)), keyEquivalent: "")
         folderFirstItem.state = viewController.publicVar.profile.isSortFolderFirst ? .on : .off
         menu.addItem(folderFirstItem)
@@ -1319,7 +1340,11 @@ extension WindowController: NSToolbarDelegate {
         
         menu.addItem(exifMenuItem)
         for item in menu.items where item.action != nil && item.target == nil { item.target = self }
-        
+    }
+
+    @objc func showSortMenu(_ sender: Any?) {
+        let menu = NSMenu()
+        fillSortMenu(menu)
         if let button = sender as? NSButton {
             let buttonFrame = button.convert(button.bounds, to: nil)
             let menuLocation = NSPoint(x: 0, y: buttonFrame.height + 4)
@@ -1651,7 +1676,7 @@ extension WindowController: NSToolbarDelegate {
             
             menu.addItem(NSMenuItem.separator())
             
-            let customLayoutStyle = menu.addItem(withTitle: NSLocalizedString("Layout…", comment: "View menu, ⋯ menu and General settings: opens the options on how the thumbnails look (names, spaces, borders)"), action: #selector(customLayoutStyle), keyEquivalent: "")
+            let customLayoutStyle = menu.addItem(withTitle: NSLocalizedString("Layout…", comment: "View menu, ⋯ menu and General settings: opens the options on how the thumbnails look (names, spaces, borders)"), action: #selector(customLayoutStyle), keyEquivalent: "l")
             customLayoutStyle.isEnabled = !viewController.publicVar.isInLargeView
             
             menu.addItem(NSMenuItem.separator())
@@ -1860,7 +1885,7 @@ extension WindowController: NSToolbarDelegate {
         }
     }
 
-    @objc func toggleEnableHDR(_ sender: NSMenuItem){
+    @objc func toggleEnableHDR(_ sender: Any?){
         guard let viewController = mainViewController else {return}
         viewController.publicVar.isEnableHDR.toggle()
         UserDefaults.standard.set(viewController.publicVar.isEnableHDR, forKey: "isEnableHDR")

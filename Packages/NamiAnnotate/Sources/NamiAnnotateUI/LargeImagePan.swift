@@ -1,0 +1,1 @@
+../../../../FlowVision/Sources/Common/LargeImagePan.swift

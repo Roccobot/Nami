@@ -2,75 +2,67 @@
 //  TitleBarAutoHide.swift
 //  Nami
 //
-//  'Auto-hide': the title bar of a browser window hides and comes back as one piece, never, only
-//  while the window shows an image or a video, or always.
-//  Hiding the toolbar alone (isVisible of NSToolbar) leaves the tab bar on screen, 8 points higher
-//  than its place under the toolbar, makes the window shorter where the content is below the bar,
-//  and goes to every tab of the window, the ones with the thumbnails too. Here the view that holds
-//  the whole title bar (window buttons, toolbar, tab bar) hides, and the toolbar stays as it is.
+//  The title bar of a browser window hides and comes back as one piece. Over an image or a video it
+//  always hides, and in a window the three buttons of macOS stay, on the image; over the thumbnails
+//  it hides only with the option of the General settings. It comes back when the pointer rests at
+//  the top edge of the window: one that only passes there, on its way to somewhere, moves nothing.
+//  Hiding the toolbar alone (isVisible of NSToolbar) makes the window shorter where the content is
+//  below the bar, and goes to every tab of the window, the ones with the thumbnails too. Here the
+//  view that holds the whole title bar hides, or what it has beside the three buttons, and the
+//  toolbar stays as it is. The tabs are not in it: they are at the bottom (PanelStrip.swift).
 //  While the bar hides by itself the content runs under it (fullSizeContentView), so the image
 //  never moves; while it stays, the content is below it.
 //
 //  In full screen macOS moves the title bar to a window of its own. The same view hides there too,
-//  and the same strip brings it back: with the option of macOS (autoHideToolbar of
-//  NSApplication.PresentationOptions) and a menu bar always on screen, the content goes down as soon
-//  as the pointer is near the top, over an empty strip, and the title bar comes only later.
+//  three buttons included, and the same strip brings it back: with the option of macOS
+//  (autoHideToolbar of NSApplication.PresentationOptions) and a menu bar always on screen, the
+//  content goes down as soon as the pointer is near the top, over an empty strip, and the title bar
+//  comes only later.
 //
 //  AppKit has no public name for that view: it is the one two levels above the close button. In
 //  a macOS that arranges the title bar in another way, only the toolbar and the window buttons
 //  hide.
 //
+//  macOS blurs the top of what scrolls under a title bar, as high as the bar, and goes on while the
+//  bar is hidden: the first row of thumbnails would be under a veil. That view has no public name
+//  either: it goes away with the bar, and where there is none nothing changes.
+//
 
 import Cocoa
 
-/// When the title bar hides by itself.
-enum TitleBarHiding: String, CaseIterable {
-    case never, viewer, always
+/// Whether the title bar hides by itself over the thumbnails too.
+enum ToolbarHiding {
+    static let key = "autoHideToolbar"
+    /// A menu with three choices: never, over an image alone, always.
+    static let oldKey = "titleBarHiding"
 
-    static let key = "titleBarHiding"
-    /// The checkbox that was here before the three choices.
-    static let oldKey = "autoHideToolbar"
-
-    /// The choice in the preferences. Who had chosen the checkbox, on or off, keeps what it did.
-    static func stored(in defaults: UserDefaults = .standard) -> TitleBarHiding {
-        if let choice = defaults.string(forKey: key).flatMap(TitleBarHiding.init) { return choice }
-        guard let wasOn = defaults.object(forKey: oldKey) as? Bool else { return .viewer }
-        return wasOn ? .always : .never
+    /// The choice in the preferences. Who had the menu on its last choice keeps what it did.
+    static func stored(in defaults: UserDefaults = .standard) -> Bool {
+        if let choice = defaults.string(forKey: oldKey) { return choice == "always" }
+        return defaults.bool(forKey: key)
     }
 
     /// The choice at work. A new one goes to every window at once.
-    static var current: TitleBarHiding {
-        get { globalVar.titleBarHiding }
+    static var isOn: Bool {
+        get { globalVar.hidesToolbar }
         set {
-            guard newValue != current else { return }
-            let hadPlaceholder = current == .always
-            globalVar.titleBarHiding = newValue
-            UserDefaults.standard.set(newValue.rawValue, forKey: key)
+            guard newValue != isOn else { return }
+            globalVar.hidesToolbar = newValue
+            UserDefaults.standard.set(newValue, forKey: key)
             UserDefaults.standard.removeObject(forKey: oldKey)
             for case let controller as WindowController in (NSApp.delegate as? AppDelegate)?.windowControllers ?? [] {
                 controller.applyTitleBarHiding()
-                // The sidebar begins with a line that keeps clear of a bar that always hides
-                if hadPlaceholder != (newValue == .always) { controller.paneViewControllers.forEach { $0.refreshTreeView() } }
+                // The sidebar begins with a line that keeps clear of the bar that comes over it
+                controller.paneViewControllers.forEach { $0.refreshTreeView() }
             }
-        }
-    }
-
-    private var title: String {
-        switch self {
-        case .never: return NSLocalizedString("Never", comment: "General settings, Auto-hide: the toolbar always stays on screen")
-        case .viewer: return NSLocalizedString("Viewer", comment: "General settings, Auto-hide: the toolbar hides only in the windows that show an image or a video")
-        case .always: return NSLocalizedString("All windows", comment: "General settings, Auto-hide: the toolbar hides in the windows with the thumbnails too")
+            NotificationCenter.default.post(name: ViewerOptions.changed, object: nil)
         }
     }
 
     /// The option of the General pane.
     static func option() -> NSView {
-        let menu = OptionMenu(allCases.map(\.title), value: { allCases.firstIndex(of: current)! }, change: { current = allCases[$0] })
-        let label = NSTextField(labelWithString: NSLocalizedString("Auto-hide:", comment: "General settings, after the label 'Toolbar:': label of the menu 'Never / Viewer / All windows'"))
-        let row = NSStackView(views: [label, menu])
-        row.alignment = .firstBaseline
-        row.spacing = 8
-        return InfoButton.beside(row, NSLocalizedString("The toolbar and the tabs appear when you move the pointer to the top of the window. With 'Viewer' they hide only while an image or a video is open.", comment: "General settings: text of the ⓘ next to the menu 'Auto-hide'"))
+        let checkbox = OptionCheckbox(NSLocalizedString("Auto-hide", comment: "General settings: checkbox after the label 'Toolbar:'; the toolbar hides over the thumbnails"), value: { isOn }, change: { isOn = $0 })
+        return InfoButton.beside(checkbox, NSLocalizedString("The toolbar of the thumbnails appears when you rest the pointer at the top of the window. Over an image or a video it always works this way.", comment: "General settings: text of the ⓘ next to the checkbox 'Auto-hide'"))
     }
 }
 
@@ -78,6 +70,8 @@ extension WindowController {
 
     /// The strip along the top edge of the window that brings the title bar back.
     static let titleBarRevealHeight: CGFloat = 40
+    /// How long the pointer has to rest there.
+    static let titleBarRevealDelay: TimeInterval = 0.8
 
     /// The view that holds the whole title bar. In full screen macOS moves it to a window of its own.
     private var titleBarContainer: NSView? {
@@ -86,57 +80,63 @@ extension WindowController {
         return container
     }
 
+    /// All that the title bar has beside the three buttons: what is next to them, and the grounds
+    /// next to the view that holds them.
+    private var titleBarParts: [NSView] {
+        guard let container = titleBarContainer, let bar = window?.standardWindowButton(.closeButton)?.superview else { return [] }
+        let buttons = [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton].compactMap { window?.standardWindowButton($0) }
+        return container.subviews.filter { $0 !== bar } + bar.subviews.filter { part in !buttons.contains { $0 === part } }
+    }
+
     private var isInFullScreen: Bool { window?.styleMask.contains(.fullScreen) == true }
 
     /// Whether the title bar hides by itself in this window, as it is now.
     var hidesTitleBar: Bool { window?.styleMask.contains(.fullSizeContentView) == true }
 
-    /// Whether it has to: with 'Viewer' while every pane shows an image or a video, or is about to.
-    private func shouldHideTitleBar(opening pane: ViewController?) -> Bool {
-        switch TitleBarHiding.current {
-        case .never: return false
-        case .always: return true
-        case .viewer:
-            let panes = paneViewControllers
-            return !panes.isEmpty && panes.allSatisfy { $0 === pane || $0.publicVar.isInLargeView }
-        }
+    /// Whether every pane shows an image or a video, or is about to.
+    private func showsPictures(opening pane: ViewController?) -> Bool {
+        let panes = paneViewControllers
+        return !panes.isEmpty && panes.allSatisfy { $0 === pane || $0.publicVar.isInLargeView }
     }
 
-    /// Settles the title bar for what the window shows now. Before a pane opens an image, with that
-    /// pane: the image is then measured for the room it is going to have.
+    /// Settles the title bar and the tabs for what the window shows now. Before a pane opens an image,
+    /// with that pane: the image is then measured for the room it is going to have.
     func applyTitleBarHiding(opening pane: ViewController? = nil) {
         guard let window = window else { return }
-        let hides = shouldHideTitleBar(opening: pane)
+        let pictures = showsPictures(opening: pane), hides = pictures || ToolbarHiding.isOn
+        keepsWindowButtons = pictures
         // The bar comes back while the content is still under it, then the content goes down
         if !hides {
             // Over the thumbnails again, with their buttons and not with those of the image
             if isTitleBarHidden { updateToolbarSync() }
             showTitleBar()
         }
+        // One that is in use stays until the pointer leaves it
+        let stays = hidesTitleBar && isTitleBarShown && isPointerAtTitleBar
         if hides != hidesTitleBar {
             let frame = window.frame
             if hides { window.styleMask.insert(.fullSizeContentView) } else { window.styleMask.remove(.fullSizeContentView) }
             if window.frame != frame { window.setFrame(frame, display: false) }
         }
-        if hides {
-            if isPointerAtTitleBar { showTitleBar() } else { hideTitleBar() }
-        }
+        if hides, !stays { hideTitleBar() }
         layoutTitleBarGround()
+        settlePanels()
     }
 
     var isTitleBarShown: Bool {
-        window?.toolbar?.isVisible == true && titleBarContainer?.isHidden != true
+        window?.toolbar?.isVisible == true && titleBarContainer?.isHidden != true && hiddenTitleBarParts.isEmpty
     }
 
     var isTitleBarHidden: Bool {
-        titleBarContainer?.isHidden ?? (window?.toolbar?.isVisible == false)
+        guard let container = titleBarContainer else { return window?.toolbar?.isVisible == false }
+        return container.isHidden || !hiddenTitleBarParts.isEmpty
     }
 
-    /// The height of the title bar when it shows: the toolbar, and the tab bar when there are tabs.
-    var titleBarHeight: CGFloat {
-        let accessories = window?.titlebarAccessoryViewControllers.filter { !$0.isHidden } ?? []
-        return accessories.reduce(Self.titleBarRevealHeight) { $0 + $1.view.frame.height }
-    }
+    /// Whether the title bar is hidden but for the three buttons of macOS.
+    var showsWindowButtonsAlone: Bool { !hiddenTitleBarParts.isEmpty && titleBarContainer?.isHidden == false }
+
+    /// The height of the title bar when it shows.
+    var titleBarHeight: CGFloat { Self.titleBarRevealHeight }
 
     /// The bottom edge of the title bar on show, on the screen; nil while hidden.
     private var titleBarBottomOnScreen: CGFloat? {
@@ -163,8 +163,8 @@ extension WindowController {
         return point.y > min(window.frame.height - Self.titleBarRevealHeight, titleBarBottom ?? .infinity)
     }
 
-    /// Whether the pointer is at the top edge of the window or on the title bar, tabs included. In
-    /// full screen the menu bar counts too: it is right above, and the pointer comes back from it.
+    /// Whether the pointer is at the top edge of the window or on the title bar. In full screen the
+    /// menu bar counts too: it is right above, and the pointer comes back from it.
     private var isPointerAtTitleBar: Bool {
         guard let window = window else { return false }
         let pointer = NSEvent.mouseLocation, frame = window.frame
@@ -173,26 +173,55 @@ extension WindowController {
         return pointer.y > min(frame.maxY - Self.titleBarRevealHeight, titleBarBottomOnScreen ?? .infinity)
     }
 
-    /// Shows or hides the title bar by the position of the pointer: it comes back at the top edge
-    /// of the window, and stays while the pointer is on it.
+    /// Hides the title bar when the pointer leaves it, and brings it back when it rests at the top
+    /// edge of the window. To be called every time the pointer moves: a move starts the wait again.
     func updateTitleBar() {
+        titleBarTimer?.invalidate()
+        titleBarTimer = nil
         guard hidesTitleBar else { return }
-        if isPointerAtTitleBar {
-            showTitleBar()
+        guard isPointerAtTitleBar else { return hideTitleBar() }
+        if isTitleBarShown {
             layoutTitleBarGround()
+            watchPointerLeaving()
         } else {
-            hideTitleBar()
+            titleBarTimer = Timer.scheduledTimer(withTimeInterval: Self.titleBarRevealDelay, repeats: false) { [weak self] _ in
+                self?.revealTitleBar()
+            }
         }
     }
 
-    /// Hides or shows the title bar as a whole. Before it shows, the toolbar and the tab bar take
-    /// their places, so nothing slides on screen. False where that view is not to be found.
+    /// The pointer has rested at the top edge. With a button down it is dragging something.
+    private func revealTitleBar() {
+        guard hidesTitleBar, isPointerAtTitleBar, NSEvent.pressedMouseButtons == 0 else { return }
+        showTitleBar()
+        layoutTitleBarGround()
+        watchPointerLeaving()
+    }
+
+    /// Through the top edge the pointer leaves the window without a last move in it. A menu of the
+    /// bar stops this timer while it is open, and a popover holds the bar.
+    private func watchPointerLeaving() {
+        titleBarTimer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] timer in
+            guard let self = self, self.hidesTitleBar, self.isTitleBarShown, let window = self.window else { return timer.invalidate() }
+            guard !window.frame.contains(NSEvent.mouseLocation), !self.isPointerAtTitleBar, window.childWindows?.isEmpty != false else { return }
+            self.hideTitleBar()
+        }
+    }
+
+    /// Hides or shows the title bar as a whole, or all of it but the three buttons. Before it shows,
+    /// the toolbar takes its place, so nothing slides on screen. False where that view is not to be
+    /// found.
     @discardableResult
     func setTitleBarContainer(hidden: Bool) -> Bool {
         guard let container = titleBarContainer else { return false }
         if !hidden { container.superview?.layoutSubtreeIfNeeded() }
-        container.isHidden = hidden
-        // Tabs may have come or gone while it was hidden, and the buttons go below them
+        let parts = hidden && keepsWindowButtons && !isInFullScreen ? titleBarParts : []
+        // Only what was on show: a part that macOS keeps hidden stays so when the bar comes back
+        let hiding = parts.filter { part in !part.isHidden || hiddenTitleBarParts.contains { $0 === part } }
+        for part in hiddenTitleBarParts where !hiding.contains(where: { $0 === part }) { part.isHidden = false }
+        for part in hiding { part.isHidden = true }
+        hiddenTitleBarParts = hiding
+        container.isHidden = hidden && hiding.isEmpty
         if !hidden { (window?.contentViewController as? PaneContainerViewController)?.layoutPaneCloseButtons() }
         layoutTitleBarGround()
         // Again when the toolbar has taken its final height
@@ -200,8 +229,26 @@ extension WindowController {
         return true
     }
 
+    /// Whether the title bar is hidden as it has to be now: whole, or but for the three buttons.
+    var isTitleBarHiddenInPlace: Bool {
+        guard isTitleBarHidden else { return false }
+        guard keepsWindowButtons, !isInFullScreen else { return !showsWindowButtonsAlone }
+        return showsWindowButtonsAlone && !titleBarParts.contains { !$0.isHidden }
+    }
+
+    /// The veil of macOS over the top of what scrolls is there only while the title bar is.
+    func settleTopVeils() {
+        let hides = hidesTitleBar && isTitleBarHidden
+        for pane in paneViewControllers {
+            for scrolling in [pane.mainScrollView, pane.outlineScrollView] {
+                for veil in scrolling?.topVeils ?? [] where veil.isHidden != hides { veil.isHidden = hides }
+            }
+        }
+    }
+
     /// Puts the ground under the title bar on show, and takes it away when it hides.
     func layoutTitleBarGround() {
+        settleTopVeils()
         guard let content = window?.contentView else { return }
         let existing = content.subviews.lazy.compactMap { $0 as? TitleBarGround }.first
         guard hidesTitleBar, let bottom = titleBarBottom else {
@@ -223,7 +270,8 @@ extension WindowController {
     }
 
     /// Every tab is a window with a title bar of its own: the other tabs follow the one on show,
-    /// so choosing one doesn't make the bar blink. Just after, because a toolbar takes a few
+    /// so choosing one doesn't make the bar blink. A bar that always stays, over the thumbnails, says
+    /// nothing to those that hide. Just after, because a toolbar takes a few
     /// milliseconds to lay out.
     func matchTitleBarOfOtherTabs() {
         guard let window = window, let tabs = window.tabbedWindows, tabs.count > 1,
@@ -231,10 +279,15 @@ extension WindowController {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
             guard let self = self, self.window?.tabGroup?.selectedWindow === self.window else { return }
             for case let other as WindowController in (self.window?.tabbedWindows ?? []).map(\.windowController) where other !== self && other.hidesTitleBar {
-                if self.isTitleBarShown { other.showTitleBar() } else { other.hideTitleBar() }
+                if self.isTitleBarShown && self.hidesTitleBar { other.showTitleBar() } else { other.hideTitleBar() }
             }
         }
     }
+}
+
+extension NSScrollView {
+    /// The views with which macOS blurs the content under a title bar.
+    var topVeils: [NSView] { subviews.filter { NSStringFromClass(type(of: $0)).contains("ScrollPocket") } }
 }
 
 /// What the title bar stands on while it shows over the content. The system draws a ground under

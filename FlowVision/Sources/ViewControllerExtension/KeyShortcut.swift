@@ -283,20 +283,20 @@ extension ViewController {
                 return nil
             }
             
-            // 检查按键是否是 "Z" 键
-            // Check if key is "Z"
-            if characters == "z" && noModifierKey {
-                if publicVar.isInLargeView{
-                    largeImageView.zoom100()
-                }
+            // Nami: two keys for each of the two sizes, and the View menu has the letters (ViewerOptions.swift)
+            if (characters == "z" || characters == "0") && noModifierKey && publicVar.isInLargeView {
+                largeImageView.zoom100()
+                return nil
+            }
+            if (characters == "x" || characters == "9") && noModifierKey && publicVar.isInLargeView {
+                largeImageView.zoomFit()
+                return nil
             }
             
-            // 检查按键是否是 "X" 键
-            // Check if key is "X"
-            if characters == "x" && noModifierKey {
-                if publicVar.isInLargeView{
-                    largeImageView.zoomFit()
-                }
+            // Nami: a key for each layout of the thumbnails, as in the View menu (ViewMenu.swift)
+            if noModifierKey && !publicVar.isInLargeView, let layout = ThumbnailLayoutKeys.layout(for: characters) {
+                switchLayout(to: layout)
+                return nil
             }
             
             // 检查按键是否是 "S" 键
@@ -821,6 +821,10 @@ extension ViewController {
                 toggleImageStatusBar()
                 return nil
             }
+            if characters == "h" && noModifierKey && showsHDRImage {
+                toggleHDR()
+                return nil
+            }
             
             // 检查按键是否是 "P"
             // Check if key is "P"
@@ -1041,13 +1045,9 @@ extension ViewController {
             // 检查按键是否是 0、0(小键盘) 键
             // Check if key is 0, 0(numpad)
             if characters == "0" && noModifierKey {
-                if publicVar.isInLargeView {
-                    changeLargeImage(firstShowThumb: false, resetSize: true, triggeredByLongPress: true)
-                    return nil
-                }else{
-                    adjustThumbSizeByDirection(direction: 0)
-                    return nil
-                }
+                // Nami: in the large view it is the actual size, above
+                adjustThumbSizeByDirection(direction: 0)
+                return nil
             }
             
             // 检查按键是否是 "N" 键

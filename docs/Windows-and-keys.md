@@ -2,10 +2,10 @@
 
 Il comportamento che il titolare vuole per Nami per macOS: una finestra sola, riusata per ogni file
 aperto, che torna dov'era e adatta l'immagine mentre cambia misura. Ogni voce ha una sigla del blocco
-`Approdo`, dove vive nel codice e i criteri con cui si collauda. Seguono il titolo e il percorso nella
-barra, lo scorrimento e le frecce nel visualizzatore, la barra di stato, il navigatore, lo sfondo, i
-file vettoriali, la finestra Informazioni, le finestrelle, gli effetti al passaggio, le impostazioni e
-l'anteprima dal Finder.
+`Approdo`, dove vive nel codice e i criteri con cui si collauda. Seguono i pannelli, il titolo e il
+percorso nella barra, i tasti e la selezione nelle miniature, lo scorrimento e le frecce nel
+visualizzatore, la barra di stato, il navigatore, lo sfondo, i file vettoriali, la finestra
+Informazioni, le finestrelle, gli effetti al passaggio, le impostazioni e l'anteprima dal Finder.
 
 **Le parole**: quelle che macOS chiama schede di una finestra, in italiano, per Nami sono
 **pannelli** (in inglese `tab`, il nome di macOS); **scheda** è solo una scheda delle Impostazioni, e
@@ -32,8 +32,7 @@ l'anteprima dal Finder.
   - **Disattivata**: il file sostituisce quello mostrato nel pannello attivo, o nel riquadro attivo
     se il pannello è diviso, senza pannelli nuovi.
   - In tutti e due i casi `⌘T` apre comunque un pannello nuovo.
-- **I pannelli ci sono sempre**, qualunque sia la scelta di `Nascondi automaticamente`:
-  quell'impostazione nasconde la barra dei pannelli, non i pannelli (Approdo-07).
+- I pannelli sono in basso e non dipendono dalla barra degli strumenti (§ 'I pannelli').
 - Senza finestre aperte (app nel Dock senza finestre) se ne apre una, nella posizione dell'ultima
   chiusa (Approdo-02).
 
@@ -141,33 +140,60 @@ mostra la cartella iniziale.
 
 **Nel codice**: `TitleBarAutoHide.swift`.
 
-**Come funziona**: la testata della finestra (pulsanti della finestra, titolo, barra degli strumenti e
-barra dei pannelli) è un pezzo solo, e in Impostazioni, scheda Generali, `Nascondi automaticamente:`
-(`Auto-hide:`) decide quando si nasconde. Una scelta nuova vale subito, in tutte le finestre aperte.
+**Come funziona**: la testata della finestra è un pezzo solo, con i pulsanti della finestra, il titolo o
+il percorso e la barra degli strumenti.
 
-| Scelta | Che cosa succede |
-|---|---|
-| `Mai` | La testata resta sempre in vista. |
-| `Visualizzatore`, di serie | Si nasconde solo mentre la finestra mostra un'immagine o un video, e torna con le miniature. Con la vista divisa si nasconde quando ogni riquadro mostra un'immagine o un video. |
-| `Tutte le finestre` | Si nasconde sempre, anche sopra le miniature. |
-
-- Compare tutta insieme quando il puntatore arriva ai primi 40 punti in alto, resta finché il
-  puntatore è sulla testata, pannelli compresi, e sparisce tutta insieme quando si allontana.
-- Copre l'immagine e non la sposta. La barra dei pannelli è subito al suo posto, sotto la barra
-  degli strumenti. Quando la testata resta in vista, il contenuto comincia sotto di lei.
-- Ogni pannello della finestra decide per sé: con un'immagine in uno e le miniature nell'altro, la
-  testata si nasconde solo nel primo. Fra i pannelli in cui si nasconde, gli altri seguono quello
-  mostrato, così passando da uno all'altro la testata non lampeggia.
+- **Nel visualizzatore si nasconde sempre**, e non c'è un'opzione. In finestra restano i tre pulsanti di
+  macOS, sopra l'immagine, che non prendono spazio; a schermo intero si nascondono anche loro. Con la
+  vista divisa si nasconde quando ogni riquadro mostra un'immagine o un video.
+- **Sopra le miniature è sempre in vista**. In Impostazioni, scheda Generali, `Barra degli strumenti:`
+  (`Toolbar:`) ha la casella `Nascondi automaticamente` (`Auto-hide`), disattivata di serie: attivata, si
+  nasconde anche lì. Una scelta nuova vale subito, in tutte le finestre aperte.
+- **Compare tutta insieme quando il puntatore resta fermo per 800 ms** nei primi 40 punti in alto
+  (`titleBarRevealDelay`): un puntatore di passaggio non muove niente. Resta finché il puntatore è sulla
+  testata e sparisce tutta insieme quando si allontana.
+- Copre l'immagine e non la sposta. Quando resta in vista, il contenuto comincia sotto di lei.
+- macOS sfoca la cima di ciò che scorre sotto una testata, e continua anche quando la testata è nascosta:
+  Nami nasconde quella sfocatura insieme a lei (`settleTopVeils`), così la prima riga di miniature e di
+  cartelle resta nitida.
+- **Sopra un'immagine ha il percorso**, che finisce col nome del file, e i pulsanti del visualizzatore
+  senza etichette. Lo spazio che avanza serve a trascinare la finestra. Ogni suo comando ha una
+  scorciatoia, o un posto nella barra di stato o nel menu Visualizza.
+- Ogni pannello della finestra decide per sé. Fra i pannelli in cui si nasconde, gli altri seguono
+  quello mostrato, così passando da uno all'altro la testata non lampeggia.
 - La misura della finestra non cambia mai: si nasconde la vista che contiene la testata, non la barra
   degli strumenti, che macOS toglierebbe da tutti i pannelli accorciando la finestra.
-- **A schermo intero vale la stessa scelta**, con lo stesso meccanismo: con `Mai` la testata resta in
-  vista anche lì. Nami non usa l'opzione con cui macOS la nasconde (`autoHideToolbar`), perché con
-  la barra dei menu sempre visibile abbassa il contenuto e mostra una fascia vuota prima della testata.
+- **A schermo intero vale lo stesso meccanismo**. Nami non usa l'opzione con cui macOS la nasconde
+  (`autoHideToolbar`), perché con la barra dei menu sempre visibile abbassa il contenuto e mostra una
+  fascia vuota prima della testata.
 
-**Collaudo**: con due o più pannelli e un'immagine aperta, portare il puntatore in cima e poi
-allontanarlo, in finestra e a schermo intero: testata e pannelli compaiono e spariscono nello stesso
-momento, l'immagine non si muove e non c'è mai una fascia vuota. Poi scegliere un pannello col clic e
-uno con `⌃⇥`. Con `Visualizzatore`, chiudendo l'immagine la testata torna coi pulsanti delle miniature.
+**Collaudo**: con un'immagine aperta, far passare il puntatore in cima senza fermarsi: non succede
+niente; fermandolo per un secondo la testata compare, e sparisce quando il puntatore si allontana.
+L'immagine non si muove e non c'è mai una fascia vuota, in finestra e a schermo intero. Chiudendo
+l'immagine la testata torna coi pulsanti delle miniature.
+
+## I pannelli
+
+**Nel codice**: `BrowserWindow.swift` (la finestra) e `PanelStrip.swift` (la fila dei pannelli, il
+riordino e il trascinamento); dove va lo decidono `PaneContainerViewController.swift` e
+`ImageStatusBar.swift`.
+
+**Come funziona**:
+
+- **Sono in basso in tutte le viste**, e si vedono quando la finestra ne ha almeno due. Sotto le
+  miniature e sotto la vista divisa sono una barra larga quanto la finestra; su un'immagine o un video
+  sono una pillola al centro della barra di stato, anche a schermo intero.
+- Un clic sceglie un pannello, la `✕` lo chiude, il tasto destro ha `Chiudi pannello`, `Chiudi altri
+  pannelli` e `Sposta in una nuova finestra`. I tasti sono quelli di macOS (`⌃⇥`, `⌘W`).
+- **Trascinato lungo la fila** un pannello cambia posto; trascinato fuori va nella fila di un'altra
+  finestra, o diventa una finestra dove lo si lascia. I file tenuti per un momento su un pannello lo
+  portano davanti.
+- I pannelli restano quelli di macOS, col loro gruppo, i loro menu e i loro tasti: Nami nasconde soltanto
+  la barra con cui macOS li disegna, che non prende spazio, e disegna la sua.
+
+**Collaudo**: con tre pannelli, passare dalle miniature a un'immagine e tornare: la barra diventa la
+pillola e viceversa. Trascinare il terzo pannello al primo posto, poi fuori dalla finestra, poi di nuovo
+nella fila.
 
 ## Il titolo nella barra
 
@@ -175,16 +201,16 @@ uno con `⌃⇥`. Con `Visualizzatore`, chiudendo l'immagine la testata torna co
 
 **Come funziona**:
 
-- Il titolo è al centro della finestra, non dello spazio che i pulsanti lasciano libero. Se finirebbe
-  sotto un pulsante si sposta quanto basta; se è più lungo di tutto lo spazio perde l'inizio, e il
-  suggerimento lo ha per intero.
-- Nelle miniature, con `Usa il percorso completo nel titolo della finestra` (`Layout…`), al posto del
-  titolo c'è il percorso: ogni sua cartella si apre con un clic, e resta allineato a sinistra.
-
+- **Nelle miniature** il titolo è al centro della finestra, non dello spazio che i pulsanti lasciano
+  libero. Se finirebbe sotto un pulsante si sposta quanto basta; se è più lungo di tutto lo spazio perde
+  l'inizio, e il suggerimento lo ha per intero.
+- **Nel visualizzatore** al posto del titolo c'è il percorso, allineato a sinistra: ogni sua cartella si
+  apre con un clic, e alla fine c'è il nome del file, che non risponde al clic. Nelle miniature c'è con
+  `Usa il percorso completo nel titolo della finestra` (`Layout…`, `⌘L`).
 - `Barra laterale`, `Preferiti`, `Indietro` e `Avanti` ci sono solo nelle miniature
   (`getItemIdentifiers`): nel visualizzatore non hanno effetto, e lì la barra non li ha.
 
-**Collaudo**: con un'immagine dal nome breve, allargare e stringere la finestra: il centro del nome
+**Collaudo**: in una cartella dal nome breve, allargare e stringere la finestra: il centro del nome
 resta il centro della finestra finché non incontra un pulsante. Aprendo e chiudendo un'immagine i
 quattro pulsanti a sinistra spariscono e tornano.
 
@@ -195,8 +221,9 @@ testo e quali cartelle proporre).
 
 **Come funziona**:
 
-- `Vai alla cartella…` (`⌘G`, menu File) e la matita accanto al percorso trasformano il percorso in
-  un campo di testo, che si apre col percorso della cartella mostrata già selezionato.
+- `Vai alla cartella…` (`⌘G`, menu File) apre un campo di testo al centro della finestra; la matita
+  accanto al percorso lo apre sopra il percorso. In tutti e due i casi contiene il percorso della cartella
+  mostrata, già selezionato.
 - **Il testo** può essere un percorso, un percorso fra apici, un indirizzo `file://` o un percorso
   come lo scrive il Terminale. Parte dalla radice, dalla cartella Inizio (`~`) o dalla cartella
   mostrata.
@@ -213,6 +240,25 @@ testo e quali cartelle proporre).
 **Collaudo**: premere `⌘G`, scrivere l'inizio di due cartelle una dentro l'altra e premere Invio; poi
 incollare un percorso copiato dal Finder con `⌥⌘C`. `python3 Tests/run_folder_path_checks.py` controlla
 che cosa indica ogni forma di testo.
+
+## I tasti e la selezione nelle miniature
+
+**Nel codice**: `Common/ViewMenu.swift` (le voci e i tasti), `ViewControllerExtension/KeyShortcut.swift`,
+`Views/CustomCollectionViewItem.swift` (`selectAll(heldFrom:to:)`).
+
+**Come funziona**:
+
+- **Una lettera per ogni vista**: `G` griglia, `J` giustificata, `C` a cascata, come nel menu Visualizza.
+  Valgono solo sopra le miniature: sull'immagine `G` è `Ingrandisci le immagini piccole`.
+- `Criterio di ordinamento`, nel menu Visualizza, contiene le stesse voci del pulsante della barra, per
+  la finestra in primo piano. `Layout…` ha `⌘L`.
+- **Una miniatura tenuta premuta per un secondo** seleziona tutto, come `⌘A`. Un trascinamento, o il
+  rilascio prima del secondo, annulla l'attesa.
+- Con la barra degli strumenti sempre in vista la prima riga comincia sotto di lei, in finestra e a
+  schermo intero; scorrendo, le righe ci passano dietro.
+
+**Collaudo**: premere `G`, `J` e `C` in una cartella di foto; tenere premuta una miniatura senza muovere
+il puntatore: dopo un secondo sono selezionate tutte.
 
 ## Lo scorrimento sull'immagine: rotella, Magic Mouse e trackpad
 
@@ -233,12 +279,13 @@ tranne che per le due dita sul trackpad.
   quando l'immagine è adattata alla finestra e quando è al 100%, così quelle due misure si
   raggiungono senza mira. In Impostazioni, scheda Visualizzatore, `Breve pausa dello zoom:` ha le due
   caselle `All'adattamento` e `Al 100%`, attive di serie.
+- **Due tasti per ogni misura**: `X` e `9` adattano l'immagine alla finestra, `Z` e `0` la mostrano al 100%.
 - Lo zoom tiene fermo il punto sotto il puntatore. L'immagine che sta tutta nella finestra resta al
   centro, quella più grande non lascia vuoti ai bordi.
 - Con un tasto del mouse premuto, o con `⌘`, ogni dispositivo ingrandisce e riduce; con `⇧` lo
   fanno la rotella e il Magic Mouse.
 - **I video si ingrandiscono e si spostano come le immagini** (`Views/VideoZoom.swift`): gesti,
-  rotella, tasti (`W`, `S`, `Z`, `X`, `0`), cursore della barra di stato e navigatore. Un video si apre
+  rotella, tasti (`W`, `S`, `Z`, `X`, `0`, `9`), cursore della barra di stato e navigatore. Un video si apre
   sempre adattato alla finestra. Il trascinamento lo sposta solo quando è più grande della finestra, il
   clic lo mette in pausa e il trascinamento col tasto destro va avanti e indietro nel tempo. Non ha
   zoom un video che Nami non riproduce.
@@ -286,6 +333,10 @@ ingrandita si sposta.
 - Con `⇧` le frecce valgono per il video anche quando è fermo; con `⌥`, `← →` si spostano di un
   fotogramma.
 - La barra spaziatrice riproduce e mette in pausa, `⇧Spazio` torna alle miniature.
+- I due pulsanti accanto a quello che riproduce vanno indietro e avanti di 10 secondi, come le frecce.
+- **Il volume arriva al 200%** (`Views/VideoVolume.swift`). Fino al 100% l'audio è quello del file; oltre, i
+  campioni sono amplificati e un limitatore evita la distorsione, quindi un passaggio già al massimo non
+  diventa più forte.
 
 **Collaudo**: con un video in mezzo a due foto, `→` durante la riproduzione va avanti di 10 secondi;
 in pausa apre la foto successiva; con `⇧→` in pausa il video va avanti di 10 secondi.
@@ -299,12 +350,15 @@ in pausa apre la foto successiva; con `⇧→` in pausa il video va avanti di 10
 
 - **A sinistra** ci sono la posizione nella cartella, il nome, il tipo e il peso del file, col numero
   esatto di byte nel suggerimento del peso.
-- **A destra** ci sono le dimensioni con le proporzioni (`6000×4000px (3:2)`), il cursore e la
-  percentuale dello zoom. Quando il puntatore è sull'immagine, alla loro sinistra compaiono le sue
+- **Al centro**, con almeno due pannelli, c'è la pillola dei pannelli (§ 'I pannelli').
+- **A destra** ci sono la matita di `Modifica/Annota…` ([`Annotate.md`](Annotate.md)), solo sulle immagini,
+  la `i` che mostra le informazioni, le dimensioni con le proporzioni (`6000×4000px (3:2)`), il cursore e
+  la percentuale dello zoom. Quando il puntatore è sull'immagine, alla loro sinistra compaiono le sue
   coordinate. La misura di stampa e i bit per pixel sono nel suggerimento delle dimensioni. In
   grassetto c'è solo la percentuale.
-- Quando lo spazio non basta spariscono, nell'ordine: coordinate, peso, posizione, tipo, dimensioni.
-  Il cursore si restringe e il nome si accorcia al centro.
+- Quando lo spazio non basta le coordinate spariscono per prime; poi cedono il peso, la posizione, il
+  cursore e la pillola, che si restringono, il tipo, il nome, che si accorcia al centro, e le dimensioni.
+  La matita e la `i` restano sempre.
 - In Impostazioni, scheda Visualizzatore, `Barra di stato:` ha la casella `Mostra sotto l'immagine`,
   attiva di serie; il tasto `B` e il menu Visualizza fanno la stessa cosa. Con la barra nascosta, e solo
   allora, la percentuale dello zoom compare per un attimo sull'immagine, in alto a destra.
@@ -437,6 +491,8 @@ ingrandisce e sparisce quando la tavola arriva in cima alla finestra.
 - `Mostra meno campi` vale per quella finestra sola. Il pannello delle informazioni sull'immagine ha
   una scelta sua, che resta da una volta all'altra.
 - `Esc` e `⌘W` la chiudono.
+- `Proporzione`, sotto le dimensioni in pixel, c'è solo quando è un valore noto, come 3:2 o 16:9
+  (`ImageFacts.familiarRatioText`).
 - **Un campo che non dice niente non c'è**, nella finestra, nel pannello e nei blocchi dei metadati
   (`ImageFacts.saying`): un valore vuoto o di soli spazi, trattini o punti, `unknown`, `undefined`,
   `none`, `n/a`, `0/0`, un'apertura o una focale pari a zero, una valutazione di zero stelle.
@@ -456,7 +512,8 @@ foto fatta col telefono i due pulsanti aprono lo stesso punto nelle due mappe.
 **Come funziona**: `Rinomina`, `Elimina` e ogni altra domanda compaiono al centro dello schermo della
 finestra in uso, già al loro posto. Il centro è quello dello schermo intero, non dell'area lasciata
 libera da Dock e barra dei menu. I fogli attaccati a una finestra e i pannelli con cui macOS fa
-scegliere un file restano dove li mette il sistema.
+scegliere un file restano dove li mette il sistema. In `Elimina` il segno `⚠️` e il titolo sono centrati
+(`centerIconAndTitle`).
 
 **Collaudo**: con due monitor, eliminare un file da una finestra sul secondo: la domanda è al centro
 di quello.
@@ -487,10 +544,10 @@ risponde solo ciò che si può usare, e il segno sparisce quando il puntatore si
 
 **Nel codice**: `BatchConvert.swift`.
 
-**Come funziona**: mentre la finestra di conversione è in primo piano, la barra dei menu ha solo
-`Nami`, `Finestra` e `Aiuto`. Le scorciatoie per copiare, incollare, tagliare, selezionare tutto e
-chiudere la finestra restano attive. Gli altri menu tornano con una finestra di Nami in primo piano o
-con la chiusura del convertitore.
+**Come funziona**: mentre la finestra di conversione è in primo piano, la barra dei menu ha solo `Nami`,
+`Finestra` e `Aiuto`. Le scorciatoie per copiare, incollare, tagliare, selezionare tutto e chiudere la
+finestra restano attive. Un clic su uno di quei tre menu non fa tornare gli altri, che tornano con una
+finestra di Nami in primo piano o con la chiusura del convertitore.
 
 **Collaudo**: aprire il convertitore con `⌘U` e tornare alla griglia con un clic: i menu cambiano
 insieme alla finestra.
@@ -524,7 +581,7 @@ insieme alla finestra.
   preme `Esc` o si fa clic altrove. È lo stesso segno del convertitore (`InfoSignButton`, nel
   pacchetto), e diventa un `⚠️` rosso quando il valore scelto ha una conseguenza da sapere, come la
   profondità di ricerca a 0. I menu hanno solo comandi.
-- **Un suggerimento di macOS** compare dopo 0,75 secondi, la metà del solito, in tutta l'app
+- **Un suggerimento di macOS** compare dopo 0,5 secondi, un terzo del solito, in tutta l'app
   (`NSInitialToolTipDelay` in `AppDelegate.swift`): un'attesa scelta dall'utente per tutto il Mac vince.
 - **In fondo a Funzionalità** ci sono due pulsanti. `Etichette…` apre la finestra con le etichette
   personalizzate, cioè i tag del Finder che Nami propone. `Scopri le funzionalità di Nami` apre quella
@@ -534,9 +591,11 @@ insieme alla finestra.
 - **L'app esterna per rinominare** (`SettingsViews/NameMangler.swift`), in Funzionalità: con la casella
   attivata, `Rinomina` su più file apre l'app scelta. Nami cerca da sé Name Mangler, e l'utente può
   sceglierne un'altra.
-- **Il menu Visualizza** (`Common/ViewMenu.swift`) contiene i comandi della finestra e del
-  visualizzatore. Lo storyboard resta quello di FlowVision: titoli, ordine e voci tolte sono in
-  codice. `Layout…` apre le stesse opzioni del pulsante `Layout…` di Generali.
+- **Il menu Visualizza** (`Common/ViewMenu.swift`) contiene i comandi della finestra e del visualizzatore,
+  compresi quelli che la testata del visualizzatore ha fra i suoi pulsanti: l'HDR (`H`, solo per le
+  immagini che ce l'hanno) e la riproduzione automatica (`⌥⌘P`). Lo storyboard resta quello di FlowVision:
+  titoli, ordine e voci tolte sono in codice. `Layout…` apre le stesse opzioni del pulsante `Layout…` di
+  Generali.
 - `Il tuo nome:`, nella scheda Avanzate (`SettingsViews/UserName.swift`), è salvato mentre si scrive,
   nella chiave `userName`. Il modulo di conversione lo riporta nei profili.
 

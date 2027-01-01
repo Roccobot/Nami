@@ -215,6 +215,7 @@ class PublicVar{
             }
             viewController.largeImageView.scandaglioPanel?.isHidden = !isShowExif
             viewController.largeImageView.refreshNavigator()
+            viewController.imageStatusBar?.refreshInfoButton()
             updateToolbar()
         }
     }
@@ -1086,6 +1087,8 @@ class ViewController: NSViewController, NSSplitViewDelegate, NSSearchFieldDelega
     
     override func viewDidLayout() {
         super.viewDidLayout()
+        // Nami: macOS can add the veil of the title bar at any time (TitleBarAutoHide.swift)
+        (view.window?.windowController as? WindowController)?.settleTopVeils()
         
         // 调整搜索框位置
         // Adjust search box position

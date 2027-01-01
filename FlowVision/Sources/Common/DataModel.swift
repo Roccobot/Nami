@@ -897,7 +897,7 @@ class TreeViewModel {
                 subFolders.insert(finderTagsURL, at: 0)
             }
 
-            if globalVar.titleBarHiding == .always && folderURL.path == "root" {
+            if globalVar.hidesToolbar && folderURL.path == "root" {
                 subFolders.insert(URL(fileURLWithPath: "/PlaceholderForAutoHideToolbar"), at: 0)
             }
             

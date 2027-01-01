@@ -26,6 +26,9 @@ let ratios: [(Double, Double, String)] = [
 ]
 for (w, h, text) in ratios { same(ImageFacts.ratioText(width: w, height: h, locale: italian), text, "\(w) x \(h)") }
 same(ImageFacts.ratioText(width: 1998, height: 1080, locale: american), "1.85:1", "1998 x 1080, US region")
+for (w, h, text) in [(1920, 1080, "16:9"), (1080, 1920, "9:16"), (6000, 4000, "3:2"), (6016, 4016, "3:2"), (1000, 1000, "1:1"), (1700, 1100, nil), (1300, 1000, nil), (5000, 700, nil)] as [(Double, Double, String?)] {
+    check(ImageFacts.familiarRatioText(width: w, height: h) == text, "\(Int(w)) x \(Int(h)): \(text ?? "no name")")
+}
 let sorted = ImageFacts.familiarRatios.map { Double($0.0) / Double($0.1) }.sorted()
 let gap = zip(sorted, sorted.dropFirst()).map { ($1 - $0) / $1 }.min()!
 check(gap > 2 * ImageFacts.ratioTolerance, String(format: "closest familiar ratios %.2f%% apart, tolerance %.2f%%", gap * 100, ImageFacts.ratioTolerance * 100))

@@ -664,23 +664,6 @@
         }
       }
     },
-    "All windows" : {
-      "comment" : "General settings, Auto-hide: the toolbar hides in the windows with the thumbnails too",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All windows"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tutte le finestre"
-          }
-        }
-      }
-    },
     "Altitude" : {
       "comment" : "Information panel row: GPS altitude",
       "localizations" : {
@@ -949,6 +932,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confermi l'eliminazione? I file saranno eliminati definitivamente e non sarà possibile ripristinarli."
+          }
+        }
+      }
+    },
+    "Aspect ratio" : {
+      "comment" : "Information panel row, under the size in pixels: width to height of an image or a video, such as 16:9, when it is a well-known one",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspect ratio"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proporzione"
           }
         }
       }
@@ -1225,19 +1225,19 @@
         }
       }
     },
-    "Auto-hide:" : {
-      "comment" : "General settings, after the label 'Toolbar:': label of the menu 'Never / Viewer / All windows'",
+    "Auto-hide" : {
+      "comment" : "General settings: checkbox after the label 'Toolbar:'; the toolbar hides over the thumbnails",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auto-hide:"
+            "value" : "Auto-hide"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nascondi automaticamente:"
+            "value" : "Nascondi automaticamente"
           }
         }
       }
@@ -2428,6 +2428,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modalità di modifica"
+          }
+        }
+      }
+    },
+    "Edit/Annotate" : {
+      "comment" : "The editor of an image: menu item without its dots, and tooltip of its button in the status bar",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit/Annotate"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica/Annota"
+          }
+        }
+      }
+    },
+    "Edit/Annotate…" : {
+      "comment" : "File menu and context menus: opens the window that edits and annotates one image",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit/Annotate…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica/Annota…"
           }
         }
       }
@@ -3673,6 +3707,23 @@
         }
       }
     },
+    "Fit to Window" : {
+      "comment" : "View menu: zooms the large image so that all of it fits the window",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit to Window"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adatta alla finestra"
+          }
+        }
+      }
+    },
     "Folder" : {
       "comment" : "文件夹",
       "localizations" : {
@@ -4060,6 +4111,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sei già all'ultimo elemento"
+          }
+        }
+      }
+    },
+    "HDR off" : {
+      "comment" : "Notice over the large image, after the key H",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR off"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR disattivato"
+          }
+        }
+      }
+    },
+    "HDR on" : {
+      "comment" : "Notice over the large image, after the key H",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR on"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR attivato"
           }
         }
       }
@@ -4999,6 +5084,23 @@
         }
       }
     },
+    "Move Tab to New Window" : {
+      "comment" : "Menu of a tab: the tab becomes a window of its own",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Tab to New Window"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sposta in una nuova finestra"
+          }
+        }
+      }
+    },
     "Nami's features" : {
       "comment" : "Settings: title of the window that tells what gestures, shortcuts and profiles do",
       "localizations" : {
@@ -5284,23 +5386,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Navigatore attivato"
-          }
-        }
-      }
-    },
-    "Never" : {
-      "comment" : "General settings, Auto-hide: the toolbar always stays on screen",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Never"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mai"
           }
         }
       }
@@ -7379,6 +7464,23 @@
         }
       }
     },
+    "Select or open a single image to edit it" : {
+      "comment" : "Short notice: Edit/Annotate was asked with more than one file selected",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select or open a single image to edit it"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleziona o visualizza una sola immagine per modificarla"
+          }
+        }
+      }
+    },
     "Selection" : {
       "comment" : "General settings, When opening multiple files: the first file opens, and the arrows browse only the files opened together",
       "localizations" : {
@@ -7630,6 +7732,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra tutti i tipi di file"
+          }
+        }
+      }
+    },
+    "Show at 100%" : {
+      "comment" : "View menu: zooms the large image to its actual size",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show at 100%"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra al 100%"
           }
         }
       }
@@ -9453,19 +9572,19 @@
         }
       }
     },
-    "The toolbar and the tabs appear when you move the pointer to the top of the window. With 'Viewer' they hide only while an image or a video is open." : {
-      "comment" : "General settings: text of the ⓘ next to the menu 'Auto-hide'",
+    "The toolbar of the thumbnails appears when you rest the pointer at the top of the window. Over an image or a video it always works this way." : {
+      "comment" : "General settings: text of the ⓘ next to the checkbox 'Auto-hide'",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The toolbar and the tabs appear when you move the pointer to the top of the window. With 'Viewer' they hide only while an image or a video is open."
+            "value" : "The toolbar of the thumbnails appears when you rest the pointer at the top of the window. Over an image or a video it always works this way."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La barra degli strumenti e i pannelli compaiono quando porti il puntatore in cima alla finestra. Con 'Visualizzatore' si nascondono solo mentre è aperta un'immagine o un video."
+            "value" : "Con le miniature, la barra degli strumenti appare quando fermi il puntatore in alto nella finestra. Con un'immagine o un video aperti funziona sempre così."
           }
         }
       }

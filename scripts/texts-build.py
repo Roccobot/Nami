@@ -3,7 +3,7 @@
 
 Usage: scripts/texts-build.py <output.html>
 
-Reads all the string catalogs and the texts of the conversion module, joins the texts that are
+Reads all the string catalogs and the texts of the modules (Convert, Edit/Annotate), joins the texts that are
 identical in both languages, says where each one appears (menu path, settings pane or part of the
 app), groups the places into modules and writes scripts/texts-page.html.in with that data inside.
 The page is published as a private artifact and keeps the revisions in its own store;
@@ -78,11 +78,10 @@ PARTS = [
     (r'^(?:SplitPane|PaneContainer|WindowManagement)', 'Finestre e pannelli'),
 ]
 OTHER = 'Avvisi e altri testi'
-# The conversion module keeps its texts in one file of its own: the section of that file for each
+# The modules keep their texts in one file each: the package and the section of that file for each
 # table, then where the texts of a key appear (area, detail): first match wins.
-MODULE = ROOT / 'Packages/NamiConvert'
-MODULE_TEXTS = MODULE / 'Tools/strings.json'
-MODULE_TABLES = {'Convert': 'ui', 'ConvertEngine': 'core'}
+PACKAGES = ROOT / 'Packages'
+MODULE_TABLES = {'Convert': ('NamiConvert', 'ui'), 'ConvertEngine': ('NamiConvert', 'core'), 'Annotate': ('NamiAnnotate', 'ui')}
 CONVERT = 'Conversione file'
 GENERAL = r'(?:autoOrient|flatten|keepAnimation|keepDates|keepEXIF|keepIPTC|keepXMP|profile|removeGPS|section\.metadata|section\.options)'
 NAMES = r'(?:case|counterStart|example|pattern|patternHelp|section\.name)'
@@ -105,6 +104,19 @@ CONVERT_PARTS = [
 ]
 CONVERT_ALERTS = (f'{CONVERT} › Domande e avvisi', '')
 CONVERT_ERRORS = (f'{CONVERT} › Errori', '')
+ANNOTATE = 'Modifica/Annota'
+ANNOTATE_PARTS = [
+    (r'^tool\.', f'{ANNOTATE} › Strumenti', ''),
+    (r'^(?:undo|redo|zoom|value)\.|^note\.', f'{ANNOTATE} › Finestra', ''),
+    (r'^save\.|^copy\.', f'{ANNOTATE} › Salvataggio', ''),
+    (r'^(?:params?|color|faces|slider|words|pick|image)\.', f'{ANNOTATE} › Parametri', ''),
+    (r'^style\.', f'{ANNOTATE} › Parametri', 'Stili salvati'),
+    (r'^(?:module|choice)\.', f'{ANNOTATE} › Regola', ''),
+    (r'^align\.', f'{ANNOTATE} › Elementi', 'Allineamenti'),
+    (r'^(?:marks?|kind)\.', f'{ANNOTATE} › Elementi', 'Elenco'),
+    (r'^menu\.', f'{ANNOTATE} › Elementi', 'Menu'),
+]
+ANNOTATE_ALERTS = (f'{ANNOTATE} › Domande e avvisi', '')
 # The modules of the page, in its order, each with the areas it takes: first match wins. The short
 # name of an area inside its module is what follows the prefix in the second pattern.
 MODULES = [
@@ -113,6 +125,7 @@ MODULES = [
     ('Immagine e file', rf"^(?:Immagine grande|Barra sotto|Annotazioni|Informazioni sul file|Dati EXIF|Operazioni sui file|{FINDER}$|{VIDEOS}$)", None),
     ('Impostazioni', r'^Impostazioni › ', r'^Impostazioni › '),
     (CONVERT, rf'^{CONVERT} › ', rf'^{CONVERT} › '),
+    (ANNOTATE, rf'^{ANNOTATE} › ', rf'^{ANNOTATE} › '),
     ('Avvisi e richieste', r'', None),
 ]
 
@@ -130,12 +143,16 @@ def text_of(entry, lang):
     return unit['value'] if unit else None
 
 
+def module_texts(package):
+    """The file with the texts of a module."""
+    return PACKAGES / package / 'Tools/strings.json'
+
+
 def module_catalogs():
-    """The texts of the module, one table per section, in the shape of a string catalog."""
-    texts = json.loads(MODULE_TEXTS.read_text(encoding='utf-8'))
+    """The texts of the modules, one table per section, in the shape of a string catalog."""
     return {table: {key: {'localizations': {lang: {'stringUnit': {'value': text[lang]}} for lang in ('en', 'it')}}
-                    for key, text in texts[section].items()}
-            for table, section in MODULE_TABLES.items()}
+                    for key, text in json.loads(module_texts(package).read_text(encoding='utf-8'))[section].items()}
+            for table, (package, section) in MODULE_TABLES.items()}
 
 
 def menu_paths():
@@ -176,6 +193,8 @@ def main():
             return CONVERT_ERRORS
         if table == 'Convert':
             return next(((area, detail) for pattern, area, detail in CONVERT_PARTS if re.match(pattern, key)), CONVERT_ALERTS)
+        if table == 'Annotate':
+            return next(((area, detail) for pattern, area, detail in ANNOTATE_PARTS if re.match(pattern, key)), ANNOTATE_ALERTS)
         if table == 'InfoPlist':
             return 'Richieste di macOS', ''
         if table == 'ServicesMenu':
@@ -228,12 +247,13 @@ def main():
         areas[area].append(group)
 
     modules = [name for name, _, _ in MODULES]
-    convert = [area for _, area, _ in CONVERT_PARTS] + [CONVERT_ALERTS[0], CONVERT_ERRORS[0]]
+    inner = [area for _, area, _ in CONVERT_PARTS] + [CONVERT_ALERTS[0], CONVERT_ERRORS[0]] \
+        + [area for _, area, _ in ANNOTATE_PARTS] + [ANNOTATE_ALERTS[0]]
 
     def order(area):
         rank = ('Menu', 'Barra dei menu', 'Barra', 'Griglia', 'Cartelle', 'Ricerca', 'Immagine', 'Annotazioni',
                 'Informazioni', 'Operazioni', 'Impostazioni')
-        inside = convert.index(area) if area in convert else next((i for i, r in enumerate(rank) if area.startswith(r)), len(rank))
+        inside = inner.index(area) if area in inner else next((i for i, r in enumerate(rank) if area.startswith(r)), len(rank))
         return (modules.index(module_of(area)[0]), inside, area)
 
     data = {

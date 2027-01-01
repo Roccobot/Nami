@@ -141,10 +141,25 @@ extension ViewController {
             ? NSLocalizedString("Small images enlarged", comment: "Notice over the large image, after the key G: images smaller than the window open as large as the window")
             : NSLocalizedString("Small images at 100%", comment: "Notice over the large image, after the key G: images smaller than the window open at their actual size"))
     }
+
+    /// Whether the image open has more light than a standard display shows, and macOS can show it.
+    var showsHDRImage: Bool {
+        guard #available(macOS 14.0, *), publicVar.isInLargeView, largeImageView.file.type == .image, largeImageView.file.imageInfo?.isHDR == true else { return false }
+        return !(globalVar.HandledRawExtensions.contains(largeImageView.file.ext.lowercased()) && publicVar.isRawUseEmbeddedThumb)
+    }
+
+    func toggleHDR() {
+        (view.window?.windowController as? WindowController)?.toggleEnableHDR(nil)
+        largeImageView.showInfo(publicVar.isEnableHDR
+            ? NSLocalizedString("HDR on", comment: "Notice over the large image, after the key H")
+            : NSLocalizedString("HDR off", comment: "Notice over the large image, after the key H"))
+    }
 }
 
-/// The items of the View menu for the large view that Nami adds, with a check mark each: the status
-/// bar, the navigator and small images, with the keys that work in the view.
+/// The items of the View menu for the large view that Nami adds, with the keys that work in the view:
+/// the two sizes of the zoom; with a check mark each, the status bar, the navigator, small images and
+/// HDR; the slide show. All that the toolbar has over an image is in a menu too, because there the
+/// toolbar hides by itself (TitleBarAutoHide.swift).
 final class ViewerMenuItems: NSObject {
     static let shared = ViewerMenuItems()
 
@@ -152,12 +167,16 @@ final class ViewerMenuItems: NSObject {
     private let statusBar = NSMenuItem(title: NSLocalizedString("Show Status Bar", comment: "View menu: shows or hides the bar under the large image"), action: #selector(toggleStatusBar(_:)), keyEquivalent: "b")
 
     private let smallImages = NSMenuItem(title: ViewerOptions.enlargeTitle, action: #selector(toggleSmallImages(_:)), keyEquivalent: "g")
-    private var items: [NSMenuItem] { [statusBar, navigator, smallImages] }
+    private let fit = NSMenuItem(title: NSLocalizedString("Fit to Window", comment: "View menu: zooms the large image so that all of it fits the window"), action: #selector(zoomToFit(_:)), keyEquivalent: "x")
+    private let actualSize = NSMenuItem(title: NSLocalizedString("Show at 100%", comment: "View menu: zooms the large image to its actual size"), action: #selector(zoomToActualSize(_:)), keyEquivalent: "z")
+    private let hdr = NSMenuItem(title: NSLocalizedString("Enable HDR", comment: "启用HDR"), action: #selector(toggleHDR(_:)), keyEquivalent: "h")
+    private let slideShow = NSMenuItem(title: "", action: #selector(toggleSlideShow(_:)), keyEquivalent: "p")
+    private var items: [NSMenuItem] { [statusBar, navigator, smallImages, fit, actualSize, hdr, slideShow] }
 
     func install(in menu: NSMenu, after item: NSMenuItem) {
         guard navigator.menu == nil, let place = menu.items.firstIndex(of: item) else { return }
         for (index, item) in items.enumerated() {
-            item.keyEquivalentModifierMask = []
+            item.keyEquivalentModifierMask = item === slideShow ? [.command, .option] : []
             item.target = self
             menu.insertItem(item, at: place + 1 + index)
         }
@@ -166,10 +185,27 @@ final class ViewerMenuItems: NSObject {
     /// Called every time the menu opens, or looks for a key.
     func update(isInLargeView: Bool) {
         for item in items { item.isHidden = !isInLargeView }
+        // Over the thumbnails the same letter is of the grid
+        smallImages.keyEquivalent = isInLargeView ? "g" : ""
         navigator.state = ViewerOptions.showsNavigator ? .on : .off
         statusBar.state = ViewerOptions.showsStatusBar ? .on : .off
         smallImages.state = ViewerOptions.enlargesSmallImages ? .on : .off
+        let pane = getMainViewController(), isImage = isInLargeView && pane?.largeImageView.file.type == .image
+        hdr.isHidden = pane?.showsHDRImage != true
+        hdr.state = pane?.publicVar.isEnableHDR == true ? .on : .off
+        slideShow.isHidden = !isImage
+        slideShow.title = pane?.isAutoPlaying == true
+            ? NSLocalizedString("Disable Automatic Play", comment: "停止自动播放")
+            : NSLocalizedString("Enable Automatic Play", comment: "启用自动播放")
     }
+
+    @objc private func toggleHDR(_ sender: Any?) { getMainViewController()?.toggleHDR() }
+
+    @objc private func toggleSlideShow(_ sender: Any?) { getMainViewController()?.toggleAutoPlay() }
+
+    @objc private func zoomToFit(_ sender: Any?) { getMainViewController()?.largeImageView.zoomFit() }
+
+    @objc private func zoomToActualSize(_ sender: Any?) { getMainViewController()?.largeImageView.zoom100() }
 
     @objc private func toggleNavigator(_ sender: Any?) { ViewerOptions.showsNavigator.toggle() }
 

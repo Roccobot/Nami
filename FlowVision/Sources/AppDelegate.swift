@@ -57,8 +57,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     lazy var settingsWindowController = SettingsWindowController.fitted(panes: SettingsLayout.panes())
     
     func applicationWillFinishLaunching(_ aNotification: Notification) {
-        // Nami: tooltips come in half the time of macOS, 1.5 s. A choice of the user in macOS wins
-        UserDefaults.standard.register(defaults: ["NSInitialToolTipDelay": 750])
+        // Nami: tooltips come in a third of the time of macOS, 1.5 s. A choice of the user in macOS wins
+        UserDefaults.standard.register(defaults: ["NSInitialToolTipDelay": 500])
 
         log("Start applicationWillFinishLaunching")
         // Start applicationWillFinishLaunching
@@ -128,7 +128,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         if let terminateAfterLastWindowClosed = UserDefaults.standard.value(forKey: "terminateAfterLastWindowClosed") as? Bool {
             globalVar.terminateAfterLastWindowClosed = terminateAfterLastWindowClosed
         }
-        globalVar.titleBarHiding = .stored()
+        globalVar.hidesToolbar = ToolbarHiding.stored()
         if let highlightActivePane = UserDefaults.standard.value(forKey: "highlightActivePane") as? Bool {
             globalVar.highlightActivePane = highlightActivePane
         }
@@ -286,6 +286,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         installAboutAndUpdateMenuItems()
         // Nami: File > Convert... (BatchConvert.swift)
         BatchConvert.shared.installMenuItem()
+        // Nami: File > Edit/Annotate..., right below (Annotate.swift)
+        Annotate.shared.installMenuItem()
         // Nami: the Settings button of the conversion window opens the pane of the converter
         BatchConvert.shared.openConverterSettings = { [weak self] in self?.settingsWindowController.open(pane: .converter) }
         Updater.shared.start()
@@ -304,9 +306,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     }
 
     /// Nami: with a batch conversion running, quitting asks first and then waits for the files in
-    /// progress (BatchConvert.swift).
+    /// progress (BatchConvert.swift). Before that, the work in the windows of Edit/Annotate (Annotate.swift).
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        BatchConvert.shared.shouldTerminate()
+        Annotate.shared.shouldTerminate { BatchConvert.shared.shouldTerminate() }
     }
 
     func applicationWillTerminate(_ aNotification: Notification) {
@@ -507,14 +509,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
             if isDirectory{
                 _ = createNewWindow(file)
             }else{
-                var useCreateWindowShowDelay = false
-                if windowControllers.count == 0 || globalVar.titleBarHiding != .never {
-                    // 直到大图加载完毕后才显示窗口，用来减少首次启动的画面闪动
-                    // Don't show window until large image is loaded, to reduce startup screen flicker
-                    // 对于多标签页情况的第二个标签页，使用此会导致大图的缩放是按上次记忆而不是当前窗口实际大小，因此除这两种情况外不适合使用
-                    // For second tab in multi-tab case, using this will cause large image scaling to be based on last memory rather than current window actual size, so it's not suitable except for these two cases
-                    useCreateWindowShowDelay = true
-                }
+                // 直到大图加载完毕后才显示窗口，用来减少首次启动的画面闪动
+                // Don't show window until large image is loaded, to reduce startup screen flicker
+                // Nami: in every case, because over an image the toolbar always hides by itself (TitleBarAutoHide.swift)
+                let useCreateWindowShowDelay = true
                 if let targetWindowController = createNewWindow(file, useCreateWindowShowDelay: useCreateWindowShowDelay, isLaunchFromFile: true) {
                     openImageInTargetWindow(file, windowController: targetWindowController)
                 }
@@ -759,12 +757,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
             adjustWindowToCenterMenuItem.keyEquivalent="5"
             adjustWindowToCenterMenuItem.keyEquivalentModifierMask=[]
             
-//            justifiedViewMenuItem.keyEquivalent="1"
-//            justifiedViewMenuItem.keyEquivalentModifierMask=[]
-//            waterfallViewModeMenuItem.keyEquivalent="2"
-//            waterfallViewModeMenuItem.keyEquivalentModifierMask=[]
-//            gridViewMenuItem.keyEquivalent="3"
-//            gridViewMenuItem.keyEquivalentModifierMask=[]
 //            detailViewModeMenuItem.keyEquivalent="4"
 //            detailViewModeMenuItem.keyEquivalentModifierMask=[]
             
@@ -774,6 +766,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
             toggleSidebarMenuItem.isHidden = mainViewController.publicVar.isInLargeView
 
             customLayoutStyleMenuItem.isHidden = mainViewController.publicVar.isInLargeView
+            customLayoutStyleMenuItem.keyEquivalent = "l"
+            customLayoutStyleMenuItem.keyEquivalentModifierMask = .command
+            SortMenu.shared.item.isHidden = mainViewController.publicVar.isInLargeView
 
             lockRotationMenuItem.state = mainViewController.publicVar.isRotationLocked ? .on : .off
             lockZoomMenuItem.state = mainViewController.publicVar.isZoomLocked ? .on : .off
@@ -787,7 +782,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
 
             showFinderTagsAndRatingMenuItem.state = globalVar.largeImageViewShowTagsAndRating ? .on : .off
             showFinderTagsAndRatingMenuItem.isHidden = !mainViewController.publicVar.isInLargeView
+            // Nami: a letter for each layout (ViewMenu.swift). 'G' is also of an item of the viewer, and
+            // AppKit leaves a key to the first item that has it, hidden or not: who gives it up goes first
+            let layouts = [(justifiedViewMenuItem, LayoutType.justified), (waterfallViewModeMenuItem, .waterfall), (gridViewMenuItem, .grid)]
+            if mainViewController.publicVar.isInLargeView { for (item, _) in layouts { item?.keyEquivalent = "" } }
             ViewerMenuItems.shared.update(isInLargeView: mainViewController.publicVar.isInLargeView)
+            if !mainViewController.publicVar.isInLargeView {
+                for (item, layout) in layouts {
+                    item?.keyEquivalent = ThumbnailLayoutKeys.key(of: layout)
+                    item?.keyEquivalentModifierMask = []
+                }
+            }
         }
     }
     
@@ -804,8 +809,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         if menuItem.action == #selector(toggleOppositeTheme(_:)) {
             return true
         }
-        // Nami: the settings open from the conversion window too
-        if menuItem.action == #selector(settingsMenuItemActionHandler(_:)), BatchConvert.shared.isWindowKey {
+        // Nami: with a window of Edit/Annotate in front, the Edit menu is for it (Annotate.swift)
+        if let isEnabled = Annotate.shared.validates(menuItem.action) {
+            return isEnabled
+        }
+        // Nami: the settings open from the conversion window too, and from those of Edit/Annotate
+        if menuItem.action == #selector(settingsMenuItemActionHandler(_:)), BatchConvert.shared.isWindowKey || Annotate.shared.isWindowKey {
             return true
         }
         // Nami: New Window works with no window too
@@ -1074,6 +1083,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
                 return
             }
         }
+        if Annotate.shared.takes(#selector(editCut(_:))) { return }
         
         guard let mainViewController=getMainViewController() else{return}
         
@@ -1131,6 +1141,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
                 return
             }
         }
+        if Annotate.shared.takes(#selector(editCopy(_:))) { return }
 
         guard let mainViewController=getMainViewController() else{return}
 
@@ -1159,6 +1170,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
                 return
             }
         }
+        if Annotate.shared.takes(#selector(editPaste(_:))) { return }
         getMainViewController()?.handlePaste()
     }
     
@@ -1170,6 +1182,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
         if let firstResponder = NSApp.keyWindow?.firstResponder {
             if firstResponder is NSTextView || firstResponder is NSTextField { return }
         }
+        if Annotate.shared.takes(#selector(editDelete(_:))) { return }
         guard let mainViewController=getMainViewController() else{return}
         if mainViewController.publicVar.isInLargeView {
             mainViewController.handleDelete()

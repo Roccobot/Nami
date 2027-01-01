@@ -952,6 +952,8 @@ extension ViewController {
         // 设置系统警告图标
         // Set system warning icon
         alert.icon = NSImage(named: NSImage.cautionName)
+        // Nami: both in the middle of the alert (WindowPlacement.swift)
+        alert.centerIconAndTitle()
 
         var response: NSApplication.ModalResponse = .alertFirstButtonReturn
         if isShowPrompt || isShiftPressed || !ifHasPermission || hasExternalVolume {

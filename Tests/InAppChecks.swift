@@ -4,7 +4,8 @@
 //  drives its own large view from the inside, with a window that nobody sees. It draws the photos,
 //  the video and the SVG it needs. It also opens the conversion window, as invisible as the other,
 //  and converts two photos with it. The checks of the windows and of the texts on screen are in
-//  InAppInterfaceChecks.swift, those of what is around the pictures in InAppWindowChecks.swift.
+//  InAppInterfaceChecks.swift, those of what is around the pictures in InAppWindowChecks.swift and in
+//  InAppPanelChecks.swift, those of Edit/Annotate in InAppAnnotateChecks.swift.
 //
 
 import AVFoundation
@@ -245,7 +246,7 @@ enum InAppChecks {
                     let parts: [(name: String, run: (ViewController) async -> Void)] = [
                         ("conversion", conversion), ("return", commandReturn), ("photo", photo), ("saved", savedAgain), ("loading", stillLoading), ("scrolls", scrolls),
                         ("video", video), ("clip", videoZoom), ("other-video", { _ in otherVideo() }), ("vector", vector), ("deleted", deleted), ("trashed", trashed), ("sidebar", sidebar), ("one", onlyOne)
-                    ] + interfaceParts + windowParts
+                    ] + interfaceParts + windowParts + panelParts + annotateParts
                     if let unknown = wanted?.subtracting(parts.map(\.name)), !unknown.isEmpty { check(false, "no checks with this name", unknown.sorted().joined(separator: ", ")) }
                     for part in parts where wanted?.contains(part.name) != false { await part.run(pane) }
                 }
@@ -310,7 +311,7 @@ enum InAppChecks {
         check(sameKeys.count == 1, "no other item of the menus has Command-U", sameKeys.map(\.title).joined(separator: ", "))
         check(BatchConvert.menuTitle == (Bundle.main.preferredLocalizations.first == "it" ? "Converti…" : "Convert…"), "the menu item is short", BatchConvert.menuTitle)
         let below = item.flatMap { found in found.menu.flatMap { $0.item(at: $0.index(of: found) + 1) } }
-        check(below?.action == #selector(AppDelegate.filePrint(_:)), "File > Convert... is right above Print", below?.title ?? "nothing below")
+        check(below?.action == #selector(Annotate.editSelection(_:)), "File > Convert... is right above Edit/Annotate...", below?.title ?? "nothing below")
 
         // A video and an SVG are selected with two photos: the list takes the photos and the drawing.
         let wanted = ["Clip.mp4", "Drawing.svg", "Photo 1.jpg", "Photo 2.jpg"]

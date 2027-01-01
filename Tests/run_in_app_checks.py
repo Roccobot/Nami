@@ -2,13 +2,14 @@
 """macOS: python3 Tests/run_in_app_checks.py
 
 Build a throwaway copy of the app with Tests/InAppChecks.swift, Tests/InAppInterfaceChecks.swift,
-Tests/InAppVideoChecks.swift and Tests/InAppWindowChecks.swift inside and let it drive its own large
-view: a photo, a video and an SVG must keep their place, zoom and rotation while the folder they come
-from changes. It also opens the conversion window on a selection and converts a drawing and two photos
-to WebP and to JPEG XL, and it checks the windows and the texts of the interface file and what is
-around the pictures: title bar, path field, Information window, answers to the pointer, alerts,
-menus. The copy, in build/in-app (ignored by git), differs from the app in
-a few lines: its windows are invisible, it has no Dock icon and it does not look for updates. Nothing
+Tests/InAppVideoChecks.swift, Tests/InAppWindowChecks.swift, Tests/InAppPanelChecks.swift and
+Tests/InAppAnnotateChecks.swift inside and let it drive its own large view: a photo, a video and an
+SVG must keep their place, zoom and rotation while the folder they come from changes. It also opens
+the conversion window on a selection and converts a drawing and two photos to WebP and to JPEG XL,
+and it checks the windows and the texts of the interface file and what is around the pictures: title
+bar, tabs, status bar, path field, Information window, answers to the pointer, alerts, menus, and
+the window of Edit/Annotate. The copy, in build/in-app (ignored by git), differs from the app in a
+few lines: its windows are invisible, it has no Dock icon and it does not look for updates. Nothing
 appears on screen and nothing is clicked; it draws its own samples and quits by itself.
 
 About ten minutes, plus the first build. The copy signs and stores its preferences as
@@ -21,7 +22,8 @@ NamiDbg, the Debug app of scripts/debug-build.sh, which must be closed.
                        window, of the icons of the views, of the checkerboard of an SVG and of a PNG
                        over each background, of the name of an artboard, of the preview panel that
                        the Finder service opens, of every window with all the marks of the pointer,
-                       of the title, of the path field and of the Information window
+                       of the title, of the path field, of the Information window and of the window of
+                       Edit/Annotate
   --only <names>       runs only these parts, separated by commas, as in --only settings,scrolls;
                        the names are at the top of the Swift files
   --build              only builds the copy, without starting it
@@ -45,7 +47,7 @@ beside = ('BTree', 'Settings')  # the project looks for them next to the clone
 register = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
 lock = root.parent / 'roccobot.github.io/.memo/scripts/buildlock.sh'  # one heavy build at a time, on Roccobot's Mac
 limit = 900  # seconds
-checks = ('InAppChecks.swift', 'InAppInterfaceChecks.swift', 'InAppVideoChecks.swift', 'InAppWindowChecks.swift')  # added to the copy
+checks = ('InAppChecks.swift', 'InAppInterfaceChecks.swift', 'InAppVideoChecks.swift', 'InAppWindowChecks.swift', 'InAppPanelChecks.swift', 'InAppAnnotateChecks.swift')  # added to the copy
 
 options = argparse.ArgumentParser()
 options.add_argument('--window', type=Path)
@@ -83,6 +85,9 @@ edits = {
     'FlowVision/Sources/BatchConvert.swift': [
         ('        self.controller = controller\n        return controller\n',
          '        controller.window?.alphaValue = 0\n        controller.window?.ignoresMouseEvents = true\n        self.controller = controller\n        return controller\n')],
+    'FlowVision/Sources/Annotate.swift': [
+        ('        controllers.append(controller)\n        return controller\n',
+         '        controller.window?.alphaValue = 0\n        controller.window?.ignoresMouseEvents = true\n        controllers.append(controller)\n        return controller\n')],
 }
 
 

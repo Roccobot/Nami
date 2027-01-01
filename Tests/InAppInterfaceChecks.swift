@@ -330,8 +330,8 @@ extension InAppChecks {
         func rising(_ places: [Int]) -> Bool { places.first ?? -1 >= 0 && zip(places, places.dropFirst()).allSatisfy { $0 < $1 } }
 
         let first = rows(browsing), second = rows(viewer), third = rows(features), last = rows(advanced)
-        let hiding = first.indices.dropFirst().first { every(first[$0]).contains { $0 is OptionMenu } } ?? -1
-        check(place(browsing.autoHideToolbarCheckbox, first) == -1, "settings layout: a menu takes the place of the checkbox of the toolbar")
+        let hiding = first.indices.dropFirst().first { every(first[$0]).contains { ($0 as? OptionCheckbox)?.title == NSLocalizedString("Auto-hide", comment: "") } } ?? -1
+        check(place(browsing.autoHideToolbarCheckbox, first) == -1, "settings layout: the toolbar has a checkbox of Nami, with its explanation")
         let inBrowsing = [place(OptionMenu.self, first), place(viewer.loopBrowsingCheckbox, first), place(viewer.clickEdgeToSwitchImageCheckbox, first), hiding,
                           place(browsing.radioHomeFolder, first), place(#selector(GeneralSettingsViewController.createTabsOnTheFlyToggled(_:)), first),
                           place(LayoutButton.self, first), place(viewer.randomFolderThumbCheckbox, first), place(viewer.thumbnailOfFolderUseStackingCheckbox, first),
@@ -445,10 +445,17 @@ extension InAppChecks {
     /// small images, no themes but Change Theme, and no line at an end or next to another.
     private static func viewMenu(_ delegate: AppDelegate) {
         guard let menu = delegate.viewMenu else { return check(false, "View menu: it is there") }
+        guard let window = delegate.windowControllers.first?.window, let pane = delegate.windowControllers.first?.mainViewController else { return check(false, "View menu: the window is there") }
         func opened(isInLargeView: Bool) -> [NSMenuItem] {
-            menu.update()
-            ViewerMenuItems.shared.update(isInLargeView: isInLargeView)
-            delegate.menuWillOpen(menu)
+            let isKept = pane.publicVar.isInLargeView
+            pane.publicVar.isInLargeView = isInLargeView
+            defer { pane.publicVar.isInLargeView = isKept }
+            withFrontWindow(window) {
+                delegate.menuNeedsUpdate(menu)
+                menu.update()
+                ViewerMenuItems.shared.update(isInLargeView: isInLargeView)
+                delegate.menuWillOpen(menu)
+            }
             // AppKit shows one line where two are next to each other
             let shown = menu.items.filter { !$0.isHidden }
             return shown.indices.filter { !shown[$0].isSeparatorItem || $0 + 1 < shown.count && !shown[$0 + 1].isSeparatorItem }.map { shown[$0] }
@@ -458,6 +465,12 @@ extension InAppChecks {
             let actions = items.compactMap(\.action).map(NSStringFromSelector)
             note((isInLargeView ? "View menu, large view: " : "View menu, thumbnails: ") + titles.joined(separator: " | "))
             check(actions.first == "toggleFullScreen:" && titles[0] == AppDelegate.fullScreenTitle && items[0].state == .off, "View menu: full screen comes first, without a check mark in a window", titles[0])
+            let sort = items.firstIndex { $0 === SortMenu.shared.item }, layout = items.firstIndex { $0 === delegate.customLayoutStyleMenuItem }
+            check(isInLargeView ? sort == nil && layout == nil : sort != nil && layout == sort.map { $0 + 1 }, "View menu: the sort orders come right before Layout, over the thumbnails alone", "\(sort ?? -1), \(layout ?? -1)")
+            let keys = items.filter { $0.keyEquivalentModifierMask.isEmpty && !$0.keyEquivalent.isEmpty }.map { $0.keyEquivalent.lowercased() }
+            check(Set(keys).count == keys.count, "View menu: no key twice", keys.joined(separator: " "))
+            check(isInLargeView ? keys.contains("x") && keys.contains("z") : ["g", "j", "c"].allSatisfy(keys.contains), "View menu: a letter for \(isInLargeView ? "each size" : "each layout")", keys.joined(separator: " "))
+            check(!actions.contains("toggleTabBar:"), "View menu: no tab bar of macOS")
             let gone = ["useSystemTheme:", "switchToLightMode:", "switchToDarkMode:", "switchToSystemTheme:", "switchLanguage:", "switchToActualSize:", "switchToFitToWindow:"]
             check(!actions.contains { gone.contains($0) } && actions.filter { $0 == "toggleOppositeTheme:" }.count == 1, "View menu: Change Theme alone, no language, no sizes", actions.joined(separator: " "))
             check(actions.contains("toggleSmallImages:") == isInLargeView, "View menu: small images only in the large view")
@@ -1303,7 +1316,8 @@ extension InAppChecks {
         // The View menu
         ViewerMenuItems.shared.update(isInLargeView: true)
         let items = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items).filter { $0.target === ViewerMenuItems.shared } ?? []
-        check(items.count == 3 && items.allSatisfy { !$0.isHidden && $0.state == .on }, "viewer: the three items of the View menu", items.map(\.title).joined(separator: ", "))
+        check(items.count == 7 && items.prefix(3).allSatisfy { !$0.isHidden && $0.state == .on } && items[3...4].allSatisfy { !$0.isHidden && $0.state == .off },
+              "viewer: its items in the View menu", items.map { "\($0.title) \($0.isHidden ? "hidden" : "\($0.state.rawValue)")" }.joined(separator: ", "))
 
         // A video
         await open("Clip.mp4", in: pane)
@@ -1505,7 +1519,7 @@ extension InAppChecks {
         check(FinderPreview.shared.panel == nil, "preview: no panel for a file that is not a vector drawing")
 
         // Return leaves the file to a browser window; the list of the recent files is put back
-        let recent = NSDocumentController.shared.recentDocumentURLs
+        let recent = NSDocumentController.shared.recentDocumentURLs, before = (NSApp.delegate as? AppDelegate)?.windowControllers ?? []
         ask([wide, icon])
         await wait(4) { FinderPreview.shared.panel?.isVisible == true }
         if let last = FinderPreview.shared.panel {
@@ -1517,6 +1531,9 @@ extension InAppChecks {
             }
             await wait(8) { isShown() }
             check(!last.isVisible && FinderPreview.shared.panel == nil && isShown(), "preview: Return closes the panel and opens the file in the large view")
+            // That window would be one more tab for the checks that follow
+            for made in (NSApp.delegate as? AppDelegate)?.windowControllers ?? [] where !before.contains(where: { $0 === made }) { made.window?.close() }
+            await wait(0.5)
         } else {
             check(false, "preview: Return closes the panel and opens the file in the large view")
         }

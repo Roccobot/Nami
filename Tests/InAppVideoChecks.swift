@@ -125,13 +125,15 @@ extension InAppChecks {
         await wait(1)
         check(image().width > fitted.width * 1.01 && follows(), "clip: and the zoom stays", "\(player())")
         await press(29, "0")
-        check(isFitted(16 / 9), "clip: '0' fits the window", "\(player())")
+        check(abs(percent() - 100) < 0.5 && follows(), "clip: '0' goes to 100%", "\(percent())%")
+        await press(25, "9")
+        check(isFitted(16 / 9), "clip: '9' fits the window", "\(player())")
         for _ in 1...60 { large.zoom(direction: 1) }
         check(percent() > large.maxZoomRatio * 100 && percent() < large.maxZoomRatio * 125 && follows(), "clip: the zoom stops where it does for an image", "\(percent())%")
         check(item === large.queuePlayer?.currentItem && isPlaying(), "clip: the video goes on playing")
 
         // Navigator, fingers and drags on a video larger than the view
-        await press(29, "0")
+        await press(25, "9")
         large.zoom(direction: 1)
         large.zoom(direction: 1)
         large.zoom(direction: 1)
@@ -152,7 +154,7 @@ extension InAppChecks {
         check(isPlaying(), "clip: and another one plays it again")
         await drag(by: 0, times: 0, holding: 0.8)
         check(abs(percent() - 100) < 0.5 && follows() && isPlaying(), "clip: a long press goes to 100% and does not pause it", "\(percent())%")
-        await press(29, "0")
+        await press(25, "9")
         before = image()
         await drag(by: 10, times: 5)
         check(image() == before, "clip: a drag leaves a video in view where it is")

@@ -15,7 +15,7 @@ il pacchetto e l'app si incontrano.
 
 **Come funziona**:
 
-- La voce `Converti…` (`Convert…`) è nel menu File, sopra `Stampa…`, con `⌘U`.
+- La voce `Converti…` (`Convert…`) è nel menu File, sopra `Modifica/Annota…`, con `⌘U`.
   È sempre attiva, anche senza finestre del browser: senza una selezione la finestra si apre vuota,
   e i file si aggiungono trascinandoli o coi suoi pulsanti.
 - La stessa voce, con lo stesso nome, è nel menu contestuale della griglia, per gli elementi
@@ -177,6 +177,42 @@ lo stesso risultato. Un `.ai` con più tavole dà un file solo, con la prima.
 
 **Collaudo**: con un PNG trasparente nell'elenco, lo sfondo dell'anteprima è quello del
 visualizzatore di Nami, e segue l'immagine quando la si ingrandisce e la si sposta.
+
+## La filigrana senza il suo file
+
+**Nel codice**: `ConversionModel.swift` (`askWatermark`) e la scheda della filigrana.
+
+**Come funziona**:
+
+- Con la filigrana attivata e nessuna immagine scelta, la scheda dice `Seleziona un'immagine per la
+  filigrana.` Lo stesso quando l'immagine scelta non c'è più.
+- `Converti` non parte: una domanda attaccata alla finestra chiede l'immagine, con `Annulla` e
+  `Seleziona…`. Scelto il file, la conversione comincia.
+
+**Collaudo**: attivare la filigrana senza scegliere un file e premere `⌘⏎`: compare la domanda, e con
+`Annulla` non è scritto nessun file.
+
+## Il testo e il suo sfondo
+
+**Nel codice**: nel modulo `NamiConvertCore`, `TextStrips.swift` (le strisce) e `ActionsFilters.swift`
+(dove va il testo).
+
+**Come funziona**:
+
+- Con `Sfondo`, `Forma dello sfondo` ha due scelte: `Righe arrotondate`, di serie, una striscia stondata
+  dietro ogni riga, larga quanto la riga e unita a quelle vicine, e `Riquadro`, dietro tutto il testo. Una ricetta salvata prima che ci fosse la scelta
+  tiene il riquadro.
+- Un testo sul bordo dell'immagine, più alto della fascia del bordo, resta tutto dentro l'immagine.
+
+**Collaudo**: un testo di tre righe di lunghezza diversa con lo sfondo a strisce segue il contorno delle
+righe, con gli angoli stondati dentro e fuori.
+
+## La velocità dell'anteprima
+
+- L'anteprima tiene pronta l'immagine nei colori dello schermo: durante lo zoom e lo spostamento il
+  thread principale copia soltanto i pixel, e la versione nitida arriva da un altro thread quando il gesto
+  si ferma.
+- `PreviewSpeedTests` misura i fotogrammi su un'immagine da 48 megapixel.
 
 ## Chiusura e uscita con un lotto in corso
 

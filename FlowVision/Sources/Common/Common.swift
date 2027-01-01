@@ -792,6 +792,8 @@ func captureSnapshot(of view: NSView) -> NSView? {
     // 获取当前窗口的windowNumber
     // Get current window's windowNumber
     let windowID = window.windowNumber
+    // Nami: a window that has never been on screen has no number yet, and no picture
+    guard windowID > 0 else { return nil }
     
     // 只捕获指定窗口的内容
     // Only capture content of specified window

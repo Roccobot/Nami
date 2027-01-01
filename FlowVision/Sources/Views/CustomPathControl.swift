@@ -81,7 +81,7 @@ class CustomPathControl: NSPathControl, NSMenuDelegate {
     // MARK: - Left Click
 
     override func mouseDown(with event: NSEvent) {
-        if let cell = componentCell(at: event.locationInWindow) {
+        if let cell = componentCell(at: event.locationInWindow), !isFile(cell) {
             showHighlight(for: cell)
         }
         // super.mouseDown 内部会阻塞直到鼠标弹起，同时设置 clickedPathItem 并触发 action
@@ -99,11 +99,17 @@ class CustomPathControl: NSPathControl, NSMenuDelegate {
         return (pathItems[index] as? CustomPathControlItem)?.myUrl
     }
 
+    /// Nami: over an image the last item is the image, not a folder
+    private func isFile(_ cell: NSPathComponentCell) -> Bool {
+        guard let index = (self.cell as? NSPathCell)?.pathComponentCells.firstIndex(of: cell), index < pathItems.count else { return false }
+        return (pathItems[index] as? CustomPathControlItem)?.isFile == true
+    }
+
     private func handleRightMouseMenu(_ event: NSEvent) -> Bool {
         guard event.window == self.window else { return false }
         let point = convert(event.locationInWindow, from: nil)
         guard bounds.contains(point),
-              let cell = componentCell(at: event.locationInWindow) else { return false }
+              let cell = componentCell(at: event.locationInWindow), !isFile(cell) else { return false }
 
         // 获取点击的路径项对应的URL
         // Get the URL for the clicked path item
@@ -267,7 +273,7 @@ class CustomPathControl: NSPathControl, NSMenuDelegate {
     /// Locate the path component cell and its target URL for the drag location
     private func componentCellAndURL(for sender: NSDraggingInfo) -> (NSPathComponentCell, URL)? {
         let location = sender.draggingLocation
-        guard let cell = componentCell(at: location) else { return nil }
+        guard let cell = componentCell(at: location), !isFile(cell) else { return nil }
         if let url = urlForCell(cell) {
             return (cell, url)
         }
@@ -377,11 +383,13 @@ class CustomPathControl: NSPathControl, NSMenuDelegate {
 // Nami: each folder of the path answers to the pointer (HoverVeil.swift)
 extension CustomPathControl: HoverMarking {
     func hoverMark(at point: NSPoint) -> HoverMark? {
-        guard let cell = componentCell(at: convert(point, to: nil)), let area = titleRect(of: cell) else { return nil }
+        guard let cell = componentCell(at: convert(point, to: nil)), !isFile(cell), let area = titleRect(of: cell) else { return nil }
         return HoverMark(view: self, area: area, radius: 4, strength: HoverMark.raised)
     }
 }
 
 class CustomPathControlItem: NSPathControlItem {
     var myUrl: URL?
+    /// The image on show, which follows its folder: it has its name there, and does nothing.
+    var isFile = false
 }

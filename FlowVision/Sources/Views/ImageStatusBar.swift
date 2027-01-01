@@ -3,8 +3,9 @@
 //  Nami
 //
 //  The bar at the bottom of the large image: position in the folder, name, format and size of the
-//  file on the left; pointer coordinates, dimensions and a continuous zoom slider on the right, as
-//  in DIV and in Aomidori. It is there while an image or a video is open in the large view, unless the
+//  file on the left; pointer coordinates, the buttons for Edit/Annotate and for the information,
+//  dimensions and a continuous zoom slider on the right, as in DIV and in Aomidori; the tabs of the
+//  window between the two (PanelStrip.swift). It is there while an image or a video is open in the large view, unless the
 //  option in the Viewer settings, or the key B, hides it.
 //
 
@@ -54,6 +55,11 @@ final class ImageStatusBar: NSVisualEffectView {
     private let zoomLabel = ImageStatusBar.makeLabel()
     private let zoomSlider = NSSlider()
     let dimensionsLabel = ImageStatusBar.makeLabel(primary: true)
+    let annotateButton = NSButton()
+    let infoButton = NSButton()
+    private static let buttonSide: CGFloat = 20
+    /// The tabs of the window; nil with none to show.
+    private(set) var panelStrip: PanelStrip?
 
     /// Left fields in display order
     private var leftLabels: [NSTextField] {
@@ -138,6 +144,20 @@ final class ImageStatusBar: NSVisualEffectView {
         setZoomHelp()
         addSubview(zoomSlider)
 
+        for button in [annotateButton, infoButton] {
+            button.title = ""
+            button.isBordered = false
+            button.imagePosition = .imageOnly
+            button.contentTintColor = .secondaryLabelColor
+            button.refusesFirstResponder = true
+            button.target = self
+            addSubview(button)
+        }
+        setSymbol("pencil.tip.crop.circle", on: annotateButton, title: NSLocalizedString("Edit/Annotate", comment: "The editor of an image: menu item without its dots, and tooltip of its button in the status bar"))
+        annotateButton.action = #selector(annotate(_:))
+        infoButton.action = #selector(toggleInfo(_:))
+        refreshInfoButton()
+
         isHidden = !ViewerOptions.showsStatusBar
         NotificationCenter.default.addObserver(self, selector: #selector(optionsDidChange(_:)), name: ViewerOptions.changed, object: nil)
 
@@ -149,6 +169,40 @@ final class ImageStatusBar: NSVisualEffectView {
         isHidden = !ViewerOptions.showsStatusBar
         layoutLargeImageView()
         refreshZoom()
+        layoutFields()
+    }
+
+    // MARK: - Buttons and tabs
+
+    private func setSymbol(_ name: String, on button: NSButton, title: String) {
+        button.image = NSImage(systemSymbolName: name, accessibilityDescription: title)?.withSymbolConfiguration(.init(pointSize: 13, weight: .regular))
+        button.toolTip = title
+        button.setAccessibilityLabel(title)
+    }
+
+    /// Full while the information is over the image.
+    func refreshInfoButton() {
+        let isOn = largeImageView.flatMap { getViewController($0) }?.publicVar.isShowExif ?? false
+        setSymbol(isOn ? "info.circle.fill" : "info.circle", on: infoButton, title: NSLocalizedString("Show Info", comment: "显示信息"))
+    }
+
+    @objc private func toggleInfo(_ sender: Any?) { largeImageView?.actShowExif() }
+
+    @objc private func annotate(_ sender: Any?) { Annotate.shared.open(for: largeImageView.flatMap { URL(string: $0.file.path) }.map { [$0] } ?? []) }
+
+    func showPanels(_ panels: [NSWindow]) {
+        if panels.isEmpty {
+            guard let strip = panelStrip else { return }
+            panelStrip = nil
+            strip.removeFromSuperview()
+        } else {
+            let strip = panelStrip ?? PanelStrip(.pill)
+            if panelStrip == nil {
+                panelStrip = strip
+                addSubview(strip)
+            }
+            strip.show(panels)
+        }
         layoutFields()
     }
 
@@ -517,7 +571,8 @@ final class ImageStatusBar: NSVisualEffectView {
     }
 
     /// Lays the fields out by hand. When the bar is too narrow they give way one at a time, the less
-    /// important first; the name, which can be cut in the middle, takes what is left.
+    /// important first; the name, which can be cut in the middle, takes what is left. The tabs are at
+    /// the center, or as near to it as what is on the two sides lets them.
     private func layoutFields() {
         let width = bounds.width
         let height = bounds.height
@@ -532,6 +587,9 @@ final class ImageStatusBar: NSVisualEffectView {
         var showsCoordinates = !isVideo && coordinatesReservedWidth > 0
         var sliderWidth = hasZoom ? sliderPreferredWidth : 0
         var showsDimensions = !dimensionsLabel.stringValue.isEmpty
+        let buttons = isVideo ? [infoButton] : [annotateButton, infoButton]
+        let buttonsWidth = CGFloat(buttons.count) * Self.buttonSide
+        var stripWidth = panelStrip?.naturalWidth ?? 0
         func needed() -> CGFloat {
             var pieces = [nameWidth]
             if showsPosition { pieces.append(naturalWidth(positionLabel)) }
@@ -539,15 +597,24 @@ final class ImageStatusBar: NSVisualEffectView {
             if showsSize { pieces.append(naturalWidth(sizeLabel)) }
             if showsDimensions { pieces.append(naturalWidth(dimensionsLabel)) }
             if showsCoordinates { pieces.append(coordinatesReservedWidth) }
+            if panelStrip != nil { pieces.append(stripWidth) }
+            pieces.append(buttonsWidth)
             if hasZoom { pieces.append(sliderWidth + sliderGap + zoomLabelWidth) }
             return pieces.reduce(0, +) + spacing * CGFloat(pieces.count - 1) + 2 * margin
         }
         let ways: [() -> Void] = [
             { showsCoordinates = false }, { showsSize = false }, { showsPosition = false }, { sliderWidth = min(sliderWidth, self.sliderMinWidth) },
+            { stripWidth = max(min(stripWidth, self.panelStrip?.smallestWidth ?? 0), stripWidth + width - needed()) },
             { showsFormat = false }, { nameWidth = min(nameNatural, self.nameMinWidth) }, { showsDimensions = false }
         ]
         for giveWay in ways where needed() > width { giveWay() }
-        nameWidth = max(0, min(nameNatural, nameWidth + width - needed()))
+        var nameRoom = nameWidth + width - needed()
+        if panelStrip != nil {
+            // A long name doesn't push the tabs off the center
+            let others = [(showsPosition, positionLabel), (showsFormat, formatLabel), (showsSize, sizeLabel)].reduce(0) { $0 + ($1.0 ? naturalWidth($1.1) + spacing : 0) }
+            nameRoom = min(nameRoom, max(nameWidth, (width - stripWidth) / 2 - margin - spacing - others))
+        }
+        nameWidth = max(0, min(nameNatural, nameRoom))
 
         var x = margin
         for (label, isShown) in zip(leftLabels, [showsPosition, true, showsFormat, showsSize]) {
@@ -557,6 +624,7 @@ final class ImageStatusBar: NSVisualEffectView {
             place(label, x: x, width: labelWidth, height: ceil(label.intrinsicContentSize.height), centerY: centerY)
             x += labelWidth + spacing
         }
+        let leftEnd = x
 
         zoomLabel.isHidden = !hasZoom
         zoomSlider.isHidden = !hasZoom
@@ -573,11 +641,24 @@ final class ImageStatusBar: NSVisualEffectView {
         if showsDimensions {
             x -= naturalWidth(dimensionsLabel)
             place(dimensionsLabel, x: x, width: naturalWidth(dimensionsLabel), height: ceil(dimensionsLabel.intrinsicContentSize.height), centerY: centerY)
+            // The buttons are about what is next to them
+            x -= spacing / 2
+        }
+        annotateButton.isHidden = isVideo
+        for button in buttons.reversed() {
+            x -= Self.buttonSide
+            place(button, x: x, width: Self.buttonSide, height: Self.buttonSide, centerY: centerY)
+        }
+        x -= spacing
+        if showsCoordinates {
+            x -= coordinatesReservedWidth
+            place(coordinatesLabel, x: x, width: coordinatesReservedWidth,
+                  height: ceil(coordinatesLabel.intrinsicContentSize.height), centerY: centerY)
             x -= spacing
         }
-        if showsCoordinates {
-            place(coordinatesLabel, x: x - coordinatesReservedWidth, width: coordinatesReservedWidth,
-                  height: ceil(coordinatesLabel.intrinsicContentSize.height), centerY: centerY)
+        if let strip = panelStrip {
+            let start = max(min((width - stripWidth) / 2, x - stripWidth), leftEnd)
+            place(strip, x: start, width: min(stripWidth, max(0, x - start)), height: PanelStrip.pillHeight, centerY: centerY)
         }
     }
 }

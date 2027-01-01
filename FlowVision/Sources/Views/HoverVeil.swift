@@ -136,9 +136,9 @@ final class HoverGuide: NSObject {
 
     private static func root(of window: NSWindow) -> NSView? { window.contentView?.superview ?? window.contentView }
 
-    /// The converter has its own answers, and the panels of macOS are of macOS.
+    /// The converter and the editor have their own answers, and the panels of macOS are of macOS.
     private static func isForeign(_ window: NSWindow) -> Bool {
-        window is NSSavePanel || window is NSColorPanel || window is NSFontPanel || BatchConvert.shared.owns(window)
+        window is NSSavePanel || window is NSColorPanel || window is NSFontPanel || BatchConvert.shared.owns(window) || Annotate.shared.owns(window)
     }
 
     @objc private func windowCame(_ note: Notification) { watch(note.object as? NSWindow) }

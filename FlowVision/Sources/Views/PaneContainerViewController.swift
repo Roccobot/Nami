@@ -174,6 +174,39 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
         updateFocusIndicator()
     }
 
+    // MARK: - Panels
+
+    /// Nami: the tabs of the window, under the panes (PanelStrip.swift); nil with none to show.
+    private(set) var panelBar: PanelBar?
+
+    /// The bar comes or goes, and leaves its room to the panes or takes it back.
+    func showPanels(_ panels: [NSWindow]) {
+        guard !panels.isEmpty else {
+            guard let bar = panelBar else { return }
+            panelBar = nil
+            bar.removeFromSuperview()
+            layoutPanes()
+            return
+        }
+        let bar = panelBar ?? PanelBar(frame: NSRect(x: 0, y: 0, width: view.bounds.width, height: PanelBar.height))
+        if panelBar == nil {
+            bar.autoresizingMask = [.width, .maxYMargin]
+            panelBar = bar
+            view.addSubview(bar, positioned: .above, relativeTo: splitView)
+            bar.placeParts()
+            layoutPanes()
+        }
+        bar.strip.show(panels)
+    }
+
+    private func layoutPanes() {
+        let height = panelBar?.frame.height ?? 0
+        let frame = NSRect(x: 0, y: height, width: view.bounds.width, height: max(0, view.bounds.height - height))
+        guard splitView.frame != frame else { return }
+        splitView.frame = frame
+        updateFocusIndicator()
+    }
+
     // MARK: - 窗格管理
     // MARK: - Pane management
 
@@ -212,7 +245,7 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
             updateFocusIndicator()
         }
         notifyPanesOfLayoutChange()
-        // Nami: with 'Viewer' the title bar hides only while every pane shows an image or a video
+        // Nami: the title bar hides by itself while every pane shows an image or a video
         (view.window?.windowController as? WindowController)?.applyTitleBarHiding()
     }
 
@@ -417,7 +450,7 @@ class PaneContainerViewController: NSViewController, NSSplitViewDelegate {
             let frame = view.convert(pane.view.bounds, from: pane.view)
             var top = frame.maxY - PaneCloseButton.edgeInset
             if let window = view.window, window.styleMask.contains(.fullSizeContentView), !window.styleMask.contains(.fullScreen) {
-                // Nami: below the tab bar too, when there is one (TitleBarAutoHide.swift)
+                // Nami: below the title bar that comes back over the panes (TitleBarAutoHide.swift)
                 let barHeight = (window.windowController as? WindowController)?.titleBarHeight ?? WindowController.titleBarRevealHeight
                 let toolbarBottom = view.convert(NSPoint(x: 0, y: window.frame.height - barHeight), from: nil).y
                 top = min(top, toolbarBottom - PaneCloseButton.edgeInset)

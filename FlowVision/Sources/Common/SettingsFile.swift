@@ -81,6 +81,8 @@ enum SettingsFile {
         "isEnterKeyToOpen": .bool, "isEscKeyToGoBack": .bool, "useNameManglerToRename": .bool, "renameAppPath": .string,
         // Tags and favorites
         "customLabels": .records, "largeImageViewShowTagsAndRating": .bool, "enhancedIndexEnabled": .bool,
+        // Edit/Annotate: the looks the person has saved, and their own color
+        "Annotate.styles": .encoded, "Annotate.ownColor": .string,
         "globalVar.myFavoritesArray": .strings,
         // Advanced
         "memUseLimit": .number, "thumbThreadNum": .number, "folderSearchDepth": .number,
@@ -113,6 +115,10 @@ enum SettingsFile {
         "currentTag": "read at launch and never written",
         "dirTreeExpandedItems": "the folders open in the sidebar",
         "goToRecentPaths": "the last paths gone to with Go to Folder...",
+        "Annotate.folder": "where the last copy of Edit/Annotate was saved",
+        "Annotate.format": "its format",
+        "Annotate.webpLossless": "how it was compressed",
+        "Annotate.webpQuality": "the quality of the last compressed one",
     ]
 
     /// The same, for names that begin in a certain way.

@@ -39,6 +39,7 @@ class CustomCollectionViewItem: NSCollectionViewItem {
     private let positionThreshold: CGFloat = 4.0
     // Nami: a plain click went down on one of several selected items (selectAloneIfClicked)
     private var selectsAloneOnRelease = false
+    private var holdTimer: Timer?
     
     private var middleMouseLastLocation: NSPoint = NSPoint.zero
     
@@ -1056,16 +1057,46 @@ class CustomCollectionViewItem: NSCollectionViewItem {
         // Nami: a plain click on one of several selected items leaves that one alone (below)
         let modifiers = event.modifierFlags.intersection([.command, .shift, .control, .option])
         selectsAloneOnRelease = isSelected && modifiers.isEmpty && (collectionView?.selectionIndexPaths.count ?? 0) > 1
+        if modifiers.isEmpty { selectAllIfHeld() }
         super.mouseDown(with: event)
         // The collection view may have followed the mouse up to its release
         if NSEvent.pressedMouseButtons & 1 == 0, let window = view.window {
+            holdTimer?.invalidate()
             selectAloneIfClicked(releasedAt: window.mouseLocationOutsideOfEventStream)
         }
     }
 
     override func mouseUp(with event: NSEvent) {
+        holdTimer?.invalidate()
         super.mouseUp(with: event)
         selectAloneIfClicked(releasedAt: event.locationInWindow)
+    }
+
+    /// How long an item is held before everything in the folder is selected.
+    static let holdDelay: TimeInterval = 1
+
+    /// Selects everything, as Command-A does, when the item is held without moving for a second. The
+    /// collection view follows the mouse in an event loop of its own, where only a timer of the
+    /// common modes runs. A drag, a release or a double click that opened the item stop it.
+    private func selectAllIfHeld() {
+        holdTimer?.invalidate()
+        let start = lastClickLocation
+        let timer = Timer(timeInterval: Self.holdDelay, repeats: false) { [weak self] _ in
+            guard let self, NSEvent.pressedMouseButtons & 1 != 0, let window = view.window else { return }
+            selectAll(heldFrom: start, to: window.mouseLocationOutsideOfEventStream)
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        holdTimer = timer
+    }
+
+    func selectAll(heldFrom start: NSPoint, to end: NSPoint) {
+        guard let collectionView, distanceBetweenPoints(start, end) < positionThreshold,
+              getViewController(collectionView)?.publicVar.isInLargeView == false else { return }
+        // The release leaves the whole selection
+        selectsAloneOnRelease = false
+        // And a click that follows is not the second of a double click
+        lastClickTime = 0
+        collectionView.selectAll(nil)
     }
 
     /// The collection view keeps the whole selection when one of its items is clicked, because the
@@ -1229,6 +1260,10 @@ class CustomCollectionViewItem: NSCollectionViewItem {
                 // Nami: Convert... on the selection (BatchConvert.swift)
                 if let convertItem = BatchConvert.shared.contextMenuItem(for: selectedURLs) {
                     menu.addItem(convertItem)
+                }
+                // Nami: and Edit/Annotate..., on one image (Annotate.swift)
+                if let annotateItem = Annotate.shared.contextMenuItem(for: selectedURLs) {
+                    menu.addItem(annotateItem)
                 }
 
                 menu.addItem(NSMenuItem.separator())

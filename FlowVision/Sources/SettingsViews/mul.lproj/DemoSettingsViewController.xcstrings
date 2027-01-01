@@ -133,14 +133,14 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "In thumbnail view: W/S/A/D/E correspond to right-click gestures up/down/left/right/up-right.\nIn image view: W/S zoom in/zoom out, Z zoom to 100%, X zoom to fit, A/D previous/next image."
+            "state" : "translated",
+            "value" : "In thumbnail view: W/S/A/D/E correspond to right-click gestures up/down/left/right/up-right. G switches to the grid view, J to the justified view, C to the waterfall view.\nIn image view: W/S zoom in/zoom out, Z or 0 zoom to 100%, X or 9 zoom to fit, A/D previous/next image."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nella vista delle miniature: W/S/A/D/E equivalgono ai gesti con il tasto destro su/giù/sinistra/destra/su-destra.\nNella vista dell'immagine: W e S ingrandiscono e riducono, Z porta lo zoom al 100%, X adatta alla finestra, A/D passano all'immagine precedente/successiva."
+            "value" : "Nella vista delle miniature: W/S/A/D/E equivalgono ai gesti con il tasto destro su/giù/sinistra/destra/su-destra. G passa alla vista a griglia, J alla vista giustificata, C alla vista a cascata.\nNella vista dell'immagine: W e S ingrandiscono e riducono, Z o 0 porta lo zoom al 100%, X o 9 adatta alla finestra, A/D passano all'immagine precedente/successiva."
           }
         }
       }

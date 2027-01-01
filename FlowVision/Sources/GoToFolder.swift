@@ -2,10 +2,11 @@
 //  GoToFolder.swift
 //  Nami
 //
-//  Go to Folder... (⌘G) and the pencil next to the path in the toolbar turn the path into a text field,
-//  with the folders that go on from what is typed below it, as in the Finder: the arrows choose one,
-//  Tab completes the text, Return goes there, Escape closes. Before anything is typed the list has the
-//  last paths gone to. What a text stands for is in FolderPath.swift.
+//  Go to Folder... (⌘G) opens a text field in the middle of the window, and the pencil next to the path
+//  in the toolbar opens the same field over the path. The folders that go on from what is typed are
+//  below it, as in the Finder: the arrows choose one, Tab completes the text, Return goes there, Escape
+//  closes. Before anything is typed the list has the last paths gone to. What a text stands for is in
+//  FolderPath.swift.
 //
 
 import Cocoa
@@ -31,7 +32,7 @@ extension AppDelegate {
             if item.action == #selector(gotoFolder(_:)) {
                 item.keyEquivalent = "g"
                 item.keyEquivalentModifierMask = .command
-            } else if item.keyEquivalent.lowercased() == "g" {
+            } else if item.keyEquivalent.lowercased() == "g", item.keyEquivalentModifierMask.contains(.command) {
                 item.keyEquivalent = ""
             }
         }
@@ -40,8 +41,8 @@ extension AppDelegate {
 
 extension ViewController {
 
-    /// Opens the field, over the path when the toolbar shows it.
-    func showGoToFolder() {
+    /// Opens the field in the middle of the window, or over the path of the toolbar.
+    func showGoToFolder(overPath: Bool = false) {
         guard let window = view.window else { return }
         if let open = GoToPanel.open, open.parent === window {
             open.field.selectText(nil)
@@ -54,7 +55,7 @@ extension ViewController {
         let folder = shown.hasPrefix("file:///VirtualFinderTagsFolder") ? nil : URL(string: shown)?.path
         let favorites = globalVar.myFavoritesArray.compactMap { URL(string: $0)?.path }
         let panel = GoToPanel(folder: folder, favorites: favorites, showsHidden: publicVar.isShowHiddenFile) { [weak self] in self?.goTo($0) }
-        panel.show(over: window, at: (window.windowController as? WindowController)?.pathOnScreen)
+        panel.show(over: window, at: overPath ? (window.windowController as? WindowController)?.pathOnScreen : nil)
     }
 
     /// Shows a folder, or opens a file: one that Nami can't open shows the folder it is in.
@@ -111,6 +112,7 @@ final class GoToPanel: NSPanel, NSTextFieldDelegate, NSTableViewDataSource, NSTa
     static let rowHeight: CGFloat = 24
     private static let captionHeight: CGFloat = 26
     private static let mostRows = 10
+    static let tallest = fieldHeight + 1 + captionHeight + CGFloat(mostRows) * rowHeight + 8
 
     init(folder: String?, favorites: [String], showsHidden: Bool, go: @escaping (String) -> Void) {
         self.folder = folder
@@ -210,13 +212,14 @@ final class GoToPanel: NSPanel, NSTextFieldDelegate, NSTableViewDataSource, NSTa
 
     // MARK: On the screen
 
-    /// Its field is on `path`, the place of the path in the toolbar; without one, the panel is at the
-    /// top of the window, in the middle.
+    /// Its field is on `path`, the place of the path in the toolbar; without one, it is in the middle of
+    /// the window, or higher when its longest list would not fit on the screen.
     func show(over window: NSWindow, at path: NSRect?) {
         Self.open = self
         let room = window.screen?.visibleFrame ?? window.frame
         let width = min(max(480, min((path?.width ?? 0) + 48, 760)), room.width - 16)
-        let top = path.map { $0.midY + Self.fieldHeight / 2 } ?? window.frame.maxY - 56
+        let top = path.map { $0.midY + Self.fieldHeight / 2 }
+            ?? min(max(window.frame.midY + Self.fieldHeight / 2, room.minY + 8 + Self.tallest), room.maxY - 8)
         let left = path.map { $0.minX - 10 } ?? window.frame.midX - width / 2
         setFrame(NSRect(x: min(max(left, room.minX + 8), room.maxX - width - 8).rounded(), y: (top - Self.fieldHeight).rounded(),
                         width: width.rounded(), height: Self.fieldHeight), display: false)

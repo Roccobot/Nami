@@ -65,7 +65,7 @@ final class FinderPreview: NSObject {
     /// browser window.
     @MainActor fileprivate func panelDidClose(staysOpen: Bool) {
         panel = nil
-        guard !staysOpen, globalVar.windowNum == 0, globalVar.terminateAfterLastWindowClosed, !BatchConvert.shared.isWindowOpen else { return }
+        guard !staysOpen, globalVar.windowNum == 0, globalVar.terminateAfterLastWindowClosed, !BatchConvert.shared.isWindowOpen, !Annotate.shared.isWindowOpen else { return }
         DispatchQueue.main.async { NSApp.terminate(nil) }
     }
 

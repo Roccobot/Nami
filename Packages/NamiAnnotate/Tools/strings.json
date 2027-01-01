@@ -1,0 +1,624 @@
+{
+  "ui": {
+    "align.bottom": {
+      "en": "Align bottom",
+      "it": "Allinea in basso"
+    },
+    "align.center": {
+      "en": "Center horizontally",
+      "it": "Centra in orizzontale"
+    },
+    "align.left": {
+      "en": "Align left",
+      "it": "Allinea a sinistra"
+    },
+    "align.middle": {
+      "en": "Center vertically",
+      "it": "Centra in verticale"
+    },
+    "align.right": {
+      "en": "Align right",
+      "it": "Allinea a destra"
+    },
+    "align.toPicture": {
+      "en": "%@, to the image",
+      "it": "%@, rispetto all'immagine"
+    },
+    "align.together": {
+      "en": "%@, to each other",
+      "it": "%@, fra loro"
+    },
+    "align.top": {
+      "en": "Align top",
+      "it": "Allinea in alto"
+    },
+    "choice.blue": {
+      "en": "Blue",
+      "it": "Blu"
+    },
+    "choice.green": {
+      "en": "Green",
+      "it": "Verde"
+    },
+    "choice.red": {
+      "en": "Red",
+      "it": "Rosso"
+    },
+    "choice.rgb": {
+      "en": "RGB",
+      "it": "RGB"
+    },
+    "close.cancel": {
+      "en": "Cancel",
+      "it": "Annulla"
+    },
+    "close.detail": {
+      "en": "Without a copy, your changes to %@ will be lost.",
+      "it": "Senza una copia le modifiche a %@ andranno perse."
+    },
+    "close.discard": {
+      "en": "Don't save",
+      "it": "Non salvare"
+    },
+    "close.question": {
+      "en": "Do you want to save a copy with the annotations?",
+      "it": "Vuoi salvare una copia con le annotazioni?"
+    },
+    "close.save": {
+      "en": "Save…",
+      "it": "Salva…"
+    },
+    "color.automatic": {
+      "en": "Automatic",
+      "it": "Automatico"
+    },
+    "color.hold": {
+      "en": "%@, hold for lightness",
+      "it": "%@, tieni premuto per la luminosità"
+    },
+    "color.none": {
+      "en": "None",
+      "it": "Nessuno"
+    },
+    "color.other": {
+      "en": "Other color…",
+      "it": "Altro colore…"
+    },
+    "copy.done": {
+      "en": "Image copied",
+      "it": "Immagine copiata"
+    },
+    "copy.failed": {
+      "en": "The image wasn't copied.",
+      "it": "L'immagine non è stata copiata."
+    },
+    "copy.suffix": {
+      "en": "_edited",
+      "it": "_modificata"
+    },
+    "faces.none": {
+      "en": "No fonts found",
+      "it": "Nessun carattere trovato"
+    },
+    "faces.search": {
+      "en": "Search fonts",
+      "it": "Cerca un carattere"
+    },
+    "image.message": {
+      "en": "Choose the images to place on top.",
+      "it": "Scegli le immagini da posare sopra."
+    },
+    "image.place": {
+      "en": "Place",
+      "it": "Posa"
+    },
+    "kind.arrow": {
+      "en": "Arrow",
+      "it": "Freccia"
+    },
+    "kind.ellipse": {
+      "en": "Ellipse",
+      "it": "Ellisse"
+    },
+    "kind.freehand": {
+      "en": "Freehand",
+      "it": "Mano libera"
+    },
+    "kind.image": {
+      "en": "Image",
+      "it": "Immagine"
+    },
+    "kind.line": {
+      "en": "Line",
+      "it": "Linea"
+    },
+    "kind.panel": {
+      "en": "Blurred panel",
+      "it": "Pannello sfocato"
+    },
+    "kind.pill": {
+      "en": "Pill",
+      "it": "Pillola"
+    },
+    "kind.rectangle": {
+      "en": "Rectangle",
+      "it": "Rettangolo"
+    },
+    "kind.text": {
+      "en": "Text",
+      "it": "Testo"
+    },
+    "mark.hide": {
+      "en": "Hide",
+      "it": "Nascondi"
+    },
+    "mark.lock": {
+      "en": "Lock",
+      "it": "Blocca"
+    },
+    "mark.show": {
+      "en": "Show",
+      "it": "Mostra"
+    },
+    "mark.unlock": {
+      "en": "Unlock",
+      "it": "Sblocca"
+    },
+    "marks.empty": {
+      "en": "No elements. Choose a tool and drag on the image.",
+      "it": "Nessun elemento. Scegli uno strumento e trascina sull'immagine."
+    },
+    "menu.back": {
+      "en": "Send to back",
+      "it": "Porta in fondo"
+    },
+    "menu.backward": {
+      "en": "Send backward",
+      "it": "Sposta sotto"
+    },
+    "menu.copyPicture": {
+      "en": "Copy annotated image",
+      "it": "Copia l'immagine annotata"
+    },
+    "menu.copyStyle": {
+      "en": "Copy style",
+      "it": "Copia lo stile"
+    },
+    "menu.duplicate": {
+      "en": "Duplicate",
+      "it": "Duplica"
+    },
+    "menu.forward": {
+      "en": "Bring forward",
+      "it": "Sposta sopra"
+    },
+    "menu.front": {
+      "en": "Bring to front",
+      "it": "Porta in primo piano"
+    },
+    "menu.hide": {
+      "en": "Hide",
+      "it": "Nascondi"
+    },
+    "menu.lock": {
+      "en": "Lock",
+      "it": "Blocca"
+    },
+    "menu.paste": {
+      "en": "Paste",
+      "it": "Incolla"
+    },
+    "menu.pasteStyle": {
+      "en": "Paste style",
+      "it": "Incolla lo stile"
+    },
+    "menu.remove": {
+      "en": "Delete",
+      "it": "Elimina"
+    },
+    "menu.selectAll": {
+      "en": "Select all",
+      "it": "Seleziona tutto"
+    },
+    "module.addNoise": {
+      "en": "Added noise",
+      "it": "Aggiunta di rumore"
+    },
+    "module.addNoise.amount": {
+      "en": "Amount",
+      "it": "Quantità"
+    },
+    "module.addNoise.monochrome": {
+      "en": "Monochrome noise",
+      "it": "Rumore monocromatico"
+    },
+    "module.curves": {
+      "en": "Curves",
+      "it": "Curve"
+    },
+    "module.curves.channel": {
+      "en": "Channel",
+      "it": "Canale"
+    },
+    "module.curves.points": {
+      "en": "Curve points (x,y; x,y)",
+      "it": "Punti della curva (x,y; x,y)"
+    },
+    "module.exposure": {
+      "en": "Exposure",
+      "it": "Esposizione"
+    },
+    "module.exposure.stops": {
+      "en": "Value (EV)",
+      "it": "Valore (EV)"
+    },
+    "module.grayscale": {
+      "en": "Grayscale",
+      "it": "Scala di grigi"
+    },
+    "module.grayscale.blue": {
+      "en": "Blue",
+      "it": "Blu"
+    },
+    "module.grayscale.green": {
+      "en": "Green",
+      "it": "Verde"
+    },
+    "module.grayscale.red": {
+      "en": "Red",
+      "it": "Rosso"
+    },
+    "module.noiseReduction": {
+      "en": "Noise reduction",
+      "it": "Riduzione del rumore"
+    },
+    "module.noiseReduction.level": {
+      "en": "Threshold",
+      "it": "Soglia"
+    },
+    "module.noiseReduction.sharpness": {
+      "en": "Sharpness",
+      "it": "Nitidezza"
+    },
+    "module.unsharpMask": {
+      "en": "Sharpening",
+      "it": "Nitidezza"
+    },
+    "module.unsharpMask.amount": {
+      "en": "Amount",
+      "it": "Quantità"
+    },
+    "module.unsharpMask.radius": {
+      "en": "Radius",
+      "it": "Raggio"
+    },
+    "module.unsharpMask.threshold": {
+      "en": "Threshold",
+      "it": "Soglia"
+    },
+    "module.vibrance": {
+      "en": "Vibrance",
+      "it": "Vividezza"
+    },
+    "module.vibrance.amount": {
+      "en": "Amount",
+      "it": "Quantità"
+    },
+    "note.frames": {
+      "en": "This file contains more than one image. Only the first one can be edited.",
+      "it": "Questo file contiene più immagini. Si può modificare solo la prima."
+    },
+    "open.failed": {
+      "en": "%@ can't be opened.",
+      "it": "Non è possibile aprire %@."
+    },
+    "param.alpha": {
+      "en": "Opacity",
+      "it": "Opacità"
+    },
+    "param.angle": {
+      "en": "Angle",
+      "it": "Angolo"
+    },
+    "param.bold": {
+      "en": "Bold",
+      "it": "Grassetto"
+    },
+    "param.bold.letter": {
+      "en": "B",
+      "it": "G"
+    },
+    "param.center": {
+      "en": "Center text",
+      "it": "Centra il testo"
+    },
+    "param.dashed": {
+      "en": "Dashed line",
+      "it": "Tratteggio"
+    },
+    "param.edge": {
+      "en": "Line around the image",
+      "it": "Traccia attorno all'immagine"
+    },
+    "param.face": {
+      "en": "Font",
+      "it": "Carattere"
+    },
+    "param.ground": {
+      "en": "Strip behind the words",
+      "it": "Striscia dietro le parole"
+    },
+    "param.italic": {
+      "en": "Italic",
+      "it": "Corsivo"
+    },
+    "param.italic.letter": {
+      "en": "I",
+      "it": "C"
+    },
+    "param.left": {
+      "en": "Align text left",
+      "it": "Allinea il testo a sinistra"
+    },
+    "param.light": {
+      "en": "Lightness",
+      "it": "Luminosità"
+    },
+    "param.radius": {
+      "en": "Radius",
+      "it": "Raggio"
+    },
+    "param.right": {
+      "en": "Align text right",
+      "it": "Allinea il testo a destra"
+    },
+    "param.size": {
+      "en": "Size",
+      "it": "Dimensione"
+    },
+    "param.struck": {
+      "en": "Strikethrough",
+      "it": "Barrato"
+    },
+    "param.width": {
+      "en": "Thickness",
+      "it": "Spessore"
+    },
+    "params.blur": {
+      "en": "Blur",
+      "it": "Sfocatura"
+    },
+    "params.color": {
+      "en": "Color",
+      "it": "Colore"
+    },
+    "params.edge": {
+      "en": "Outer line",
+      "it": "Traccia esterna"
+    },
+    "params.empty": {
+      "en": "Choose an element to see its settings.",
+      "it": "Scegli un elemento per vedere i suoi parametri."
+    },
+    "params.fill": {
+      "en": "Fill",
+      "it": "Riempimento"
+    },
+    "params.ground": {
+      "en": "Background",
+      "it": "Sfondo"
+    },
+    "params.image": {
+      "en": "Image",
+      "it": "Immagine"
+    },
+    "params.letters": {
+      "en": "Font",
+      "it": "Carattere"
+    },
+    "params.lettersColor": {
+      "en": "Text color",
+      "it": "Colore delle parole"
+    },
+    "params.line": {
+      "en": "Line",
+      "it": "Traccia"
+    },
+    "params.marks": {
+      "en": "Elements",
+      "it": "Elementi"
+    },
+    "params.place": {
+      "en": "Position",
+      "it": "Posizione"
+    },
+    "params.styles": {
+      "en": "Styles",
+      "it": "Stili"
+    },
+    "params.tint": {
+      "en": "Color overlay",
+      "it": "Colore sopra"
+    },
+    "params.title": {
+      "en": "Settings",
+      "it": "Parametri"
+    },
+    "redo": {
+      "en": "Redo",
+      "it": "Ripeti"
+    },
+    "redo.hint": {
+      "en": "Redo (⇧⌘Z)",
+      "it": "Ripeti (⇧⌘Z)"
+    },
+    "save.another": {
+      "en": "Save another copy…",
+      "it": "Salva un'altra copia…"
+    },
+    "save.another.hint": {
+      "en": "Save another copy (⇧⌘S)",
+      "it": "Salva un'altra copia (⇧⌘S)"
+    },
+    "save.copy": {
+      "en": "Save a copy…",
+      "it": "Salva una copia…"
+    },
+    "save.copy.hint": {
+      "en": "Save a copy (⌘S)",
+      "it": "Salva una copia (⌘S)"
+    },
+    "save.done": {
+      "en": "Copy saved: %@",
+      "it": "Copia salvata: %@"
+    },
+    "save.failed": {
+      "en": "The copy %@ wasn't saved.",
+      "it": "La copia %@ non è stata salvata."
+    },
+    "save.format": {
+      "en": "Format",
+      "it": "Formato"
+    },
+    "save.lossless": {
+      "en": "Lossless",
+      "it": "Senza perdita"
+    },
+    "save.message": {
+      "en": "The original stays as it is.",
+      "it": "L'originale resta com'è."
+    },
+    "save.original": {
+      "en": "The copy can't replace the original. Choose another name or another folder.",
+      "it": "La copia non può sostituire l'originale. Scegli un altro nome o un'altra cartella."
+    },
+    "save.quality": {
+      "en": "Quality",
+      "it": "Qualità"
+    },
+    "save.running": {
+      "en": "Saving…",
+      "it": "Salvataggio…"
+    },
+    "save.title": {
+      "en": "Save a copy",
+      "it": "Salva una copia"
+    },
+    "save.tooLarge": {
+      "en": "A WebP image can have up to %@ pixels per side.",
+      "it": "Un'immagine WebP può avere fino a %@ pixel per lato."
+    },
+    "save.update": {
+      "en": "Update the copy",
+      "it": "Aggiorna la copia"
+    },
+    "save.update.hint": {
+      "en": "Update the saved copy (⌘S)",
+      "it": "Aggiorna la copia salvata (⌘S)"
+    },
+    "slider.home": {
+      "en": "Double-click to go back to %@",
+      "it": "Doppio clic per tornare a %@"
+    },
+    "style.add": {
+      "en": "Save this style",
+      "it": "Salva questo stile"
+    },
+    "style.number": {
+      "en": "Style %ld",
+      "it": "Stile %ld"
+    },
+    "style.remove": {
+      "en": "Delete style",
+      "it": "Elimina lo stile"
+    },
+    "style.standard": {
+      "en": "Default style",
+      "it": "Stile di serie"
+    },
+    "tool.adjust": {
+      "en": "Adjustments",
+      "it": "Regolazioni"
+    },
+    "tool.arrow": {
+      "en": "Arrow",
+      "it": "Freccia"
+    },
+    "tool.ellipse": {
+      "en": "Ellipse",
+      "it": "Ellisse"
+    },
+    "tool.freehand": {
+      "en": "Freehand",
+      "it": "Mano libera"
+    },
+    "tool.image": {
+      "en": "Image…",
+      "it": "Immagine…"
+    },
+    "tool.line": {
+      "en": "Line",
+      "it": "Linea"
+    },
+    "tool.panel": {
+      "en": "Blurred panel",
+      "it": "Pannello sfocato"
+    },
+    "tool.panel.hint": {
+      "en": "A blur doesn't always hide what is under it. To cover a license plate or an address, use a rectangle with a fill at 100%.",
+      "it": "Una sfocatura non nasconde sempre ciò che ha sotto. Per coprire una targa o un indirizzo usa un rettangolo con il riempimento al 100%."
+    },
+    "tool.pill": {
+      "en": "Pill",
+      "it": "Pillola"
+    },
+    "tool.rectangle": {
+      "en": "Rectangle",
+      "it": "Rettangolo"
+    },
+    "tool.select": {
+      "en": "Select",
+      "it": "Seleziona"
+    },
+    "tool.text": {
+      "en": "Text",
+      "it": "Testo"
+    },
+    "undo": {
+      "en": "Undo",
+      "it": "Annulla"
+    },
+    "undo.hint": {
+      "en": "Undo (⌘Z)",
+      "it": "Annulla (⌘Z)"
+    },
+    "value.percent": {
+      "en": "%@%%",
+      "it": "%@%%"
+    },
+    "words.field": {
+      "en": "Words of the element",
+      "it": "Parole dell'elemento"
+    },
+    "zoom.actual": {
+      "en": "Actual size (100%)",
+      "it": "Dimensione reale (100%)"
+    },
+    "zoom.fit": {
+      "en": "Fit in window",
+      "it": "Adatta alla finestra"
+    },
+    "zoom.in": {
+      "en": "Zoom in",
+      "it": "Ingrandisci"
+    },
+    "zoom.menu": {
+      "en": "Zoom",
+      "it": "Ingrandimento"
+    },
+    "zoom.out": {
+      "en": "Zoom out",
+      "it": "Riduci"
+    }
+  }
+}

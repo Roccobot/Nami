@@ -66,7 +66,7 @@ final class GeneralSettingsViewController: NSViewController, SettingsPane {
         UserDefaults.standard.set(globalVar.terminateAfterLastWindowClosed, forKey: "terminateAfterLastWindowClosed")
     }
     
-    // Nami: a menu with three choices took its place (TitleBarAutoHide.swift); the xib still names it
+    // Nami: another checkbox took its place (TitleBarAutoHide.swift); the xib still names it
     @IBAction func autoHideToolbarToggled(_ sender: NSButton) {
     }
 

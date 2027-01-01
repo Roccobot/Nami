@@ -22,15 +22,17 @@ Nami is a fork of [FlowVision](https://github.com/netdcy/FlowVision) by netdcy.
  - Right-click gestures, quickly find the previous/next folder with images/videos
  - Performance optimizations for directories with a large number of images
  - High-quality scaling (reduces moiré and other issues)
- - Support for video playback, with zoom and pan
+ - Support for video playback, with zoom and pan, and a volume up to 200%
  - Support for HDR display
  - Navigator: a small copy of an image larger than the window, to move around it
  - Status bar with position, name, type, size, dimensions and zoom of the file
  - Information about photos and videos: camera, exposure, dates, metadata; where a file has coordinates, two buttons show the place in Apple Maps or Google Maps
  - Vector files (SVG, SVGZ and Illustrator) drawn again at every zoom, so they stay sharp; in an Illustrator file with several artboards you choose the one to see
  - Go to Folder: type or paste a path, with suggestions from the folders on your disk
+ - Tabs at the bottom of the window: over an image they are a small pill in the status bar
  - Recursive mode
  - File conversion: resizing, an ordered chain of modules (crop, rotate, text, color, metadata and more) and a watermark on many images at once, SVG and Illustrator files included, saved as JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL or GIF; the originals are never overwritten; profiles keep the parameters you reuse; for JPEG, PNG, AVIF and HEIC you choose between the encoder from Apple (faster) and an open-source one (more options)
+ - Edit/Annotate: arrows, lines, shapes, text, pills, blurred areas and another image on top of a photo, with seven adjustments under them (exposure, vibrance, curves, grayscale, sharpening, noise); it saves a copy as PNG or WebP, and the original is never overwritten
  - Preview of vector files from the Finder: with SVG or Illustrator files selected, 'Preview in Nami' (in the Services menu, or ⌘⇧V) shows them as Nami draws them; the arrow keys move between the files and Return opens one in Nami
  - Videos macOS cannot open (MKV, WebM, FLV, WMV) in the Finder: their thumbnails, and with the space bar a preview that plays; of a long video it shows the beginning
 
@@ -80,10 +82,14 @@ Download the latest version from the [website](https://roccobot.github.io/Nami/)
  - ← / → in a video that is playing: 10 seconds back / forward; ↑ / ↓: volume. In a paused video they go to the previous / next file, as with an image: hold ⇧ to use them on the video
  - ⌥← / ⌥→ in a video: one frame back / forward
  - ⇧Space in the image view: back to the thumbnails
+ - X or 9 / Z or 0 in the image view: fits the image to the window / shows it at 100%
  - V / B / G in the image view: shows or hides the navigator / shows or hides the status bar / enlarges small images or not
+ - G / J / C in the thumbnails: grid / justified / waterfall layout; ⌘L: `Layout…`
+ - ⌘A in the thumbnails, or an item held down for a second: selects all
  - ⌘Return: opens the selected image or video and closes it, whatever Return is set to do
  - ⌘G: `Go to Folder…`, to type or paste a path
  - ⌘U: `Convert…`, the `File conversion` window with the selected files
+ - ⌘E: `Edit/Annotate…`, for the selected image or the one in the image view
 
 ## Build
 
@@ -98,7 +104,7 @@ Xcode 26 or later: the code uses the macOS 26 SDK.
 
 FFmpeg and dav1d, for the videos macOS cannot open, are already in this repository as a small program for Apple Silicon, in `Vendor/ffmpeg`; `scripts/build-ffmpeg.sh` builds it again from the official sources.
 
-The file conversion module is in this repository, in `Packages/NamiConvert`: a Swift package with its own manual and tests, which Xcode builds with the app.
+The file conversion module is in this repository, in `Packages/NamiConvert`: a Swift package with its own manual and tests, which Xcode builds with the app. The editor of Edit/Annotate is next to it, in `Packages/NamiAnnotate`, with ten typefaces under the SIL Open Font License.
 
 ### Steps
 
@@ -146,15 +152,17 @@ Nami è un visualizzatore di immagini a cascata per macOS, fork di [FlowVision](
  - Gesti col tasto destro per trovare subito la cartella precedente o successiva con immagini o video
  - Prestazioni ottimizzate per le cartelle con moltissime immagini
  - Ridimensionamento di alta qualità (meno effetto moiré e altri difetti)
- - Riproduzione dei video, che si possono ingrandire e spostare
+ - Riproduzione dei video, che si possono ingrandire e spostare, col volume fino al 200%
  - Supporto agli schermi HDR
  - Navigatore: una copia piccola di un'immagine più grande della finestra, per spostarsi al suo interno
  - Barra di stato con posizione, nome, tipo, peso, dimensioni e zoom del file
  - Informazioni su foto e video: fotocamera, esposizione, date, metadati; se il file ha le coordinate, due pulsanti mostrano il luogo in Apple Maps o in Google Maps
  - File vettoriali (SVG, SVGZ e Illustrator) disegnati di nuovo a ogni zoom, quindi sempre nitidi; in un file di Illustrator con più tavole da disegno scegli quale vedere
  - Vai alla cartella: si scrive o si incolla un percorso, con suggerimenti presi dalle cartelle del disco
+ - Pannelli in basso nella finestra: su un'immagine sono una piccola pillola nella barra di stato
  - Modalità ricorsiva
  - Conversione file: ridimensionamento, una catena ordinata di moduli (ritaglio, rotazione, testo, colore, metadati e altro) e una filigrana su molte immagini insieme, SVG e file di Illustrator compresi, salvate in JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL o GIF; gli originali non sono mai sovrascritti; i profili conservano i parametri che riusi; per JPEG, PNG, AVIF e HEIC scegli fra il codificatore di Apple (più veloce) e uno open source (più opzioni)
+ - Modifica/Annota: frecce, linee, forme, testi, pillole, aree sfocate e un'altra immagine sopra una foto, con sette regolazioni sotto (esposizione, vividezza, curve, scala di grigi, nitidezza, rumore); salva una copia in PNG o WebP, e l'originale non è mai sovrascritto
  - Anteprima dei file vettoriali dal Finder: con uno o più SVG o file di Illustrator selezionati, 'Anteprima in Nami' (nel menu Servizi, o ⌘⇧V) li mostra come li disegna Nami; le frecce passano da un file all'altro e Invio ne apre uno in Nami
  - I video che macOS non apre (MKV, WebM, FLV, WMV) nel Finder: le miniature e, con la barra spaziatrice, un'anteprima che si riproduce; di un video lungo mostra l'inizio
 
@@ -214,10 +222,14 @@ Scarica l'ultima versione dalla [pagina di download](https://roccobot.github.io/
  - ← e → in un video in riproduzione: 10 secondi indietro o avanti; ↑ e ↓: volume. Con il video in pausa passano al file precedente o successivo, come con un'immagine: con ⇧ valgono per il video
  - ⌥← e ⌥→ in un video: un fotogramma indietro o avanti
  - ⇧Spazio nel visualizzatore: ritorno alle miniature
+ - X o 9, Z o 0 nel visualizzatore: immagine adattata alla finestra, immagine al 100%
  - V, B e G nel visualizzatore: mostra o nasconde il navigatore, mostra o nasconde la barra di stato, ingrandisce o no le immagini piccole
+ - G, J e C nelle miniature: vista a griglia, giustificata, a cascata; ⌘L: `Layout…`
+ - ⌘A nelle miniature, o un elemento tenuto premuto per un secondo: seleziona tutto
  - ⌘Invio: apre l'immagine o il video selezionato e lo chiude, qualunque sia la scelta per il tasto Invio
  - ⌘G: `Vai alla cartella…`, per scrivere o incollare un percorso
  - ⌘U: `Converti…`, la finestra `Conversione file` con gli elementi selezionati
+ - ⌘E: `Modifica/Annota…`, per l'immagine selezionata o per quella nel visualizzatore
 
 ### Build
 
@@ -232,7 +244,7 @@ Xcode 26 o successivo: il codice usa l'SDK di macOS 26.
 
 FFmpeg e dav1d, per i video che macOS non apre, sono già in questo repository come un piccolo programma per Apple Silicon, in `Vendor/ffmpeg`; `scripts/build-ffmpeg.sh` lo ricrea dai sorgenti ufficiali.
 
-Il modulo della conversione file è in questo repository, in `Packages/NamiConvert`: un pacchetto Swift col suo manuale e le sue prove, che Xcode compila insieme all'app.
+Il modulo della conversione file è in questo repository, in `Packages/NamiConvert`: un pacchetto Swift col suo manuale e le sue prove, che Xcode compila insieme all'app. L'editor di Modifica/Annota è lì accanto, in `Packages/NamiAnnotate`, con dieci caratteri con licenza SIL Open Font License.
 
 #### Passi
 

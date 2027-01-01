@@ -24,7 +24,7 @@ final class AboutSettingsViewController: NSViewController, SettingsPane {
     private static let logoSide: CGFloat = 96
     private static let signatureSide: CGFloat = 84
 
-    /// What Nami is made with: the project it comes from, then the libraries it ships.
+    /// What Nami is made with: the project it comes from, then the libraries and the typefaces it ships.
     static let credits: [(title: String, license: String)] = [
         ("FlowVision, netdcy", "GPL-3.0"),
         ("FFmpeg", "GPL-2.0"),
@@ -46,6 +46,17 @@ final class AboutSettingsViewController: NSViewController, SettingsPane {
         ("x265", "GPL-2.0"),
         ("BTree", "MIT"),
         ("Settings", "MIT"),
+        // The typefaces of Edit/Annotate
+        ("Anton", "OFL-1.1"),
+        ("Archivo Narrow", "OFL-1.1"),
+        ("Caveat", "OFL-1.1"),
+        ("Comfortaa", "OFL-1.1"),
+        ("DynaPuff", "OFL-1.1"),
+        ("Grandstander", "OFL-1.1"),
+        ("Literata", "OFL-1.1"),
+        ("Lobster", "OFL-1.1"),
+        ("Playfair Display", "OFL-1.1"),
+        ("Roboto", "OFL-1.1"),
     ]
 
     /// A neutral grey with the lowest contrast that is still legible, 4.5:1 (WCAG AA for text),

@@ -41,7 +41,10 @@ extension ScandaglioReader {
         add(ScandaglioText.format, containerName(ext: ext))
         add(ScandaglioText.videoCodec, facts?.videoCodec)
         add(ScandaglioText.audioCodec, facts?.audioCodec)
-        if let w = facts?.width, let h = facts?.height, w > 0, h > 0 { add(ScandaglioText.frame, "\(w) x \(h)") }
+        if let w = facts?.width, let h = facts?.height, w > 0, h > 0 {
+            add(ScandaglioText.frame, "\(w) x \(h)")
+            add(ScandaglioText.ratio, ImageFacts.familiarRatioText(width: Double(w), height: Double(h)))
+        }
         if let facts, facts.hasVideo || facts.hdr {
             var lines = ["YUV"]
             if let bits = facts.bitsPerChannel { lines.append(String(format: ScandaglioText.bitsPerChannel, bits)) }

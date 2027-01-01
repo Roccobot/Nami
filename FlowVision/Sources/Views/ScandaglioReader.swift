@@ -67,6 +67,7 @@ enum ScandaglioText {
     static var nameCopied: String { NSLocalizedString("File name copied", comment: "Notice after clicking the file name in the information panel") }
     static var format: String { NSLocalizedString("Format", comment: "Information panel row: file format, such as JPEG or MP4") }
     static var pixels: String { NSLocalizedString("Pixels", comment: "Information panel row: width x height of an image, and megapixels") }
+    static var ratio: String { NSLocalizedString("Aspect ratio", comment: "Information panel row, under the size in pixels: width to height of an image or a video, such as 16:9, when it is a well-known one") }
     static var size: String { NSLocalizedString("file-size", comment: "文件大小") }
     static var duration: String { NSLocalizedString("VideoMetadata-Duration", comment: "时长") }
     static var frames: String { NSLocalizedString("Frames", comment: "Information panel row: number of frames of an animated image") }
@@ -134,7 +135,9 @@ enum ScandaglioReader {
         }
 
         add(ScandaglioText.format, imageFormat(source: source, ext: ext))
-        add(ScandaglioText.pixels, pixelsText(imagePixels(url: url, ext: ext, props: props)))
+        let size = imagePixels(url: url, ext: ext, props: props)
+        add(ScandaglioText.pixels, pixelsText(size))
+        add(ScandaglioText.ratio, size.flatMap { ImageFacts.familiarRatioText(width: Double($0.0), height: Double($0.1)) })
         rows += sizeRow(common.bytes)
         if let motion = header.motion {
             add("FPS", motion.fps.map(fpsText))

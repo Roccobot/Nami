@@ -1459,6 +1459,20 @@ func getHDRImage(url: URL, size: NSSize? = nil, rotate: Int = 0) -> NSImage? {
     return getResizedImageUsingCI(url: url, size: size, rotate: rotate, useHDR: true)
 }
 
+private extension CIImage {
+    /// The image after `change`, which scales or turns it. Core Image blends the pixels at the edges with
+    /// the nothing around them, and a side that is not a whole number leaves a row half empty: an opaque
+    /// image would come out with transparent edges. Here its colors go on past the edges, and the sides of
+    /// the result are whole numbers. `change` gets an image without end: it can only use the origin of the
+    /// coordinates, which `oriented` doesn't.
+    func withSolidEdges(_ change: (CIImage) -> CIImage) -> CIImage {
+        let place = change(self).extent
+        guard !place.isInfinite, !place.isNull else { return change(self) }
+        return change(clampedToExtent()).cropped(to: CGRect(x: place.minX.rounded(), y: place.minY.rounded(),
+                                                            width: max(1, place.width.rounded()), height: max(1, place.height.rounded())))
+    }
+}
+
 func getResizedImageUsingCI(url: URL, size: NSSize? = nil, rotate: Int = 0, useHDR: Bool = false) -> NSImage? {
     var ciOptions: [CIImageOption: Any] = [.applyOrientationProperty: true]
     var ciFormat: CIFormat = .BGRA8
@@ -1476,7 +1490,7 @@ func getResizedImageUsingCI(url: URL, size: NSSize? = nil, rotate: Int = 0, useH
         // 根据rotate参数旋转图像
         // Rotate image according to rotate parameter
         if rotate != 0 {
-            inputImage = inputImage.oriented(.right).transformed(by: CGAffineTransform(rotationAngle: CGFloat(-rotate+1) * .pi / 2))
+            inputImage = inputImage.oriented(.right).withSolidEdges { $0.transformed(by: CGAffineTransform(rotationAngle: CGFloat(-rotate+1) * .pi / 2)) }
         }
         
         if let size = size {
@@ -1486,12 +1500,12 @@ func getResizedImageUsingCI(url: URL, size: NSSize? = nil, rotate: Int = 0, useH
             let scaleY = 2 * size.height / inputImage.extent.height
             // 使用CILanczosScaleTransform进行高质量缩放
             // Use CILanczosScaleTransform for high-quality scaling
-            let scaleFilter = CIFilter(name: "CILanczosScaleTransform")!
-            scaleFilter.setValue(inputImage, forKey: kCIInputImageKey)
-            scaleFilter.setValue(scaleY, forKey: kCIInputScaleKey)
-            scaleFilter.setValue(scaleX/scaleY, forKey: kCIInputAspectRatioKey)
-            if let outputImage = scaleFilter.outputImage{
-                inputImage = outputImage
+            inputImage = inputImage.withSolidEdges {
+                let scaleFilter = CIFilter(name: "CILanczosScaleTransform")!
+                scaleFilter.setValue($0, forKey: kCIInputImageKey)
+                scaleFilter.setValue(scaleY, forKey: kCIInputScaleKey)
+                scaleFilter.setValue(scaleX/scaleY, forKey: kCIInputAspectRatioKey)
+                return scaleFilter.outputImage ?? $0
             }
         }
 

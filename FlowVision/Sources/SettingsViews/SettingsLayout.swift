@@ -62,8 +62,8 @@ enum SettingsLayout {
         let index = fromTags.take(tags.enableEnhancedIndexCheckbox).explained()
         let custom = fromTags.take(tags.customTagView)
 
-        // The checkbox of FlowVision hides the bar in every window or in none (TitleBarAutoHide.swift)
-        let toolbar = fromGeneral.take(general.autoHideToolbarCheckbox).prefix(1).map { PaneRow(label: $0.label, content: TitleBarHiding.option()) }
+        // The checkbox of Nami goes to every window at once, and is about the thumbnails alone (TitleBarAutoHide.swift)
+        let toolbar = fromGeneral.take(general.autoHideToolbarCheckbox).prefix(1).map { PaneRow(label: $0.label, content: ToolbarHiding.option()) }
 
         // MARK: General
 

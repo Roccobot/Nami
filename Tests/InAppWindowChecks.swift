@@ -22,7 +22,7 @@ extension InAppChecks {
     // MARK: Tools
 
     /// Back to the thumbnails, in a folder of its own with these files.
-    private static func show(_ folder: URL, in pane: ViewController, files: Int) async {
+    static func show(_ folder: URL, in pane: ViewController, files: Int) async {
         await closeImage(pane)
         pane.switchDirByDirection(direction: .zero, dest: folder.absoluteString, stackDeep: 0)
         await wait(6) { names(pane).count == files }
@@ -30,14 +30,14 @@ extension InAppChecks {
         check(names(pane).count == files, "the folder \(folder.lastPathComponent) is listed", names(pane).joined(separator: ", "))
     }
 
-    private static func closeImage(_ pane: ViewController) async {
+    static func closeImage(_ pane: ViewController) async {
         guard !pane.largeImageView.isHidden else { return }
         pane.closeLargeImage(0)
         await wait(3) { pane.largeImageView.isHidden }
         await wait(0.5)
     }
 
-    private static func makeFolder(_ name: String, photos: [String] = [], folders: [String] = [], videos: [String] = []) -> URL {
+    static func makeFolder(_ name: String, photos: [String] = [], folders: [String] = [], videos: [String] = []) -> URL {
         let made = folder.deletingLastPathComponent().appendingPathComponent(name, isDirectory: true)
         let files = FileManager.default
         try? files.createDirectory(at: made, withIntermediateDirectories: true)
@@ -50,10 +50,10 @@ extension InAppChecks {
     }
 
     /// Everything that is drawn of a window, its bar too.
-    private static func root(of window: NSWindow?) -> NSView? { window?.contentView?.superview ?? window?.contentView }
+    static func root(of window: NSWindow?) -> NSView? { window?.contentView?.superview ?? window?.contentView }
 
     /// The same as `withKeyWindow`, for as long as something that waits takes.
-    private static func asKeyWindow(_ window: NSWindow?, _ body: @MainActor () async -> Void) async {
+    static func asKeyWindow(_ window: NSWindow?, _ body: @MainActor () async -> Void) async {
         guard let method = class_getInstanceMethod(NSApplication.self, #selector(getter: NSApplication.keyWindow)) else { return }
         let answer: @convention(block) (NSApplication) -> NSWindow? = { _ in window }
         let kept = method_setImplementation(method, imp_implementationWithBlock(answer))
@@ -62,23 +62,23 @@ extension InAppChecks {
     }
 
     /// Puts back the preferences that a check changes, which are those of NamiDbg.
-    private static func keeping(_ keys: [String]) -> () -> Void {
+    static func keeping(_ keys: [String]) -> () -> Void {
         let defaults = UserDefaults.standard, kept = keys.map { defaults.object(forKey: $0) }
         return { for (key, value) in zip(keys, kept) { value == nil ? defaults.removeObject(forKey: key) : defaults.set(value, forKey: key) } }
     }
 
     // MARK: Tooltips
 
-    /// They come in half the time of macOS: what is registered, and what macOS made of it.
+    /// They come in a third of the time of macOS: what is registered, and what macOS made of it.
     private static func tooltips() {
         let delay = UserDefaults.standard.integer(forKey: "NSInitialToolTipDelay")
-        check(delay == 750, "tips: the tooltips wait for 0.75 seconds", "\(delay) ms")
+        check(delay == 500, "tips: the tooltips wait for half a second", "\(delay) ms")
         let shared = NSSelectorFromString("sharedToolTipManager")
         guard let kind = NSClassFromString("NSToolTipManager") as? NSObject.Type, kind.responds(to: shared),
               let manager = kind.perform(shared)?.takeUnretainedValue() as? NSObject, let wait = class_getInstanceVariable(kind, "_toolTipDelay")
         else { return note("        tips: this macOS has another manager of the tooltips, the wait it uses is not read") }
         let used = Unmanaged.passUnretained(manager).toOpaque().load(fromByteOffset: ivar_getOffset(wait), as: Double.self)
-        check(abs(used - 0.75) < 0.01, "tips: macOS uses that wait", "\(used) s")
+        check(abs(used - 0.5) < 0.01, "tips: macOS uses that wait", "\(used) s")
     }
 
     // MARK: Answers to the pointer
@@ -271,76 +271,106 @@ extension InAppChecks {
 
     /// The strip along the top of the window is where the pointer brings the bar back: the real one
     /// must not be there by chance.
-    private static func keepOffPointer(_ window: NSWindow) {
+    static func keepOffPointer(_ window: NSWindow) {
         guard let area = (window.screen ?? NSScreen.main)?.visibleFrame else { return }
         let size = NSSize(width: min(1300, area.width), height: min(760, area.height - 220)), pointer = NSEvent.mouseLocation.y
         let top = pointer > area.maxY - 180 ? area.maxY - 200 : area.maxY
         window.setFrame(NSRect(x: area.minX + 40, y: top - size.height, width: size.width, height: size.height), display: true)
     }
 
-    /// 'Auto-hide' with its three choices, over the thumbnails, over an image and in a split view.
+    /// Over an image it always hides, but for the three buttons of macOS; over the thumbnails with its
+    /// option. It comes back to a pointer that rests at the top, in a split view and with more tabs too.
     private static func titleBar(_ pane: ViewController) async {
         guard let window = pane.view.window, let controller = window.windowController as? WindowController else { return check(false, "bar: the window is there") }
-        // What was chosen when there was a checkbox
+        // What was chosen when there was a menu with three choices
         let name = folder.deletingLastPathComponent().appendingPathComponent("bar-preferences").path
         if let defaults = UserDefaults(suiteName: name) {
-            check(TitleBarHiding.stored(in: defaults) == .viewer, "bar: before any choice it hides in the viewer alone")
-            defaults.set(true, forKey: TitleBarHiding.oldKey)
-            check(TitleBarHiding.stored(in: defaults) == .always, "bar: who had turned the checkbox on has it hide in all windows")
-            defaults.set(false, forKey: TitleBarHiding.oldKey)
-            check(TitleBarHiding.stored(in: defaults) == .never, "bar: who had turned it off keeps the bar on screen")
-            defaults.set(TitleBarHiding.viewer.rawValue, forKey: TitleBarHiding.key)
-            check(TitleBarHiding.stored(in: defaults) == .viewer, "bar: a choice among the three wins over the checkbox")
+            check(!ToolbarHiding.stored(in: defaults), "bar: before any choice it stays over the thumbnails")
+            defaults.set(true, forKey: ToolbarHiding.key)
+            check(ToolbarHiding.stored(in: defaults), "bar: with the option on it hides there too")
+            for (choice, isOn) in [("never", false), ("viewer", false), ("always", true)] {
+                defaults.set(!isOn, forKey: ToolbarHiding.key)
+                defaults.set(choice, forKey: ToolbarHiding.oldKey)
+                check(ToolbarHiding.stored(in: defaults) == isOn, "bar: who had chosen '\(choice)' in the menu has the option \(isOn ? "on" : "off")")
+            }
             defaults.removePersistentDomain(forName: name)
         } else {
             check(false, "bar: preferences of its own")
         }
 
-        let putBack = keeping([TitleBarHiding.key, TitleBarHiding.oldKey]), chosen = TitleBarHiding.current, frame = window.frame
+        let putBack = keeping([ToolbarHiding.key, ToolbarHiding.oldKey]), chosen = ToolbarHiding.isOn, frame = window.frame
         let place = makeFolder("Bar", photos: ["A.jpg", "B.jpg"])
         keepOffPointer(window)
         await show(place, in: pane, files: 2)
         let size = window.frame
-        func state(hidden: Bool, _ moment: String) {
+        let buttons = [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton]
+        func state(hidden: Bool, buttonsStay: Bool = false, _ moment: String) {
             check(controller.hidesTitleBar == hidden && controller.isTitleBarHidden == hidden && controller.isTitleBarShown == !hidden && window.frame == size,
                   "bar: \(hidden ? "hidden" : "on show") \(moment)", "hides \(controller.hidesTitleBar), hidden \(controller.isTitleBarHidden), frame \(window.frame), pointer \(NSEvent.mouseLocation)")
+            let seen = buttons.filter { window.standardWindowButton($0).map { !$0.isHiddenOrHasHiddenAncestor } ?? false }.count
+            let veils = controller.paneViewControllers.flatMap { [$0.mainScrollView, $0.outlineScrollView] }.flatMap { $0?.topVeils ?? [] }
+            check(veils.allSatisfy { $0.isHidden == hidden }, "bar: \(hidden ? "nothing" : "what macOS puts there") over the top of what scrolls \(moment)", "\(veils.filter(\.isHidden).count) of \(veils.count) hidden")
+            check(controller.showsWindowButtonsAlone == buttonsStay && seen == (hidden && !buttonsStay ? 0 : 3),
+                  "bar: \(hidden && !buttonsStay ? "without" : "with") the three buttons of macOS \(moment)", "\(seen) on show")
         }
         func has(_ identifier: NSToolbarItem.Identifier) -> Bool { window.toolbar?.items.contains { $0.itemIdentifier == identifier } == true }
+        func items() -> String { window.toolbar?.items.map(\.itemIdentifier.rawValue).joined(separator: ", ") ?? "none" }
         let ofFolder: [NSToolbarItem.Identifier] = [.sidebar, .favorites, .goBack, .goForward]
-        for (choice, grid, viewer) in [(TitleBarHiding.never, false, false), (.viewer, false, true), (.always, true, true)] {
-            TitleBarHiding.current = choice
+        for isOn in [false, true] {
+            let choice = isOn ? "on" : "off"
+            ToolbarHiding.isOn = isOn
             await wait(0.5)
-            state(hidden: grid, "over the thumbnails with '\(choice)'")
+            state(hidden: isOn, "over the thumbnails with the option \(choice)")
+            picture(root(of: window), "bar-grid-\(choice)", themes: [.aqua])
             await open("A.jpg", in: pane)
-            state(hidden: viewer, "over an image with '\(choice)'")
-            check(has(.rotateR) && !ofFolder.contains(where: has), "bar: with '\(choice)' the buttons about folders are not over an image", window.toolbar?.items.map(\.itemIdentifier.rawValue).joined(separator: ", ") ?? "none")
-            let picture = pane.largeImageView.convert(pane.largeImageView.bounds, to: nil)
-            check(abs(picture.maxY - (viewer ? window.frame.height : window.contentLayoutRect.maxY)) < 1,
-                  "bar: with '\(choice)' the image \(viewer ? "has the whole window" : "is below the bar")", "top at \(picture.maxY) of \(window.frame.height)")
+            state(hidden: true, buttonsStay: true, "over an image with the option \(choice)")
+            picture(root(of: window), "bar-viewer-\(choice)", themes: [.aqua])
+            check(has(.pathControl) && has(.editPath) && has(.rotateR) && !has(.windowTitle) && !ofFolder.contains(where: has), "bar: over an image it has the path, and not the buttons about folders", items())
+            let image = pane.largeImageView.convert(pane.largeImageView.bounds, to: nil)
+            check(abs(image.maxY - window.frame.height) < 1, "bar: with the option \(choice) the image has the whole window", "top at \(image.maxY) of \(window.frame.height)")
             if let next = key(124, String(UnicodeScalar(NSRightArrowFunctionKey)!), [.function, .numericPad], in: window) { _ = pane.KeyShortcutManager(event: next) }
             await wait(1)
-            state(hidden: viewer, "over the next image with '\(choice)'")
+            state(hidden: true, buttonsStay: true, "over the next image with the option \(choice)")
+            window.setFrame(size.insetBy(dx: 60, dy: 20), display: true)
+            await wait(0.3)
+            window.setFrame(size, display: true)
+            await wait(0.3)
+            state(hidden: true, buttonsStay: true, "after the window changes its size")
             await closeImage(pane)
-            state(hidden: grid, "back to the thumbnails with '\(choice)'")
-            check(has(.viewToggle) && !has(.rotateR) && ofFolder.allSatisfy(has), "bar: with '\(choice)' its buttons are those of the thumbnails", window.toolbar?.items.map(\.itemIdentifier.rawValue).joined(separator: ", ") ?? "none")
+            state(hidden: isOn, "back to the thumbnails with the option \(choice)")
+            check(has(.viewToggle) && !has(.rotateR) && ofFolder.allSatisfy(has), "bar: with the option \(choice) its buttons are those of the thumbnails", items())
         }
 
-        // The pointer at the top edge brings it back: here the window goes to the pointer
-        let pointer = NSEvent.mouseLocation
-        if let area = window.screen?.visibleFrame, pointer.y < area.maxY - 12 {
+        // The pointer that rests at the top edge brings it back: here the window goes to the pointer
+        for isImage in [false, true] {
+            let moment = isImage ? "over an image" : "over the thumbnails"
+            if isImage { await open("A.jpg", in: pane) }
+            let pointer = NSEvent.mouseLocation
+            guard let area = window.screen?.visibleFrame, pointer.y < area.maxY - 12 else {
+                note("        bar: the pointer is in the menu bar, its return \(moment) is not checked")
+                continue
+            }
             window.setFrameOrigin(NSPoint(x: pointer.x - window.frame.width / 2, y: pointer.y + 12 - window.frame.height))
             controller.updateTitleBar()
-            check(controller.isTitleBarShown && controller.hidesTitleBar, "bar: the pointer at the top edge brings it back", "window \(window.frame), pointer \(NSEvent.mouseLocation)")
+            await wait(0.4)
+            let isEarly = controller.isTitleBarShown
+            await wait(0.7)
+            if NSEvent.mouseLocation == pointer {
+                check(!isEarly, "bar: \(moment) a pointer that has just arrived at the top edge brings nothing back")
+                check(controller.isTitleBarShown && controller.hidesTitleBar, "bar: \(moment) one that rests there brings it back", "window \(window.frame), pointer \(pointer)")
+                picture(root(of: window), "bar-back-\(isImage ? "viewer" : "grid")", themes: [.aqua])
+            } else {
+                note("        bar: the pointer moved, its return \(moment) is not checked")
+            }
             keepOffPointer(window)
             controller.updateTitleBar()
-            check(controller.isTitleBarHidden, "bar: away from there it hides again")
-        } else {
-            note("        bar: the pointer is in the menu bar, its return is not checked")
+            check(controller.isTitleBarHidden && controller.showsWindowButtonsAlone == isImage, "bar: \(moment) away from there it hides again")
         }
+        await closeImage(pane)
 
         // Two panes: the bar has the buttons of the one in use, and hides when both are on an image
         keepOffPointer(window)
-        TitleBarHiding.current = .viewer
+        ToolbarHiding.isOn = false
         await wait(0.4)
         pane.splitPane(direction: .right, folder: place.absoluteString)
         await wait(3) { controller.paneViewControllers.count == 2 }
@@ -351,17 +381,42 @@ extension InAppChecks {
             await open("A.jpg", in: pane)
             state(hidden: false, "with an image in one pane of two")
             await open("B.jpg", in: other)
-            state(hidden: true, "with an image in both panes")
+            state(hidden: true, buttonsStay: true, "with an image in both panes")
             await closeImage(other)
             state(hidden: false, "when a pane goes back to the thumbnails")
             (window.contentViewController as? PaneContainerViewController)?.closePane(other)
             await wait(3) { controller.paneViewControllers.count == 1 }
             await wait(0.6)
-            state(hidden: true, "when the pane left is on an image")
+            state(hidden: true, buttonsStay: true, "when the pane left is on an image")
         } else {
             check(false, "bar: the view is split")
         }
         await closeImage(pane)
+
+        // One that waits for its image is not on screen yet: a picture of it cannot be taken
+        let waiting = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 200, height: 200), styleMask: [.titled], backing: .buffered, defer: true)
+        waiting.isReleasedWhenClosed = false
+        check(waiting.contentView.map { captureSnapshot(of: $0) == nil } == true, "bar: no picture of a window that is not on screen yet")
+
+        // A window made with the option on, and a pane added to it
+        ToolbarHiding.isOn = true
+        if let fresh = (NSApp.delegate as? AppDelegate)?.createNewWindow(place.absoluteString), let its = fresh.mainViewController, let made = fresh.window {
+            keepOffPointer(made)
+            await wait(6) { names(its).count == 2 }
+            await wait(1)
+            its.splitPane(direction: .right, folder: place.absoluteString)
+            await wait(3) { fresh.paneViewControllers.count == 2 }
+            await wait(1.5)
+            let veils = fresh.paneViewControllers.flatMap { [$0.mainScrollView, $0.outlineScrollView] }.flatMap { $0?.topVeils ?? [] }
+            if #available(macOS 26.0, *) { check(!veils.isEmpty, "bar: a new window has what macOS puts over the top of what scrolls") }
+            check(fresh.isTitleBarHidden && veils.allSatisfy(\.isHidden), "bar: in a new window with two panes it is hidden too", "\(veils.filter(\.isHidden).count) of \(veils.count), bar hidden \(fresh.isTitleBarHidden)")
+            made.close()
+            await wait(0.5)
+        } else {
+            check(false, "bar: a new window")
+        }
+        ToolbarHiding.isOn = false
+        await wait(0.4)
 
         // Two tabs, each with its own bar: what one does must not change the size of the other
         keepOffPointer(window)
@@ -382,23 +437,21 @@ extension InAppChecks {
             await wait(0.6)
             both("back to the first")
             check(controller.isTitleBarShown, "bar: on show in the tab with the thumbnails")
-            for choice in [TitleBarHiding.never, .viewer, .always, .viewer, .never] {
-                TitleBarHiding.current = choice
+            for isOn in [true, false, true, false] {
+                ToolbarHiding.isOn = isOn
                 await wait(0.5)
-                both("with '\(choice)'")
+                both("with the option \(isOn ? "on" : "off")")
             }
-            TitleBarHiding.current = .viewer
-            await wait(0.4)
             window.tabGroup?.selectedWindow = behind
             await wait(0.6)
             both("on the second again")
-            check(tab.isTitleBarHidden, "bar: still hidden in the tab with the image")
+            check(tab.isTitleBarHidden && tab.showsWindowButtonsAlone, "bar: still hidden in the tab with the image", "shown \(tab.isTitleBarShown), three buttons alone \(tab.showsWindowButtonsAlone)")
             behind.close()
             await wait(0.6)
         } else {
             check(false, "bar: a second tab opens")
         }
-        TitleBarHiding.current = chosen
+        ToolbarHiding.isOn = chosen
         putBack()
         window.setFrame(frame, display: true)
         await wait(0.4)
@@ -413,12 +466,13 @@ extension InAppChecks {
         check(placed(900, around: 300) == NSRect(x: 0, y: 2, width: 600, height: 16), "title: a long one takes all the room", "\(placed(900, around: 300))")
 
         guard let window = pane.view.window, let controller = window.windowController as? WindowController else { return check(false, "title: the window is there") }
-        let putBack = keeping([TitleBarHiding.key, TitleBarHiding.oldKey]), chosen = TitleBarHiding.current, frame = window.frame
+        let putBack = keeping([ToolbarHiding.key, ToolbarHiding.oldKey]), chosen = ToolbarHiding.isOn, frame = window.frame
         let path = "isWindowTitleUseFullPath", usesPath = pane.publicVar.profile.getValue(forKey: path)
-        TitleBarHiding.current = .never
+        ToolbarHiding.isOn = false
         pane.publicVar.profile.setValue(forKey: path, value: "false")
-        let long = String(repeating: "A long name ", count: 19) + "end.jpg"
-        await show(makeFolder("Title", photos: ["Short.jpg", long]), in: pane, files: 2)
+        let long = String(repeating: "A long name ", count: 19) + "end"
+        let place = makeFolder("Title", photos: ["Short.jpg"], folders: [long])
+        await show(place, in: pane, files: 2)
         controller.updateToolbarSync()
         func shownTitle() -> ToolbarTitle? { window.toolbar?.items.first { $0.itemIdentifier == .windowTitle }?.view as? ToolbarTitle }
         func middle() -> CGFloat { shownTitle().map { $0.convert($0.label.frame, to: nil).midX } ?? -1 }
@@ -431,14 +485,12 @@ extension InAppChecks {
         }
         await isInTheMiddle("over the thumbnails")
         picture(root(of: window), "title-grid")
-        await open("Short.jpg", in: pane)
-        await isInTheMiddle("over an image")
-        picture(root(of: window), "title-viewer")
         if let title = shownTitle() {
             check(title.label.frame.width >= title.label.intrinsicContentSize.width * 1.02 + 4, "title: it has room for the heavier text that macOS draws in a toolbar",
                   "\(title.label.frame.width) for \(title.label.intrinsicContentSize.width)")
         }
-        await open(long, in: pane)
+        await show(place.appendingPathComponent(long), in: pane, files: 0)
+        controller.updateToolbarSync()
         await wait(0.4)
         if let title = shownTitle() {
             check(title.label.frame.width <= title.bounds.width && title.label.stringValue.contains("A long name") && title.toolTip == title.label.stringValue
@@ -450,9 +502,8 @@ extension InAppChecks {
             check(false, "title: it is in the toolbar")
         }
         picture(root(of: window), "title-long", themes: [.aqua])
-        await closeImage(pane)
         pane.publicVar.profile.setValue(forKey: path, value: usesPath)
-        TitleBarHiding.current = chosen
+        ToolbarHiding.isOn = chosen
         putBack()
         window.setFrame(frame, display: true)
         controller.updateToolbarSync()
@@ -468,13 +519,13 @@ extension InAppChecks {
         try? Data("A note".utf8).write(to: base.appendingPathComponent("Vini/note.txt"))
         let trips = base.appendingPathComponent("Viaggi").path, wines = base.appendingPathComponent("Vini").path
 
-        let items = BatchConvert.everyItem(of: NSApp.mainMenu).filter { $0.keyEquivalent.lowercased() == "g" }
+        let items = BatchConvert.everyItem(of: NSApp.mainMenu).filter { $0.keyEquivalent.lowercased() == "g" && $0.keyEquivalentModifierMask.contains(.command) }
         check(items.count == 1 && items.first?.action == #selector(AppDelegate.gotoFolder(_:)) && items.first?.keyEquivalentModifierMask == [.command] && items.first?.keyEquivalent == "g",
               "path: Command-G is on Go to Folder alone", items.map(\.title).joined(separator: ", "))
 
         let key = "isWindowTitleUseFullPath", usesPath = pane.publicVar.profile.getValue(forKey: key), frame = window.frame
-        let putBack = keeping([GoToHistory.key, TitleBarHiding.key, TitleBarHiding.oldKey]), chosen = TitleBarHiding.current
-        TitleBarHiding.current = .never
+        let putBack = keeping([GoToHistory.key, ToolbarHiding.key, ToolbarHiding.oldKey]), chosen = ToolbarHiding.isOn
+        ToolbarHiding.isOn = false
         UserDefaults.standard.removeObject(forKey: GoToHistory.key)
         pane.publicVar.profile.setValue(forKey: key, value: "true")
         keepOffPointer(window)
@@ -488,11 +539,11 @@ extension InAppChecks {
 
         final class Gone { var paths: [String] = [] }
         let gone = Gone()
-        func open() -> GoToPanel {
+        func open(inTheMiddle: Bool = false) -> GoToPanel {
             let panel = GoToPanel(folder: base.path, favorites: [], showsHidden: false) { gone.paths.append($0) }
             panel.alphaValue = 0
             panel.ignoresMouseEvents = true
-            panel.show(over: window, at: place)
+            panel.show(over: window, at: inTheMiddle ? nil : place)
             return panel
         }
         func type(_ text: String, in panel: GoToPanel) {
@@ -551,6 +602,19 @@ extension InAppChecks {
         press(#selector(NSResponder.cancelOperation(_:)), in: panel)
         check(gone.paths.count == count && !panel.isVisible, "path: Esc closes it and goes nowhere")
 
+        // With Command-G it is in the middle of the window, with room for its longest list
+        if let room = window.screen?.visibleFrame {
+            for low in [false, true] {
+                if low { window.setFrameOrigin(NSPoint(x: window.frame.minX, y: room.minY)) }
+                panel = open(inTheMiddle: true)
+                let wanted = max(window.frame.midY, room.minY + 8 + GoToPanel.tallest - GoToPanel.fieldHeight / 2)
+                check(abs(panel.frame.midX - window.frame.midX) <= 1 && abs(panel.frame.midY - wanted) <= 1, "path: Command-G opens it in the middle of the window\(low ? ", or higher for its list" : "")",
+                      "\(panel.frame) over \(window.frame)")
+                panel.close()
+            }
+            keepOffPointer(window)
+        }
+
         // The last paths, before anything is typed
         GoToHistory.add(wines)
         GoToHistory.add(trips)
@@ -573,6 +637,14 @@ extension InAppChecks {
         pane.goTo(base.path + "/Photo.jpg")
         await wait(6) { shown(pane) == "Photo.jpg" }
         check(shown(pane) == "Photo.jpg", "path: an image is opened", shown(pane))
+        await wait(0.5)
+        if let path = window.toolbar?.items.first(where: { $0.itemIdentifier == .pathControl })?.view.flatMap({ every($0).compactMap { $0 as? CustomPathControl }.first }) {
+            let last = path.fullPathItems.last
+            check(last?.title == "Photo.jpg" && last?.isFile == true && last?.myUrl == nil, "path: over an image it ends with its name", path.fullPathItems.map(\.title).joined(separator: " > "))
+            check(path.fullPathItems.dropLast().last?.myUrl?.path == base.path, "path: and the folder before it goes back to the thumbnails")
+        } else {
+            check(false, "path: over an image the toolbar has it")
+        }
         await wait(1)
         pane.goTo(wines + "/note.txt")
         await wait(6) { pane.largeImageView.isHidden && pane.fileDB.curFolder.contains("Vini") }
@@ -580,7 +652,7 @@ extension InAppChecks {
         check(CrumbsView.widths([100, 50, 80], in: 300) == [100, 50, 80] && CrumbsView.widths([100, 50, 80], in: 180) == [50, 50, 80], "path: a row too long cuts the longest folders first", "\(CrumbsView.widths([100, 50, 80], in: 180))")
 
         pane.publicVar.profile.setValue(forKey: key, value: usesPath)
-        TitleBarHiding.current = chosen
+        ToolbarHiding.isOn = chosen
         putBack()
         window.setFrame(frame, display: true)
         controller.updateToolbarSync()
@@ -675,6 +747,17 @@ extension InAppChecks {
         let info = ScandaglioReader.read(url: file, extended: true)
         check((info.extras?.count ?? 0) > 8, "info: the photo has the fields that were behind 'Show more fields'", "\(info.extras?.count ?? 0)")
 
+        // The sample is 1500 x 1000, a ratio that has a name; one that has none has no row
+        let labels = info.rows.map(\.label), odd = file.deletingLastPathComponent().appendingPathComponent("Odd.jpg")
+        if let image = NSImage(contentsOf: file)?.cgImage(forProposedRect: nil, context: nil, hints: nil)?.cropping(to: CGRect(x: 0, y: 0, width: 1300, height: 1000)),
+           let target = CGImageDestinationCreateWithURL(odd as CFURL, "public.jpeg" as CFString, 1, nil) {
+            CGImageDestinationAddImage(target, image, nil)
+            CGImageDestinationFinalize(target)
+        }
+        check(info.rows.first { $0.label == ScandaglioText.ratio }?.value == "3:2" && labels.firstIndex(of: ScandaglioText.ratio) == labels.firstIndex(of: ScandaglioText.pixels).map { $0 + 1 },
+              "info: the aspect ratio is under the size in pixels", info.rows.prefix(5).map { "\($0.label): \($0.value)" }.joined(separator: ", "))
+        let rows = ScandaglioReader.read(url: odd).rows
+        check(rows.contains { $0.label == ScandaglioText.pixels } && !rows.contains { $0.label == ScandaglioText.ratio }, "info: 13:10 has no row", rows.map { "\($0.label): \($0.value)" }.joined(separator: ", "))
         silentFields(in: file.deletingLastPathComponent())
         maps(of: file)
 
@@ -815,11 +898,17 @@ extension InAppChecks {
         window.ignoresMouseEvents = true
         final class Seen { var first: NSRect?, last = NSRect.zero }
         let seen = Seen()
+        // As the question about what is deleted: the icon and the title in the middle
+        alert.centerIconAndTitle()
         // Where it is at the moment it comes on screen
         let watch = window.observe(\.isVisible, options: [.new]) { window, _ in if window.isVisible, seen.first == nil { seen.first = window.frame } }
         let timer = Timer(timeInterval: 0.3, repeats: false) { _ in
             MainActor.assumeIsolated {
                 seen.last = window.frame
+                let inside = window.contentView?.bounds ?? .zero, parts = window.contentView?.subviews ?? []
+                let icon = parts.first { $0 is NSImageView }, title = parts.compactMap { $0 as? NSTextField }.first { $0.stringValue == alert.messageText }
+                check(icon.map { abs($0.frame.midX - inside.midX) <= 1 } == true && title?.alignment == .center && title.map { abs($0.frame.midX - inside.midX) <= 1 } == true,
+                      "alerts: an icon and a title in the middle stay there on screen", "\(icon?.frame ?? .zero), \(title?.frame ?? .zero) in \(inside)")
                 checkMarks(of: window, "alert", least: 2)
                 NSApp.abortModal()
             }
@@ -865,6 +954,11 @@ extension InAppChecks {
         await asKeyWindow(conversion) {
             await come(conversion)
             check(isShort(), "menus: with the converter in front there are Nami, Window and Help", shownMenus().joined(separator: ", "))
+            // The Help menu has a window of its own for the field that searches, which takes the keys
+            let search = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
+            search.isReleasedWhenClosed = false
+            await asKeyWindow(search) { await come(search) }
+            check(isShort(), "menus: they stay so while the Help menu is open", shownMenus().joined(separator: ", "))
             check(root(of: conversion)?.trackingAreas.contains { $0.owner === HoverGuide.shared } == false, "menus: the converter keeps its own answers to the pointer")
             controller.model.panel = .resize
             @MainActor func field() -> NSTextField? { every(conversion.contentView).compactMap { $0 as? NSTextField }.first { $0.isEditable && !$0.isHiddenOrHasHiddenAncestor && $0.stringValue.count > 2 } }

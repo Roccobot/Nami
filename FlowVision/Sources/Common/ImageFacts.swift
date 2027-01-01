@@ -54,6 +54,12 @@ enum ImageFacts {
         return oriented(formatter.string(from: NSNumber(value: ratio)) ?? String(format: "%.2f", ratio), "1")
     }
 
+    /// The same text when the ratio is a familiar one, nil when it is not: 16:9, and not 17:11 or 1,85:1.
+    static func familiarRatioText(width: Double, height: Double) -> String? {
+        let text = ratioText(width: width, height: height)
+        return familiarRatios.contains { text == "\($0.0):\($0.1)" || text == "\($0.1):\($0.0)" } ? text : nil
+    }
+
     private static func distance(_ ratio: Double, _ familiar: (Int, Int)) -> Double {
         let exact = Double(familiar.0) / Double(familiar.1)
         return abs(ratio - exact) / exact

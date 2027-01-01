@@ -69,8 +69,8 @@ class GlobalVar{
     }
     var scrollSensitivity: Double = 5.0
     var terminateAfterLastWindowClosed = true
-    /// Nami: when the title bar hides by itself (TitleBarAutoHide.swift)
-    var titleBarHiding = TitleBarHiding.viewer
+    /// Nami: whether the title bar hides by itself over the thumbnails too (TitleBarAutoHide.swift)
+    var hidesToolbar = false
     var highlightActivePane = true
     var showPaneCloseButtons = true
     var autoHideCursorWhenFullscreen = false

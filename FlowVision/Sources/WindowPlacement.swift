@@ -119,6 +119,22 @@ enum WindowPlacement {
     }
 }
 
+extension NSAlert {
+    /// macOS aligns the icon and the title of an alert with the text on the left; here they are in
+    /// the middle. To be called last: the alert is laid out with what it has now.
+    func centerIconAndTitle() {
+        layout()
+        guard let content = window.contentView else { return }
+        for view in content.subviews {
+            if view is NSImageView {
+                view.setFrameOrigin(NSPoint(x: ((content.bounds.width - view.frame.width) / 2).rounded(), y: view.frame.minY))
+            } else if let title = view as? NSTextField, title.stringValue == messageText {
+                title.alignment = .center
+            }
+        }
+    }
+}
+
 /// The browser window used last: the one in front, or the last one active before switching to
 /// another app. Settings, log and other windows don't count.
 final class LastUsedWindow {
