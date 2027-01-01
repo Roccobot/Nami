@@ -208,9 +208,12 @@ extension ActionRunner {
             var o = kit.anchoredOrigin(anchor, item: text.box.size, canvas: canvas, dx: d.width, dy: d.height)
             let top = anchor.hasPrefix("top"), bottom = anchor.hasPrefix("bottom")
             if let band = top ? w.frame?.top : bottom ? w.frame?.bottom : nil, band >= 1 {
-                // On a frame, a text at the top or at the bottom is in the middle of the band.
+                // On a frame, a text at the top or at the bottom is in the middle of the band. A text taller
+                // than the band goes over the picture, never out of it.
                 let middle = top ? canvas.height - band / 2 : band / 2
-                o.y = (middle - text.box.height / 2 - CGFloat(shift(step, "shiftY", canvas: canvas))).rounded()
+                var y = middle - text.box.height / 2
+                if top { y = min(y, canvas.height - text.box.height) } else { y = max(y, text.below) }
+                o.y = (y - CGFloat(shift(step, "shiftY", canvas: canvas))).rounded()
             } else if bottom, step.text("unit") == "percent" {
                 // The text stands on its baseline: the letters that go below it stay in the picture.
                 o.y = max(o.y, text.below.rounded(.up))
@@ -312,9 +315,11 @@ extension ActionRunner {
         let lineHeight = ascent + descent + leading
         let widths = lines.map { CTLineGetTypographicBounds($0, nil, nil, nil) }
         let textW = CGFloat(widths.max() ?? 0), textH = lineHeight * CGFloat(lines.count)
-        let pad: CGFloat = step.bool("background") ? size * 0.3 : 0
+        let hasGround = step.bool("background"), hasStrips = hasGround && step.text("backgroundShape") != "block"
+        let padX: CGFloat = hasStrips ? size * TextStrips.pad : hasGround ? size * 0.3 : 0
+        let padY: CGFloat = hasStrips ? size * TextStrips.over : padX
         let shadowPad: CGFloat = step.bool("shadow") ? blur * 2 + size * 0.1 : 0
-        let layerW = ceil(textW + 2 * (pad + shadowPad)), layerH = ceil(textH + 2 * (pad + shadowPad))
+        let layerW = ceil(textW + 2 * (padX + shadowPad)), layerH = ceil(textH + 2 * (padY + shadowPad))
         guard layerW >= 1, layerH >= 1 else { return nil }
         // The layer is drawn in memory: a text too large for it is an error to show, not a text to leave out.
         guard layerW.isFinite, layerH.isFinite, layerW < 40_000, layerH < 40_000, layerW * layerH <= 268_435_456 else {
@@ -323,29 +328,46 @@ extension ActionRunner {
         let wPx = safeInt(layerW), hPx = safeInt(layerH)
         guard let ctx = CGContext(data: nil, width: wPx, height: hPx, bitsPerComponent: 8, bytesPerRow: 0, space: ColorSpaces.sRGB,
                                   bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { throw NamiConvertError.textTooLarge }
-        if step.bool("background") {
+        // The lines of a text on the right or in the middle are aligned the same way.
+        let anchor = step.text("anchor").lowercased()
+        let column: CGFloat = !relative || anchor.hasSuffix("left") ? 0 : (anchor.hasSuffix("right") ? 1 : 0.5)
+        func start(_ i: Int) -> CGFloat { shadowPad + padX + (textW - CGFloat(widths[i])) * column }
+        if hasGround {
             let b = step.color("backgroundColor")
             ctx.setFillColor(CGColor(srgbRed: b.red, green: b.green, blue: b.blue, alpha: b.alpha))
-            ctx.fill(CGRect(x: shadowPad, y: shadowPad, width: textW + 2 * pad, height: textH + 2 * pad))
+            if hasStrips {
+                // A line without words has no strip, and parts those around it.
+                var groups: [[TextStrips.Row]] = [[]]
+                for i in lines.indices {
+                    guard widths[i] > 0 else { groups.append([]); continue }
+                    let top = shadowPad + padY + CGFloat(i) * lineHeight
+                    groups[groups.count - 1].append(TextStrips.Row(left: start(i) - padX, right: start(i) + CGFloat(widths[i]) + padX, top: top, bottom: top + lineHeight))
+                }
+                ctx.saveGState()
+                ctx.translateBy(x: 0, y: CGFloat(hPx))
+                ctx.scaleBy(x: 1, y: -1)
+                ctx.addPath(TextStrips.path(groups.map { TextStrips.even($0, size: size) }, size: size))
+                ctx.fillPath()
+                ctx.restoreGState()
+            } else {
+                ctx.fill(CGRect(x: shadowPad, y: shadowPad, width: textW + 2 * padX, height: textH + 2 * padY))
+            }
         }
         if step.bool("shadow") {
             let s = step.color("shadowColor")
             ctx.setShadow(offset: CGSize(width: size * 0.05, height: -size * 0.05), blur: blur,
                           color: CGColor(srgbRed: s.red, green: s.green, blue: s.blue, alpha: s.alpha))
         }
-        // The lines of a text on the right or in the middle are aligned the same way.
-        let anchor = step.text("anchor").lowercased()
-        let column: CGFloat = !relative || anchor.hasSuffix("left") ? 0 : (anchor.hasSuffix("right") ? 1 : 0.5)
-        func baseline(_ i: Int) -> CGFloat { CGFloat(hPx) - shadowPad - pad - ascent - CGFloat(i) * lineHeight }
+        func baseline(_ i: Int) -> CGFloat { CGFloat(hPx) - shadowPad - padY - ascent - CGFloat(i) * lineHeight }
         for (i, line) in lines.enumerated() {
-            ctx.textPosition = CGPoint(x: shadowPad + pad + (textW - CGFloat(widths[i])) * column, y: baseline(i))
+            ctx.textPosition = CGPoint(x: start(i), y: baseline(i))
             CTLineDraw(line, ctx)
         }
         guard let cg = ctx.makeImage() else { return nil }
         var text = TextLayer(layer: CIImage(cgImage: cg), box: CGRect(x: 0, y: 0, width: wPx, height: hPx))
         if relative {
-            if step.bool("background") {
-                text.box = CGRect(x: shadowPad, y: shadowPad, width: textW + 2 * pad, height: textH + 2 * pad)
+            if hasGround {
+                text.box = CGRect(x: shadowPad, y: shadowPad, width: textW + 2 * padX, height: textH + 2 * padY)
             } else {
                 let low = baseline(lines.count - 1)
                 text.box = CGRect(x: shadowPad, y: low, width: textW, height: baseline(0) + CTFontGetCapHeight(font) - low)

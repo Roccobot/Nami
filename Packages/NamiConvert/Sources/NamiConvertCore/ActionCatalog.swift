@@ -158,6 +158,8 @@ public enum ActionKind: String, Codable, CaseIterable, Sendable {
                 p["sizePercent"] = params["size"]
             }
         }
+        // A background without a shape is the box around the whole text.
+        if self == .text, params["background"]?.bool == true, params["backgroundShape"] == nil { p["backgroundShape"] = .text("block") }
         guard params["unit"] == nil else { return p }
         let inPixels: Bool
         switch self {
@@ -554,6 +556,7 @@ public enum ActionKind: String, Codable, CaseIterable, Sendable {
                 P("shadowSoftness", .integer(0...100), .number(12), when: shadow, and: inPercent),
                 P("shadowBlur", .integer(0...20), .number(4), when: shadow, and: inPixels),
                 P("background", .toggle, .bool(false)),
+                P("backgroundShape", .choice(["strips", "block"]), .text("strips"), when: ("background", ["true"])),
                 P("backgroundColor", .color, .color(RGBAColor(red: 0, green: 0, blue: 0, alpha: 0.5)), when: ("background", ["true"]))
             ]
         case .mask:

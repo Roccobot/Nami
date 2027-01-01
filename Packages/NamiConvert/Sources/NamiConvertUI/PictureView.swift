@@ -124,6 +124,7 @@ struct PictureView: NSViewRepresentable {
         var onZoom: ((CGFloat?) -> Void)?
         /// What is seen behind the picture. Without it the area draws squares of its own.
         weak var ground: PreviewGround?
+        let canvas = PictureCanvas(frame: .zero)
         private var image: CGImage?
         private var source: URL?
         private var pixelSize = CGSize.zero
@@ -131,14 +132,22 @@ struct PictureView: NSViewRepresentable {
         private var zoom: CGFloat?
         private var center = CGPoint(x: 0.5, y: 0.5)
         private var isPanning = false
+        private var showsHand = false
+        /// The zoom a wheel is going to, and the point it keeps still.
+        private var gliding: (target: CGFloat, point: CGPoint, last: TimeInterval, timer: Timer)?
 
         override init(frame: NSRect) {
             super.init(frame: frame)
             setAccessibilityElement(true)
             setAccessibilityRole(.image)
+            canvas.frame = bounds
+            canvas.autoresizingMask = [.width, .height]
+            addSubview(canvas)
         }
 
         @available(*, unavailable) required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+        deinit { gliding?.timer.invalidate() }
 
         override var isFlipped: Bool { true }
         override var mouseDownCanMoveWindow: Bool { false }
@@ -155,28 +164,38 @@ struct PictureView: NSViewRepresentable {
         func show(_ image: CGImage, source: URL?, pixelSize: CGSize, isTransparent: Bool, zoom: CGFloat?) {
             if source != self.source || zoom == nil { center = CGPoint(x: 0.5, y: 0.5) }
             guard image !== self.image || source != self.source || pixelSize != self.pixelSize || isTransparent != self.isTransparent || zoom != self.zoom else { return }
+            let isAnother = image !== self.image, isSame = source == self.source && pixelSize == self.pixelSize
+            if source != self.source || zoom != self.zoom { stopGlide() }
+            if isTransparent != self.isTransparent { needsDisplay = true }
             self.image = image; self.source = source; self.pixelSize = pixelSize; self.isTransparent = isTransparent; self.zoom = zoom
             center = geometry.clamped(center, zoom: currentZoom)
+            if isAnother { canvas.show(image, at: place, keepsLast: isSame) }
             refresh()
         }
 
         private func refresh() {
-            redraw()
-            window?.invalidateCursorRects(for: self)
+            canvas.move(to: place)
+            // The ground has its origin at the bottom left, as the canvas has.
+            ground?.show(image, in: place.frame)
+            if canPan != showsHand {
+                showsHand = canPan
+                window?.invalidateCursorRects(for: self)
+            }
         }
 
-        private func redraw() {
-            needsDisplay = true
-            guard let ground = ground else { return }
-            // The ground has its origin at the bottom left, the geometry at the top left.
-            let frame = geometry.frame(zoom: currentZoom, center: center)
-            ground.show(image, in: CGRect(x: frame.minX, y: bounds.height - frame.maxY, width: frame.width, height: frame.height))
+        /// Where the picture is now. The geometry has its origin at the top left, the canvas at the bottom left.
+        private var place: PictureCanvas.Place {
+            let g = geometry, zoom = currentZoom, frame = g.frame(zoom: zoom, center: center)
+            // A reduced copy has no pixels of the picture to show as they are.
+            let isWhole = image.map { CGFloat($0.width) > pixelSize.width - 1 } ?? false
+            return PictureCanvas.Place(frame: CGRect(x: frame.minX, y: bounds.height - frame.maxY, width: frame.width, height: frame.height),
+                                       backing: g.backing, showsPixels: isWhole && zoom >= 2, isActualSize: isWhole && abs(zoom - 1) < 0.0001)
         }
 
         override func setFrameSize(_ size: NSSize) { super.setFrameSize(size); refresh() }
         override func viewDidChangeBackingProperties() { super.viewDidChangeBackingProperties(); refresh() }
 
-        // MARK: Drawing
+        // MARK: Squares
 
         private static let squares: NSColor = {
             let side: CGFloat = 8
@@ -192,32 +211,9 @@ struct PictureView: NSViewRepresentable {
         }()
 
         override func draw(_ dirtyRect: NSRect) {
-            if isTransparent, ground == nil {
-                Self.squares.setFill()
-                bounds.fill()
-            }
-            guard let image = image, let context = NSGraphicsContext.current?.cgContext else { return }
-            let zoom = currentZoom
-            let frame = geometry.frame(zoom: zoom, center: center)
-            guard frame.width > 0, frame.height > 0 else { return }
-            // Only the pixels in the area are drawn: at 400% the whole picture would be huge.
-            let scaleX = CGFloat(image.width) / frame.width, scaleY = CGFloat(image.height) / frame.height
-            let seen = frame.intersection(bounds)
-            guard !seen.isNull else { return }
-            let pixels = CGRect(x: (seen.minX - frame.minX) * scaleX, y: (seen.minY - frame.minY) * scaleY,
-                                width: seen.width * scaleX, height: seen.height * scaleY)
-                .insetBy(dx: -2, dy: -2).integral.intersection(CGRect(x: 0, y: 0, width: image.width, height: image.height))
-            guard let part = image.cropping(to: pixels) else { return }
-            let place = CGRect(x: frame.minX + pixels.minX / scaleX, y: frame.minY + pixels.minY / scaleY,
-                               width: pixels.width / scaleX, height: pixels.height / scaleY)
-            context.saveGState()
-            context.clip(to: bounds)
-            // From 200% the pixels are shown as they are.
-            context.interpolationQuality = zoom >= 2 ? .none : .high
-            context.translateBy(x: place.minX, y: place.maxY)
-            context.scaleBy(x: 1, y: -1)
-            context.draw(part, in: CGRect(origin: .zero, size: place.size))
-            context.restoreGState()
+            guard isTransparent, ground == nil else { return }
+            Self.squares.setFill()
+            bounds.fill()
         }
 
         // MARK: Zoom and position
@@ -232,16 +228,50 @@ struct PictureView: NSViewRepresentable {
             onZoom?(zoom)
         }
 
+        /// Goes to a zoom in a moment: the notches of a wheel would otherwise be as many jumps.
+        private func glide(to target: CGFloat, around point: CGPoint) {
+            let target = geometry.clamped(target)
+            if var now = gliding {
+                now.target = target; now.point = point
+                gliding = now
+                return
+            }
+            guard target != currentZoom else { return }
+            let timer = Timer(timeInterval: 1 / 120, repeats: true) { [weak self] _ in self?.glideOn() }
+            timer.tolerance = 0
+            gliding = (target, point, ProcessInfo.processInfo.systemUptime, timer)
+            RunLoop.main.add(timer, forMode: .common)
+            glideOn()
+        }
+
+        private func glideOn() {
+            guard let now = gliding else { return }
+            let time = ProcessInfo.processInfo.systemUptime, old = currentZoom
+            gliding?.last = time
+            let left = log(now.target / old) * CGFloat(exp(-max(time - now.last, 1 / 240) / 0.045))
+            if abs(left) < 0.003 { stopGlide() }
+            setZoom(abs(left) < 0.003 ? now.target : now.target / exp(left), around: now.point)
+        }
+
+        private func stopGlide() {
+            gliding?.timer.invalidate()
+            gliding = nil
+        }
+
         private func pan(by delta: CGSize) {
             let g = geometry, size = g.size(currentZoom)
             guard size.width > 0, size.height > 0 else { return }
             center = g.clamped(CGPoint(x: center.x - delta.width / size.width, y: center.y - delta.height / size.height), zoom: currentZoom)
-            redraw()
+            refresh()
         }
 
         private func point(_ event: NSEvent) -> CGPoint { convert(event.locationInWindow, from: nil) }
 
-        override func magnify(with event: NSEvent) { setZoom(currentZoom * (1 + event.magnification), around: point(event)) }
+        override func magnify(with event: NSEvent) {
+            stopGlide()
+            setZoom(currentZoom * (1 + event.magnification), around: point(event))
+        }
+
         override func smartMagnify(with event: NSEvent) { toggle(around: point(event)) }
 
         /// The wheel of a mouse changes the zoom; two fingers on a trackpad move the picture.
@@ -252,11 +282,17 @@ struct PictureView: NSViewRepresentable {
             } else {
                 let turns = event.hasPreciseScrollingDeltas ? event.scrollingDeltaY / 40 : event.scrollingDeltaY
                 guard turns != 0 else { return }
-                setZoom(currentZoom * pow(1.12, min(max(turns, -4), 4)), around: point(event))
+                let factor = pow(1.12, min(max(turns, -4), 4))
+                if event.hasPreciseScrollingDeltas {
+                    setZoom(currentZoom * factor, around: point(event))
+                } else {
+                    glide(to: (gliding?.target ?? currentZoom) * factor, around: point(event))
+                }
             }
         }
 
         private func toggle(around point: CGPoint) {
+            stopGlide()
             if zoom == nil {
                 setZoom(geometry.fit == 1 ? 2 : 1, around: point)
             } else {

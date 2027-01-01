@@ -107,6 +107,10 @@ public final class ConversionModel: ObservableObject {
         let side: Int?
     }
 
+    final class PictureZoom: ObservableObject {
+        @Published var value: CGFloat?
+    }
+
     /// Width of the columns of the list: each as wide as its longest text.
     struct ColumnWidths: Hashable {
         var name: CGFloat = 220
@@ -125,7 +129,13 @@ public final class ConversionModel: ObservableObject {
     /// parameter changes. In every other case it is the result.
     @Published private(set) var previewsOriginal = false
     /// The zoom of the picture. Nil shows the whole picture.
-    @Published public var zoom: CGFloat?
+    public var zoom: CGFloat? {
+        get { pictureZoom.value }
+        set { if newValue != pictureZoom.value { pictureZoom.value = newValue } }
+    }
+    /// The zoom has an object of its own: it changes many times a second, and only the picture and its
+    /// buttons follow it. Here each change would update the whole window.
+    let pictureZoom = PictureZoom()
     @Published public private(set) var isRunning = false
     /// Files and folders are being read: the list is not complete yet.
     @Published public private(set) var isScanning = false
@@ -165,6 +175,7 @@ public final class ConversionModel: ObservableObject {
     private var shownSide = 0
     /// The longest side asked for the picture on screen, or for the one being made. Nil is every pixel.
     private var askedSide: Int?
+    private var finerPicture: DispatchWorkItem?
 
     private var subscriptions = Set<AnyCancellable>()
     /// The originals of the pictures, decoded once.
@@ -506,6 +517,28 @@ public final class ConversionModel: ObservableObject {
         begin([url], askingConflicts: true)
     }
 
+    /// A watermark without its file: every conversion would fail. The person chooses the image and the
+    /// conversion starts, or goes back to the window.
+    private func askWatermark(then start: @escaping () -> Void) {
+        let alert = NSAlert()
+        alert.messageText = L10n.t("watermark.noFileToStart")
+        // The file it had is not there any more.
+        if !recipe.watermark.text("path").isEmpty, let why = watermarkProblem { alert.informativeText = why }
+        alert.addButton(withTitle: L10n.t("watermark.select"))
+        alert.addButton(withTitle: L10n.t("confirm.cancel"))
+        present(alert) { [weak self] answer in
+            guard answer == .alertFirstButtonReturn else { return }
+            // The question goes away before the panel of macOS comes.
+            DispatchQueue.main.async {
+                self?.chooseFile { url in
+                    guard let self = self else { return }
+                    self.recipe.watermark.params["path"] = .text(Recipe.portable(url.path))
+                    DispatchQueue.main.async(execute: start)
+                }
+            }
+        }
+    }
+
     private func begin(_ urls: [URL], askingConflicts: Bool) {
         let output = recipe.output
         if output.destination == .folder && output.folderPath.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -517,6 +550,12 @@ public final class ConversionModel: ObservableObject {
         }
         // The options say that this Mac can't write the format.
         guard output.format.isWritable else { tab = .options; return }
+        if askingConflicts, watermarkProblem != nil {
+            return askWatermark { [weak self] in
+                guard let self = self, !self.isRunning, !self.isScanning else { return }
+                self.begin(urls, askingConflicts: true)
+            }
+        }
         let wanted = Set(urls)
         // On a copy: every change of the published list updates the window.
         var items = inputs
@@ -753,13 +792,24 @@ public final class ConversionModel: ObservableObject {
     static func previewSide(shown: Int) -> Int? { previewSides.first { $0 >= shown } }
 
     /// The picture is on the screen with this longest side, in pixels: when that is more than the
-    /// picture has, a finer one is made.
+    /// picture has, a finer one is made, as soon as the zoom pauses. Making it takes the graphics
+    /// processor that the zoom needs to be smooth.
     func shows(side: Int) {
         shownSide = side
-        guard let asked = askedSide, let image = preview.image, let whole = preview.pixelSize else { return }
-        let reduced = max(image.width, image.height) < Int(max(whole.width, whole.height))
-        guard reduced, side > asked else { return }
-        refreshPreview()
+        finerPicture?.cancel()
+        finerPicture = nil
+        guard needsFinerPicture else { return }
+        let work = DispatchWorkItem { [weak self] in
+            guard let self = self, self.needsFinerPicture else { return }
+            self.refreshPreview()
+        }
+        finerPicture = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1, execute: work)
+    }
+
+    private var needsFinerPicture: Bool {
+        guard let asked = askedSide, let image = preview.image, let whole = preview.pixelSize else { return false }
+        return max(image.width, image.height) < Int(max(whole.width, whole.height)) && shownSide > asked
     }
 
     /// Makes the picture again in a moment: the changes that come together make one picture. A value

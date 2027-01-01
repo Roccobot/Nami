@@ -108,6 +108,7 @@
 "choice.bgr" = "BGR";
 "choice.bicubic" = "Bicubico";
 "choice.bilinear" = "Bilineare";
+"choice.block" = "Riquadro";
 "choice.blue" = "Blu";
 "choice.bottom" = "In basso";
 "choice.bottomLeft" = "In basso a sinistra";
@@ -179,6 +180,7 @@
 "choice.squareLongest" = "Quadrato sul lato lungo";
 "choice.squareShortest" = "Quadrato sul lato corto";
 "choice.stretch" = "Immagine intera";
+"choice.strips" = "Righe arrotondate";
 "choice.tile" = "Ripetizione";
 "choice.top" = "In alto";
 "choice.topLeft" = "In alto a sinistra";
@@ -314,6 +316,7 @@
 "param.autoCrop" = "Ritaglio automatico";
 "param.background" = "Sfondo";
 "param.backgroundColor" = "Colore di sfondo";
+"param.backgroundShape" = "Forma dello sfondo";
 "param.bias" = "Scostamento";
 "param.black" = "Punto nero";
 "param.blue" = "Blu";
@@ -528,7 +531,9 @@
 "token.taken" = "Data di scatto";
 "token.title" = "Titolo";
 "token.width" = "Larghezza";
-"watermark.noFile" = "La filigrana non ha un file: scegli un'immagine.";
+"watermark.noFile" = "Seleziona un'immagine per la filigrana.";
+"watermark.noFileToStart" = "Seleziona un'immagine per la filigrana prima di avviare la conversione.";
+"watermark.select" = "Seleziona…";
 "webpPreset.drawing" = "Disegno";
 "webpPreset.icon" = "Icona";
 "webpPreset.photo" = "Foto in esterni";

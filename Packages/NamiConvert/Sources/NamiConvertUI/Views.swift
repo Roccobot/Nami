@@ -228,7 +228,7 @@ struct PreviewPane: View {
                         .truncationMode(.middle)
                         .help(model.preview.isOriginal ? caption : L10n.t("preview.resultHelp"))
                     Spacer(minLength: 8)
-                    if model.preview.image != nil { zoomControls(geometry(area)) }
+                    if model.preview.image != nil { ZoomControls(zoom: model.pictureZoom, geometry: geometry(area)) }
                 }
                 .padding(.horizontal, 10)
                 .frame(height: bar)
@@ -244,13 +244,8 @@ struct PreviewPane: View {
     func picture(_ area: CGSize) -> some View {
         ZStack {
             if let image = model.preview.image, let size = model.preview.pixelSize {
-                let g = geometry(area)
-                let zoom = model.zoom.map(g.clamped) ?? g.fit
-                PictureView(image: image, source: model.preview.url, pixelSize: size, isTransparent: model.preview.isTransparent,
-                            zoom: $model.zoom, label: caption)
-                    .background(SizeReader(shown: SizeReader.Shown(side: Int((max(size.width, size.height) * zoom).rounded()),
-                                                                   url: model.preview.url, pixels: max(image.width, image.height)),
-                                           tell: model.shows(side:)))
+                ZoomedPicture(zoom: model.pictureZoom, image: image, source: model.preview.url, pixelSize: size, isTransparent: model.preview.isTransparent,
+                              label: caption, geometry: geometry(area), tell: model.shows(side:))
             } else if let message = model.preview.message {
                 Text(message).foregroundColor(.secondary).multilineTextAlignment(.center).padding()
             }
@@ -261,45 +256,6 @@ struct PreviewPane: View {
             }
         }
     }
-
-    /// Tells the model how large the picture is on the screen.
-    private struct SizeReader: View {
-        struct Shown: Equatable {
-            let side: Int
-            let url: URL?
-            let pixels: Int
-        }
-        let shown: Shown
-        let tell: (Int) -> Void
-
-        var body: some View {
-            Color.clear.onAppear { tell(shown.side) }.onChange(of: shown) { tell($0.side) }
-        }
-    }
-
-    func zoomControls(_ g: PictureGeometry) -> some View {
-        let zoom = model.zoom.map(g.clamped) ?? g.fit
-        return HStack(spacing: 2) {
-            zoomButton("minus", "zoom.out") { model.zoom = g.step(from: zoom, up: false) }.disabled(zoom <= g.minZoom * 1.001)
-            PopMenu(label: L10n.t("zoom.label"), value: Self.percent(zoom)) {
-                [.item(L10n.t("zoom.fit"), isOn: model.zoom == nil) { model.zoom = nil }, .divider]
-                    + PictureGeometry.steps.filter { $0 >= g.minZoom }.map { step in .item(Self.percent(step), isOn: model.zoom == step) { model.zoom = step } }
-            } face: {
-                Text(Self.percent(zoom)).font(.callout.monospacedDigit()).frame(minWidth: 38, alignment: .trailing)
-            }
-            .help(L10n.t("zoom.label"))
-            zoomButton("plus", "zoom.in") { model.zoom = g.step(from: zoom, up: true) }.disabled(zoom >= PictureGeometry.maxZoom * 0.999)
-        }
-    }
-
-    func zoomButton(_ symbol: String, _ key: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Image(systemName: symbol).frame(width: 14, height: 14) }
-            .buttonStyle(HoverIconStyle())
-            .help(L10n.t(key))
-            .accessibilityLabel(L10n.t(key))
-    }
-
-    static func percent(_ zoom: CGFloat) -> String { "\(Int((zoom * 100).rounded()))%" }
 
     /// What the picture is: original or result, the name of the file, its size in pixels.
     var caption: String {
@@ -313,6 +269,63 @@ struct PreviewPane: View {
         }
         return parts.joined(separator: " · ")
     }
+}
+
+/// The picture at its zoom. It follows the zoom on its own, without the rest of the window.
+private struct ZoomedPicture: View {
+    @ObservedObject var zoom: ConversionModel.PictureZoom
+    let image: CGImage
+    let source: URL?
+    let pixelSize: CGSize
+    let isTransparent: Bool
+    let label: String
+    let geometry: PictureGeometry
+    /// Tells the model how large the picture is on the screen.
+    let tell: (Int) -> Void
+
+    private struct Shown: Equatable {
+        let side: Int
+        let url: URL?
+        let pixels: Int
+    }
+
+    var body: some View {
+        let shown = Shown(side: Int((max(pixelSize.width, pixelSize.height) * (zoom.value.map(geometry.clamped) ?? geometry.fit)).rounded()),
+                          url: source, pixels: max(image.width, image.height))
+        PictureView(image: image, source: source, pixelSize: pixelSize, isTransparent: isTransparent, zoom: $zoom.value, label: label)
+            .onAppear { tell(shown.side) }
+            .onChange(of: shown) { tell($0.side) }
+    }
+}
+
+/// The zoom of the picture, with its menu and its two buttons.
+private struct ZoomControls: View {
+    @ObservedObject var zoom: ConversionModel.PictureZoom
+    let geometry: PictureGeometry
+
+    var body: some View {
+        let g = geometry, now = zoom.value.map(g.clamped) ?? g.fit
+        HStack(spacing: 2) {
+            button("minus", "zoom.out") { zoom.value = g.step(from: now, up: false) }.disabled(now <= g.minZoom * 1.001)
+            PopMenu(label: L10n.t("zoom.label"), value: Self.percent(now)) {
+                [.item(L10n.t("zoom.fit"), isOn: zoom.value == nil) { zoom.value = nil }, .divider]
+                    + PictureGeometry.steps.filter { $0 >= g.minZoom }.map { step in .item(Self.percent(step), isOn: zoom.value == step) { zoom.value = step } }
+            } face: {
+                Text(Self.percent(now)).font(.callout.monospacedDigit()).frame(minWidth: 38, alignment: .trailing)
+            }
+            .help(L10n.t("zoom.label"))
+            button("plus", "zoom.in") { zoom.value = g.step(from: now, up: true) }.disabled(now >= PictureGeometry.maxZoom * 0.999)
+        }
+    }
+
+    private func button(_ symbol: String, _ key: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) { Image(systemName: symbol).frame(width: 14, height: 14) }
+            .buttonStyle(HoverIconStyle())
+            .help(L10n.t(key))
+            .accessibilityLabel(L10n.t(key))
+    }
+
+    private static func percent(_ zoom: CGFloat) -> String { "\(Int((zoom * 100).rounded()))%" }
 }
 
 // MARK: - Right part

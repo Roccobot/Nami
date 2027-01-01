@@ -522,6 +522,10 @@
    "en": "Bilinear",
    "it": "Bilineare"
   },
+  "choice.block": {
+   "en": "Box",
+   "it": "Riquadro"
+  },
   "choice.blue": {
    "en": "Blue",
    "it": "Blu"
@@ -805,6 +809,10 @@
   "choice.stretch": {
    "en": "Full image",
    "it": "Immagine intera"
+  },
+  "choice.strips": {
+   "en": "Rounded lines",
+   "it": "Righe arrotondate"
   },
   "choice.tile": {
    "en": "Tiling",
@@ -1345,6 +1353,10 @@
   "param.backgroundColor": {
    "en": "Background color",
    "it": "Colore di sfondo"
+  },
+  "param.backgroundShape": {
+   "en": "Background shape",
+   "it": "Forma dello sfondo"
   },
   "param.bias": {
    "en": "Offset",
@@ -2203,8 +2215,16 @@
    "it": "Larghezza"
   },
   "watermark.noFile": {
-   "en": "The watermark has no file: choose an image.",
-   "it": "La filigrana non ha un file: scegli un'immagine."
+   "en": "Select an image for the watermark.",
+   "it": "Seleziona un'immagine per la filigrana."
+  },
+  "watermark.noFileToStart": {
+   "en": "Select an image for the watermark before starting the conversion.",
+   "it": "Seleziona un'immagine per la filigrana prima di avviare la conversione."
+  },
+  "watermark.select": {
+   "en": "Select…",
+   "it": "Seleziona…"
   },
   "webpPreset.drawing": {
    "en": "Drawing",

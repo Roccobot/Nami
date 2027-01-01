@@ -82,6 +82,10 @@ final class RelativeMeasureTests: XCTestCase {
         let share = try step(#"{"kind":"text","params":{"marginX":10,"size":5,"sizeUnit":"percentHeight"}}"#)
         XCTAssertEqual(share.number("sizePercent"), 5)
         XCTAssertEqual(share.text("sizeUnit"), "percentHeight")
+        // A background written before it had a shape is the box it was.
+        XCTAssertEqual(try step(#"{"kind":"text","params":{"background":true}}"#).text("backgroundShape"), "block")
+        XCTAssertEqual(try step(#"{"kind":"text","params":{"background":false}}"#).text("backgroundShape"), "strips")
+        XCTAssertEqual(ActionStep(.text).text("backgroundShape"), "strips")
         // A new action follows the size of the picture.
         for kind in [ActionKind.addBorder, .roundCorners, .watermark, .canvasResize, .crop, .text] {
             XCTAssertEqual(ActionStep(kind).text("unit"), "percent", "\(kind)")
@@ -103,6 +107,8 @@ final class RelativeMeasureTests: XCTestCase {
         XCTAssertEqual(shown(ActionStep(.watermark, params: ["sizing": .text("tile")])), ["path", "opacity", "sizing"])
         XCTAssertFalse(shown(ActionStep(.text, params: ["shadow": .bool(false)])).contains("shadowSoftness"))
         XCTAssertTrue(shown(ActionStep(.text)).contains("shadowSoftness"))
+        XCTAssertFalse(shown(ActionStep(.text)).contains("backgroundShape"))
+        XCTAssertTrue(shown(ActionStep(.text, params: ["background": .bool(true)])).contains("backgroundShape"))
     }
 
     func testCropAndCornersFollowTheSize() async {
@@ -192,6 +198,59 @@ final class RelativeMeasureTests: XCTestCase {
         XCTAssertTrue(tail.count == 4 && tail[3] >= 0 && tail[3] <= 6, "\(tail)")
         let twice = await gaps("bottom", distance: 5, text: "g")
         XCTAssertTrue(twice.count == 4 && twice[3] < 30, "the tail goes below the baseline: \(twice)")
+    }
+
+    /// Behind each line a strip as long as the line, all in one shape; the box is as wide as the longest.
+    func testTheGroundOfATextFollowsItsLines() async {
+        func ground(_ shape: String, _ text: String, anchor: String = "left") async -> Fixture.Pixels? {
+            let step = ActionStep(.text, params: ["text": .text(text), "anchor": .text(anchor), "distance": .number(5), "sizePercent": .number(8), "shadow": .bool(false),
+                                                  "color": .color(.white), "background": .bool(true), "backgroundShape": .text(shape),
+                                                  "backgroundColor": .color(RGBAColor(red: 1, green: 0, blue: 0))])
+            return await apply(step, source: { self.flat([0, 0, 1], width: 600, height: 400, in: $0) })?.after
+        }
+        /// The widths of the red part, row by row, without those that have none.
+        func widths(_ p: Fixture.Pixels) -> [Int] {
+            (0..<p.height).compactMap { y in
+                let red = (0..<p.width).filter { p.at($0, y)[0] > 128 }
+                guard let first = red.first, let last = red.last else { return nil }
+                return last - first + 1
+            }
+        }
+        guard let strips = await ground("strips", "HHHHHHHH\nHH\nHHHHH"), let block = await ground("block", "HHHHHHHH\nHH\nHHHHH") else { return XCTFail("no text") }
+        let s = widths(strips), b = widths(block)
+        guard s.count > 60, b.count > 60 else { return XCTFail("no ground") }
+        XCTAssertEqual(b.max(), b[b.count / 2], "the box has one width")
+        // The middle line is the short one, and no row between the lines is empty.
+        XCTAssertLessThan(s[s.count / 2], s[s.count / 6] / 2, "\(s)")
+        XCTAssertGreaterThan(s[s.count * 5 / 6], s[s.count / 2])
+        XCTAssertLessThan(s[s.count * 5 / 6], s[s.count / 6])
+        // The corners are round: the first row is shorter than the line.
+        XCTAssertLessThan(s[0], s[s.count / 6] - 6)
+        XCTAssertEqual(b[0], b.max())
+        // A line without words has no strip.
+        guard let parted = await ground("strips", "HHHH\n\nHHHH") else { return XCTFail("no text") }
+        let rows = (0..<parted.height).filter { y in (0..<parted.width).contains { parted.at($0, y)[0] > 128 } }
+        XCTAssertGreaterThan(zip(rows, rows.dropFirst()).map { $1 - $0 }.max() ?? 0, 15)
+    }
+
+    /// On a frame a text is in the middle of the band. One taller than the band goes over the picture,
+    /// and no line of it is cut by the edge of the image.
+    func testATextTallerThanTheFrameStaysInside() async throws {
+        let dir = Fixture.tempDir()
+        let input = flat([0, 0, 1], width: 600, height: 400, in: dir)
+        for anchor in ["bottom", "top"] {
+            let text = ActionStep(.text, params: ["text": .text("HHH\nHHH\nHHH"), "anchor": .text(anchor), "sizePercent": .number(5), "shadow": .bool(false),
+                                                  "color": .color(.white), "background": .bool(true), "backgroundShape": .text("block"),
+                                                  "backgroundColor": .color(RGBAColor(red: 1, green: 0, blue: 0))])
+            let r = recipe([ActionStep(.addBorder, params: ["thickness": .number(4), "color": .color(.black)]), text], folder: dir.appendingPathComponent(anchor))
+            let s = await convert([input], r)
+            let p = Fixture.pixels(try XCTUnwrap(s.results.first?.outputs.first))
+            let red = (0..<p.height).filter { p.at(p.width / 2 - 38, $0)[0] > 128 || p.at(p.width / 2 - 42, $0)[0] > 128 }
+            let first = try XCTUnwrap(red.first), last = try XCTUnwrap(red.last)
+            // Three lines of 5% of the longest side, with their margins.
+            XCTAssertGreaterThan(last - first, 100, "\(anchor): a line is cut")
+            XCTAssertEqual(anchor == "top" ? first : p.height - 1 - last, 0, accuracy: 1, anchor)
+        }
     }
 
     func testTheEstimateFollowsTheNewMeasures() {

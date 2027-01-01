@@ -8,6 +8,7 @@
 //       --resize-first                     the resize comes before the actions
 //       --watermark <file>                 the watermark, applied
 //       --zoom 2                           the zoom of the picture
+//       --text <text>                      the text of the action, over its background; \n starts a line
 //       --dark, --light                    the appearance
 //       --size 1440x900                    the size of the window
 //       --settings                         the general settings alone, as an app shows them in a page of its own
@@ -36,7 +37,7 @@ final class DemoController: NSObject, NSApplicationDelegate {
     var automated: Bool { screenshotPath != nil || selfTestPath != nil }
 
     func applicationDidFinishLaunching(_ note: Notification) {
-        let values = Set(["--screenshot", "--self-test", "--panel", "--tab", "--size", "--action", "--actions", "--watermark", "--zoom", "--author"].compactMap { value(after: $0) })
+        let values = Set(["--screenshot", "--self-test", "--panel", "--tab", "--size", "--action", "--actions", "--watermark", "--zoom", "--author", "--text"].compactMap { value(after: $0) })
         // An option of the system (-AppleLanguages "(it)") and its value are not files.
         let system = Set(args.indices.filter { args[$0].hasPrefix("-") && !args[$0].hasPrefix("--") }.flatMap { [$0, $0 + 1] })
         let files = args.enumerated().filter { !system.contains($0.offset) && !$0.element.hasPrefix("--") && !values.contains($0.element) }
@@ -49,6 +50,11 @@ final class DemoController: NSObject, NSApplicationDelegate {
         ], resize: ActionStep(.resize, params: ["mode": .text("longestSide"), "width": .number(800)]))
         if let kinds = value(after: "--actions") {
             recipe.actions = kinds.split(separator: ",").compactMap { ActionKind(rawValue: String($0)) }.map { ActionStep($0) }
+        }
+        if let text = value(after: "--text") {
+            recipe.actions.removeAll { $0.kind == .text }
+            recipe.add(ActionStep(.text, params: ["text": .text(text.replacingOccurrences(of: "\\n", with: "\n")), "anchor": .text("bottom"),
+                                                  "sizePercent": .number(5), "background": .bool(true), "backgroundShape": .text("strips")]))
         }
         recipe.resizeFirst = args.contains("--resize-first")
         if let path = value(after: "--watermark") { recipe.watermark = ActionStep(.watermark, params: ["path": .text(path)]) }

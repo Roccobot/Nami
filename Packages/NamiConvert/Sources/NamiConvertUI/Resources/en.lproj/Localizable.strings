@@ -108,6 +108,7 @@
 "choice.bgr" = "BGR";
 "choice.bicubic" = "Bicubic";
 "choice.bilinear" = "Bilinear";
+"choice.block" = "Box";
 "choice.blue" = "Blue";
 "choice.bottom" = "Bottom";
 "choice.bottomLeft" = "Bottom left";
@@ -179,6 +180,7 @@
 "choice.squareLongest" = "Square on the longest side";
 "choice.squareShortest" = "Square on the shortest side";
 "choice.stretch" = "Full image";
+"choice.strips" = "Rounded lines";
 "choice.tile" = "Tiling";
 "choice.top" = "Top";
 "choice.topLeft" = "Top left";
@@ -314,6 +316,7 @@
 "param.autoCrop" = "Automatic crop";
 "param.background" = "Background";
 "param.backgroundColor" = "Background color";
+"param.backgroundShape" = "Background shape";
 "param.bias" = "Offset";
 "param.black" = "Black point";
 "param.blue" = "Blue";
@@ -528,7 +531,9 @@
 "token.taken" = "Date taken";
 "token.title" = "Title";
 "token.width" = "Width";
-"watermark.noFile" = "The watermark has no file: choose an image.";
+"watermark.noFile" = "Select an image for the watermark.";
+"watermark.noFileToStart" = "Select an image for the watermark before starting the conversion.";
+"watermark.select" = "Select…";
 "webpPreset.drawing" = "Drawing";
 "webpPreset.icon" = "Icon";
 "webpPreset.photo" = "Outdoor photo";
